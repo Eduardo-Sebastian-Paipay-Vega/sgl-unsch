@@ -1,0 +1,59 @@
+name: "✨ Solicitud de Funcionalidad (Feature Request)"
+description: "Propón una nueva funcionalidad, idea o mejora para la plataforma."
+title: "[FEAT]: "
+labels: ["enhancement", "propuesta"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ¡Nos encanta recibir sugerencias de nuevas características! Por favor, detalla tu propuesta para que el equipo pueda evaluar su viabilidad y diseño.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: "¿Tu solicitud está relacionada con un problema existente?"
+      description: "Describe de manera clara qué limitación actual busca solventar tu propuesta."
+      placeholder: "Actualmente los usuarios deben descargar reportes manualmente uno por uno..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: "Solución Propuesta"
+      description: "Explica cómo te gustaría que funcione la nueva característica."
+      placeholder: "Proponemos añadir un botón de exportación por lote con filtros avanzados..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: "Alternativas Consideradas"
+      description: "Describe cualquier solución o enfoque alternativo que hayas considerado."
+      placeholder: "Una alternativa fue generar un script CLI independiente, pero resulta menos intuitivo..."
+    validations:
+      required: false
+
+  - type: dropdown
+    id: impact-area
+    attributes:
+      label: "Área o Módulo Afectado"
+      options:
+        - "Autenticación / Seguridad / Roles"
+        - "Gestión Académica / Matrícula"
+        - "Dashboard / Reportes / Analítica"
+        - "Interfaz de Usuario (UI/UX)"
+        - "API Backend / Base de Datos"
+        - "Infraestructura / Rendimiento"
+        - "Otro"
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: "Confirmación"
+      options:
+        - label: "He buscado en los issues abiertos para asegurarme de que esta propuesta no está duplicada."
+          required: true

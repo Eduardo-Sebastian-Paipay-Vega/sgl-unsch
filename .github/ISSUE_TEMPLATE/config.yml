@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "🔒 Reporte de Vulnerabilidades de Seguridad"
+    url: "https://github.com/Eduardo-Sebastian-Paipay-Vega/sgl-unsch/security/advisories/new"
+    about: "Reporta fallos críticos y de seguridad de forma confidencial y privada."
+  - name: "💬 Preguntas Generales y Soporte"
+    url: "https://github.com/Eduardo-Sebastian-Paipay-Vega/sgl-unsch/blob/main/SUPPORT.md"
+    about: "Consulta los canales oficiales de ayuda y soporte institucional."

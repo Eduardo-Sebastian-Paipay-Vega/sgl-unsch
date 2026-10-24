@@ -1,0 +1,80 @@
+name: "🐛 Reporte de Error (Bug Report)"
+description: "Crea un reporte detallado para ayudarnos a identificar y resolver un fallo."
+title: "[BUG]: "
+labels: ["bug", "necesita-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ¡Gracias por tomarte el tiempo de reportar este problema!
+        > ⚠️ **Nota de Seguridad**: Si encontraste una vulnerabilidad de seguridad que exponga datos o credenciales, **NO** utilices este formulario. Revisa [SECURITY.md](https://github.com/Eduardo-Sebastian-Paipay-Vega/sgl-unsch/blob/main/SECURITY.md).
+
+  - type: textarea
+    id: description
+    attributes:
+      label: "Descripción del Fallo"
+      description: "Una descripción clara y concisa de lo que ocurre."
+      placeholder: "Al ingresar a la sección de matrícula y hacer clic en confirmar, la aplicación arroja un error 500..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Pasos para Reproducir"
+      description: "Secuencia exacta de pasos para reproducir el comportamiento anómalo."
+      placeholder: |
+        1. Ir a '...'
+        2. Hacer clic en '....'
+        3. Rellenar el campo '....' con el valor '...'
+        4. Ver el error en consola o pantalla
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: "Comportamiento Esperado"
+      description: "Qué esperabas que sucediera de manera correcta."
+      placeholder: "El sistema debió guardar el registro y mostrar una notificación de éxito."
+    validations:
+      required: true
+
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: "Capturas de Pantalla o Logs"
+      description: "Arrastra imágenes, GIFs o copia trazas de error de la consola (omitiendo información confidencial)."
+    validations:
+      required: false
+
+  - type: dropdown
+    id: environment-os
+    attributes:
+      label: "Sistema Operativo"
+      options:
+        - "Windows"
+        - "Linux / Ubuntu"
+        - "macOS"
+        - "Android / iOS"
+        - "Otro"
+    validations:
+      required: true
+
+  - type: input
+    id: environment-browser
+    attributes:
+      label: "Navegador y Versión"
+      placeholder: "Ej: Google Chrome 120, Firefox 122, Edge..."
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: "Confirmación de Verificación"
+      options:
+        - label: "He verificado que este error no ha sido reportado previamente en las Issues abiertas."
+          required: true
+        - label: "He comprobado que el reporte no contiene contraseñas, tokens ni datos sensibles."
+          required: true

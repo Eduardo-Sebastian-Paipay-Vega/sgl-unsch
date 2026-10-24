@@ -1,0 +1,101 @@
+# ==========================================
+# Archivos y Directorios de Entorno y Secretos
+# ==========================================
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.env
+*.pem
+*.key
+*.cert
+*.pfx
+
+# ==========================================
+# Node.js / TypeScript / Paquetes Frontend
+# ==========================================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+.pnpm-store/
+
+# Builds y Distribución
+dist/
+dist-ssr/
+build/
+out/
+.next/
+.nuxt/
+.output/
+.turbo/
+
+# Cache de herramientas
+.cache/
+.parcel-cache/
+.eslintcache
+.stylelintcache
+*.tsbuildinfo
+
+# ==========================================
+# Python (si se utiliza para microservicios)
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv/
+
+# ==========================================
+# PHP / Composer / Laravel
+# ==========================================
+vendor/
+composer.lock.bak
+.phpunit.result.cache
+
+# ==========================================
+# Registros y Logs del Sistema
+# ==========================================
+logs/
+*.log
+
+# ==========================================
+# IDEs y Editores de Código
+# ==========================================
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.sublime-workspace
+*.sublime-project
+*.swp
+*.swo
+*~
+
+# ==========================================
+# Archivos Temporales del Sistema Operativo
+# ==========================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+[Dd]esktop.ini
+
+# ==========================================
+# Cobertura y Pruebas
+# ==========================================
+coverage/
+.nyc_output/
+*.lcov

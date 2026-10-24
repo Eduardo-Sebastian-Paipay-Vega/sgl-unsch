@@ -1,0 +1,36 @@
+name: "Integración Continua (CI) - SGL UNSCH"
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+      - develop
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-validate:
+    name: "Validación de Integridad y Código"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: "Descargar Repositorio"
+        uses: actions/checkout@v4
+
+      - name: "Verificar Estándar de Markdown y Documentos"
+        run: |
+          echo "Verificando presencia de documentos oficiales de GitHub..."
+          test -f README.md || (echo "README.md falta" && exit 1)
+          test -f LICENSE || (echo "LICENSE falta" && exit 1)
+          test -f CONTRIBUTING.md || (echo "CONTRIBUTING.md falta" && exit 1)
+          test -f CODE_OF_CONDUCT.md || (echo "CODE_OF_CONDUCT.md falta" && exit 1)
+          test -f SECURITY.md || (echo "SECURITY.md falta" && exit 1)
+          test -f SUPPORT.md || (echo "SUPPORT.md falta" && exit 1)
+          test -f CHANGELOG.md || (echo "CHANGELOG.md falta" && exit 1)
+          echo "Todos los documentos de salud comunitaria de GitHub están presentes."
