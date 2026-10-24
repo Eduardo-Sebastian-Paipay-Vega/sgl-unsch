@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "skills": {
+    "ai-sdk": {
+      "source": "vercel/ai",
+      "sourceType": "github",
+      "computedHash": "643c30026d53e7dffaeab093e8fba965201cfb4fd2f9eee0c0088365506dec58"
+    },
+    "chat-sdk": {
+      "source": "vercel/chat",
+      "sourceType": "github",
+      "computedHash": "8a3cc43ea6361ab856c77f21080b5019356297d35d81239e7b158e8bddb17a24"
+    },
+    "emil-design-eng": {
+      "source": "emilkowalski/skill",
+      "sourceType": "github",
+      "computedHash": "d75e43f1d6756296c8401c9c6a1d7034557d8edca04ab1d1589f716c8d1b7bfd"
+    },
+    "vercel-react-best-practices": {
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github",
+      "computedHash": "4e7e83ce84bdec9f20b59adc533d7edf2ad23a73bc6cccad2d8ef18152b2a567"
+    },
+    "agent-browser": {
+      "source": "vercel-labs/open-agents",
+      "sourceType": "github",
+      "computedHash": "6f4b323bd185aaaa6072563438c3eee0c47126b712723e027cf6139eedb11647"
+    },
+    "baseline-ui": {
+      "source": "vercel-labs/open-agents",
+      "sourceType": "github",
+      "computedHash": "bbd26ea28b6aece922c65e8d5a8dab94f98c383f68981bcfe4fb7e08dc1a6220"
+    },
+    "code-review": {
+      "source": "vercel-labs/open-agents",
+      "sourceType": "github",
+      "computedHash": "4b648fc2fe2af06c4615053bd2f577c7fdc2ad14783b7f53f79ef0ad7178a11f"
+    },
+    "deploy-open-harness": {
+      "source": "vercel-labs/open-agents",
+      "sourceType": "github",
+      "computedHash": "6703fea9e725e556f0d2523aa2048e1f38d6e92c8751450b4627797725930665"
+    },
+    "frontend-design": {
+      "source": "vercel-labs/open-agents",
+      "sourceType": "github",
+      "computedHash": "77f518d0914418a14d5c503417f591f34b14e60c03a78ffa856c3cb6c78e54f0"
+    },
+    "guia-lectura-proyecto": {
+      "source": "local/unsch",
+      "sourceType": "local",
+      "computedHash": "1358eb56ac34446ed137c151550728a20a9efa548050735cc0b50b5b2753b808"
+    },
+    "plan-mode": {
+      "source": "vercel-labs/open-agents",
+      "sourceType": "github",
+      "computedHash": "7745dfee79de1791d38b2b1f7ff9370f365f0a91ed663e577684bb9fdb59df07"
+    },
+    "primeng": {
+      "source": "primefaces/primeng",
+      "sourceType": "github",
+      "computedHash": "14b7cd576ca123f8f5062fafd477b06981c2c5734ac99ed5d28ac89199320827"
+    },
+    "remove-demo-limits": {
+      "source": "vercel-labs/open-agents",
+      "sourceType": "github",
+      "computedHash": "34ac6edda83ace3674ba6ef5dbcb7bdc5ab250ab6620c919ad59ff34c401d7ec"
+    },
+    "sdd-authoring": {
+      "source": "local/unsch",
+      "sourceType": "local",
+      "computedHash": "cfe7a0520f799aba399c50c16b0d5c1c0906df6e1b6eb91870da490857ca3df8"
+    },
+    "web-animation-design": {
+      "source": "vercel-labs/open-agents",
+      "sourceType": "github",
+      "computedHash": "c13dca00bd8e2877d0cf1f39ae991b46fda610bccb357b7d507b2f69e20d134e"
+    },
+    "workflow": {
+      "source": "vercel-labs/open-agents",
+      "sourceType": "github",
+      "computedHash": "4efc35e7218d6ecedb0f355f7eaa209764bca6d8132d862daff5d7668903ee12"
+    }
+  }
+}

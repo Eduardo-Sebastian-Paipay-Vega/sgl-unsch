@@ -25,7 +25,7 @@ jobs:
 
       - name: "Verificar Estándar de Markdown y Documentos"
         run: |
-          echo "Verificando presencia de documentos oficiales de GitHub..."
+          echo "Verificando presencia de documentos oficiales de GitHub y Gobernanza..."
           test -f README.md || (echo "README.md falta" && exit 1)
           test -f LICENSE || (echo "LICENSE falta" && exit 1)
           test -f CONTRIBUTING.md || (echo "CONTRIBUTING.md falta" && exit 1)
@@ -33,4 +33,20 @@ jobs:
           test -f SECURITY.md || (echo "SECURITY.md falta" && exit 1)
           test -f SUPPORT.md || (echo "SUPPORT.md falta" && exit 1)
           test -f CHANGELOG.md || (echo "CHANGELOG.md falta" && exit 1)
-          echo "Todos los documentos de salud comunitaria de GitHub están presentes."
+          test -f AGENTS.md || (echo "AGENTS.md falta" && exit 1)
+          echo "Todos los documentos de salud comunitaria y gobernanza están presentes."
+
+      - name: "Configurar Entorno Python"
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: "Ejecutar Suites de Pruebas de Agent Skills"
+        run: |
+          echo "Ejecutando pruebas de make-rf..."
+          python -m unittest discover -s .claude/skills/make-rf/tests
+          echo "Ejecutando pruebas de primereact-guardian..."
+          python -m unittest discover -s .claude/skills/primereact-guardian/tests
+          echo "Ejecutando pruebas de project-audit-status..."
+          python -m unittest discover -s .claude/skills/project-audit-status/tests
+          echo "Todas las pruebas de skills automatizadas pasaron exitosamente."

@@ -11,19 +11,36 @@
 
 ---
 
+<!-- PROJECT-HEALTH:START -->
+## 📊 ESTADO ACTUAL DEL PROYECTO
+
+**Puntuación verificada: N/D — NO VERIFICABLE**
+
+| Dato | Valor |
+|---|---|
+| Requisitos funcionales | En proceso de auditoría y conciliación inicial |
+| Última auditoría | 2026-10-23 |
+| Rama / commit | `main` |
+
+*Para ejecutar una auditoría basada en evidencia física, consultar la skill [project-audit-status](.claude/skills/project-audit-status/SKILL.md).*
+<!-- PROJECT-HEALTH:END -->
+
+---
+
 ## 📑 Tabla de Contenidos
 
 1. [Acerca del Proyecto](#-acerca-del-proyecto)
-2. [Arquitectura y Stack Tecnológico](#-arquitectura-y-stack-tecnológico)
-3. [Estructura del Repositorio](#-estructura-del-repositorio)
-4. [Requisitos Previos](#-requisitos-previos)
-5. [Instalación y Configuración](#-instalación-y-configuración)
-6. [Flujo de Trabajo y Ramas (Git Flow)](#-flujo-de-trabajo-y-ramas-git-flow)
-7. [Convenciones de Commits](#-convenciones-de-commits)
-8. [Documentación Oficial de la Comunidad](#-documentación-oficial-de-la-comunidad)
-9. [Seguridad](#-seguridad)
-10. [Equipo y Reconocimientos](#-equipo-y-reconocimientos)
-11. [Licencia](#-licencia)
+2. [Ecosistema de Agentes de IA y Skills](#-ecosistema-de-agentes-de-ia-y-skills)
+3. [Arquitectura y Stack Tecnológico](#-arquitectura-y-stack-tecnológico)
+4. [Estructura del Repositorio](#-estructura-del-repositorio)
+5. [Requisitos Previos](#-requisitos-previos)
+6. [Instalación y Configuración](#-instalación-y-configuración)
+7. [Flujo de Trabajo y Ramas (Git Flow)](#-flujo-de-trabajo-y-ramas-git-flow)
+8. [Convenciones de Commits](#-convenciones-de-commits)
+9. [Documentación Oficial de la Comunidad](#-documentación-oficial-de-la-comunidad)
+10. [Seguridad](#-seguridad)
+11. [Equipo y Reconocimientos](#-equipo-y-reconocimientos)
+12. [Licencia](#-licencia)
 
 ---
 
@@ -36,6 +53,23 @@ El **SGL - UNSCH** surge como una iniciativa estratégica orientada a modernizar
 * **Seguridad y Control de Acceso**: Implementación de políticas de autenticación robustas, roles y permisos granulares (RBAC).
 * **Trazabilidad y Auditoría**: Registro inmutable de eventos, operaciones y logs para transparencia institucional.
 * **Arquitectura Escalable**: Estructura modular, mantenible y desacoplada preparada para la evolución continua.
+
+---
+
+## 🤖 Ecosistema de Agentes de IA y Skills
+
+El repositorio incorpora un conjunto de directivas, reglas de gobernanza y habilidades modulares (*skills*) ubicadas en `.agents/` y `.claude/` para estandarizar el desarrollo asistido por IA:
+
+* **Directivas Principales:** Consulta [AGENTS.md](AGENTS.md) para conocer las reglas de squad, límites de alcance y flujo de trabajo.
+* **Secuencia de Lectura Obligatoria:** [`.agents/rules/orden_lectura_obligatorio.md`](.agents/rules/orden_lectura_obligatorio.md).
+* **Skills Especializadas Integradas:**
+  * 📋 **`make-rf`**: Generación y verificación de fichas de Requisitos Funcionales v2.0 (ISO/IEC/IEEE 29148:2018).
+  * 📊 **`project-audit-status`**: Auditoría cuantitativa de evidencia (0 a 1000) y mantenimiento de la salud del proyecto.
+  * 🛡️ **`primereact-guardian`**: Protocolo de calidad para interfaces con PrimeReact en Next.js.
+  * 📐 **`sdd-authoring`**: Redacción de documentos de diseño de software bajo la norma IEEE 1016.
+  * ⚡ **`vercel-react-best-practices`**: 58 reglas de optimización de rendimiento en React y Next.js.
+  * 🎨 **`frontend-design` & `emil-design-eng`**: Principios de diseño de interfaz de alta gama y microinteracciones.
+  * 🧭 **`plan-mode` & `code-review`**: Planificación de sistemas complejos y revisión automatizada de PRs.
 
 ---
 
