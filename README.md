@@ -204,7 +204,7 @@ La seguridad de los datos de la comunidad universitaria es de máxima prioridad.
 * **Líder de Proyecto / Desarrollador Principal**:
   * **Eduardo Sebastián Paipay Vega** - *Escuela Profesional de Ingeniería de Sistemas* - **UNSCH**
   * Correo de contacto: [paipayvegabastian@gmail.com](mailto:paipayvegabastian@gmail.com)
-  * GitHub: [@Eduardo-Sebastian-Paipay-Vega](https://github.com/Eduardo-Sebastian-Paipay-Vega)
+  * GitHub: [@Eduardo-Sebastian-Paipay-Vega](https://github.com/Eduardo-Sebastian-Paipay-Vega)(alias maricon)
 
 Agradecemos a todos los estudiantes, docentes y colaboradores de la **Universidad Nacional de San Cristóbal de Huamanga** que contribuyen a la mejora continua de este ecosistema de software.
 
