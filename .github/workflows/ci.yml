@@ -37,7 +37,7 @@ jobs:
           echo "Todos los documentos de salud comunitaria y gobernanza están presentes."
 
       - name: "Configurar Entorno Python"
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
