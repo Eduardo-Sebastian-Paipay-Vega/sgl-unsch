@@ -60,15 +60,16 @@ El **SGL - UNSCH** surge como una iniciativa estratégica orientada a modernizar
 
 El repositorio incorpora un conjunto de directivas, reglas de gobernanza y habilidades modulares (*skills*) ubicadas en `.agents/` y `.claude/` para estandarizar el desarrollo asistido por IA:
 
-* **Directivas Principales:** Consulta [AGENTS.md](AGENTS.md) para conocer las reglas de squad, límites de alcance y flujo de trabajo.
+* **Directivas Principales:** Consulta [AGENTS.md](AGENTS.md), [GEMINI.md](GEMINI.md) (Google Antigravity) y [CODEX.md](CODEX.md) (OpenAI Codex / Copilot) para conocer las reglas de squad, límites de alcance y flujo de trabajo.
 * **Secuencia de Lectura Obligatoria:** [`.agents/rules/orden_lectura_obligatorio.md`](.agents/rules/orden_lectura_obligatorio.md).
-* **Skills Especializadas Integradas:**
+* **Skills Especializadas Integradas (25 habilidades):**
   * 📋 **`make-rf`**: Generación y verificación de fichas de Requisitos Funcionales v2.0 (ISO/IEC/IEEE 29148:2018).
   * 📊 **`project-audit-status`**: Auditoría cuantitativa de evidencia (0 a 1000) y mantenimiento de la salud del proyecto.
   * 🛡️ **`primereact-guardian`**: Protocolo de calidad para interfaces con PrimeReact en Next.js.
+  * 🔒 **`security-ciberseguridad-appsec`**: Controles de ciberseguridad, OWASP Top 10, JWT HttpOnly y prevención SQLi/XSS.
   * 📐 **`sdd-authoring`**: Redacción de documentos de diseño de software bajo la norma IEEE 1016.
+  * 🎨 **`director-de-arte` & `frontend-design`**: Diseño visual de autor, Bento Box, microinteracciones y tipografía editorial.
   * ⚡ **`vercel-react-best-practices`**: 58 reglas de optimización de rendimiento en React y Next.js.
-  * 🎨 **`frontend-design` & `emil-design-eng`**: Principios de diseño de interfaz de alta gama y microinteracciones.
   * 🧭 **`plan-mode` & `code-review`**: Planificación de sistemas complejos y revisión automatizada de PRs.
 
 ---

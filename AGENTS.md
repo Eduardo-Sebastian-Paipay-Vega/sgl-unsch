@@ -90,7 +90,7 @@ PrimeNG pertenece al ecosistema Angular. En el frontend Next.js, adaptar sus pat
 
 ### 5.1 Protocolo PrimeReact Guardian (obligatorio en UI React)
 
-Para cada edición de interfaz en el frontend Next.js con PrimeReact, aplicar el protocolo de [`.claude/skills/primereact-guardian/SKILL.md`](.claude/skills/primereact-guardian/SKILL.md) (fases G0–G6), aun cuando no se mencione la skill: convertir el pedido en matriz Rn, detectar versión/modo instalados (hoy PrimeReact 10.9.9, styled, tema `unsch-lara.css`), verificar la API contra los `.d.ts` locales, reutilizar wrappers y componentes existentes, ejecutar el auditor (`py -I .claude/skills/primereact-guardian/scripts/audit_primereact.py frontend`), `npm run lint` y `npm run build`, releer el diff y reportar si no fue posible inspeccionar la UI. No aplicar a Angular/PrimeNG ni Vue/PrimeVue. Invocación explícita: `/primereact-guardian`.
+Para cada edición de interfaz en el frontend Next.js con PrimeReact, aplicar el protocolo de [`primereact-guardian`](.agents/skills/primereact-guardian/SKILL.md) (espejo en [`.claude/skills/primereact-guardian/SKILL.md`](.claude/skills/primereact-guardian/SKILL.md)) (fases G0–G6), aun cuando no se mencione la skill: convertir el pedido en matriz Rn, detectar versión/modo instalados (hoy PrimeReact 10.9.9, styled, tema `unsch-lara.css`), verificar la API contra los `.d.ts` locales, reutilizar wrappers y componentes existentes, ejecutar el auditor (`py -I .agents/skills/primereact-guardian/scripts/audit_primereact.py frontend` o `.claude/...`), `npm run lint` y `npm run build`, releer el diff y reportar si no fue posible inspeccionar la UI. No aplicar a Angular/PrimeNG ni Vue/PrimeVue. Invocación explícita: `/primereact-guardian`.
 
 ---
 
@@ -104,16 +104,24 @@ Se incorporaron las skills de ingeniería y diseño frontend procedentes de [`ve
 4. **Planificación y Revisión de Código:** [`plan-mode`](.agents/skills/plan-mode/SKILL.md) y [`code-review`](.agents/skills/code-review/SKILL.md) — Análisis arquitectónico sistémico y revisión automatizada de PRs y diffs.
 5. **Automatización y Flujos:** [`workflow`](.agents/skills/workflow/SKILL.md), [`agent-browser`](.agents/skills/agent-browser/SKILL.md), [`ai-sdk`](.agents/skills/ai-sdk/SKILL.md) y [`chat-sdk`](.agents/skills/chat-sdk/SKILL.md).
 
+### 6.1 Skills de Seguridad, Arquitectura y UI/UX de Alta Gama
+6. **Seguridad y AppSec:** [`security-ciberseguridad-appsec`](.agents/skills/security-ciberseguridad-appsec/SKILL.md) — OWASP Top 10, HttpOnly JWT cookies, RBAC, Zod, sanitización XSS y prevención SQLi.
+7. **Dirección de Arte y Layouts Asimétricos:** [`director-de-arte`](.agents/skills/director-de-arte/SKILL.md) — Layouts Bento Box, tipografía editorial y microinteracciones de autor.
+8. **Física y Animaciones Fluidas:** [`framer-motion`](.agents/skills/framer-motion/SKILL.md) — Microinteracciones táctiles con resortes y aceleraciones con inercia.
+9. **Componentes y Diseño:** [`shadcn-ui`](.agents/skills/shadcn-ui/SKILL.md) y [`radix-ui`](.agents/skills/radix-ui/SKILL.md) — Primitivas headless accesibles WAI-ARIA y componentes con código en el proyecto.
+10. **Temas Claro / Oscuro:** [`next-themes`](.agents/skills/next-themes/SKILL.md) — Sincronización sin FOUC con tokens HSL.
+
 ---
 
 ## 7. Especificación Profesional de Requisitos: `make-rf`
 
-Para redactar, estandarizar o auditar cualquier Requisito Funcional (`RF-01` al `RF-89`), se utiliza la skill especializada [`.claude/skills/make-rf/SKILL.md`](.claude/skills/make-rf/SKILL.md):
+Para redactar, estandarizar o auditar cualquier Requisito Funcional (`RF-01` al `RF-89`), se utiliza la skill especializada [`make-rf`](.agents/skills/make-rf/SKILL.md) (espejo en [`.claude/skills/make-rf/SKILL.md`](.claude/skills/make-rf/SKILL.md)):
 * **Estándar:** Ficha técnica v2.0 basada en ISO/IEC/IEEE 29148:2018 e IREB CPRE (precondiciones `PRE`, entradas `EN`, flujo principal `FA`, excepciones `EX`, reglas de negocio `RN`, validaciones `VAL`, postcondiciones `POST`, criterios de aceptación Gherkin `CA` y dependencias `DEP`).
 * **Regla de oro:** Un desarrollador debe poder implementar el RF y un tester verificarlo sin inventar reglas no escritas. Las incertidumbres se marcan como `[PENDIENTE: pregunta - actor]`.
 * **Herramienta de verificación:** Linter de calidad automatizado:
   ```bash
-  python .claude/skills/make-rf/scripts/lint_rf.py "D - Base 1 - 01092026/Fase 2/Requisitos Funcionales/Squad X - .../RF-NN.md"
+  python .agents/skills/make-rf/scripts/lint_rf.py "D - Base 1 - 01092026/Fase 2/Requisitos Funcionales/Squad X - .../RF-NN.md"
+  # O alternativamente desde .claude/skills/...
   ```
 * **Invocación:** `/make-rf RF-XX` o *"documenta el RF-XX"*.
 
@@ -121,7 +129,7 @@ Para redactar, estandarizar o auditar cualquier Requisito Funcional (`RF-01` al 
 
 ## 8. Auditoría Integral y Medición de Madurez: `project-audit-status`
 
-Para medir el estado real de avance, consistencia y calidad técnica del repositorio con rigor de auditoría, se utiliza la skill [`.claude/skills/project-audit-status/SKILL.md`](.claude/skills/project-audit-status/SKILL.md):
+Para medir el estado real de avance, consistencia y calidad técnica del repositorio con rigor de auditoría, se utiliza la skill [`project-audit-status`](.agents/skills/project-audit-status/SKILL.md) (espejo en [`.claude/skills/project-audit-status/SKILL.md`](.claude/skills/project-audit-status/SKILL.md)):
 * **Metodología:** Evaluación basada en evidencias directas sobre los 89 RFs, 20 RNFs, 16 fases del ciclo de vida SDLC (F00 a F15), código, pruebas, seguridad y compuertas de paso (*deployment gates*).
 * **Escala:** 0 a 1000 puntos estrictos. No se inventan porcentajes ni estados sin evidencia física. Si el inventario no es verificable al 100%, se clasifica como `N/D — NO VERIFICABLE`.
 * **Gestión de README:** Administra con exclusividad e idempotencia el bloque delimitado por:
@@ -133,9 +141,9 @@ Para medir el estado real de avance, consistencia y calidad técnica del reposit
 * **Herramienta de cálculo y reporte:**
   ```bash
   # Previsualizar informe sin escribir
-  python .claude/skills/project-audit-status/scripts/project_health.py --input evidence.json --readme README.md --report docs/project-health/ESTADO_PROYECTO.md
+  python .agents/skills/project-audit-status/scripts/project_health.py --input evidence.json --readme README.md --report docs/project-health/ESTADO_PROYECTO.md
   # Publicar cambios en README y reporte
-  python .claude/skills/project-audit-status/scripts/project_health.py --input evidence.json --readme README.md --report docs/project-health/ESTADO_PROYECTO.md --write
+  python .agents/skills/project-audit-status/scripts/project_health.py --input evidence.json --readme README.md --report docs/project-health/ESTADO_PROYECTO.md --write
   ```
 * **Invocación:** `/project-audit-status` o *"audita el estado del proyecto"*.
 
@@ -143,14 +151,28 @@ Para medir el estado real de avance, consistencia y calidad técnica del reposit
 
 ## 9. Matriz de Invocación Rápida de Comandos / Skills
 
-| Comando / Atajo | Skill Asignada | Propósito Principal |
-| :--- | :--- | :--- |
-| `/plan` | [`plan-mode`](.agents/skills/plan-mode/SKILL.md) | Análisis holístico y diseño arquitectónico antes de implementar. |
-| `/make-rf` | [`make-rf`](.claude/skills/make-rf/SKILL.md) | Redacción y linter de fichas de requisitos funcionales v2.0 (ISO 29148). |
-| `/project-audit-status` | [`project-audit-status`](.claude/skills/project-audit-status/SKILL.md) | Auditoría de avance de 0 a 1000 y actualización de `PROJECT-HEALTH`. |
-| `/primereact-guardian` | [`primereact-guardian`](.claude/skills/primereact-guardian/SKILL.md) | Guardián estricto para componentes PrimeReact en Next.js (G0–G6). |
-| `/review` | [`code-review`](.agents/skills/code-review/SKILL.md) | Revisión de código, detección de regresiones y feedback accionable. |
-| `/sdd` | [`sdd-authoring`](.agents/skills/sdd-authoring/SKILL.md) | Redacción de Software Design Documents bajo norma IEEE 1016. |
-| `/navegacion` | [`guia-lectura-proyecto`](.agents/skills/guia-lectura-proyecto/SKILL.md) | Secuencia canónica de 5 fases para lectura del proyecto sin extravío. |
+| Comando Slash (Antigravity / Claude) | Comando Codex CLI (`$`) | Skill Asignada | Ubicación (.agents / .claude) | Propósito Principal |
+| :--- | :--- | :--- | :--- | :--- |
+| `/plan` | `$plan-mode` | [`plan-mode`](.agents/skills/plan-mode/SKILL.md) | `.agents/skills/` & `.claude/skills/` | Análisis holístico y diseño arquitectónico antes de implementar. |
+| `/make-rf` | `$make-rf` | [`make-rf`](.agents/skills/make-rf/SKILL.md) | `.agents/skills/` & `.claude/skills/` | Redacción y linter de fichas de requisitos funcionales v2.0 (ISO 29148). |
+| `/project-audit-status` | `$project-audit-status` | [`project-audit-status`](.agents/skills/project-audit-status/SKILL.md) | `.agents/skills/` & `.claude/skills/` | Auditoría de avance de 0 a 1000 y actualización de `PROJECT-HEALTH`. |
+| `/primereact-guardian` | `$primereact-guardian` | [`primereact-guardian`](.agents/skills/primereact-guardian/SKILL.md) | `.agents/skills/` & `.claude/skills/` | Guardián estricto para componentes PrimeReact en Next.js (G0–G6). |
+| `/review` | `$code-review` | [`code-review`](.agents/skills/code-review/SKILL.md) | `.agents/skills/` & `.claude/skills/` | Revisión de código, detección de regresiones y feedback accionable. |
+| `/sdd` | `$sdd-authoring` | [`sdd-authoring`](.agents/skills/sdd-authoring/SKILL.md) | `.agents/skills/` & `.claude/skills/` | Redacción de Software Design Documents bajo norma IEEE 1016. |
+| `/navegacion` | `$guia-lectura-proyecto` | [`guia-lectura-proyecto`](.agents/skills/guia-lectura-proyecto/SKILL.md) | `.agents/skills/` & `.claude/skills/` | Secuencia canónica de 5 fases para lectura del proyecto sin extravío. |
+| *(auto)* | `$security-ciberseguridad-appsec` | [`security-ciberseguridad-appsec`](.agents/skills/security-ciberseguridad-appsec/SKILL.md) | `.agents/skills/` & `.claude/skills/` | OWASP Top 10, HttpOnly JWT cookies, RBAC, Zod, sanitización XSS/SQLi. |
+| *(auto)* | `$director-de-arte` | [`director-de-arte`](.agents/skills/director-de-arte/SKILL.md) | `.agents/skills/` & `.claude/skills/` | Diseño Bento Box, tipografía editorial y microinteracciones de autor. |
+
+---
+
+## 10. Compatibilidad Multi-Agente (Trifecta: Antigravity, Claude Code & OpenAI Codex)
+
+El repositorio mantiene paridad total e interoperabilidad sin colisiones entre los 3 ecosistemas líderes de agentes:
+1. **Google Antigravity / Gemini CLI:** Carga reglas desde `AGENTS.md` y [`GEMINI.md`](GEMINI.md). Descubre automáticamente las 25 skills desde `.agents/skills/` y mediante `.agents/skills.json`.
+2. **Claude Code:** Carga habilidades nativamente desde `.claude/skills/` (25 skills en sincronía) y directivas desde `AGENTS.md`.
+3. **OpenAI Codex CLI & GitHub Copilot:**
+   * **Codex CLI (`codex`):** Lee `AGENTS.md` y [`CODEX.md`](CODEX.md). Invoca las 25 skills con prefijo `$skill-name` desde `.agents/skills/`. Configuración en [`.codex/`](.codex/).
+   * **GitHub Copilot:** Lee automáticamente [`.github/copilot-instructions.md`](.github/copilot-instructions.md) en VS Code, JetBrains y GitHub.com.
+4. **Scripts y Herramientas:** Todos los scripts de validación (`lint_rf.py`, `audit_primereact.py`, `project_health.py`) son independientes del entorno y aceptan rutas relativas o absolutas sin efectos secundarios.
 
 

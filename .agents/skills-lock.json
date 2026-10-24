@@ -80,6 +80,51 @@
       "source": "vercel-labs/open-agents",
       "sourceType": "github",
       "computedHash": "4efc35e7218d6ecedb0f355f7eaa209764bca6d8132d862daff5d7668903ee12"
+    },
+    "make-rf": {
+      "source": "local/unsch",
+      "sourceType": "local",
+      "computedHash": "1ec5892131a3c49b4cea954966c83dd93ea16da61e96c7f48362f3d061b9d720"
+    },
+    "primereact-guardian": {
+      "source": "local/unsch",
+      "sourceType": "local",
+      "computedHash": "b7b461031ef8399f150a207ff58a2b932db5a13e7d69089411e9d277987725e8"
+    },
+    "project-audit-status": {
+      "source": "local/unsch",
+      "sourceType": "local",
+      "computedHash": "501c25954c00abda11a66ac4e6de07560d759aa8804df3fbca08e316d47238a6"
+    },
+    "director-de-arte": {
+      "source": "local/unsch",
+      "sourceType": "local",
+      "computedHash": "33330c6070110b6924e23a4920d79e8d94bd6bf53dc396742b2d0ac11244729e"
+    },
+    "security-ciberseguridad-appsec": {
+      "source": "local/unsch",
+      "sourceType": "local",
+      "computedHash": "3496affec41492dc061408d603b48377a3085a0ef3d4773cb37d76cf30abd6c6"
+    },
+    "framer-motion": {
+      "source": "local/unsch",
+      "sourceType": "local",
+      "computedHash": "5a82e429bc42c692f4539bd4e227615ce2813c2ec8e55cadd1aac004aef57e50"
+    },
+    "next-themes": {
+      "source": "local/unsch",
+      "sourceType": "local",
+      "computedHash": "6d82e013d5a55d9139355306167cfb3b594ccdcfe8b08a2a5263f11e51bc0566"
+    },
+    "radix-ui": {
+      "source": "local/unsch",
+      "sourceType": "local",
+      "computedHash": "e0f8a06af6274485388a7e5d3ab5d581defa9aab48bf27235572b0ba8831a214"
+    },
+    "shadcn-ui": {
+      "source": "local/unsch",
+      "sourceType": "local",
+      "computedHash": "e2a383db58b442145cf53c5719e2672f69d1217f3c67266e74567a2e6c0e9e0f"
     }
   }
 }

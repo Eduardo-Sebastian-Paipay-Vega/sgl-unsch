@@ -1,0 +1,12 @@
+{
+  "instructions": "CODEX.md",
+  "skillsPath": ".agents/skills",
+  "rulesPath": ".agents/rules",
+  "build": {
+    "frontend": "npm run build",
+    "backend": "npm run build"
+  },
+  "lint": {
+    "frontend": "npm run lint"
+  }
+}
