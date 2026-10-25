@@ -1,54 +1,80 @@
+'use client';
+
+import React from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useInstitution } from '@/shared/providers/institution-provider';
+import { LayoutDashboard, Server, AlertCircle, BarChart3, Home } from 'lucide-react';
 
 export default function DashboardLayout({
   children
 }: {
   children: React.ReactNode;
 }) {
+  const { config } = useInstitution();
+  const pathname = usePathname();
+
+  const navLinks = [
+    { href: '/laboratorios', label: 'Laboratorios', icon: Server },
+    { href: '/activos', label: 'Activos', icon: LayoutDashboard },
+    { href: '/incidencias', label: 'Incidencias', icon: AlertCircle },
+    { href: '/analitica', label: 'Analítica', icon: BarChart3 }
+  ];
+
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
-      {/* Barra de Navegación Institucional UNSCH */}
-      <header className="bg-[#00482B] text-white shadow-md">
+      {/* Barra de Navegación Institucional Parametrizada */}
+      <header className="bg-brand-header text-white shadow-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
           <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 rounded-full bg-[#D4AF37] flex items-center justify-center text-[#002855] font-black text-xs">
-              UNSCH
-            </div>
+            <Link
+              href="/"
+              className="w-9 h-9 rounded-full bg-brand-accent flex items-center justify-center text-brand-secondary font-black text-xs shadow-sm hover:opacity-90 transition"
+              title={config.name}
+            >
+              {config.acronym}
+            </Link>
             <div>
-              <Link href="/" className="font-bold text-lg tracking-tight hover:text-emerald-200">
-                SGL-UNSCH
+              <Link href="/" className="font-bold text-lg tracking-tight hover:text-white/90">
+                {config.code}
               </Link>
-              <span className="hidden sm:inline-block ml-2 text-xs text-emerald-200">
-                | Gestión de Laboratorios
+              <span className="hidden sm:inline-block ml-2 text-xs text-white/80">
+                | {config.systemName}
               </span>
             </div>
           </div>
 
-          <nav className="flex space-x-2 sm:space-x-4 text-xs font-medium">
+          <nav className="flex space-x-1 sm:space-x-2 text-xs font-medium">
             <Link
-              href="/laboratorios"
-              className="px-3 py-1.5 rounded-md hover:bg-emerald-900 transition"
+              href="/"
+              className={`flex items-center px-2.5 py-1.5 rounded-lg transition ${
+                pathname === '/'
+                  ? 'bg-white/20 text-white font-semibold'
+                  : 'text-white/80 hover:bg-white/10 hover:text-white'
+              }`}
             >
-              Laboratorios
+              <Home className="w-3.5 h-3.5 mr-1.5" />
+              <span className="hidden md:inline">Inicio</span>
             </Link>
-            <Link
-              href="/activos"
-              className="px-3 py-1.5 rounded-md hover:bg-emerald-900 transition"
-            >
-              Activos
-            </Link>
-            <Link
-              href="/incidencias"
-              className="px-3 py-1.5 rounded-md hover:bg-emerald-900 transition"
-            >
-              Incidencias
-            </Link>
-            <Link
-              href="/analitica"
-              className="px-3 py-1.5 rounded-md hover:bg-emerald-900 transition"
-            >
-              Analítica
-            </Link>
+
+            {navLinks.map((link) => {
+              const Icon = link.icon;
+              const isActive = pathname.startsWith(link.href);
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={`flex items-center px-2.5 py-1.5 rounded-lg transition ${
+                    isActive
+                      ? 'bg-white/20 text-white font-semibold'
+                      : 'text-white/80 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5 mr-1.5" />
+                  <span>{link.label}</span>
+                </Link>
+              );
+            })}
           </nav>
         </div>
       </header>
@@ -58,9 +84,12 @@ export default function DashboardLayout({
         {children}
       </main>
 
-      {/* Pie de Página Institucional */}
+      {/* Pie de Página Institucional Configurable */}
       <footer className="bg-slate-900 text-slate-400 py-4 text-center text-xs">
-        Universidad Nacional de San Cristóbal de Huamanga · Oficina de TI y Comunicaciones (OTIC)
+        <p>{config.footerText}</p>
+        <p className="mt-1 text-[11px] text-slate-500">
+          {config.name} · {config.cityCountry}
+        </p>
       </footer>
     </div>
   );

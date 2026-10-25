@@ -50,3 +50,31 @@ export interface HealthCheckResult {
     storage: 'up' | 'down';
   };
 }
+
+export interface InstitutionColorsConfig {
+  primary: string;         // e.g. #00482B
+  primaryDark: string;     // e.g. #00331E
+  primaryLight: string;    // e.g. #0A5C39
+  secondary: string;       // e.g. #002855
+  secondaryDark: string;   // e.g. #001A3A
+  secondaryLight: string;  // e.g. #0A3B75
+  accent: string;          // e.g. #D4AF37
+  statusOperational: string; // e.g. #2E7D32
+  statusWarning: string;     // e.g. #ED6C02
+  statusDanger: string;      // e.g. #D32F2F
+  statusNeutral: string;     // e.g. #757575
+}
+
+export interface InstitutionBrandingConfig {
+  code: string;
+  name: string;
+  acronym: string;
+  systemName: string;
+  slogan?: string;
+  cityCountry: string;
+  logoUrl: string;
+  faviconUrl: string;
+  contactEmail: string;
+  footerText: string;
+  colors: InstitutionColorsConfig;
+}

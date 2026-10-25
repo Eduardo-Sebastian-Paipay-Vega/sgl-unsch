@@ -1,12 +1,33 @@
+/* ==============================================================================
+   PrimeReact Component & Theme Stylesheets
+   ============================================================================== */
+@import 'primereact/resources/themes/lara-light-blue/theme.css';
+@import 'primereact/resources/primereact.min.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
   --font-inter: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --color-unsch-green: #00482B;
-  --color-unsch-blue: #002855;
-  --color-unsch-gold: #D4AF37;
+
+  /* Variables Institucionales Dinámicas (Configurables por Universidad) */
+  --brand-primary: #00482B;
+  --brand-primary-dark: #00331E;
+  --brand-primary-light: #0A5C39;
+
+  --brand-secondary: #002855;
+  --brand-secondary-dark: #001A3A;
+  --brand-secondary-light: #0A3B75;
+
+  --brand-accent: #D4AF37;
+
+  /* Semáforo de Estados Técnicos */
+  --brand-status-operational: #2E7D32;
+  --brand-status-warning: #ED6C02;
+  --brand-status-danger: #D32F2F;
+  --brand-status-neutral: #757575;
+
   --background: #f8fafc;
   --foreground: #0f172a;
 }
@@ -20,11 +41,27 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Clases utilitarias institucionales */
-.bg-unsch-header {
-  background: linear-gradient(135deg, #00482B 0%, #002855 100%);
+/* Clases utilitarias institucionales parametrizadas */
+.bg-brand-header {
+  background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-secondary) 100%);
 }
 
-.border-unsch-gold {
-  border-color: #D4AF37;
+.border-brand-accent {
+  border-color: var(--brand-accent);
+}
+
+.text-brand-primary {
+  color: var(--brand-primary);
+}
+
+.text-brand-secondary {
+  color: var(--brand-secondary);
+}
+
+.bg-brand-primary {
+  background-color: var(--brand-primary);
+}
+
+.bg-brand-secondary {
+  background-color: var(--brand-secondary);
 }

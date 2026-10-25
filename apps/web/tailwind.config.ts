@@ -6,33 +6,47 @@ const config: Config = {
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
     './src/modules/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/shared/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   theme: {
     extend: {
       colors: {
-        unsch: {
-          green: {
-            DEFAULT: '#00482B', // Verde Botella Institucional UNSCH
-            dark: '#00331E',
-            light: '#0A5C39',
-            surface: '#EBF5F0'
+        // Tokens de marca institucional desacoplados (White-label)
+        brand: {
+          primary: {
+            DEFAULT: 'var(--brand-primary)',
+            dark: 'var(--brand-primary-dark)',
+            light: 'var(--brand-primary-light)'
           },
-          blue: {
-            DEFAULT: '#002855', // Azul Institucional UNSCH
-            dark: '#001A3A',
-            light: '#0A3B75',
-            surface: '#EBF1F8'
+          secondary: {
+            DEFAULT: 'var(--brand-secondary)',
+            dark: 'var(--brand-secondary-dark)',
+            light: 'var(--brand-secondary-light)'
           },
-          gold: {
-            DEFAULT: '#D4AF37', // Dorado / Oro Académico
-            dark: '#AA8C2C',
-            light: '#F3E5AB'
+          accent: {
+            DEFAULT: 'var(--brand-accent)'
           },
           status: {
-            operational: '#2E7D32', // Verde esmeralda CNEB/Técnico
-            warning: '#ED6C02',     // Ámbar preventivo
-            danger: '#D32F2F',      // Rojo crítico
-            neutral: '#757575'      // Gris desconocido
+            operational: 'var(--brand-status-operational)',
+            warning: 'var(--brand-status-warning)',
+            danger: 'var(--brand-status-danger)',
+            neutral: 'var(--brand-status-neutral)'
+          }
+        },
+        // Alias institucional para compatibilidad
+        unsch: {
+          green: {
+            DEFAULT: 'var(--brand-primary)',
+            dark: 'var(--brand-primary-dark)',
+            light: 'var(--brand-primary-light)'
+          },
+          blue: {
+            DEFAULT: 'var(--brand-secondary)',
+            dark: 'var(--brand-secondary-dark)',
+            light: 'var(--brand-secondary-light)'
+          },
+          gold: {
+            DEFAULT: 'var(--brand-accent)'
           }
         }
       },
