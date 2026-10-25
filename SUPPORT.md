@@ -11,6 +11,8 @@ Si tienes dudas sobre el funcionamiento de la plataforma, necesitas orientación
 ### 1. Documentación del Proyecto
 Antes de solicitar asistencia, te sugerimos revisar los recursos ya disponibles en el repositorio:
 * 📖 [README.md](README.md) - Guía general de inicio rápido y arquitectura.
+* 🏛️ [ADR-001: Stack Visual PrimeReact + Tailwind](docs/architecture/adr/ADR-001-stack-visual-primereact-tailwind.md) - Decisión oficial sobre PrimeReact, Tailwind CSS y Lucide React.
+* 🏢 [Preparación Comercial Multi-Universidad](docs/architecture/06-preparacion-comercial-multi-universidad.md) - Guía de white-labeling, aislamiento de datos y despliegue.
 * 🤝 [CONTRIBUTING.md](CONTRIBUTING.md) - Normas para colaborar, flujo de Git y ramas.
 * 🛡️ [SECURITY.md](SECURITY.md) - Instrucciones para el reporte seguro de vulnerabilidades.
 * 📋 [CHANGELOG.md](CHANGELOG.md) - Historial de versiones y notas de lanzamiento.
