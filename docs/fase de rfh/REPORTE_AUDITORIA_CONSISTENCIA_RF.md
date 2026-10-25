@@ -553,20 +553,26 @@ La revisión documental podrá cerrarse cuando:
 
 ---
 
-## 15. Adenda de Formalización de Catálogo Canónico (RF-001 a RF-077)
+## 15. Adenda de Formalización de Catálogo Canónico Completo (RF-001 a RF-089)
 
-Con fecha 2026-10-25, y en atención directa a las solicitudes del usuario, la propuesta estratégica de evolución inteligente y la auditoría técnica de consistencia:
-1. **Catálogo Canónico Oficial:** Se generaron y validaron formalmente las fichas de especificación técnica estandarizadas bajo norma **ISO/IEC/IEEE 29148:2018 / IREB CPRE** para los 77 Requerimientos Funcionales en `docs/fase de rfh/fichas_rf/` (`RF-001.md` al `RF-077.md`).
-2. **Validación Automatizada con Linter:** El 100% de las 77 fichas (`RF-001` a `RF-077`) superó la suite de verificación automatizada oficial:
+Con fecha 2026-10-25, y en atención directa a las solicitudes del usuario, la propuesta estratégica de evolución inteligente, la auditoría técnica de consistencia y la alineación con los requerimientos normativos de SUNEDU, ICACIT, Ley N.º 29783 (SST) e ISO/IEC 17025:
+1. **Catálogo Canónico Oficial Completo (89 Requisitos Funcionales):** Se generaron y validaron formalmente las fichas de especificación técnica estandarizadas bajo norma **ISO/IEC/IEEE 29148:2018 / IREB CPRE** para los 89 Requerimientos Funcionales en `docs/fase de rfh/fichas_rf/` (`RF-001.md` al `RF-089.md`).
+2. **Validación Automatizada con Linter:** El 100% de las 89 fichas (`RF-001` a `RF-089`) superó limpiamente la suite de verificación automatizada oficial:
    ```bash
    python -I .agents/skills/make-rf/scripts/lint_rf.py "docs/fase de rfh/fichas_rf"
-   # Resultado: Fichas: 77 | con errores: 0 | avisos: 0 | pendientes: 0
+   # Resultado: Fichas: 89 | con errores: 0 | avisos: 0 | pendientes: 0
    ```
 3. **Módulos de Extensión y Aplicabilidad Universal Incorporados:**
    - **RF-049 a RF-053:** Conciliación patrimonial, Inventario físico ciego con escáner, Ciclo de vida y revocación de usuarios, Trazabilidad estricta de auditoría (AC-01..14) y Gestión de puestos de trabajo (*workstations*).
    - **RF-054 a RF-061:** Matrícula y asignación de puestos de laboratorio, Control de asistencia y bitácora de sesiones, Ingesta automática de telemetría por agente de hardware, Gestión granular de componentes y periféricos, Visualizador interactivo 2D de distribución espacial y mapas, Asistente guiado de reporte de fallas por QR con fotos y árbol diagnóstico, Tipificación dinámica para laboratorios aplicados multidisciplinarios (química, biología, suelos, telecomunicaciones, etc.), y Protocolos de calibración y metrología para instrumental científico.
 4. **Evolución Estratégica Hacia un Sistema de Gestión Inteligente de Laboratorios (RF-062 a RF-077):**
-   - Documento maestro: [`docs/fase de rfh/PROPUESTA_EVOLUCION_SISTEMA_INTELIGENTE.md`](./PROPUESTA_EVOLUCION_SISTEMA_INTELIGENTE.md).
+   - Documento maestro: [`docs/fase de rfh/PROPUESTA_EVOLUCION_SISTEMA_INTELIGENTE.md`](./PROPUESTA_EVOLUCION_SISTEMA_INTELIGENTE.md) y [`docs/fase de rfh/ESPECIFICACION_TECNICA_10_CAPACIDADES_ESTRATEGICAS.md`](./ESPECIFICACION_TECNICA_10_CAPACIDADES_ESTRATEGICAS.md).
    - **Diferenciadores ("Vaca Morada"):** Centro de preparación académica (*Lab Readiness* `RF-063`), Pasaporte digital 360° del activo (`RF-064`), Motor explicable de reemplazo y TCO (`RF-070`), Matriz de riesgo didáctico (`RF-071`), Topología y dependencias en cascada (`RF-074`), Operación móvil offline en sótanos (IndexedDB `RF-065`), Reconciliación patrimonial oficial bajo Directiva MEF N.º 0006-2021-EF/54.01 (`RF-069`), Certificación metrológica ISO/IEC 17025 (`RF-075`), Motor de reubicación y alternativas ante contingencias (`RF-076`), e Interoperabilidad institucional segura (`RF-077`).
+5. **Requisitos de Operación Universitaria Avanzada, Seguridad SST, Investigación y Calidad (RF-078 a RF-089):**
+   - **Consumibles e Insumos (`RF-078`, `RF-079`):** Kardex PEPS/FIFO con trazabilidad por lotes, control de caducidad y despacho/devolución articulado a guías de prácticas docentes.
+   - **Seguridad y Salud en el Trabajo / Gestión Ambiental (`RF-080`, `RF-081`, `RF-082`):** Hojas de seguridad MSDS/FDS con verificación obligatoria de EPP (Ley 29783), manifiestos de trazabilidad para residuos peligrosos (RESPEL) y chatarra electrónica (RAEE) ante MINAM, e inspección periódica mensual de dispositivos de emergencia (lavaojos, duchas y extintores).
+   - **Autoservicio y Préstamos Menores (`RF-083`, `RF-084`):** Portal Open Lab para turnos de estudio libre en estaciones desocupadas y préstamos de kits/maletines de instrumental menor con checklist y firma táctil digital.
+   - **Investigación, Tesis y Alta Gama (`RF-085`, `RF-086`):** Bitácora técnica de corridas experimentales en equipos de alta complejidad (microscopios electrónicos, cromatógrafos, GPUs) y cadena de custodia inmutable para muestras de ensayo según ISO/IEC 17025.
+   - **Acreditación Universitaria y Smart Lab (`RF-087`, `RF-088`, `RF-089`):** Generador automatizado de dossier de evidencias para licenciamiento SUNEDU y acreditación ICACIT/SINEACE, encuestas de satisfacción post-práctica para mejora continua y concentrador telemétrico IoT de monitoreo ambiental (temperatura, humedad, voltaje y calidad de aire) en tiempo real.
 
 

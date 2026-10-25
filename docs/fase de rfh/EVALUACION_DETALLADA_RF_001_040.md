@@ -1,4 +1,4 @@
-# Evaluación Integral, Consistencia y Detalle de Requisitos Funcionales (RF-001 al RF-077)
+# Evaluación Integral, Consistencia y Detalle de Requisitos Funcionales (RF-001 al RF-089)
 ### Sistema de Gestión de Activos TI de los Laboratorios de la UNSCH (IS-488)
 
 > **Documento Normativo y Biblia Operativa de Requisitos**  
@@ -6,7 +6,7 @@
 > **Contrato de Auditoría y Control de Cambios:** [`docs/fase de rfh/REPORTE_AUDITORIA_CONSISTENCIA_RF.md`](./REPORTE_AUDITORIA_CONSISTENCIA_RF.md)  
 > **Propuesta de Evolución Inteligente y Diferenciación Estratégica:** [`docs/fase de rfh/PROPUESTA_EVOLUCION_SISTEMA_INTELIGENTE.md`](./PROPUESTA_EVOLUCION_SISTEMA_INTELIGENTE.md)  
 > **Especificación Técnica de 10 Capacidades Estratégicas (SGL-ESP-CAP-2026-001):** [`docs/fase de rfh/ESPECIFICACION_TECNICA_10_CAPACIDADES_ESTRATEGICAS.md`](./ESPECIFICACION_TECNICA_10_CAPACIDADES_ESTRATEGICAS.md)  
-> **Versión:** 2.2 (Línea Base Canónica Consolidada y Ampliada: Gestión Inteligente de Laboratorios, Disponibilidad Operativa y Continuidad Académica)  
+> **Versión:** 2.3 (Línea Base Canónica Consolidada al 100%: 89 Requisitos Funcionales — Gestión Integral de Laboratorios, Bioseguridad SST, Investigación, Acreditación ICACIT/SUNEDU y Smart Lab IoT)  
 > **Modelo Arquitectónico:** Monolito Modular desacoplado con proyección a microservicios si la carga lo justifica (Next.js 15, NestJS, PostgreSQL 16, Redis 7 y RabbitMQ opcional).
 
 
@@ -14,7 +14,7 @@
 
 ## 1. Resumen Ejecutivo y Resultados de la Auditoría
 
-Se realizó una evaluación técnica y auditoría exhaustiva sobre los requisitos del sistema, analizando los **40 Requisitos Originales (`RF-001` al `RF-040`)**, las **8 Ampliaciones Operativas (`RF-041` al `RF-048`)**, los **5 Requisitos de Consistencia y Operación In Situ (`RF-049` al `RF-053`)**, los **8 Requisitos de Gestión Académica, Telemetría, Mapas 2D e Instrumental Multidisciplinario (`RF-054` al `RF-061`)** y las **16 Nuevas Funcionalidades Estratégicas hacia un Sistema Inteligente de Laboratorios (`RF-062` al `RF-077`)**.
+Se realizó una evaluación técnica y auditoría exhaustiva sobre los requisitos del sistema, analizando los **40 Requisitos Originales (`RF-001` al `RF-040`)**, las **8 Ampliaciones Operativas (`RF-041` al `RF-048`)**, los **5 Requisitos de Consistencia y Operación In Situ (`RF-049` al `RF-053`)**, los **8 Requisitos de Gestión Académica, Telemetría, Mapas 2D e Instrumental Multidisciplinario (`RF-054` al `RF-061`)**, las **16 Funcionalidades Estratégicas de Disponibilidad y Cumplimiento (`RF-062` al `RF-077`)** y los **12 Requisitos de Operación Universitaria Avanzada (`RF-078` al `RF-089`: Consumibles, Bioseguridad SST, Open Lab Estudiantil, Investigación y Acreditación ICACIT/SUNEDU)**.
 
 ### Desglose Verificado de Prioridades
 * **RF Originales (001 al 040):** 40 requisitos (desglosados rigurosamente en **30 P0 — Imprescindible**, **8 P1 — Muy Deseable** y **2 P2 — Extensión**). Se rectifica el error documental previo que indicaba "25 P0".
@@ -22,7 +22,8 @@ Se realizó una evaluación técnica y auditoría exhaustiva sobre los requisito
 * **Requisitos de Consistencia y Conciliación (049 al 053):** 5 requisitos (RF-049 Conteo Físico y Conciliación P1, RF-050 Ejecución y Validación Preventiva P0, RF-051 Ciclo de Vida de Usuarios P0, RF-052 Auditoría de Consistencia Solo Lectura P1, RF-053 Estaciones de Trabajo P2 Condicional).
 * **Requisitos Académicos, Telemetría e Instrumental Multidisciplinario (054 al 061):** 8 requisitos (RF-054 Matrícula en Puestos P0, RF-055 Asistencia y Bitácora P0, RF-056 Telemetría Automática P0, RF-057 Componentes y Periféricos P1, RF-058 Visualizador 2D Layout en Vivo P0, RF-059 Asistente QR con Fotos P0, RF-060 Tipificación Multidisciplinaria P0, RF-061 Calibración Metrológica P1).
 * **Requisitos Estratégicos de Disponibilidad, Inteligencia Operativa y Cumplimiento (062 al 077):** 16 requisitos (RF-062 Reservas P1, RF-063 Lab Readiness P1, RF-064 Pasaporte Digital 360° P1, RF-065 Offline-First IndexedDB P1, RF-066 Garantías y Contratos P1, RF-067 Licencias y Compatibilidad P1, RF-068 Repuestos y Kardex P1, RF-069 Reconciliación MEF Directiva 0006-2021 P0, RF-070 TCO y Renovación P1, RF-071 Matriz de Riesgo Académico P1, RF-072 Detección Explicable de Anomalías P2, RF-073 Base de Conocimientos P1, RF-074 Grafo Topológico P2, RF-075 Metrología ISO 17025 P1, RF-076 Planificación de Alternativas P2, RF-077 Interoperabilidad API mTLS P1).
-* **Total de Requisitos Funcionales Consolidados:** **77 Requerimientos Canónicos Validados (RF-001 al RF-077)** con 0 errores de linter.
+* **Requisitos Especializados de Laboratorio Universitario (078 al 089):** 12 requisitos (RF-078 Kardex Consumibles e Insumos P0, RF-079 Despacho Insumos por Guía P0, RF-080 Hojas MSDS y EPP por Ley 29783 P0, RF-081 Trazabilidad RESPEL y RAEE P1, RF-082 Inspección Emergencias SST P0, RF-083 Turnos Open Lab Estudiante P1, RF-084 Préstamo Kits con Checklist y Firma P0, RF-085 Bitácora Corridas Alta Gama P1, RF-086 Custodia de Muestras P1, RF-087 Dossier Acreditación ICACIT/SUNEDU P0, RF-088 Encuesta Satisfacción Post-Práctica P1, RF-089 Monitoreo Ambiental Smart Lab IoT P1).
+* **Total de Requisitos Funcionales Consolidados:** **89 Requerimientos Canónicos Validados (RF-001 al RF-089)** con 0 errores de linter.
 
 
 ### Correcciones Obligatorias del Contrato (CR-01 a CR-07) Aplicadas
@@ -1171,7 +1172,151 @@ flowchart TD
 
 ---
 
-## 4. Matriz Consolidada de Cobertura y Trazabilidad (RF-001 al RF-077)
+### `RF-078` — Kardex, Lotes y Stock Mínimo de Consumibles e Insumos
+* **Código:** `RF-078`
+* **Nombre:** Administrar el kardex, lotes y stock mínimo de consumibles e insumos de laboratorio
+* **Proceso:** Control de Inventario de Materiales Fungibles y Reactivos
+* **Prioridad:** `P0 — Imprescindible`
+* **Justificación de la Brecha:** Asegura que las prácticas cuenten con insumos físicos y reactivos sin pérdidas por vencimiento o desabastecimiento.
+* **Descripción Detallada:** Control de inventario con metodología PEPS/FIFO, trazabilidad de lotes, fecha de caducidad y alertas de punto de reorden. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-078.md`).
+* **Entradas:** `POST /api/v1/materiales/kardex/movimiento`.
+* **Salidas:** Kardex actualizado, balance de saldos y alertas de stock de seguridad.
+
+---
+
+### `RF-079` — Solicitud, Despacho y Devolución de Insumos por Guía de Práctica
+* **Código:** `RF-079`
+* **Nombre:** Gestionar la solicitud, despacho y devolución de insumos vinculados a guías de práctica
+* **Proceso:** Articulación Académico-Logística de Prácticas de Laboratorio
+* **Prioridad:** `P0 — Imprescindible`
+* **Justificación de la Brecha:** Vincula el consumo real de materiales con las guías de práctica de los docentes, controlando mermas y sobrantes.
+* **Descripción Detallada:** Cálculo de insumos por aforo, reserva anticipada, despacho por mesa o puesto y conciliación al término de la clase. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-079.md`).
+* **Entradas:** `POST /api/v1/academico/sesiones/{id}/despacho-insumos`.
+* **Salidas:** Acta digital de entrega de materiales y balance de consumo neto.
+
+---
+
+### `RF-080` — Hojas de Seguridad MSDS y Verificación de EPP por Práctica
+* **Código:** `RF-080`
+* **Nombre:** Consultar hojas de seguridad MSDS y exigir equipos de protección personal por práctica
+* **Proceso:** Seguridad y Salud en el Trabajo (SST) y Bioseguridad en Laboratorios
+* **Prioridad:** `P0 — Imprescindible`
+* **Justificación de la Brecha:** Cumplimiento imperativo de la Ley N.º 29783 y estándares de licenciamiento SUNEDU para protección de vidas.
+* **Descripción Detallada:** Visualización de fichas técnicas de seguridad con pictogramas SGA/GHS y checklist obligatorio de porte de EPP antes de iniciar la práctica. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-080.md`).
+* **Entradas:** `GET /api/v1/sst/sustancias/{id}/msds`, `POST /api/v1/sst/verificaciones-epp`.
+* **Salidas:** Ficha MSDS interactiva y constancia digital de bioseguridad.
+
+---
+
+### `RF-081` — Trazabilidad y Disposición de Residuos Peligrosos (RESPEL y RAEE)
+* **Código:** `RF-081`
+* **Nombre:** Registrar la trazabilidad y disposición final de residuos peligrosos RESPEL y RAEE
+* **Proceso:** Gestión Ambiental Institucional y Manejo de Desechos Especiales
+* **Prioridad:** `P1 — Muy Deseable`
+* **Justificación de la Brecha:** Previene contaminación ambiental y sanciones de OEFA/MINAM por disposición inadecuada de químicos y chatarra electrónica.
+* **Descripción Detallada:** Libro digital de acopio con pesaje por contenedor rotulado, matriz de incompatibilidad química y emisión de manifiestos oficiales de evacuación. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-081.md`).
+* **Entradas:** `POST /api/v1/gestion-ambiental/residuos/registro`.
+* **Salidas:** Código de trazabilidad ambiental y manifiesto consolidado de entrega a EO-RS.
+
+---
+
+### `RF-082` — Inspección Periódica de Dispositivos de Emergencia en Laboratorios
+* **Código:** `RF-082`
+* **Nombre:** Programar y auditar la inspección periódica de dispositivos de emergencia en laboratorios
+* **Proceso:** Mantenimiento Preventivo y Auditoría de Seguridad Física SST
+* **Prioridad:** `P0 — Imprescindible`
+* **Justificación de la Brecha:** Garantiza que extintores, lavaojos, duchas y campanas extractoras operen efectivamente en caso de siniestro.
+* **Descripción Detallada:** Rutinas mensuales guiadas para verificación de presión de extintores, caudal de duchas y filtros de campanas con foto de evidencia in situ. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-082.md`).
+* **Entradas:** `POST /api/v1/sst/inspecciones-dispositivos`.
+* **Salidas:** Acta de inspección de seguridad y órdenes automáticas de recarga o reparación urgente.
+
+---
+
+### `RF-083` — Portal de Autoservicio y Turnos Libres para Estudiantes (Open Lab)
+* **Código:** `RF-083`
+* **Nombre:** Consultar estaciones disponibles y gestionar turnos libres para estudiantes en modalidad Open Lab
+* **Proceso:** Autoservicio Estudiantil y Optimización de Aforo Libre
+* **Prioridad:** `P1 — Muy Deseable`
+* **Justificación de la Brecha:** Permite a los alumnos aprovechar máquinas desocupadas para estudio e investigación fuera del horario lectivo.
+* **Descripción Detallada:** Mapa interactivo de puestos desocupados en tiempo real, reserva de turnos individuales de hasta dos horas y pase digital con QR. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-083.md`).
+* **Entradas:** `POST /api/v1/estudiantes/open-lab/reservar`.
+* **Salidas:** Ticket de acceso temporal y actualización de aforo de sala en vivo.
+
+---
+
+### `RF-084` — Préstamo de Kits de Instrumental Menor con Checklist y Firma Táctil
+* **Código:** `RF-084`
+* **Nombre:** Registrar el préstamo de kits de instrumental menor con checklist y firma táctil digital
+* **Proceso:** Control de Inventario Menor y Deslinde de Responsabilidad
+* **Prioridad:** `P0 — Imprescindible`
+* **Justificación de la Brecha:** Evita la pérdida recurrente de sondas, cables, sensores y accesorios de instrumental electrónico y científico.
+* **Descripción Detallada:** Comprobación pormenorizada ítem por ítem en tableta y captura de firma táctil digital de conformidad en entrega y devolución. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-084.md`).
+* **Entradas:** `POST /api/v1/prestamos/kits/despacho-checklist`.
+* **Salidas:** Acta digital de préstamo con vector de firma y constancia de devolución limpia u observada.
+
+---
+
+### `RF-085` — Bitácora de Uso y Corridas Experimentales en Equipamiento de Alta Gama
+* **Código:** `RF-085`
+* **Nombre:** Registrar la bitácora de uso y corridas experimentales en equipamiento de alta gama
+* **Proceso:** Gestión de Investigación Científica y Control de Vida Útil de Emisores
+* **Prioridad:** `P1 — Muy Deseable`
+* **Justificación de la Brecha:** Controla el desgaste de filamentos, lámparas y columnas en microscopios y cromatógrafos, asociando costos a proyectos FIDE/VRIP.
+* **Descripción Detallada:** Registro de horas netas de haz/corrida, parámetros experimentales y proyecto de tesis vinculado, bloqueando el equipo ante vencimiento de ciclo técnico. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-085.md`).
+* **Entradas:** `POST /api/v1/investigacion/corridas-experimentales`.
+* **Salidas:** Asiento de corrida en bitácora inmutable y contador acumulado de horas de componente crítico.
+
+---
+
+### `RF-086` — Cadena de Custodia y Trazabilidad de Muestras de Ensayo
+* **Código:** `RF-086`
+* **Nombre:** Gestionar la cadena de custodia y trazabilidad de muestras de ensayo en laboratorios
+* **Proceso:** Trazabilidad de Ensayos según Estándar ISO/IEC 17025
+* **Prioridad:** `P1 — Muy Deseable`
+* **Justificación de la Brecha:** Asegura la validez pericial y científica de análisis de agua, suelos, minerales y muestras biológicas en la universidad.
+* **Descripción Detallada:** Registro de temperatura de ingreso, código de barras resistente a químicos, anaquel o nevera asignada e historial inalterable de transferencias entre analistas. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-086.md`).
+* **Entradas:** `POST /api/v1/laboratorios/muestras/custodia`.
+* **Salidas:** Registro de custodia con etiqueta de código de barras e historial append-only de traspasos.
+
+---
+
+### `RF-087` — Dossier de Evidencias para Acreditación Universitaria ICACIT y SUNEDU
+* **Código:** `RF-087`
+* **Nombre:** Generar el dossier de evidencias para licenciamiento y acreditación universitaria ICACIT y SUNEDU
+* **Proceso:** Analítica de Calidad, Cumplimiento Normativo y Acreditación de Programas
+* **Prioridad:** `P0 — Imprescindible`
+* **Justificación de la Brecha:** Elimina meses de compilación manual de carpetas para comités evaluadores de ICACIT, ABET y SUNEDU.
+* **Descripción Detallada:** Compilación automatizada de ratios alumno/máquina, horas efectivas de laboratorio ejecutadas, actas de mantenimiento y calibraciones con firma digital. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-087.md`).
+* **Entradas:** `POST /api/v1/calidad/acreditacion/dossier`.
+* **Salidas:** Expediente digital foliado en PDF/Excel con hash criptográfico SHA-256 de todas las actas respaldatorias.
+
+---
+
+### `RF-088` — Encuesta de Calidad y Satisfacción de Infraestructura Post-Práctica
+* **Código:** `RF-088`
+* **Nombre:** Aplicar encuestas de calidad, orden y satisfacción de infraestructura post-práctica
+* **Proceso:** Medición de Percepción de Calidad y Mejora Continua
+* **Prioridad:** `P1 — Muy Deseable`
+* **Justificación de la Brecha:** Permite detectar tempranamente deficiencias de limpieza, software o fallas intermitentes reportadas por docentes y delegados.
+* **Descripción Detallada:** Encuesta breve de tres a cinco preguntas en escala Likert al finalizar la práctica, generando alertas inmediatas si la calificación desciende de tres estrellas. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-088.md`).
+* **Entradas:** `POST /api/v1/calidad/encuestas-post-practica`.
+* **Salidas:** Índice de satisfacción mensual actualizado y alertas automáticas a jefes de laboratorio.
+
+---
+
+### `RF-089` — Monitoreo de Condiciones Ambientales y Sensores IoT (Smart Lab)
+* **Código:** `RF-089`
+* **Nombre:** Monitorear condiciones ambientales críticas y telemetría de sensores IoT en laboratorios
+* **Proceso:** Concentrador Telemétrico Ambiental y Protección Preventiva de Infraestructura
+* **Prioridad:** `P1 — Muy Deseable`
+* **Justificación de la Brecha:** Protege servidores y equipos analíticos delicados ante fallas de aire acondicionado o picos de temperatura y humedad.
+* **Descripción Detallada:** Ingesta telemétrica en tiempo real desde sensores IoT de temperatura, humedad, tensión eléctrica y CO2, visualización en plano 2D y alertas inmediatas ante anomalías. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-089.md`).
+* **Entradas:** `POST /api/v1/iot/telemetria-ambiental/ingesta`.
+* **Salidas:** Curva térmica y ambiental en tiempo real y despacho de alertas críticas a personal técnico.
+
+---
+
+## 4. Matriz Consolidada de Cobertura y Trazabilidad (RF-001 al RF-089)
 
 | Código | Requerimiento Funcional | Módulo | Prioridad | Endpoints OpenAPI Asociados | Dependencias / Eventos |
 | :--- | :--- | :--- | :---: | :--- | :--- |
@@ -1252,6 +1397,18 @@ flowchart TD
 | **RF-075** | Metrología Avanzada ISO/IEC 17025 | Metrología | P1 | `POST /api/v1/metrologia/certificados` | `RF-012`, `RF-060`, `RF-061` |
 | **RF-076** | Planificación de Alternativas/Contingencia | Académico | P2 | `POST /api/v1/academico/contingencias/buscar-alternativas` | `RF-054`, `RF-058`, `RF-062` |
 | **RF-077** | Interoperabilidad Institucional (mTLS) | Integración | P1 | `POST /api/v1/integracion/academica/sincronizar` | `RF-001`, `RF-003`, `RF-051` |
+| **RF-078** | Kardex y Stock Mínimo de Consumibles | Materiales | P0 | `POST /api/v1/materiales/kardex/movimiento` | `RF-005`, `RF-051`, `RF-068` |
+| **RF-079** | Despacho Insumos por Guía de Práctica | Académico | P0 | `POST /api/v1/academico/sesiones/{id}/despacho-insumos` | `RF-054`, `RF-055`, `RF-078` |
+| **RF-080** | Hojas MSDS y Verificación de EPP | Seguridad SST | P0 | `GET /api/v1/sst/sustancias/{id}/msds`, `POST .../epp` | `RF-055`, `RF-060`, Ley 29783 |
+| **RF-081** | Trazabilidad Residuos RESPEL y RAEE | Ambiental | P1 | `POST /api/v1/gestion-ambiental/residuos/registro` | `RF-043`, `RF-060`, MINAM |
+| **RF-082** | Inspección Dispositivos Emergencia | Soporte SST | P0 | `POST /api/v1/sst/inspecciones-dispositivos` | `RF-018`, `RF-026`, `RF-058` |
+| **RF-083** | Turnos Libres Estudiante (Open Lab) | Académico | P1 | `POST /api/v1/estudiantes/open-lab/reservar` | `RF-054`, `RF-062` |
+| **RF-084** | Préstamo Kits Checklist y Firma Táctil | Soporte | P0 | `POST /api/v1/prestamos/kits/despacho-checklist` | `RF-048`, `RF-064` |
+| **RF-085** | Bitácora Corridas Equipos Alta Gama | Investigación | P1 | `POST /api/v1/investigacion/corridas-experimentales` | `RF-026`, `RF-061`, `RF-064` |
+| **RF-086** | Cadena de Custodia Muestras de Ensayo | Instrumental | P1 | `POST /api/v1/laboratorios/muestras/custodia` | `RF-007`, `RF-061`, ISO 17025 |
+| **RF-087** | Dossier Acreditación ICACIT y SUNEDU | Calidad | P0 | `POST /api/v1/calidad/acreditacion/dossier` | `RF-034`, `RF-054`, `RF-055` |
+| **RF-088** | Encuestas Satisfacción Post-Práctica | Calidad | P1 | `POST /api/v1/calidad/encuestas-post-practica` | `RF-055`, `RF-071` |
+| **RF-089** | Monitoreo Ambiental Smart Lab IoT | Telemetría | P1 | `POST /api/v1/iot/telemetria-ambiental/ingesta` | `RF-056`, `RF-058`, `RF-077` |
 
 
 ---
