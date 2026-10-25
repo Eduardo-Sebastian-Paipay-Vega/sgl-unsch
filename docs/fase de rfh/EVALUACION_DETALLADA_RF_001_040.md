@@ -1,23 +1,27 @@
-# Evaluación Integral, Consistencia y Detalle de Requisitos Funcionales (RF-001 al RF-053)
+# Evaluación Integral, Consistencia y Detalle de Requisitos Funcionales (RF-001 al RF-077)
 ### Sistema de Gestión de Activos TI de los Laboratorios de la UNSCH (IS-488)
 
 > **Documento Normativo y Biblia Operativa de Requisitos**  
 > **Fuente Oficial Única:** [`docs/fase de rfh/SUPPORT.md`](./SUPPORT.md)  
 > **Contrato de Auditoría y Control de Cambios:** [`docs/fase de rfh/REPORTE_AUDITORIA_CONSISTENCIA_RF.md`](./REPORTE_AUDITORIA_CONSISTENCIA_RF.md)  
-> **Versión:** 2.0 (Línea Base Consolidada tras Auditoría de Consistencia de Octubre de 2026)  
+> **Propuesta de Evolución Inteligente y Diferenciación Estratégica:** [`docs/fase de rfh/PROPUESTA_EVOLUCION_SISTEMA_INTELIGENTE.md`](./PROPUESTA_EVOLUCION_SISTEMA_INTELIGENTE.md)  
+> **Versión:** 2.2 (Línea Base Canónica Consolidada y Ampliada: Gestión Inteligente de Laboratorios, Disponibilidad Operativa y Continuidad Académica)  
 > **Modelo Arquitectónico:** Monolito Modular desacoplado con proyección a microservicios si la carga lo justifica (Next.js 15, NestJS, PostgreSQL 16, Redis 7 y RabbitMQ opcional).
 
 ---
 
 ## 1. Resumen Ejecutivo y Resultados de la Auditoría
 
-Se realizó una evaluación técnica y auditoría exhaustiva sobre los requisitos del sistema, analizando los **40 Requisitos Originales (`RF-001` al `RF-040`)**, las **8 Ampliaciones Operativas (`RF-041` al `RF-048`)** y los **5 Requisitos de Consistencia y Operación In Situ (`RF-049` al `RF-053`)**.
+Se realizó una evaluación técnica y auditoría exhaustiva sobre los requisitos del sistema, analizando los **40 Requisitos Originales (`RF-001` al `RF-040`)**, las **8 Ampliaciones Operativas (`RF-041` al `RF-048`)**, los **5 Requisitos de Consistencia y Operación In Situ (`RF-049` al `RF-053`)**, los **8 Requisitos de Gestión Académica, Telemetría, Mapas 2D e Instrumental Multidisciplinario (`RF-054` al `RF-061`)** y las **16 Nuevas Funcionalidades Estratégicas hacia un Sistema Inteligente de Laboratorios (`RF-062` al `RF-077`)**.
 
 ### Desglose Verificado de Prioridades
 * **RF Originales (001 al 040):** 40 requisitos (desglosados rigurosamente en **30 P0 — Imprescindible**, **8 P1 — Muy Deseable** y **2 P2 — Extensión**). Se rectifica el error documental previo que indicaba "25 P0".
 * **Extensiones Operativas Justificadas (041 al 048):** 8 requisitos (RF-041 Carga Masiva Atómica, RF-042 Traslados, RF-043 Bajas, RF-044 Notificaciones, RF-045 Conformidad de Servicio, RF-046 Normalización, RF-047 QR Público Seguro, RF-048 Préstamos).
-* **Nuevos Requisitos de Consistencia y Conciliación (049 al 053):** 5 requisitos (RF-049 Conteo Físico y Conciliación P1, RF-050 Ejecución y Validación Preventiva P0, RF-051 Ciclo de Vida de Usuarios P0, RF-052 Auditoría de Consistencia Solo Lectura P1, RF-053 Estaciones de Trabajo P2 Condicional).
-* **Total de Requisitos Funcionales Consolidados:** **53 Requerimientos (RF-001 al RF-053)**.
+* **Requisitos de Consistencia y Conciliación (049 al 053):** 5 requisitos (RF-049 Conteo Físico y Conciliación P1, RF-050 Ejecución y Validación Preventiva P0, RF-051 Ciclo de Vida de Usuarios P0, RF-052 Auditoría de Consistencia Solo Lectura P1, RF-053 Estaciones de Trabajo P2 Condicional).
+* **Requisitos Académicos, Telemetría e Instrumental Multidisciplinario (054 al 061):** 8 requisitos (RF-054 Matrícula en Puestos P0, RF-055 Asistencia y Bitácora P0, RF-056 Telemetría Automática P0, RF-057 Componentes y Periféricos P1, RF-058 Visualizador 2D Layout en Vivo P0, RF-059 Asistente QR con Fotos P0, RF-060 Tipificación Multidisciplinaria P0, RF-061 Calibración Metrológica P1).
+* **Requisitos Estratégicos de Disponibilidad, Inteligencia Operativa y Cumplimiento (062 al 077):** 16 requisitos (RF-062 Reservas P1, RF-063 Lab Readiness P1, RF-064 Pasaporte Digital 360° P1, RF-065 Offline-First IndexedDB P1, RF-066 Garantías y Contratos P1, RF-067 Licencias y Compatibilidad P1, RF-068 Repuestos y Kardex P1, RF-069 Reconciliación MEF Directiva 0006-2021 P0, RF-070 TCO y Renovación P1, RF-071 Matriz de Riesgo Académico P1, RF-072 Detección Explicable de Anomalías P2, RF-073 Base de Conocimientos P1, RF-074 Grafo Topológico P2, RF-075 Metrología ISO 17025 P1, RF-076 Planificación de Alternativas P2, RF-077 Interoperabilidad API mTLS P1).
+* **Total de Requisitos Funcionales Consolidados:** **77 Requerimientos Canónicos Validados (RF-001 al RF-077)** con 0 errores de linter.
+
 
 ### Correcciones Obligatorias del Contrato (CR-01 a CR-07) Aplicadas
 1. **CR-01 (Estados Desacoplados):** Separación estricta entre `condicion_tecnica` (OPERATIVO, EN_FALLA, EN_MANTENIMIENTO), `disponibilidad` (DISPONIBLE, RESERVADO, PRESTADO, EN_TRASLADO) y `situacion_patrimonial` (ACTIVO, BAJA_EN_TRAMITE, DE_BAJA).
@@ -873,7 +877,299 @@ flowchart TD
 
 ---
 
-## 4. Matriz Consolidada de Cobertura y Trazabilidad (RF-001 al RF-053)
+### Requerimientos de Gestión Académica, Telemetría, Mapas 2D e Instrumental Multidisciplinario (RF-054 al RF-061)
+
+---
+
+### `RF-054` — Matrícula y Asignación de Estudiantes a Grupos y Puestos de Laboratorio
+* **Código:** `RF-054`
+* **Nombre:** Matrícula y Asignación de Estudiantes a Grupos y Puestos de Laboratorio
+* **Proceso:** Matrícula de Laboratorio y Asignación de Puestos
+* **Prioridad:** `P0 — Imprescindible`
+* **Justificación de la Brecha:** Asegurar la custodia compartida y saber qué estudiante opera cada equipo en cada franja horaria del semestre.
+* **Descripción Detallada:** Permite al Docente o Jefe de Práctica matricular a los estudiantes en un grupo de práctica asociando a cada uno una estación de cómputo o puesto de laboratorio (fijo o rotativo) para el semestre académico. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-054.md`).
+* **Entradas:** `POST /api/v1/academico/grupos/{id}/matriculas` con `{ estudiante_codigo, estudiante_nombres, estacion_id, modalidad_puesto }`.
+* **Salidas:** HTTP 201 Created con lista de estudiantes matriculados y puestos asignados.
+
+---
+
+### `RF-055` — Control de Asistencia y Bitácora de Sesiones de Práctica en Laboratorios
+* **Código:** `RF-055`
+* **Nombre:** Control de Asistencia y Bitácora de Sesiones de Práctica en Laboratorios
+* **Proceso:** Asistencia y Trazabilidad Operativa de Sesiones
+* **Prioridad:** `P0 — Imprescindible`
+* **Justificación de la Brecha:** Constancia formal del uso de las máquinas durante las clases prácticas para deslindar responsabilidades ante averías.
+* **Descripción Detallada:** Registro de apertura y cierre de sesiones de práctica por el docente, pase de asistencia por estación o carné QR, y asentamiento de la bitácora inmutable de uso en el historial de cada equipo del laboratorio. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-055.md`).
+* **Entradas:** `POST /api/v1/academico/sesiones/abrir`, `POST /api/v1/academico/sesiones/cerrar`.
+* **Salidas:** Sesión de práctica auditada y bitácora de uso incorporada a la historia del equipo.
+
+---
+
+### `RF-056` — Ingesta Automática de Información Técnica y Telemetría por Computadora
+* **Código:** `RF-056`
+* **Nombre:** Ingesta Automática de Información Técnica y Telemetría por Computadora
+* **Proceso:** Telemetría e Inventario Automatizado de Hardware
+* **Prioridad:** `P0 — Imprescindible`
+* **Justificación de la Brecha:** Elimina la digitación manual y detecta sustracción o reemplazo de memoria RAM, procesadores o discos.
+* **Descripción Detallada:** Agente o script cliente ligero (Windows/Linux) que recopila automáticamente hardware y software (CPU, RAM, discos, GPU, red, SO y serie de placa madre) y lo remite cifrado al backend, sincronizando la ficha técnica del activo y emitiendo alertas ante discrepancias de componentes. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-056.md`).
+* **Entradas:** `POST /api/v1/telemetria/ingesta` con token de máquina y payload de especificaciones.
+* **Salidas:** Ficha técnica actualizada y alerta ante retiro o reducción de piezas.
+
+---
+
+### `RF-057` — Gestión Granular de Componentes Internos y Periféricos por Computadora
+* **Código:** `RF-057`
+* **Nombre:** Gestión Granular de Componentes Internos y Periféricos por Computadora
+* **Proceso:** Desglose y Control de Partes de Cómputo
+* **Prioridad:** `P1 — Muy Deseable`
+* **Justificación de la Brecha:** Permite auditar memorias, discos, fuentes, monitores y teclados por separado sin desarmar el registro patrimonial principal.
+* **Descripción Detallada:** Módulo de desglose de partes internas y periféricos vinculados a cada estación de trabajo, controlando números de serie individuales, estados operativos y reemplazos técnicos. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-057.md`).
+* **Entradas:** `POST /api/v1/activos/{id}/componentes`, `PATCH /api/v1/activos/{id}/componentes/{comp_id}`.
+* **Salidas:** Árbol de componentes actualizado en la ficha del equipo.
+
+---
+
+### `RF-058` — Visualizador Interactivo 2D de Mapas y Distribución Espacial de Laboratorios
+* **Código:** `RF-058`
+* **Nombre:** Visualizador Interactivo 2D de Mapas y Distribución Espacial de Laboratorios
+* **Proceso:** Layout 2D en Vivo y Mapa de Calor Operativo
+* **Prioridad:** `P0 — Imprescindible`
+* **Justificación de la Brecha:** Facilita al docente y técnico ubicar físicamente qué puesto de qué fila tiene problemas de forma visual e inmediata.
+* **Descripción Detallada:** Renderizado interactivo en cuadrícula 2D (grid layout) de las mesas, puestos y racks del laboratorio, reflejando en tiempo real con colores el estado operativo (verde: operativo, rojo: en falla, amarillo: preventivo, azul: en sesión académica activa). (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-058.md`).
+* **Entradas:** `GET /api/v1/laboratorios/{id}/layout`, `PUT /api/v1/laboratorios/{id}/layout`.
+* **Salidas:** Plano interactivo interactuable con selección directa de puestos.
+
+---
+
+### `RF-059` — Asistente Guiado de Reporte de Fallas vía QR con Árbol Diagnóstico
+* **Código:** `RF-059`
+* **Nombre:** Asistente Guiado de Reporte de Fallas vía QR con Árbol Diagnóstico
+* **Proceso:** Reporte Móvil Asistido de Incidencias
+* **Prioridad:** `P0 — Imprescindible`
+* **Justificación de la Brecha:** Evita reportes ambiguos guiando al estudiante a seleccionar síntomas concretos y adjuntar fotografía comprimida de la falla.
+* **Descripción Detallada:** Flujo web móvil paso a paso activado tras escanear el QR del equipo, con árbol clasificado de síntomas (pantalla, encendido, red, periférico, software), captura de observaciones y carga de evidencia fotográfica comprimida en el cliente. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-059.md`).
+* **Entradas:** `POST /api/v1/public/incidencias/reporte-guiado`.
+* **Salidas:** Ticket de incidencia creado en estado REGISTRADA con evidencia multimedia.
+
+---
+
+### `RF-060` — Tipificación Parametrizable para Laboratorios Aplicados Multidisciplinarios
+* **Código:** `RF-060`
+* **Nombre:** Tipificación Parametrizable para Laboratorios Aplicados Multidisciplinarios
+* **Proceso:** Parametrización Multidisciplinaria de Laboratorios
+* **Prioridad:** `P0 — Imprescindible`
+* **Justificación de la Brecha:** Expande el sistema para soportar laboratorios de química, biología, civil, minas, enfermería, agronomía e investigación.
+* **Descripción Detallada:** Configuración de tipologías de sala y esquemas JSONB dinámicos para catalogar instrumentos especializados (microscopios, espectrofotómetros, autoclaves, balanzas analíticas, teodolitos) con atributos técnicos personalizados y validación estricta. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-060.md`).
+* **Entradas:** `POST /api/v1/configuracion/tipos-laboratorio`.
+* **Salidas:** Catálogo dinámico de activos multidisciplinarios.
+
+---
+
+### `RF-061` — Protocolos de Calibración, Metrología y Mantenimiento de Instrumentos Especializados
+* **Código:** `RF-061`
+* **Nombre:** Protocolos de Calibración, Metrología y Mantenimiento de Instrumentos Especializados
+* **Proceso:** Metrología, Calibración Oficial y Acreditación
+* **Prioridad:** `P1 — Muy Deseable`
+* **Justificación de la Brecha:** Cumplir con las exigencias metrológicas de SUNEDU y la norma ISO/IEC 17025 en laboratorios experimentales.
+* **Descripción Detallada:** Registro de certificados de calibración metrológica oficial, entidades certificadoras, rangos de incertidumbre, fechas de caducidad y alertas automáticas de instrumentos con calibración vencida. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-061.md`).
+* **Entradas:** `POST /api/v1/instrumentos/{id}/calibraciones`.
+* **Salidas:** Certificado asentado, estado metrológico vigente y alertas de caducidad.
+
+---
+
+### `RF-062` — Calendario y Reservas de Laboratorios, Equipos e Instrumentos
+* **Código:** `RF-062`
+* **Nombre:** Calendario y Reservas de Laboratorios, Equipos e Instrumentos
+* **Proceso:** Programación y Reserva de Ambientes e Instrumental
+* **Prioridad:** `P1 — Muy Deseable`
+* **Justificación de la Brecha:** Evita el cruce de horarios entre clases prácticas y proyectos de investigación en el uso de ambientes e instrumental.
+* **Descripción Detallada:** Interfaz de calendario para reservar laboratorios completos, computadoras de alto rendimiento o instrumentos, validando disponibilidad y bloqueando solapamientos. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-062.md`).
+* **Entradas:** `POST /api/v1/academico/reservas`.
+* **Salidas:** Reserva confirmada y bloqueo visual del intervalo en el calendario institucional.
+
+---
+
+### `RF-063` — Verificación de Disponibilidad Previa a Prácticas Académicas
+* **Código:** `RF-063`
+* **Nombre:** Verificación de Disponibilidad Previa a Prácticas Académicas (Lab Readiness)
+* **Proceso:** Auditoría Automatizada Previa de Preparación Didáctica
+* **Prioridad:** `P1 — Muy Deseable`
+* **Justificación de la Brecha:** Garantiza que las clases prácticas inicien sin interrupciones por máquinas inoperativas o falta de software especializado.
+* **Descripción Detallada:** Auditoría automática dos horas antes de cada sesión que verifica operatividad de hardware y software en puestos asignados, calculando el ratio de preparación. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-063.md`).
+* **Entradas:** `POST /api/v1/academico/sesiones/{id}/auditar-preparacion`.
+* **Salidas:** Dictamen de preparación, porcentaje de cobertura y alerta temprana de déficit al docente.
+
+---
+
+### `RF-064` — Pasaporte Digital Integral de Activos con Historial Multidimensional
+* **Código:** `RF-064`
+* **Nombre:** Pasaporte Digital Integral de Activos con Historial Multidimensional
+* **Proceso:** Vista 360° Integral de Activos
+* **Prioridad:** `P1 — Muy Deseable`
+* **Justificación de la Brecha:** Centraliza la información patrimonial, técnica, financiera y académica en una consulta accesible por QR.
+* **Descripción Detallada:** Expediente unificado accesible mediante código QR con especificaciones, componentes, software, historial de órdenes de mantenimiento, calibraciones metrológicas y alertas de inconsistencias de estado. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-064.md`).
+* **Entradas:** `GET /api/v1/activos/{id}/pasaporte-digital`.
+* **Salidas:** Radiografía digital 360° del activo y detección de incoherencias operativas.
+
+---
+
+### `RF-065` — Modo Móvil Offline-First para Inventarios y Conciliaciones Físicas
+* **Código:** `RF-065`
+* **Nombre:** Modo Móvil Offline-First para Inventarios y Conciliaciones Físicas
+* **Proceso:** Operación Desconectada y Sincronización en Lote
+* **Prioridad:** `P1 — Muy Deseable`
+* **Justificación de la Brecha:** Asegura continuidad de escaneo físico en sótanos y depósitos sin señal inalámbrica.
+* **Descripción Detallada:** Aplicación PWA móvil que almacena capturas físicas en IndexedDB local y concilia los lotes atómicamente con el servidor central al recuperar conectividad. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-065.md`).
+* **Entradas:** `POST /api/v1/inventario/sincronizar-lote-offline`.
+* **Salidas:** Lote sincronizado, balance de verificación y resolución de marcas temporales.
+
+---
+
+### `RF-066` — Gestión de Garantías, Proveedores y Contratos de Mantenimiento
+* **Código:** `RF-066`
+* **Nombre:** Gestión de Garantías, Proveedores y Contratos de Mantenimiento
+* **Proceso:** Control de Pólizas, Contratos y Enlace a Proveedores
+* **Prioridad:** `P1 — Muy Deseable`
+* **Justificación de la Brecha:** Evita gastos institucionales en reparaciones amparadas por garantías de fábrica o contratos vigentes.
+* **Descripción Detallada:** Asociación de pólizas de garantía, fechas de cobertura y datos de contacto de proveedores a cada activo, con alertas de expiración y canalización de tickets al servicio oficial. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-066.md`).
+* **Entradas:** `POST /api/v1/activos/{id}/garantias`.
+* **Salidas:** Cobertura de garantía registrada y alertas preventivas programadas.
+
+---
+
+### `RF-067` — Gestión de Licencias de Software y Matriz de Compatibilidad
+* **Código:** `RF-067`
+* **Nombre:** Gestión de Licencias de Software y Matriz de Compatibilidad
+* **Proceso:** Inventario de Software, Asientos y Cobertura Académica
+* **Prioridad:** `P1 — Muy Deseable`
+* **Justificación de la Brecha:** Impide infracciones de propiedad intelectual y garantiza programas requeridos para las asignaturas.
+* **Descripción Detallada:** Control de inventario de licencias (comerciales, académicas, libres), limitación de asientos contratados por máquina y matriz de compatibilidad por curso. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-067.md`).
+* **Entradas:** `POST /api/v1/software/licencias/{id}/asignar`.
+* **Salidas:** Asignación de software registrada y balance de asientos libres actualizado.
+
+---
+
+### `RF-068` — Gestión de Existencias, Reservas y Trazabilidad de Repuestos y Consumibles
+* **Código:** `RF-068`
+* **Nombre:** Gestión de Existencias, Reservas y Trazabilidad de Repuestos y Consumibles
+* **Proceso:** Control de Almacén, Kardex Inmutable y Stock de Seguridad
+* **Prioridad:** `P1 — Muy Deseable`
+* **Justificación de la Brecha:** Impide paralización de reparaciones por desabastecimiento y erradica pérdidas de insumos.
+* **Descripción Detallada:** Kardex inmutable de ingresos y salidas de partes de recambio e insumos, reserva de piezas para órdenes de mantenimiento y alertas por stock mínimo de seguridad. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-068.md`).
+* **Entradas:** `POST /api/v1/mantenimiento/repuestos/despacho`.
+* **Salidas:** Movimiento de kardex asentado y balance de existencias actualizado.
+
+---
+
+### `RF-069` — Reconciliación Patrimonial Institucional bajo Directiva MEF
+* **Código:** `RF-069`
+* **Nombre:** Reconciliación Patrimonial Institucional bajo Directiva MEF
+* **Proceso:** Fiscalización Patrimonial Oficial bajo Directiva 0006-2021-EF/54.01
+* **Prioridad:** `P0 — Imprescindible`
+* **Justificación de la Brecha:** Cumplimiento legal ante la Superintendencia Nacional de Bienes Estatales (SBN) y el MEF en auditorías públicas.
+* **Descripción Detallada:** Cruce masivo automatizado entre inventario físico de laboratorios y padrón contable oficial, discriminando conciliados, faltantes y sobrantes en formatos normalizados del MEF. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-069.md`).
+* **Entradas:** `POST /api/v1/patrimonio/conciliacion-mef`.
+* **Salidas:** Acta oficial de conciliación patrimonial anual con validez para órganos de control.
+
+---
+
+### `RF-070` — Análisis de Costo Total de Propiedad y Planificación de Bajas
+* **Código:** `RF-070`
+* **Nombre:** Análisis de Costo Total de Propiedad (TCO) y Planificación de Bajas
+* **Proceso:** Análisis Económico del Ciclo de Vida y Reposición de Activos
+* **Prioridad:** `P1 — Muy Deseable`
+* **Justificación de la Brecha:** Sustenta con datos financieros objetivos la renovación de equipos obsoletos o antieconómicos.
+* **Descripción Detallada:** Cálculo cuantitativo de TCO (adquisición, depreciación contable, repuestos consumidos y mano de obra técnica), recomendando formalmente la baja cuando el costo de mantenimiento supere el valor residual. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-070.md`).
+* **Entradas:** `GET /api/v1/analitica/tco/{id}`.
+* **Salidas:** Reporte analítico de TCO y dictamen técnico de recomendación de reposición.
+
+---
+
+### `RF-071` — Matriz de Gestión de Riesgos e Impacto Académico de Fallas
+* **Código:** `RF-071`
+* **Nombre:** Matriz de Gestión de Riesgos e Impacto Académico de Fallas
+* **Proceso:** Evaluación de Riesgo Operativo y Priorización Didáctica
+* **Prioridad:** `P1 — Muy Deseable`
+* **Justificación de la Brecha:** Asegura que los técnicos atiendan prioritariamente las fallas que amenacen clases masivas o semanas de exámenes.
+* **Descripción Detallada:** Reordenamiento dinámico de la cola de soporte ponderando cantidad de estudiantes afectados, cercanía de evaluaciones calificadas y escasez de puestos sustitutos. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-071.md`).
+* **Entradas:** `POST /api/v1/analitica/riesgos/evaluar-impacto`.
+* **Salidas:** Cola técnica priorizada por riesgo académico y semáforo operativo de laboratorios.
+
+---
+
+### `RF-072` — Detección Explicable de Anomalías Técnicas en Telemetría
+* **Código:** `RF-072`
+* **Nombre:** Detección Explicable de Anomalías Técnicas en Telemetría
+* **Proceso:** Monitoreo Predictivo Basado en Reglas y Telemetría
+* **Prioridad:** `P2 — Extensión`
+* **Justificación de la Brecha:** Anticipa fallas catastróficas de hardware antes de que interrumpan las sesiones prácticas de los estudiantes.
+* **Descripción Detallada:** Reglas explicables sobre telemetría continua para detectar sobrecalentamiento sostenido, degradación de sectores de disco SMART y desvíos de memoria con sugerencias técnicas. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-072.md`).
+* **Entradas:** `POST /api/v1/telemetria/analizar-anomalias`.
+* **Salidas:** Diagnóstico cuantitativo de anomalía y recomendación técnica preventiva.
+
+---
+
+### `RF-073` — Base de Conocimientos Técnicos y Autoservicio de Diagnóstico
+* **Código:** `RF-073`
+* **Nombre:** Base de Conocimientos Técnicos y Autoservicio de Diagnóstico
+* **Proceso:** Gestión del Conocimiento Técnico y Soporte Guiado
+* **Prioridad:** `P1 — Muy Deseable`
+* **Justificación de la Brecha:** Estandariza procedimientos y reduce tiempos de atención permitiendo autoservicio en fallas menores.
+* **Descripción Detallada:** Repositorio indexado de guías de resolución técnica, procedimientos de configuración y calibración paso a paso, clasificados por efectividad comprobada. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-073.md`).
+* **Entradas:** `POST /api/v1/conocimiento/articulos`.
+* **Salidas:** Artículos técnicos indexados y buscador clasificado por tasa de éxito.
+
+---
+
+### `RF-074` — Gestión de Configuraciones y Dependencias Topológicas entre Activos
+* **Código:** `RF-074`
+* **Nombre:** Gestión de Configuraciones y Dependencias Topológicas entre Activos
+* **Proceso:** Modelado de Grafo de Infraestructura y Análisis de Impacto
+* **Prioridad:** `P2 — Extensión`
+* **Justificación de la Brecha:** Permite identificar la causa raíz de fallas masivas asociadas a nodos centrales (UPS, switches, compresores).
+* **Descripción Detallada:** Modelado de dependencias como grafo acíclico dirigido (DAG) y cálculo de propagación de indisponibilidad en cascada en el mapa del laboratorio. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-074.md`).
+* **Entradas:** `POST /api/v1/topologia/dependencias`.
+* **Salidas:** Grafo topológico guardado y cálculo de impacto ante fallas de nodos de infraestructura.
+
+---
+
+### `RF-075` — Certificados y Trazabilidad Metrológica bajo Estándar ISO/IEC 17025
+* **Código:** `RF-075`
+* **Nombre:** Certificados y Trazabilidad Metrológica bajo Estándar ISO/IEC 17025
+* **Proceso:** Trazabilidad Metrológica Avanzada y Cadena de Custodia
+* **Prioridad:** `P1 — Muy Deseable`
+* **Justificación de la Brecha:** Respalda la acreditación de laboratorios experimentales ante INACAL e instancias de certificación internacional.
+* **Descripción Detallada:** Registro de certificados digitales, patrones de referencia trazables, cálculo de incertidumbre expandida y bloqueo preventivo de instrumental con calibración caducada. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-075.md`).
+* **Entradas:** `POST /api/v1/metrologia/certificados`.
+* **Salidas:** Expediente metrológico inmutable con hash SHA-256 y etiqueta QR de vigencia.
+
+---
+
+### `RF-076` — Motor de Planificación de Alternativas ante Indisponibilidad Crítica
+* **Código:** `RF-076`
+* **Nombre:** Motor de Planificación de Alternativas ante Indisponibilidad Crítica
+* **Proceso:** Gestión Asistida de Contingencias y Reubicación Académica
+* **Prioridad:** `P2 — Extensión`
+* **Justificación de la Brecha:** Evita la pérdida de clases prácticas ante contingencias imprevistas de infraestructura o salas inhabilitadas.
+* **Descripción Detallada:** Asistente que identifica laboratorios o puestos alternativos compatibles con el software e instrumental requeridos, proponiendo reasignaciones sin conflictos de horario. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-076.md`).
+* **Entradas:** `POST /api/v1/academico/contingencias/buscar-alternativas`.
+* **Salidas:** Propuesta jerarquizada de laboratorios alternos y reasignación asistida en layout 2D.
+
+---
+
+### `RF-077` — Interoperabilidad e Ingesta con Sistemas Institucionales
+* **Código:** `RF-077`
+* **Nombre:** Interoperabilidad e Ingesta con Sistemas Institucionales
+* **Proceso:** Interoperabilidad Segura y Sincronización de Datos Académicos
+* **Prioridad:** `P1 — Muy Deseable`
+* **Justificación de la Brecha:** Elimina la doble digitación manual de estudiantes y garantiza cumplimiento del Reglamento de la Ley 29733.
+* **Descripción Detallada:** API REST protegida mediante mTLS o JWT institucional para ingesta validada e idempotente de matrículas, docentes y cursos desde los sistemas centrales de la UNSCH. (Ficha canónica v2.0 en `docs/fase de rfh/fichas_rf/RF-077.md`).
+* **Entradas:** `POST /api/v1/integracion/academica/sincronizar`.
+* **Salidas:** Nóminas de laboratorios sincronizadas y bitácora inmutable de interoperabilidad.
+
+---
+
+## 4. Matriz Consolidada de Cobertura y Trazabilidad (RF-001 al RF-077)
 
 | Código | Requerimiento Funcional | Módulo | Prioridad | Endpoints OpenAPI Asociados | Dependencias / Eventos |
 | :--- | :--- | :--- | :---: | :--- | :--- |
@@ -930,6 +1226,31 @@ flowchart TD
 | **RF-051** | Gestión de Usuarios y Ámbitos | Seguridad | P0 | `POST /api/v1/usuarios`, `PATCH .../estado` | Revocación inmediata en Redis |
 | **RF-052** | Auditoría de Consistencia (AC-01..14) | Calidad | P1 | `POST /api/v1/auditoria/consistencia/ejecutar` | Diagnóstico de solo lectura |
 | **RF-053** | Estación de Trabajo (Condicional) | Inventario | P2 (Cond) | `POST /api/v1/laboratorios/{id}/estaciones` | Agrupación sin perder UUID |
+| **RF-054** | Matrícula en Puestos de Lab | Académico | P0 | `POST /api/v1/academico/grupos/{id}/matriculas` | Estaciones, grupos de práctica |
+| **RF-055** | Asistencia y Bitácora de Sesión | Académico | P0 | `POST /api/v1/academico/sesiones/abrir` | Apertura, cierre y bitácora |
+| **RF-056** | Telemetría Automática de Hardware | Telemetría | P0 | `POST /api/v1/telemetria/ingesta` | Agente cliente WMI/sysfs |
+| **RF-057** | Componentes Internos y Periféricos | Inventario | P1 | `POST /api/v1/activos/{id}/componentes` | Desglose individual de piezas |
+| **RF-058** | Visualizador 2D Layout en Vivo | Visualización | P0 | `GET/PUT /api/v1/laboratorios/{id}/layout` | Mapa de cuadrícula 60 FPS |
+| **RF-059** | Asistente QR con Fotos de Avería | Soporte | P0 | `POST /api/v1/public/incidencias/reporte-guiado` | Árbol de síntomas y foto WebP |
+| **RF-060** | Tipificación Multidisciplinaria | Configuración | P0 | `POST /api/v1/configuracion/tipos-laboratorio` | Esquemas dinámicos JSONB |
+| **RF-061** | Calibración y Metrología Oficial | Metrología | P1 | `POST /api/v1/instrumentos/{id}/calibraciones` | ISO/IEC 17025, INACAL, vigencias |
+| **RF-062** | Calendario y Reservas | Académico | P1 | `POST /api/v1/academico/reservas` | `RF-003`, `RF-006`, `RF-054` |
+| **RF-063** | Lab Readiness (Disponibilidad Previa) | Académico | P1 | `POST /api/v1/academico/sesiones/{id}/auditar-preparacion` | `RF-054`, `RF-056`, `RF-058` |
+| **RF-064** | Pasaporte Digital 360° de Activos | Activos | P1 | `GET /api/v1/activos/{id}/pasaporte-digital` | `RF-010`, `RF-012`, `RF-031` |
+| **RF-065** | Modo Móvil Offline-First (IndexedDB) | Inventario | P1 | `POST /api/v1/inventario/sincronizar-lote-offline` | `RF-010`, `RF-049`, `RF-050` |
+| **RF-066** | Garantías, Proveedores y Contratos | Patrimonio | P1 | `POST /api/v1/activos/{id}/garantias` | `RF-012`, `RF-018`, `RF-023` |
+| **RF-067** | Licencias y Compatibilidad Software | Software | P1 | `POST /api/v1/software/licencias/{id}/asignar` | `RF-012`, `RF-056`, `RF-063` |
+| **RF-068** | Repuestos, Kardex y Stock Mínimo | Soporte | P1 | `POST /api/v1/mantenimiento/repuestos/despacho` | `RF-025`, `RF-029`, `RF-057` |
+| **RF-069** | Reconciliación MEF Directiva 0006-2021 | Patrimonio | P0 | `POST /api/v1/patrimonio/conciliacion-mef` | `RF-007`, `RF-012`, `RF-049` |
+| **RF-070** | TCO y Planificación de Bajas | Analítica | P1 | `GET /api/v1/analitica/tco/{id}` | `RF-025`, `RF-029`, `RF-043` |
+| **RF-071** | Matriz de Riesgo e Impacto Académico | Analítica | P1 | `POST /api/v1/analitica/riesgos/evaluar-impacto` | `RF-018`, `RF-022`, `RF-054` |
+| **RF-072** | Detección Explicable de Anomalías | Analítica | P2 | `POST /api/v1/telemetria/analizar-anomalias` | `RF-056`, `RF-057`, `RF-071` |
+| **RF-073** | Base de Conocimientos y Autoservicio | Soporte | P1 | `POST /api/v1/conocimiento/articulos` | `RF-018`, `RF-024`, `RF-059` |
+| **RF-074** | Topología y Dependencias (Grafo DAG) | Infraestructura | P2 | `POST /api/v1/topologia/dependencias` | `RF-013`, `RF-053`, `RF-058` |
+| **RF-075** | Metrología Avanzada ISO/IEC 17025 | Metrología | P1 | `POST /api/v1/metrologia/certificados` | `RF-012`, `RF-060`, `RF-061` |
+| **RF-076** | Planificación de Alternativas/Contingencia | Académico | P2 | `POST /api/v1/academico/contingencias/buscar-alternativas` | `RF-054`, `RF-058`, `RF-062` |
+| **RF-077** | Interoperabilidad Institucional (mTLS) | Integración | P1 | `POST /api/v1/integracion/academica/sincronizar` | `RF-001`, `RF-003`, `RF-051` |
+
 
 ---
 

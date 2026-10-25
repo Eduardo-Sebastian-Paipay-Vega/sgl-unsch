@@ -550,3 +550,23 @@ La revisión documental podrá cerrarse cuando:
 **Dictamen:** la evolución correcta no es sumar indiscriminadamente módulos. Es consolidar primero estados, permisos, datos, auditoría y recuperación; terminar el mantenimiento preventivo y la conciliación de inventario; y activar las extensiones únicamente cuando su uso esté demostrado.
 
 **Condición de aprobación:** este documento constituye un **reporte de propuesta**. No reemplaza `SUPPORT.md`, no modifica automáticamente los RF oficiales y no certifica la implementación. La congelación contractual requiere verificación de fuentes y aprobación del responsable del proyecto.
+
+---
+
+## 15. Adenda de Formalización de Catálogo Canónico (RF-001 a RF-077)
+
+Con fecha 2026-10-25, y en atención directa a las solicitudes del usuario, la propuesta estratégica de evolución inteligente y la auditoría técnica de consistencia:
+1. **Catálogo Canónico Oficial:** Se generaron y validaron formalmente las fichas de especificación técnica estandarizadas bajo norma **ISO/IEC/IEEE 29148:2018 / IREB CPRE** para los 77 Requerimientos Funcionales en `docs/fase de rfh/fichas_rf/` (`RF-001.md` al `RF-077.md`).
+2. **Validación Automatizada con Linter:** El 100% de las 77 fichas (`RF-001` a `RF-077`) superó la suite de verificación automatizada oficial:
+   ```bash
+   python -I .agents/skills/make-rf/scripts/lint_rf.py "docs/fase de rfh/fichas_rf"
+   # Resultado: Fichas: 77 | con errores: 0 | avisos: 0 | pendientes: 0
+   ```
+3. **Módulos de Extensión y Aplicabilidad Universal Incorporados:**
+   - **RF-049 a RF-053:** Conciliación patrimonial, Inventario físico ciego con escáner, Ciclo de vida y revocación de usuarios, Trazabilidad estricta de auditoría (AC-01..14) y Gestión de puestos de trabajo (*workstations*).
+   - **RF-054 a RF-061:** Matrícula y asignación de puestos de laboratorio, Control de asistencia y bitácora de sesiones, Ingesta automática de telemetría por agente de hardware, Gestión granular de componentes y periféricos, Visualizador interactivo 2D de distribución espacial y mapas, Asistente guiado de reporte de fallas por QR con fotos y árbol diagnóstico, Tipificación dinámica para laboratorios aplicados multidisciplinarios (química, biología, suelos, telecomunicaciones, etc.), y Protocolos de calibración y metrología para instrumental científico.
+4. **Evolución Estratégica Hacia un Sistema de Gestión Inteligente de Laboratorios (RF-062 a RF-077):**
+   - Documento maestro: [`docs/fase de rfh/PROPUESTA_EVOLUCION_SISTEMA_INTELIGENTE.md`](./PROPUESTA_EVOLUCION_SISTEMA_INTELIGENTE.md).
+   - **Diferenciadores ("Vaca Morada"):** Centro de preparación académica (*Lab Readiness* `RF-063`), Pasaporte digital 360° del activo (`RF-064`), Motor explicable de reemplazo y TCO (`RF-070`), Matriz de riesgo didáctico (`RF-071`), Topología y dependencias en cascada (`RF-074`), Operación móvil offline en sótanos (IndexedDB `RF-065`), Reconciliación patrimonial oficial bajo Directiva MEF N.º 0006-2021-EF/54.01 (`RF-069`), Certificación metrológica ISO/IEC 17025 (`RF-075`), Motor de reubicación y alternativas ante contingencias (`RF-076`), e Interoperabilidad institucional segura (`RF-077`).
+
+
