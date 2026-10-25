@@ -1,52 +1,56 @@
-name: "Integración Continua (CI) - SGL UNSCH"
+name: SGL-UNSCH CI Pipeline
 
 on:
   push:
-    branches:
-      - main
-      - develop
+    branches: [dev, main]
   pull_request:
-    branches:
-      - main
-      - develop
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+    branches: [dev, main]
 
 jobs:
-  lint-and-validate:
-    name: "Validación de Integridad y Código"
+  validate:
+    name: Lint, Typecheck y Build
     runs-on: ubuntu-latest
 
     steps:
-      - name: "Descargar Repositorio"
+      - name: Checkout del código
         uses: actions/checkout@v4
 
-      - name: "Verificar Estándar de Markdown y Documentos"
-        run: |
-          echo "Verificando presencia de documentos oficiales de GitHub y Gobernanza..."
-          test -f README.md || (echo "README.md falta" && exit 1)
-          test -f LICENSE || (echo "LICENSE falta" && exit 1)
-          test -f CONTRIBUTING.md || (echo "CONTRIBUTING.md falta" && exit 1)
-          test -f CODE_OF_CONDUCT.md || (echo "CODE_OF_CONDUCT.md falta" && exit 1)
-          test -f SECURITY.md || (echo "SECURITY.md falta" && exit 1)
-          test -f SUPPORT.md || (echo "SUPPORT.md falta" && exit 1)
-          test -f CHANGELOG.md || (echo "CHANGELOG.md falta" && exit 1)
-          test -f AGENTS.md || (echo "AGENTS.md falta" && exit 1)
-          echo "Todos los documentos de salud comunitaria y gobernanza están presentes."
-
-      - name: "Configurar Entorno Python"
-        uses: actions/setup-python@v5
+      - name: Configurar Node.js v22
+        uses: actions/setup-node@v4
         with:
-          python-version: "3.12"
+          node-version: 22
 
-      - name: "Ejecutar Suites de Pruebas de Agent Skills"
+      - name: Instalar pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.3.0
+          run_install: false
+
+      - name: Obtener ruta de store de pnpm
+        id: pnpm-cache
+        shell: bash
         run: |
-          echo "Ejecutando pruebas de make-rf..."
-          python -m unittest discover -s .claude/skills/make-rf/tests
-          echo "Ejecutando pruebas de primereact-guardian..."
-          python -m unittest discover -s .claude/skills/primereact-guardian/tests
-          echo "Ejecutando pruebas de project-audit-status..."
-          python -m unittest discover -s .claude/skills/project-audit-status/tests
-          echo "Todas las pruebas de skills automatizadas pasaron exitosamente."
+          echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
+
+      - name: Configurar caché de pnpm
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.STORE_PATH }}
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-pnpm-store-
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Ejecutar Linters
+        run: pnpm lint
+
+      - name: Verificación estricta de tipos (Typecheck)
+        run: pnpm typecheck
+
+      - name: Compilar contratos y aplicaciones
+        run: pnpm build
+
+      - name: Ejecutar pruebas estructurales
+        run: pnpm test

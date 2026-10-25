@@ -76,36 +76,61 @@ El repositorio incorpora un conjunto de directivas, reglas de gobernanza y habil
 
 ## 🛠️ Arquitectura y Stack Tecnológico
 
-El proyecto está concebido siguiendo principios de diseño limpio (*Clean Architecture*, desacoplamiento modular y patrones orientados al dominio):
+El proyecto está concebido siguiendo principios de diseño limpio (**Clean Architecture**, monolito modular institucional y separación estricta de responsabilidades):
 
-* **Arquitectura de Software**: Modelo Modular / Clean Architecture / RESTful APIs.
-* **Control de Versiones**: Git & GitHub con flujo de integración continua (CI/CD).
-* **Control de Calidad**: Linters, analizadores estáticos de código y suites de pruebas automatizadas.
-* **Entornos y Contenedores**: Soporte para entornos locales y contenedores Docker para reproducibilidad.
+* **Frontend Web (`apps/web`)**: Next.js 15 (React 19, App Router, TypeScript 5.7+), Tailwind CSS y PrimeReact 10.9.9 (Lara Light modificado con paleta UNSCH: Verde Botella `#00482B`, Azul `#002855`, Dorado `#D4AF37`).
+* **Backend API (`apps/api`)**: NestJS (Node.js 22 LTS, TypeScript), monolito modular estructurado en 6 módulos de dominio (`identity`, `assets`, `support`, `academic`, `analytics`, `integrity`), Dynamic RBAC institucional y documentación OpenAPI 3.1 con Swagger en `/api/docs`.
+* **Contratos Compartidos (`packages/contracts`)**: DTOs, interfaces de respuesta, enumeraciones y esquemas de validación compartidos entre backend y frontend.
+* **Persistencia y Caché**: PostgreSQL 16 con claves UUID v4/v7, JSONB para fichas técnicas multidisciplinarias y registro inmutable de auditoría (Ley N.º 29733); Redis 7 para listas negras de tokens y colas en segundo plano.
+* **Gestor de Monorepo**: `pnpm` workspaces (`pnpm-workspace.yaml`).
+* **Contenedores y DevOps (`infra/docker`)**: Orquestación reproducible con Docker Compose v2 y pipelines de validación CI en GitHub Actions.
 
 ---
 
-## 📂 Estructura del Repositorio
+## 📂 Estructura Física del Repositorio (Monorepo)
 
 ```text
 sgl-unsch/
-├── .github/                     # Configuraciones y plantillas oficiales de GitHub
-│   ├── ISSUE_TEMPLATE/          # Plantillas de Bugs y Solicitud de Funcionalidades
-│   │   ├── bug_report.yml
-│   │   ├── feature_request.yml
-│   │   └── config.yml
-│   ├── workflows/               # Automatización e Integración Continua (CI/CD)
-│   │   └── ci.yml
-│   └── pull_request_template.md # Plantilla formal para Pull Requests
-├── docs/                        # Documentación técnica, diseño de arquitectura y manuales
-├── .gitignore                   # Reglas de exclusión de Git
-├── CHANGELOG.md                 # Historial estructurado de versiones y cambios
-├── CODE_OF_CONDUCT.md           # Código de conducta para la comunidad
-├── CONTRIBUTING.md              # Guía completa de contribución para desarrolladores
-├── LICENSE                      # Términos de la Licencia MIT
-├── README.md                    # Este documento principal
-├── SECURITY.md                  # Política de divulgación de vulnerabilidades
-└── SUPPORT.md                   # Canales oficiales de soporte y ayuda
+├── apps/
+│   ├── api/                     # Backend NestJS (Monolito Modular)
+│   │   ├── src/
+│   │   │   ├── common/          # Guards Dynamic RBAC, filtros de error, interceptores
+│   │   │   ├── modules/         # Los 6 módulos troncales (M1 a M6) y salud
+│   │   │   │   ├── health/      # Endpoint /api/v1/health (RF-040)
+│   │   │   │   ├── identity/    # M1: Usuarios, Roles, Facultades, Escuelas
+│   │   │   │   ├── assets/      # M2: Inventario, QR, Traslados, Bajas
+│   │   │   │   ├── support/     # M3: Incidencias, Mantenimiento, SST
+│   │   │   │   ├── academic/    # M6: Puestos, Lab Readiness, Asistencia
+│   │   │   │   ├── analytics/   # M4: KPIs, TCO, Acreditación ICACIT
+│   │   │   │   └── integrity/   # M5: Auditoría Inmutable, Idempotencia
+│   │   │   ├── app.module.ts    # Composición de módulos del backend
+│   │   │   └── main.ts          # Bootstrap, Swagger OpenAPI y CORS
+│   │   ├── test/                # Pruebas estructurales y de integración
+│   │   └── package.json
+│   └── web/                     # Frontend Next.js 15 (App Router)
+│       ├── src/
+│       │   ├── app/             # Rutas por característica y layouts institucionales
+│       │   ├── modules/         # Lógica cliente feature-based (M1 a M6)
+│       │   └── shared/api/      # Cliente HTTP unificado tipado
+│       └── package.json
+├── packages/
+│   └── contracts/               # Contratos tipados, DTOs y enums compartidos
+├── database/
+│   ├── migrations/              # DDL transaccional versionado (001_initial_schema.sql)
+│   └── seeds/                   # Catálogos maestros (facultades, escuelas, roles)
+├── infra/
+│   └── docker/                  # Docker Compose v2 y Dockerfiles multi-stage
+├── docs/                        # Arquitectura (00 a 05), trazabilidad y requisitos
+│   ├── architecture/            # Documentos de diseño arquitectónico formal
+│   ├── requirements/            # Matriz de trazabilidad integral RF → Arquitectura
+│   ├── deployment/              # Guía de despliegue en servidores UNSCH
+│   └── fase de rfh/fichas_rf/   # Catálogo oficial de 89 fichas de requisitos
+├── scripts/                     # Scripts de verificación y migraciones de BD
+├── .github/workflows/           # CI Pipeline (Lint, Typecheck, Build, Test)
+├── pnpm-workspace.yaml          # Configuración de espacios de trabajo
+├── package.json                 # Scripts raíz del monorepo
+├── tsconfig.base.json           # Configuración base estricta de TypeScript
+└── .env.example                 # Plantilla de variables de entorno seguras
 ```
 
 ---
@@ -114,13 +139,14 @@ sgl-unsch/
 
 Antes de desplegar el entorno localmente, asegúrate de contar con:
 
+* **Node.js**: `^20.0.0` o `^22.0.0` LTS (probado en Node.js v26)
+* **pnpm**: `^10.0.0` o `^11.0.0` (`corepack enable && corepack prepare pnpm@11.3.0 --activate`)
 * **Git**: `^2.30.0`
-* **Entorno de ejecución / Runtime**: Acorde a la pila tecnológica elegida (Node.js LTS, PHP o Python según el módulo).
-* **Docker y Docker Compose**: *(Recomendado para levantar servicios y bases de datos).*
+* **Docker y Docker Compose v2**: *(Para PostgreSQL 16 y Redis 7).*
 
 ---
 
-## 🚀 Instalación y Configuración
+## 🚀 Instalación y Comandos de Ejecución
 
 1. **Clonar el repositorio:**
    ```bash
@@ -129,23 +155,41 @@ Antes de desplegar el entorno localmente, asegúrate de contar con:
    ```
 
 2. **Configurar las variables de entorno:**
-   Copia el archivo de ejemplo a tu configuración local:
    ```bash
    cp .env.example .env
    ```
-   *(Ajusta las credenciales de base de datos, llaves secretas y URLs según tu entorno).*
 
-3. **Instalar dependencias:**
-   Ejecuta el comando correspondiente al gestor de paquetes de tu módulo:
+3. **Instalar dependencias del monorepo:**
    ```bash
-   # Para proyectos Node.js / Frontend
-   npm install
-   # o pnpm install
+   pnpm install
    ```
 
-4. **Levantar el entorno de desarrollo:**
+4. **Levantar base de datos y caché en contenedores:**
    ```bash
-   npm run dev
+   pnpm docker:up
+   ```
+
+5. **Verificar y aplicar migraciones:**
+   ```bash
+   pnpm db:migrate
+   ```
+
+6. **Iniciar aplicaciones en modo desarrollo:**
+   ```bash
+   # Iniciar Frontend y Backend simultáneamente:
+   pnpm dev
+
+   # O iniciar servicios de forma individual:
+   pnpm dev:api   # API NestJS en http://localhost:3001/api/v1 (Swagger en /api/docs)
+   pnpm dev:web   # Web Next.js en http://localhost:3000
+   ```
+
+7. **Verificación de calidad y pruebas estructurales:**
+   ```bash
+   pnpm lint        # Verificación de linter
+   pnpm typecheck   # Chequeo estricto de tipos TypeScript
+   pnpm build       # Compilación completa de contratos, API y Web
+   pnpm test        # Ejecución de pruebas estructurales
    ```
 
 ---

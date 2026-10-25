@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-inter: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --color-unsch-green: #00482B;
+  --color-unsch-blue: #002855;
+  --color-unsch-gold: #D4AF37;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-inter);
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Clases utilitarias institucionales */
+.bg-unsch-header {
+  background: linear-gradient(135deg, #00482B 0%, #002855 100%);
+}
+
+.border-unsch-gold {
+  border-color: #D4AF37;
+}

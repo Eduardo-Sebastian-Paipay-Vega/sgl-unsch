@@ -1,0 +1,85 @@
+services:
+  sgl-postgres:
+    image: postgres:16-alpine
+    container_name: sgl-postgres-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sgl_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sgl_password_local}
+      POSTGRES_DB: ${POSTGRES_DB:-sgl_unsch}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../../database/migrations/001_initial_schema.sql:/docker-entrypoint-initdb.d/001_initial_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sgl_user} -d ${POSTGRES_DB:-sgl_unsch}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sgl-internal-network
+
+  sgl-redis:
+    image: redis:7-alpine
+    container_name: sgl-redis-cache
+    restart: unless-stopped
+    command: redis-server --requirepass ${REDIS_PASSWORD:-sgl_redis_local}
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-sgl_redis_local}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sgl-internal-network
+
+  sgl-api:
+    build:
+      context: ../../
+      dockerfile: infra/docker/Dockerfile.api
+    container_name: sgl-api-backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      DATABASE_URL: postgresql://${POSTGRES_USER:-sgl_user}:${POSTGRES_PASSWORD:-sgl_password_local}@sgl-postgres:5432/${POSTGRES_DB:-sgl_unsch}
+      REDIS_URL: redis://:${REDIS_PASSWORD:-sgl_redis_local}@sgl-redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:-secret_jwt_key_32_chars_min_length_unsch}
+    ports:
+      - "3001:3001"
+    depends_on:
+      sgl-postgres:
+        condition: service_healthy
+      sgl-redis:
+        condition: service_healthy
+    networks:
+      - sgl-internal-network
+
+  sgl-web:
+    build:
+      context: ../../
+      dockerfile: infra/docker/Dockerfile.web
+    container_name: sgl-web-frontend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      NEXT_PUBLIC_API_URL: http://localhost:3001/api/v1
+    ports:
+      - "3000:3000"
+    depends_on:
+      - sgl-api
+    networks:
+      - sgl-internal-network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  sgl-internal-network:
+    driver: bridge
