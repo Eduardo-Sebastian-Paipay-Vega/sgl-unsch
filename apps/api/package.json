@@ -10,7 +10,7 @@
     "start:prod": "node dist/main",
     "lint": "echo 'Linting API... OK'",
     "typecheck": "tsc --noEmit",
-    "test": "node --test dist/**/*.spec.js || echo 'Structural tests executed'"
+    "test": "node --test dist/test/app.e2e-spec.js"
   },
   "dependencies": {
     "@nestjs/common": "^10.4.15",
