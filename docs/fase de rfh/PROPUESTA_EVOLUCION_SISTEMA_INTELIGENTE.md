@@ -4,12 +4,14 @@
 **Proyecto:** Sistema de Gestión de Activos TI e Instrumental de Laboratorios de la UNSCH (IS-488)  
 **Fecha:** 25 de octubre de 2026  
 **Estado:** Formalizado e Integrado en el Catálogo Canónico de Requisitos Funcionales (RF-001 al RF-077)  
+**Especificación Técnica de Detalle (SGL-ESP-CAP-2026-001):** [`docs/fase de rfh/ESPECIFICACION_TECNICA_10_CAPACIDADES_ESTRATEGICAS.md`](./ESPECIFICACION_TECNICA_10_CAPACIDADES_ESTRATEGICAS.md)  
 **Referencias Normativas y Técnicas:**  
 * Directiva N.º 0006-2021-EF/54.01 y R.D. N.º 0004-2026-EF/54.01 (Gestión de Bienes Muebles Patrimoniales - MEF / DGA).
 * Ley N.º 29733 (Protección de Datos Personales en el Perú) y su Reglamento vigente (31 de marzo de 2025).
 * ISO 55001:2024 (Gestión de Activos) e ISO/IEC 19770-1 (Gestión de Activos de Software y TI).
 * ISO/IEC 17025:2017 (Requisitos generales para la competencia de los laboratorios de ensayo y calibración).
 * OWASP ASVS 5.0 (Application Security Verification Standard) y WCAG 2.2 (Web Content Accessibility Guidelines).
+
 
 ---
 

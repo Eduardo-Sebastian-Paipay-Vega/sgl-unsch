@@ -5,8 +5,10 @@
 > **Fuente Oficial Única:** [`docs/fase de rfh/SUPPORT.md`](./SUPPORT.md)  
 > **Contrato de Auditoría y Control de Cambios:** [`docs/fase de rfh/REPORTE_AUDITORIA_CONSISTENCIA_RF.md`](./REPORTE_AUDITORIA_CONSISTENCIA_RF.md)  
 > **Propuesta de Evolución Inteligente y Diferenciación Estratégica:** [`docs/fase de rfh/PROPUESTA_EVOLUCION_SISTEMA_INTELIGENTE.md`](./PROPUESTA_EVOLUCION_SISTEMA_INTELIGENTE.md)  
+> **Especificación Técnica de 10 Capacidades Estratégicas (SGL-ESP-CAP-2026-001):** [`docs/fase de rfh/ESPECIFICACION_TECNICA_10_CAPACIDADES_ESTRATEGICAS.md`](./ESPECIFICACION_TECNICA_10_CAPACIDADES_ESTRATEGICAS.md)  
 > **Versión:** 2.2 (Línea Base Canónica Consolidada y Ampliada: Gestión Inteligente de Laboratorios, Disponibilidad Operativa y Continuidad Académica)  
 > **Modelo Arquitectónico:** Monolito Modular desacoplado con proyección a microservicios si la carga lo justifica (Next.js 15, NestJS, PostgreSQL 16, Redis 7 y RabbitMQ opcional).
+
 
 ---
 
