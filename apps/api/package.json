@@ -16,7 +16,7 @@
     "@nestjs/common": "^10.4.15",
     "@nestjs/core": "^10.4.15",
     "@nestjs/platform-express": "^10.4.15",
-    "@nestjs/swagger": "^8.1.1",
+    "@nestjs/swagger": "^12.0.5",
     "@sgl-unsch/contracts": "workspace:*",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
