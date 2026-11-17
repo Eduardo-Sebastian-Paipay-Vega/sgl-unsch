@@ -1,0 +1,34 @@
+{
+  "$comment": "Generado por /landing-recopilar (2026-11-17). allowedSourcePaths queda VACÍO a propósito: ver la propuesta en PAGE-INVENTORY.md §4 y confirmarla antes de /landing-aplicar.",
+  "baseUrl": "http://localhost:3100",
+  "referenceRoute": "/",
+  "publicRoutes": ["/"],
+  "excludedRoutes": ["/login", "/laboratorios", "/activos", "/incidencias", "/analitica", "/api"],
+  "allowedSourcePaths": [],
+  "protectedSourcePaths": [
+    "apps/web/src/app/(auth)/",
+    "apps/web/src/app/(dashboard)/",
+    "apps/web/src/app/api/",
+    "apps/web/src/app/layout.tsx",
+    "apps/web/src/app/globals.css",
+    "apps/web/src/shared/",
+    "apps/web/src/modules/academic/",
+    "apps/web/src/modules/analytics/",
+    "apps/web/src/modules/assets/",
+    "apps/web/src/modules/identity/",
+    "apps/web/src/modules/support/",
+    "apps/web/tailwind.config.ts",
+    "apps/web/next.config.ts",
+    "apps/web/postcss.config.mjs",
+    "apps/web/package.json",
+    "apps/api/",
+    "packages/",
+    "database/"
+  ],
+  "viewports": [
+    { "name": "desktop", "width": 1440, "height": 900 },
+    { "name": "desktop-scaled", "width": 1024, "height": 768 },
+    { "name": "tablet", "width": 768, "height": 1024 },
+    { "name": "mobile", "width": 390, "height": 844 }
+  ]
+}

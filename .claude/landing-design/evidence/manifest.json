@@ -1,0 +1,53 @@
+{
+  "capturedAt": "2026-11-17T07:17:01.282Z",
+  "baseUrl": "http://localhost:3100",
+  "routeCount": 1,
+  "viewports": [
+    {
+      "name": "desktop",
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "name": "desktop-scaled",
+      "width": 1024,
+      "height": 768
+    },
+    {
+      "name": "tablet",
+      "width": 768,
+      "height": 1024
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "results": [
+    {
+      "route": "/",
+      "viewport": "desktop",
+      "status": "FAILED",
+      "error": "HTTP 500"
+    },
+    {
+      "route": "/",
+      "viewport": "desktop-scaled",
+      "status": "FAILED",
+      "error": "HTTP 500"
+    },
+    {
+      "route": "/",
+      "viewport": "tablet",
+      "status": "FAILED",
+      "error": "HTTP 500"
+    },
+    {
+      "route": "/",
+      "viewport": "mobile",
+      "status": "FAILED",
+      "error": "HTTP 500"
+    }
+  ]
+}
