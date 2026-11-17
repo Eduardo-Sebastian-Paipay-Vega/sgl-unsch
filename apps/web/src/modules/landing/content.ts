@@ -58,7 +58,7 @@ export const HERO_KAOMOJI: HeroKaomoji[] = [
 
 export const NAV_LINKS = [
   { href: '#modulos', label: 'módulos' },
-  { href: '#planes', label: 'planes' },
+  { href: '#impacto', label: 'impacto' },
   { href: '#testimonios', label: 'testimonios' },
   { href: '#faq', label: 'preguntas' },
   { href: '/laboratorios', label: 'laboratorios' }
@@ -151,81 +151,76 @@ export const TESTIMONIALS: Testimonial[][] = [
   ]
 ];
 
-export interface Plan {
-  id: 'piloto' | 'cloud' | 'onprem';
+export type Era = 'antes' | 'despues';
+
+export interface ImpactCard {
+  id: 'inventario' | 'soporte' | 'acreditacion';
   name: string;
   tagline: string;
-  best: string;
-  labs: { facultad: string; universidad: string };
-  note: string;
+  who: string;
+  /** Valor grande y nota por estado del selector. */
+  value: Record<Era, string>;
+  note: Record<Era, string>;
+  /** Insignia junto al valor (solo en "con unsch labs"). */
+  tag?: string;
+  points: Record<Era, string[]>;
   cta: string;
   ctaHref: string;
-  includesLabel: string;
-  includes: string[];
-  popular?: boolean;
+  featured?: boolean;
   badge?: string;
 }
 
 /**
- * Modalidades de despliegue (ABOUT.md §6). Las cifras son REFERENCIALES para la demo:
- * representan laboratorios incluidos, no precios.
+ * Antes y después (PRESENTACION_PROYECTO.md §2 y criterio de éxito §6).
+ * "con unsch labs" describe el alcance funcional diseñado, no métricas medidas.
  */
-export const PLANS: Plan[] = [
+export const IMPACT: ImpactCard[] = [
   {
-    id: 'piloto',
-    name: 'piloto',
-    tagline: 'pruébalo en un laboratorio.',
-    best: 'ideal para empezar',
-    labs: { facultad: '1', universidad: '3' },
-    note: 'sin costo durante el piloto',
-    cta: 'solicitar piloto',
-    ctaHref: '#contacto',
-    includesLabel: 'incluye',
-    includes: [
-      'inventario con código qr',
-      'mesa de ayuda básica',
-      'aforo y reservas de puestos',
-      'reportes mensuales',
-      'hasta 2 técnicos responsables'
-    ]
+    id: 'inventario',
+    name: 'inventario',
+    tagline: 'qué hay y dónde está.',
+    who: 'para técnicos y control patrimonial',
+    value: { antes: '?', despues: '1 qr' },
+    note: { antes: 'equipos sin código ni ubicación', despues: 'por activo, con código patrimonial' },
+    tag: 'directiva mef',
+    points: {
+      antes: ['inventario en hojas sueltas', 'lo físico no cuadra con lo contable', 'traslados sin registro', 'bajas sin trazabilidad', 'garantías que nadie recuerda'],
+      despues: ['código patrimonial único', 'conteos físicos con conciliación', 'traslados y bajas en 3 etapas', 'cadena de custodia completa', 'garantías y licencias al día']
+    },
+    cta: 'ver inventario',
+    ctaHref: '/activos'
   },
   {
-    id: 'cloud',
-    name: 'cloud saas',
-    tagline: 'toda la facultad, sin servidores.',
-    best: 'ideal para facultades',
-    labs: { facultad: '25', universidad: '120' },
-    note: 'laboratorios, aislamiento por rls',
-    cta: 'empezar',
-    ctaHref: '/login',
-    includesLabel: 'todo lo del piloto, más',
-    includes: [
-      'tickets con sla y otic',
-      'mantenimiento preventivo',
-      'kardex de reactivos y msds',
-      'analítica para decanos',
-      'actualizaciones continuas'
-    ],
-    popular: true,
-    badge: 'popular'
+    id: 'soporte',
+    name: 'mesa de ayuda',
+    tagline: 'ninguna falla se pierde.',
+    who: 'para docentes, estudiantes y otic',
+    value: { antes: '0', despues: '24/7' },
+    note: { antes: 'fallas con seguimiento y plazo', despues: 'reporte desde el qr del puesto' },
+    tag: 'con otic',
+    points: {
+      antes: ['reportes de palabra o por chat', 'equipos averiados por semanas', 'sin historial de reparaciones', 'prácticas suspendidas sin aviso', 'mantenimiento solo cuando falla'],
+      despues: ['ticket al escanear el puesto', 'triaje y prioridad automáticos', 'historial íntegro por equipo', 'plan b si un puesto falla', 'mantenimiento preventivo']
+    },
+    cta: 'reportar una falla',
+    ctaHref: '/incidencias',
+    featured: true,
+    badge: 'día a día'
   },
   {
-    id: 'onprem',
-    name: 'on-premise',
-    tagline: 'tus datos, en tus servidores.',
-    best: 'ideal para toda la universidad',
-    labs: { facultad: '∞', universidad: '∞' },
-    note: 'laboratorios, soberanía total',
-    cta: 'hablemos',
-    ctaHref: '#contacto',
-    includesLabel: 'todo lo de cloud, más',
-    includes: [
-      'despliegue con docker compose',
-      'respaldos pg_dump automáticos',
-      'marca blanca por institución',
-      'auditoría ley 29733',
-      'integración con redes internas'
-    ]
+    id: 'acreditacion',
+    name: 'acreditación',
+    tagline: 'evidencia sin perseguir a nadie.',
+    who: 'para decanos y directores',
+    value: { antes: 'semanas', despues: '1 clic' },
+    note: { antes: 'reuniendo evidencia a mano', despues: 'dossier para sunedu, icacit y abet' },
+    tag: 'automático',
+    points: {
+      antes: ['evidencias dispersas en correos', 'indicadores calculados a mano', 'reactivos y msds sin control', 'datos personales sin bitácora', 'auditorías con sorpresas'],
+      despues: ['indicadores en tiempo real', 'dossier de acreditación', 'kardex, msds y residuos (ley 29783)', 'bitácora inmutable (ley 29733)', 'reportes en csv y xlsx']
+    },
+    cta: 'ver indicadores',
+    ctaHref: '/analitica'
   }
 ];
 
@@ -259,8 +254,8 @@ export const FAQS: { q: string; a: string }[] = [
     a: 'sí. es marca blanca: nombre, logo y colores se configuran sin tocar el código, en la nube o en servidores propios.'
   },
   {
-    q: '¿tiene costo?',
-    a: 'el piloto en un laboratorio no tiene costo. las modalidades cloud y on-premise se definen por convenio institucional.'
+    q: '¿cómo se implementa?',
+    a: 'se empieza con un piloto en los laboratorios la-18 y la-30 y luego se extiende por convenio institucional, en la nube (saas) o en servidores propios de la universidad.'
   },
   {
     q: '¿qué pasa con mis hojas de cálculo actuales?',

@@ -315,3 +315,12 @@ export function CheckDot({ className }: { className?: string }) {
     </svg>
   );
 }
+
+export function CrossDot({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 16 16" aria-hidden="true">
+      <circle cx="8" cy="8" r="8" fill="rgba(0,0,0,.45)" />
+      <path d="M5.4 5.4l5.2 5.2M10.6 5.4l-5.2 5.2" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  );
+}

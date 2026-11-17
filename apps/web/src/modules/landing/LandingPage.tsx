@@ -6,7 +6,7 @@ import { Footer } from './components/Footer';
 import { Hero } from './components/Hero';
 import { Manifesto } from './components/Manifesto';
 import { Menubar } from './components/Menubar';
-import { Pricing } from './components/Pricing';
+import { Impact } from './components/Impact';
 import { cx } from './components/primitives';
 import { LANDING_BRAND } from './content';
 import { landingMono, landingSans } from './fonts';
@@ -32,7 +32,7 @@ export function LandingPage() {
         <Features brandShort="labs" />
         <Manifesto />
         <Feedback facultyCount={10} />
-        <Pricing contactEmail={config.contactEmail} />
+        <Impact contactEmail={config.contactEmail} />
         <Faq />
         <Footer contactEmail={config.contactEmail} legalName={config.name} year={year} />
       </main>

@@ -1543,6 +1543,21 @@
   -webkit-mask-composite: xor;
   mask: linear-gradient(#fff 0 0) content-box exclude, linear-gradient(#fff 0 0);
 }
+.prCardBefore {
+  filter: grayscale(0.9) contrast(0.92);
+}
+.prCardBefore .incRow {
+  color: var(--ink-60);
+}
+.prCard {
+  transition: filter 0.35s var(--ease-out-soft);
+}
+.segIcon {
+  position: relative;
+  z-index: 1;
+  width: calc(var(--u) * 16);
+  height: calc(var(--u) * 16);
+}
 .prCardPop {
   background: linear-gradient(rgba(163, 32, 31, 0.6) 0%, rgba(163, 32, 31, 0) 40%), var(--frost);
 }

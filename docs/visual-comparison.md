@@ -54,6 +54,8 @@ Una captura `fullPage` de Playwright oculta la barra de desplazamiento, así que
 
 \* **Artefacto de captura, no un error de maquetación.** En la referencia, las tarjetas de precios se revelan al hacer scroll. En las capturas `fullPage` a 1024, 768 y 390, la referencia muestra **solo el cielo, sin tarjetas** (ver `docs/visual/compare/r3-1024-pricing.png` y `r3-390-p05.png`), mientras que el resultado sí las muestra. A eso se suma el cielo azul frente al granate. A 1440, donde el revelado sí se dispara, la diferencia en precios es de 7.9 %.
 
+> **Nota posterior (R3+):** la sección de precios se reconvirtió en "antes y después" (`#impacto`) sin cambiar su geometría. Las cajas, el toggle y las tarjetas siguen en las mismas posiciones, y las métricas de arriba corresponden al contenido anterior. Capturas de los dos estados: `docs/visual/result/impacto-{1440,390}-{antes,despues}.png`.
+
 ## Alturas de página
 
 | Viewport | Referencia | Resultado | Δ |

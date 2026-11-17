@@ -24,7 +24,7 @@ Offsets medidos a 1440 px con la barra de menú (53 px) incluida. En el escenari
 | 2 | Funcionalidades: 3 filas de texto y ventana, la del medio alineada a la derecha | 980 | 927 | `Features.tsx` | Inventario QR, reporte de fallas, evidencias |
 | 3 | Manifiesto: arcos de carpetas y una ventana de notas con firma | 2733 | 2680 | `Manifesto.tsx` | Manifiesto de UNSCH Labs |
 | 4 | Muro de testimonios: marquee, sticker y tarjetas en 3 columnas | 3511 | 3458 | `Feedback.tsx` | Testimonios ilustrativos (roles genéricos) |
-| 5 | Precios: cielo, toggle, 3 tarjetas ventana y builder tipo terminal | 4730 | 4677 | `Pricing.tsx` | Modalidades piloto, cloud y on-premise |
+| 5 | Precios: cielo, toggle, 3 tarjetas ventana y builder tipo terminal | 4730 | 4677 | `Impact.tsx` | **Antes y después** (`#impacto`): inventario, mesa de ayuda y acreditación, comparando el día a día "antes" y "con unsch labs" |
 | 6 | FAQ: acordeón | 5972 | 5919 | `Faq.tsx` | 10 preguntas propias |
 | 7 | Footer: columnas y wordmark de carpetas | 7239 | 7186 | `Footer.tsx` y `FooterReveal.tsx` | Wordmark "LABS" en píxeles propios |
 
@@ -116,7 +116,7 @@ Ver `docs/assets-manifest.md`. **No se reutilizó ningún recurso de la referenc
 | Brillo y presión de los botones | Pseudo-elementos de brillo, `scale` al pulsar | `.btn::before/::after`, `:active` |
 | Cursor de texto parpadeante en el manifiesto | Sí | `@keyframes caretblink` |
 | Modal del vídeo del hero | Diálogo modal con punto de cierre | `HeroVideo.tsx`: portal, `role="dialog"`, Escape, devolución de foco |
-| Toggle de precios con número animado | Sí | `Pricing.tsx`: `radiogroup` y `@keyframes priceIn` |
+| Toggle de precios con número animado | Sí | `Impact.tsx`: `radiogroup` "antes / con unsch labs" que anima el valor (`@keyframes priceIn`), cambia la lista (✕ frente a ✓) y atenúa las tarjetas en "antes" |
 | Acordeón FAQ | Con el icono + rotando | `grid-template-rows` 0fr→1fr, `aria-expanded` |
 | Marquee y revelado del footer | Revelado al hacer scroll | `FooterReveal.tsx` con IntersectionObserver (solo si el footer empieza fuera de la vista) |
 | Animaciones dentro de los vídeos | Contenido de vídeo | Sustituidas por maquetas CSS con `scan`, `pointerMove` y `ringDraw`, que **reinterpretan** el contenido sin copiarlo |

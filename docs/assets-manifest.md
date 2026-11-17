@@ -37,4 +37,4 @@ Ninguno de estos recursos se descargó, enlazó ni incrustó.
 Antes de publicar conviene validar dos puntos de contenido:
 
 - Los **testimonios** son ilustrativos y así se rotulan en la página. Habría que sustituirlos por testimonios reales con consentimiento de sus autores (Ley 29733).
-- Las **cifras de las modalidades** se presentan como referenciales y deben confirmarse con la institución.
+- La sección **antes y después** describe el alcance funcional diseñado (PRESENTACION_PROYECTO.md §2 y §6), no métricas medidas. Si se publican cifras de impacto, deben salir del piloto en LA-18 y LA-30.

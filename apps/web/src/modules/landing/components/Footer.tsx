@@ -63,7 +63,7 @@ const COLS = [
     head: 'producto',
     links: [
       { href: '#modulos', label: 'módulos' },
-      { href: '#planes', label: 'modalidades' },
+      { href: '#impacto', label: 'antes y después' },
       { href: '/laboratorios', label: 'laboratorios' },
       { href: '/login', label: 'ingresar' }
     ]
