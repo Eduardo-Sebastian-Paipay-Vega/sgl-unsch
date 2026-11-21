@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-11-17T07:17:01.282Z",
+  "capturedAt": "2026-11-17T17:36:51.118Z",
   "baseUrl": "http://localhost:3100",
   "routeCount": 1,
   "viewports": [
@@ -28,26 +28,30 @@
     {
       "route": "/",
       "viewport": "desktop",
-      "status": "FAILED",
-      "error": "HTTP 500"
+      "screenshot": ".claude\\landing-design\\evidence\\home-desktop.png",
+      "styles": ".claude\\landing-design\\evidence\\home-desktop.json",
+      "status": "OK"
     },
     {
       "route": "/",
       "viewport": "desktop-scaled",
-      "status": "FAILED",
-      "error": "HTTP 500"
+      "screenshot": ".claude\\landing-design\\evidence\\home-desktop-scaled.png",
+      "styles": ".claude\\landing-design\\evidence\\home-desktop-scaled.json",
+      "status": "OK"
     },
     {
       "route": "/",
       "viewport": "tablet",
-      "status": "FAILED",
-      "error": "HTTP 500"
+      "screenshot": ".claude\\landing-design\\evidence\\home-tablet.png",
+      "styles": ".claude\\landing-design\\evidence\\home-tablet.json",
+      "status": "OK"
     },
     {
       "route": "/",
       "viewport": "mobile",
-      "status": "FAILED",
-      "error": "HTTP 500"
+      "screenshot": ".claude\\landing-design\\evidence\\home-mobile.png",
+      "styles": ".claude\\landing-design\\evidence\\home-mobile.json",
+      "status": "OK"
     }
   ]
 }

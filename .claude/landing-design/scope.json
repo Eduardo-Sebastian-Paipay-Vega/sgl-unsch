@@ -1,10 +1,14 @@
 {
-  "$comment": "Generado por /landing-recopilar (2026-11-17). allowedSourcePaths queda VACÍO a propósito: ver la propuesta en PAGE-INVENTORY.md §4 y confirmarla antes de /landing-aplicar.",
+  "$comment": "Generado por /landing-recopilar (2026-11-17). allowedSourcePaths confirmado por el usuario el 2026-11-17 (\"Only the landing /\"), según la propuesta de PAGE-INVENTORY.md §5.",
   "baseUrl": "http://localhost:3100",
   "referenceRoute": "/",
   "publicRoutes": ["/"],
   "excludedRoutes": ["/login", "/laboratorios", "/activos", "/incidencias", "/analitica", "/api"],
-  "allowedSourcePaths": [],
+  "allowedSourcePaths": [
+    "apps/web/src/app/page.tsx",
+    "apps/web/src/modules/landing/",
+    "apps/web/public/brand/"
+  ],
   "protectedSourcePaths": [
     "apps/web/src/app/(auth)/",
     "apps/web/src/app/(dashboard)/",

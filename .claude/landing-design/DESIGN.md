@@ -8,10 +8,16 @@
 | Fuente | Estado | Detalle |
 |---|---|---|
 | Código (CSS Module, TSX, fuentes, assets) | ✅ **Completo** | Leí `landing.module.css` entero (2.737 líneas), los 12 componentes, `content.ts` y `fonts.ts`. Es evidencia de nivel **A-código** (valor *declarado*) |
-| Captura con navegador (`capture-landing.mjs`) | ❌ **PENDIENTE** | Ver abajo. **No hay computed styles ni capturas**: en `TOKENS.json` los campos `computed` quedan en `null` |
-| Estados interactivos en vivo (hover, focus, menú móvil, sticky, reduced-motion) | ❌ **PENDIENTE** | Solo están inventariados desde el CSS (`COMPONENTS.md` §5) |
+| Captura con navegador (`capture-landing.mjs`) | ✅ **Completo** (2026-11-17, después de `/landing-aplicar`) | `evidence/home-{desktop,desktop-scaled,tablet,mobile}.png/json` en `:3100` |
+| Computed styles | ✅ **Completo** | `evidence/measured-tokens.json`: tokens resueltos, escala tipográfica, radios, sombras, menubar y cotas de sección en los 4 viewports. En `TOKENS.json` ya no queda ningún `computed: null` |
+| Estados interactivos en vivo | ✅ **Completo** | Hover, active, focus por teclado, sticky y reduced-motion en `:3100`. FAQ y menú móvil en `:3101` (`next start`), porque en `:3100` los chunks JS principales dan 404 y la página no hidrata. Ver `TOKENS.json › states` y `evidence/state-*.png` |
 
-**Por qué está pendiente la captura (cronología):**
+Hallazgos que solo dio la medición:
+- **La u no llega a 1px con una ventana de 1440.** Con la barra de desplazamiento clásica (16px), el contenedor mide 1424 y `u = 0.9889`, así que el titular mide 87.02px y no 88. `1u = 1px` solo a partir de una ventana de unos 1456px. La fila "≥1440px" de §4 se corrige abajo.
+- **La altura de la página a 1440 es de 7761px** (7778u × 0.9889 + la menubar de 53px), no 7831 como decían los documentos previos (P4).
+- **El acordeón del FAQ es exclusivo:** abrir una pregunta cierra la anterior. La menubar mide 53px (52 + 1 de borde) y sigue en `top: 0` al hacer scroll. Con `prefers-reduced-motion`, las 38 animaciones y todas las transiciones pasan a ~0s.
+
+**Historial: por qué estuvo pendiente la captura en la primera ejecución:**
 1. A las 02:09, `GET http://localhost:3100/` respondía 200. Unos minutos después ya no había ningún proceso escuchando en `:3100`.
 2. Playwright no está en el proyecto. Usé el que trae el `@playwright/mcp` global (por `NODE_PATH`) con el Chrome del sistema, a través de un wrapper en el scratchpad, sin modificar el script de la skill ni instalar nada.
 3. Levanté `next dev --port 3100` en `apps/web`. A las 02:13 **otro proceso ajeno a esta sesión lanzó `next build` en `apps/web`**, que comparte `.next/`. El servidor de desarrollo quedó con `.next` inconsistente (`ENOENT routes-manifest.json`, `Cannot find module './313.js'`) → `HTTP 500` en los 4 viewports, también después de que terminara el build.
@@ -52,8 +58,8 @@ Un **escritorio de sistema operativo de los 2000** sobre gris claro `#f5f5f5`: v
 
 | Rango | Comportamiento | Fuente |
 |---|---|---|
-| ≥1440px | Escenario fijo de 1440u centrado, `--u = 1px` | `css:51` |
-| 1024–1439px | Todo escala de forma proporcional: `--u = 100cqw/1440` (contenedor `.root`) | `css:51-53` |
+| ≥~1456px de ventana | Escenario fijo de 1440u centrado, `--u = 1px`. Medido: con una ventana de 1440 y barra de desplazamiento, `u = 0.9889` | `css:51`; `evidence/measured-tokens.json` |
+| 1024–1439px (medido a 1024: `u = 0.7`) | Todo escala de forma proporcional: `--u = 100cqw/1440` (contenedor `.root`) | `css:51-53` |
 | ≤1023px | **Reflujo** a una columna: `--u = 1px`, secciones `relative`, decoración oculta, menú → panel "centro de control" | `css:2375-2727` |
 | 768–1023px | Igual, pero el muro de testimonios en 2 columnas | `css:2729` |
 
@@ -93,11 +99,12 @@ Menubar sticky de 52px · Hero escritorio + titular + 2 botones + "video" modal 
 
 | # | Tema | Estado |
 |---|---|---|
-| P1 | Computed styles y capturas a 1440/1024/768/390 | **C — pendiente** (servidor en 500). Repetir: `NODE_PATH="$(npm root -g)/@playwright/mcp/node_modules" node <wrapper>` desde la raíz, o instalar `playwright` en el proyecto |
-| P2 | Hover, focus y menú móvil reales; sticky; reduced-motion | **C — pendiente** |
-| P3 | Render real de las fuentes script/Georgia (dependen del sistema operativo) | C |
-| P4 | Altura real de la página: el escenario declara 7778u; los docs previos citan 7831 px con el menú | B (52 + 1 + 7778 = 7831, coherente) |
+| P1 | Computed styles y capturas a 1440/1024/768/390 | ✅ **Resuelto** (A-medido, `evidence/measured-tokens.json`) |
+| P2 | Hover, focus y menú móvil reales; sticky; reduced-motion | ✅ **Resuelto** (`TOKENS.json › states`). Lo con JS, medido en `:3101` |
+| P3 | Render real de las fuentes script/Georgia (dependen del sistema operativo) | C (en este Windows se ven en las capturas; en otros sistemas operativos no se comprobó) |
+| P4 | Altura real de la página | ✅ Medido: 7761px a una ventana de 1440 (u = 0.9889), 5514 a 1024, 9089 a 768 y 8934 a 390. El 7831 de los docs previos supone u = 1 |
+| P9 | `:3100` (dev) no hidrata: 404 en `main-app.js`, `polyfills.js` y `app-pages-internals.js` desde que un `next build` concurrente pisó `.next` | Reiniciar ese servidor. `:3101` es un `next start` con el build de las 02:18 |
 | P5 | `docs/reference-audit.md` y `docs/design-tokens.json` desactualizados (Pricing → Impact, radios) | Informativo; no se editaron |
 | P6 | `AGENTS.md` describe `frontend/…`, pero el código real está en `apps/web/…` | Informativo |
-| P7 | Tokens declarados sin uso: `--ink-75`, `--brand-ink`. Semáforo y `#626262` hardcoded | Candidatos para `/landing-auditar` |
-| P8 | `allowedSourcePaths` vacío; la propuesta está en `PAGE-INVENTORY.md` §5 | Lo confirma el usuario |
+| P7 | Tokens declarados sin uso: `--ink-75`, `--brand-ink`. Semáforo y `#626262` hardcoded | ✅ Resuelto en CSS por `/landing-aplicar` (`AUDIT.md` A1–A3). En TSX sigue hardcoded (R1) |
+| P8 | `allowedSourcePaths` | ✅ Confirmado por el usuario el 2026-11-17 |

@@ -1,0 +1,991 @@
+{
+  "measuredAt": "2026-11-17T18:40:35.577Z",
+  "url": "http://localhost:3100/",
+  "browser": "Chrome (sistema) vía Playwright",
+  "viewports": {
+    "desktop": {
+      "u": 0.9889,
+      "scrollWidth": 1440,
+      "scrollHeight": 7761,
+      "rootBackground": "rgb(245, 245, 245)",
+      "rootFontFamily": "Inter, \"Inter Fallback\", Inter, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+      "fontsLoaded": [
+        "Inter 100 900",
+        "Inter Fallback normal",
+        "Geist Mono 100 900",
+        "Geist Mono Fallback normal"
+      ],
+      "tokens": {
+        "--bg": "#f5f5f5",
+        "--ink": "#000",
+        "--ink-60": "rgba(0, 0, 0, 0.6)",
+        "--ink-55": "rgba(0, 0, 0, 0.55)",
+        "--ink-50": "rgba(0, 0, 0, 0.5)",
+        "--ink-45": "rgba(0, 0, 0, 0.45)",
+        "--ink-40": "rgba(0, 0, 0, 0.4)",
+        "--ink-30": "rgba(0, 0, 0, 0.3)",
+        "--hairline": "rgba(0, 0, 0, 0.05)",
+        "--dotted": "rgba(0, 0, 0, 0.15)",
+        "--grid-dot": "rgba(0, 0, 0, 0.13)",
+        "--white-glint": "rgba(255, 255, 255, 0.8)",
+        "--brand": "#5e0000",
+        "--accent": "#a3201f",
+        "--ok": "#0f9d3a",
+        "--tl-close": "#ff5f57",
+        "--tl-min": "#febc2e",
+        "--tl-zoom": "#28c840",
+        "--neutral-edge": "#626262",
+        "--shadow-lg": "0 10px 24px rgba(0, 0, 0, 0.12)",
+        "--shadow-md": "0 4px 12px rgba(0, 0, 0, 0.08)",
+        "--ease-out-soft": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "--ease-spring": "cubic-bezier(0.2, 0.9, 0.25, 1)"
+      },
+      "type": {
+        "headline": {
+          "fontSize": "87.0222px",
+          "fontWeight": "500",
+          "lineHeight": "95.7244px",
+          "letterSpacing": "-2.61067px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "marquee": {
+          "fontSize": "55.3778px",
+          "fontWeight": "500",
+          "lineHeight": "66.4533px",
+          "letterSpacing": "-1.66133px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "faqTitle": {
+          "fontSize": "55.3778px",
+          "fontWeight": "500",
+          "lineHeight": "66.4533px",
+          "letterSpacing": "-1.66133px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "prTitle": {
+          "fontSize": "55.3778px",
+          "fontWeight": "500",
+          "lineHeight": "66.4533px",
+          "letterSpacing": "-1.66133px",
+          "color": "rgb(255, 255, 255)"
+        },
+        "prName": {
+          "fontSize": "27.6889px",
+          "fontWeight": "500",
+          "lineHeight": "27.6889px",
+          "letterSpacing": "-0.830667px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "subtitle": {
+          "fontSize": "19.7778px",
+          "fontWeight": "400",
+          "lineHeight": "29.6667px",
+          "letterSpacing": "-0.593333px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "faqQ": {
+          "fontSize": "19.7778px",
+          "fontWeight": "500",
+          "lineHeight": "19.7778px",
+          "letterSpacing": "-0.593333px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "featD": {
+          "fontSize": "15.8222px",
+          "fontWeight": "400",
+          "lineHeight": "23.7333px",
+          "letterSpacing": "-0.474667px",
+          "color": "rgba(0, 0, 0, 0.6)"
+        },
+        "cardText": {
+          "fontSize": "15.8222px",
+          "fontWeight": "300",
+          "lineHeight": "23.7333px",
+          "letterSpacing": "-0.474667px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "btn": {
+          "fontSize": "17.8px",
+          "fontWeight": "500",
+          "lineHeight": "26.7px",
+          "letterSpacing": "-0.534px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "menuItems": {
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "14px",
+          "letterSpacing": "-0.42px",
+          "color": "rgba(0, 0, 0, 0.55)"
+        },
+        "caption": {
+          "fontSize": "11.8667px",
+          "fontWeight": "400",
+          "lineHeight": "17.8px",
+          "letterSpacing": "-0.356px",
+          "color": "rgba(0, 0, 0, 0.4)"
+        },
+        "plabel": {
+          "fontSize": "11.8667px",
+          "fontWeight": "500",
+          "lineHeight": "17.8px",
+          "letterSpacing": "-0.356px",
+          "color": "rgba(0, 0, 0, 0.5)",
+          "textTransform": "uppercase"
+        }
+      },
+      "radius": {
+        "win": "7.91111px",
+        "btn": "999px",
+        "card": "7.91111px",
+        "faqItem": "7.91111px",
+        "bigVideo": "15.8222px",
+        "screen": "3.95556px",
+        "toggle": "23.7333px",
+        "banner": "7.91111px",
+        "prCard": "7.91111px",
+        "playCta": "100px"
+      },
+      "shadow": {
+        "btn": "rgba(0, 0, 0, 0.12) 0px 10px 24px 0px",
+        "card": "rgba(0, 0, 0, 0.08) 0px 4px 12px 0px",
+        "banner": "rgba(0, 0, 0, 0.12) 0px 10px 24px 0px, rgba(255, 255, 255, 0.8) 0px 1px 1px 0px inset",
+        "win": "drop-shadow(rgba(0, 0, 0, 0.12) 0px 10px 12px)"
+      },
+      "colors": {
+        "btnBrandBorder": "rgb(94, 0, 0)",
+        "btnNeutralBorder": "rgb(98, 98, 98)",
+        "getLink": "rgb(163, 32, 31)",
+        "menubarBorder": "rgba(0, 0, 0, 0.05)",
+        "save": {
+          "color": "rgb(15, 157, 58)",
+          "backgroundColor": "rgba(25, 195, 50, 0.15)"
+        }
+      },
+      "menubar": {
+        "height": "53px",
+        "paddingLeft": "24px",
+        "position": "sticky",
+        "top": "0px",
+        "zIndex": "200"
+      },
+      "menu": {
+        "menuItemsDisplay": "flex",
+        "menuToggleDisplay": "none"
+      },
+      "sections": {
+        "hero": {
+          "top": 61,
+          "height": 955,
+          "position": "absolute"
+        },
+        "feat": {
+          "top": 978,
+          "height": 1754,
+          "position": "absolute"
+        },
+        "man": {
+          "top": 2711,
+          "height": 759,
+          "position": "absolute"
+        },
+        "fb": {
+          "top": 3481,
+          "height": 1140,
+          "position": "absolute"
+        },
+        "pr": {
+          "top": 4686,
+          "height": 1183,
+          "position": "absolute"
+        },
+        "faq": {
+          "top": 5914,
+          "height": 1140,
+          "position": "absolute"
+        },
+        "footer": {
+          "top": 7167,
+          "height": 585,
+          "position": "absolute"
+        }
+      }
+    },
+    "desktop-scaled": {
+      "u": 0.7,
+      "scrollWidth": 1024,
+      "scrollHeight": 5514,
+      "rootBackground": "rgb(245, 245, 245)",
+      "rootFontFamily": "Inter, \"Inter Fallback\", Inter, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+      "fontsLoaded": [
+        "Inter 100 900",
+        "Inter Fallback normal",
+        "Geist Mono 100 900",
+        "Geist Mono Fallback normal"
+      ],
+      "tokens": {
+        "--bg": "#f5f5f5",
+        "--ink": "#000",
+        "--ink-60": "rgba(0, 0, 0, 0.6)",
+        "--ink-55": "rgba(0, 0, 0, 0.55)",
+        "--ink-50": "rgba(0, 0, 0, 0.5)",
+        "--ink-45": "rgba(0, 0, 0, 0.45)",
+        "--ink-40": "rgba(0, 0, 0, 0.4)",
+        "--ink-30": "rgba(0, 0, 0, 0.3)",
+        "--hairline": "rgba(0, 0, 0, 0.05)",
+        "--dotted": "rgba(0, 0, 0, 0.15)",
+        "--grid-dot": "rgba(0, 0, 0, 0.13)",
+        "--white-glint": "rgba(255, 255, 255, 0.8)",
+        "--brand": "#5e0000",
+        "--accent": "#a3201f",
+        "--ok": "#0f9d3a",
+        "--tl-close": "#ff5f57",
+        "--tl-min": "#febc2e",
+        "--tl-zoom": "#28c840",
+        "--neutral-edge": "#626262",
+        "--shadow-lg": "0 10px 24px rgba(0, 0, 0, 0.12)",
+        "--shadow-md": "0 4px 12px rgba(0, 0, 0, 0.08)",
+        "--ease-out-soft": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "--ease-spring": "cubic-bezier(0.2, 0.9, 0.25, 1)"
+      },
+      "type": {
+        "headline": {
+          "fontSize": "61.6px",
+          "fontWeight": "500",
+          "lineHeight": "67.76px",
+          "letterSpacing": "-1.848px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "marquee": {
+          "fontSize": "39.2px",
+          "fontWeight": "500",
+          "lineHeight": "47.04px",
+          "letterSpacing": "-1.176px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "faqTitle": {
+          "fontSize": "39.2px",
+          "fontWeight": "500",
+          "lineHeight": "47.04px",
+          "letterSpacing": "-1.176px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "prTitle": {
+          "fontSize": "39.2px",
+          "fontWeight": "500",
+          "lineHeight": "47.04px",
+          "letterSpacing": "-1.176px",
+          "color": "rgb(255, 255, 255)"
+        },
+        "prName": {
+          "fontSize": "19.6px",
+          "fontWeight": "500",
+          "lineHeight": "19.6px",
+          "letterSpacing": "-0.588px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "subtitle": {
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "21px",
+          "letterSpacing": "-0.42px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "faqQ": {
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "lineHeight": "14px",
+          "letterSpacing": "-0.42px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "featD": {
+          "fontSize": "11.2px",
+          "fontWeight": "400",
+          "lineHeight": "16.8px",
+          "letterSpacing": "-0.336px",
+          "color": "rgba(0, 0, 0, 0.6)"
+        },
+        "cardText": {
+          "fontSize": "11.2px",
+          "fontWeight": "300",
+          "lineHeight": "16.8px",
+          "letterSpacing": "-0.336px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "btn": {
+          "fontSize": "12.6px",
+          "fontWeight": "500",
+          "lineHeight": "18.9px",
+          "letterSpacing": "-0.378px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "menuItems": {
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "14px",
+          "letterSpacing": "-0.42px",
+          "color": "rgba(0, 0, 0, 0.55)"
+        },
+        "caption": {
+          "fontSize": "8.4px",
+          "fontWeight": "400",
+          "lineHeight": "12.6px",
+          "letterSpacing": "-0.252px",
+          "color": "rgba(0, 0, 0, 0.4)"
+        },
+        "plabel": {
+          "fontSize": "8.4px",
+          "fontWeight": "500",
+          "lineHeight": "12.6px",
+          "letterSpacing": "-0.252px",
+          "color": "rgba(0, 0, 0, 0.5)",
+          "textTransform": "uppercase"
+        }
+      },
+      "radius": {
+        "win": "5.6px",
+        "btn": "999px",
+        "card": "5.6px",
+        "faqItem": "5.6px",
+        "bigVideo": "11.2px",
+        "screen": "2.8px",
+        "toggle": "16.8px",
+        "banner": "5.6px",
+        "prCard": "5.6px",
+        "playCta": "100px"
+      },
+      "shadow": {
+        "btn": "rgba(0, 0, 0, 0.12) 0px 10px 24px 0px",
+        "card": "rgba(0, 0, 0, 0.08) 0px 4px 12px 0px",
+        "banner": "rgba(0, 0, 0, 0.12) 0px 10px 24px 0px, rgba(255, 255, 255, 0.8) 0px 1px 1px 0px inset",
+        "win": "drop-shadow(rgba(0, 0, 0, 0.12) 0px 10px 12px)"
+      },
+      "colors": {
+        "btnBrandBorder": "rgb(94, 0, 0)",
+        "btnNeutralBorder": "rgb(98, 98, 98)",
+        "getLink": "rgb(163, 32, 31)",
+        "menubarBorder": "rgba(0, 0, 0, 0.05)",
+        "save": {
+          "color": "rgb(15, 157, 58)",
+          "backgroundColor": "rgba(25, 195, 50, 0.15)"
+        }
+      },
+      "menubar": {
+        "height": "53px",
+        "paddingLeft": "24px",
+        "position": "sticky",
+        "top": "0px",
+        "zIndex": "200"
+      },
+      "menu": {
+        "menuItemsDisplay": "flex",
+        "menuToggleDisplay": "none"
+      },
+      "sections": {
+        "hero": {
+          "top": 61,
+          "height": 676,
+          "position": "absolute"
+        },
+        "feat": {
+          "top": 710,
+          "height": 1242,
+          "position": "absolute"
+        },
+        "man": {
+          "top": 1937,
+          "height": 538,
+          "position": "absolute"
+        },
+        "fb": {
+          "top": 2482,
+          "height": 808,
+          "position": "absolute"
+        },
+        "pr": {
+          "top": 3335,
+          "height": 837,
+          "position": "absolute"
+        },
+        "faq": {
+          "top": 4204,
+          "height": 807,
+          "position": "absolute"
+        },
+        "footer": {
+          "top": 5091,
+          "height": 414,
+          "position": "absolute"
+        }
+      }
+    },
+    "tablet": {
+      "u": 1,
+      "scrollWidth": 768,
+      "scrollHeight": 9089,
+      "rootBackground": "rgb(245, 245, 245)",
+      "rootFontFamily": "Inter, \"Inter Fallback\", Inter, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+      "fontsLoaded": [
+        "Inter 100 900",
+        "Inter Fallback normal",
+        "Geist Mono 100 900",
+        "Geist Mono Fallback normal"
+      ],
+      "tokens": {
+        "--bg": "#f5f5f5",
+        "--ink": "#000",
+        "--ink-60": "rgba(0, 0, 0, 0.6)",
+        "--ink-55": "rgba(0, 0, 0, 0.55)",
+        "--ink-50": "rgba(0, 0, 0, 0.5)",
+        "--ink-45": "rgba(0, 0, 0, 0.45)",
+        "--ink-40": "rgba(0, 0, 0, 0.4)",
+        "--ink-30": "rgba(0, 0, 0, 0.3)",
+        "--hairline": "rgba(0, 0, 0, 0.05)",
+        "--dotted": "rgba(0, 0, 0, 0.15)",
+        "--grid-dot": "rgba(0, 0, 0, 0.13)",
+        "--white-glint": "rgba(255, 255, 255, 0.8)",
+        "--brand": "#5e0000",
+        "--accent": "#a3201f",
+        "--ok": "#0f9d3a",
+        "--tl-close": "#ff5f57",
+        "--tl-min": "#febc2e",
+        "--tl-zoom": "#28c840",
+        "--neutral-edge": "#626262",
+        "--shadow-lg": "0 10px 24px rgba(0, 0, 0, 0.12)",
+        "--shadow-md": "0 4px 12px rgba(0, 0, 0, 0.08)",
+        "--ease-out-soft": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "--ease-spring": "cubic-bezier(0.2, 0.9, 0.25, 1)"
+      },
+      "type": {
+        "headline": {
+          "fontSize": "56px",
+          "fontWeight": "500",
+          "lineHeight": "61.6px",
+          "letterSpacing": "-1.68px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "marquee": {
+          "fontSize": "36px",
+          "fontWeight": "500",
+          "lineHeight": "43.2px",
+          "letterSpacing": "-1.08px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "faqTitle": {
+          "fontSize": "36px",
+          "fontWeight": "500",
+          "lineHeight": "43.2px",
+          "letterSpacing": "-1.08px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "prTitle": {
+          "fontSize": "36px",
+          "fontWeight": "500",
+          "lineHeight": "43.2px",
+          "letterSpacing": "-1.08px",
+          "color": "rgb(255, 255, 255)"
+        },
+        "prName": {
+          "fontSize": "28px",
+          "fontWeight": "500",
+          "lineHeight": "28px",
+          "letterSpacing": "-0.84px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "subtitle": {
+          "fontSize": "18px",
+          "fontWeight": "400",
+          "lineHeight": "27px",
+          "letterSpacing": "-0.54px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "faqQ": {
+          "fontSize": "18px",
+          "fontWeight": "500",
+          "lineHeight": "22.5px",
+          "letterSpacing": "-0.54px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "featD": {
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24px",
+          "letterSpacing": "-0.48px",
+          "color": "rgba(0, 0, 0, 0.6)"
+        },
+        "cardText": {
+          "fontSize": "16px",
+          "fontWeight": "300",
+          "lineHeight": "24px",
+          "letterSpacing": "-0.48px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "btn": {
+          "fontSize": "18px",
+          "fontWeight": "500",
+          "lineHeight": "27px",
+          "letterSpacing": "-0.54px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "menuItems": {
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "14px",
+          "letterSpacing": "-0.42px",
+          "color": "rgba(0, 0, 0, 0.55)"
+        },
+        "caption": {
+          "fontSize": "12px",
+          "fontWeight": "400",
+          "lineHeight": "18px",
+          "letterSpacing": "-0.36px",
+          "color": "rgba(0, 0, 0, 0.4)"
+        },
+        "plabel": {
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "lineHeight": "18px",
+          "letterSpacing": "-0.36px",
+          "color": "rgba(0, 0, 0, 0.5)",
+          "textTransform": "uppercase"
+        }
+      },
+      "radius": {
+        "win": "8px",
+        "btn": "999px",
+        "card": "8px",
+        "faqItem": "8px",
+        "bigVideo": "12px",
+        "screen": "4px",
+        "toggle": "24px",
+        "banner": "8px",
+        "prCard": "8px",
+        "playCta": "100px"
+      },
+      "shadow": {
+        "btn": "rgba(0, 0, 0, 0.12) 0px 10px 24px 0px",
+        "card": "rgba(0, 0, 0, 0.08) 0px 4px 12px 0px",
+        "banner": "rgba(0, 0, 0, 0.12) 0px 10px 24px 0px, rgba(255, 255, 255, 0.8) 0px 1px 1px 0px inset",
+        "win": "drop-shadow(rgba(0, 0, 0, 0.12) 0px 10px 12px)"
+      },
+      "colors": {
+        "btnBrandBorder": "rgb(94, 0, 0)",
+        "btnNeutralBorder": "rgb(98, 98, 98)",
+        "getLink": "rgb(163, 32, 31)",
+        "menubarBorder": "rgba(0, 0, 0, 0.05)",
+        "save": {
+          "color": "rgb(15, 157, 58)",
+          "backgroundColor": "rgba(25, 195, 50, 0.15)"
+        }
+      },
+      "menubar": {
+        "height": "53px",
+        "paddingLeft": "20px",
+        "position": "sticky",
+        "top": "0px",
+        "zIndex": "200"
+      },
+      "menu": {
+        "menuItemsDisplay": "flex",
+        "menuToggleDisplay": "flex"
+      },
+      "sections": {
+        "hero": {
+          "top": 61,
+          "height": 618,
+          "position": "relative"
+        },
+        "feat": {
+          "top": 679,
+          "height": 2588,
+          "position": "relative"
+        },
+        "man": {
+          "top": 3267,
+          "height": 599,
+          "position": "relative"
+        },
+        "fb": {
+          "top": 3866,
+          "height": 967,
+          "position": "relative"
+        },
+        "pr": {
+          "top": 4833,
+          "height": 2566,
+          "position": "relative"
+        },
+        "faq": {
+          "top": 7398,
+          "height": 1036,
+          "position": "relative"
+        },
+        "footer": {
+          "top": 8435,
+          "height": 647,
+          "position": "relative"
+        }
+      }
+    },
+    "mobile": {
+      "u": 1,
+      "scrollWidth": 390,
+      "scrollHeight": 8934,
+      "rootBackground": "rgb(245, 245, 245)",
+      "rootFontFamily": "Inter, \"Inter Fallback\", Inter, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+      "fontsLoaded": [
+        "Inter 100 900",
+        "Inter Fallback normal",
+        "Geist Mono 100 900",
+        "Geist Mono Fallback normal"
+      ],
+      "tokens": {
+        "--bg": "#f5f5f5",
+        "--ink": "#000",
+        "--ink-60": "rgba(0, 0, 0, 0.6)",
+        "--ink-55": "rgba(0, 0, 0, 0.55)",
+        "--ink-50": "rgba(0, 0, 0, 0.5)",
+        "--ink-45": "rgba(0, 0, 0, 0.45)",
+        "--ink-40": "rgba(0, 0, 0, 0.4)",
+        "--ink-30": "rgba(0, 0, 0, 0.3)",
+        "--hairline": "rgba(0, 0, 0, 0.05)",
+        "--dotted": "rgba(0, 0, 0, 0.15)",
+        "--grid-dot": "rgba(0, 0, 0, 0.13)",
+        "--white-glint": "rgba(255, 255, 255, 0.8)",
+        "--brand": "#5e0000",
+        "--accent": "#a3201f",
+        "--ok": "#0f9d3a",
+        "--tl-close": "#ff5f57",
+        "--tl-min": "#febc2e",
+        "--tl-zoom": "#28c840",
+        "--neutral-edge": "#626262",
+        "--shadow-lg": "0 10px 24px rgba(0, 0, 0, 0.12)",
+        "--shadow-md": "0 4px 12px rgba(0, 0, 0, 0.08)",
+        "--ease-out-soft": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "--ease-spring": "cubic-bezier(0.2, 0.9, 0.25, 1)"
+      },
+      "type": {
+        "headline": {
+          "fontSize": "56px",
+          "fontWeight": "500",
+          "lineHeight": "61.6px",
+          "letterSpacing": "-1.68px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "marquee": {
+          "fontSize": "36px",
+          "fontWeight": "500",
+          "lineHeight": "43.2px",
+          "letterSpacing": "-1.08px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "faqTitle": {
+          "fontSize": "36px",
+          "fontWeight": "500",
+          "lineHeight": "43.2px",
+          "letterSpacing": "-1.08px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "prTitle": {
+          "fontSize": "36px",
+          "fontWeight": "500",
+          "lineHeight": "43.2px",
+          "letterSpacing": "-1.08px",
+          "color": "rgb(255, 255, 255)"
+        },
+        "prName": {
+          "fontSize": "28px",
+          "fontWeight": "500",
+          "lineHeight": "28px",
+          "letterSpacing": "-0.84px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "subtitle": {
+          "fontSize": "18px",
+          "fontWeight": "400",
+          "lineHeight": "27px",
+          "letterSpacing": "-0.54px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "faqQ": {
+          "fontSize": "18px",
+          "fontWeight": "500",
+          "lineHeight": "22.5px",
+          "letterSpacing": "-0.54px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "featD": {
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24px",
+          "letterSpacing": "-0.48px",
+          "color": "rgba(0, 0, 0, 0.6)"
+        },
+        "cardText": {
+          "fontSize": "16px",
+          "fontWeight": "300",
+          "lineHeight": "24px",
+          "letterSpacing": "-0.48px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "btn": {
+          "fontSize": "18px",
+          "fontWeight": "500",
+          "lineHeight": "27px",
+          "letterSpacing": "-0.54px",
+          "color": "rgb(0, 0, 0)"
+        },
+        "menuItems": {
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "14px",
+          "letterSpacing": "-0.42px",
+          "color": "rgba(0, 0, 0, 0.55)"
+        },
+        "caption": {
+          "fontSize": "12px",
+          "fontWeight": "400",
+          "lineHeight": "18px",
+          "letterSpacing": "-0.36px",
+          "color": "rgba(0, 0, 0, 0.4)"
+        },
+        "plabel": {
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "lineHeight": "18px",
+          "letterSpacing": "-0.36px",
+          "color": "rgba(0, 0, 0, 0.5)",
+          "textTransform": "uppercase"
+        }
+      },
+      "radius": {
+        "win": "8px",
+        "btn": "999px",
+        "card": "8px",
+        "faqItem": "8px",
+        "bigVideo": "12px",
+        "screen": "4px",
+        "toggle": "24px",
+        "banner": "8px",
+        "prCard": "8px",
+        "playCta": "100px"
+      },
+      "shadow": {
+        "btn": "rgba(0, 0, 0, 0.12) 0px 10px 24px 0px",
+        "card": "rgba(0, 0, 0, 0.08) 0px 4px 12px 0px",
+        "banner": "rgba(0, 0, 0, 0.12) 0px 10px 24px 0px, rgba(255, 255, 255, 0.8) 0px 1px 1px 0px inset",
+        "win": "drop-shadow(rgba(0, 0, 0, 0.12) 0px 10px 12px)"
+      },
+      "colors": {
+        "btnBrandBorder": "rgb(94, 0, 0)",
+        "btnNeutralBorder": "rgb(98, 98, 98)",
+        "getLink": "rgb(163, 32, 31)",
+        "menubarBorder": "rgba(0, 0, 0, 0.05)",
+        "save": {
+          "color": "rgb(15, 157, 58)",
+          "backgroundColor": "rgba(25, 195, 50, 0.15)"
+        }
+      },
+      "menubar": {
+        "height": "53px",
+        "paddingLeft": "20px",
+        "position": "sticky",
+        "top": "0px",
+        "zIndex": "200"
+      },
+      "menu": {
+        "menuItemsDisplay": "flex",
+        "menuToggleDisplay": "flex"
+      },
+      "sections": {
+        "hero": {
+          "top": 61,
+          "height": 618,
+          "position": "relative"
+        },
+        "feat": {
+          "top": 679,
+          "height": 1899,
+          "position": "relative"
+        },
+        "man": {
+          "top": 2578,
+          "height": 666,
+          "position": "relative"
+        },
+        "fb": {
+          "top": 3243,
+          "height": 1212,
+          "position": "relative"
+        },
+        "pr": {
+          "top": 4455,
+          "height": 2677,
+          "position": "relative"
+        },
+        "faq": {
+          "top": 7132,
+          "height": 1172,
+          "position": "relative"
+        },
+        "footer": {
+          "top": 8305,
+          "height": 621,
+          "position": "relative"
+        }
+      }
+    }
+  },
+  "states": {
+    "desktop1440": {
+      "btnRest": {
+        "opacity": "1",
+        "transform": "none",
+        "transition": "transform 0.12s, opacity 0.15s"
+      },
+      "btnHover": {
+        "opacity": "0.8",
+        "cursor": "pointer"
+      },
+      "btnActive": {
+        "transform": "matrix(0.97, 0, 0, 0.97, 0, 0)"
+      },
+      "keyboardFocus": [
+        {
+          "tag": "A",
+          "text": "ver laboratorios",
+          "focusVisible": true,
+          "outline": "solid 2px rgb(163, 32, 31)",
+          "outlineOffset": "2px"
+        },
+        {
+          "tag": "A",
+          "text": "ver laboratorios",
+          "focusVisible": true,
+          "outline": "solid 2px rgb(163, 32, 31)",
+          "outlineOffset": "2px"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "antes",
+          "focusVisible": true,
+          "outline": "solid 2px rgb(163, 32, 31)",
+          "outlineOffset": "2px"
+        },
+        {
+          "tag": "BUTTON",
+          "text": "con unsch labs",
+          "focusVisible": true,
+          "outline": "solid 2px rgb(163, 32, 31)",
+          "outlineOffset": "2px"
+        },
+        {
+          "tag": "A",
+          "text": "ver inventario",
+          "focusVisible": true,
+          "outline": "solid 2px rgb(163, 32, 31)",
+          "outlineOffset": "2px"
+        },
+        {
+          "tag": "A",
+          "text": "reportar una falla",
+          "focusVisible": true,
+          "outline": "solid 2px rgb(163, 32, 31)",
+          "outlineOffset": "2px"
+        }
+      ],
+      "stickyAt3000": {
+        "menubarTop": 0,
+        "scrollY": 3000
+      },
+      "faqBefore": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "faqAfterClickSecond": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    "mobile390": {
+      "before": {
+        "ariaExpanded": "false",
+        "ariaLabel": "Abrir menú",
+        "mccClasses": [
+          "mcc"
+        ],
+        "mccVisibility": "hidden",
+        "mccOpacity": "0",
+        "mccRect": {
+          "top": 53,
+          "height": 791
+        },
+        "bodyOverflow": "visible"
+      },
+      "afterOpen": {
+        "ariaExpanded": "false",
+        "ariaLabel": "Abrir menú",
+        "mccClasses": [
+          "mcc"
+        ],
+        "mccVisibility": "hidden",
+        "mccOpacity": "0",
+        "mccRect": {
+          "top": 53,
+          "height": 791
+        },
+        "bodyOverflow": "visible"
+      },
+      "afterEscape": {
+        "ariaExpanded": "false",
+        "ariaLabel": "Abrir menú",
+        "mccClasses": [
+          "mcc"
+        ],
+        "mccVisibility": "hidden",
+        "mccOpacity": "0",
+        "mccRect": {
+          "top": 53,
+          "height": 791
+        },
+        "bodyOverflow": "visible"
+      }
+    },
+    "motion-reduce": {
+      "matchesReduce": true,
+      "animatedElements": 38,
+      "animationDurations": [
+        "1e-06s"
+      ],
+      "btnTransitionDuration": "1e-06s"
+    },
+    "motion-no-preference": {
+      "matchesReduce": false,
+      "animatedElements": 38,
+      "animationDurations": [
+        "0.45s",
+        "2.4s",
+        "5s",
+        "1.06s",
+        "0.35s"
+      ],
+      "btnTransitionDuration": "0.12s, 0.15s"
+    }
+  }
+}

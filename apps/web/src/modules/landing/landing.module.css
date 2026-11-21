@@ -15,7 +15,6 @@
   /* Color — [O]=observado en referencia, [A]=adaptado a la marca */
   --bg: #f5f5f5; /* [O] rgb(245,245,245) */
   --ink: #000; /* [O] */
-  --ink-75: rgba(0, 0, 0, 0.75); /* [O] faq-link */
   --ink-60: rgba(0, 0, 0, 0.6); /* [O] feat-d, footer-link */
   --ink-55: rgba(0, 0, 0, 0.55); /* [O] menu-items */
   --ink-50: rgba(0, 0, 0, 0.5); /* [O] plabel, faq-a */
@@ -30,7 +29,6 @@
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08); /* [O] fb-card */
 
   --brand: #5e0000; /* [A] granate del logotipo UNSCH Labs (muestreado del PNG) */
-  --brand-ink: #3d0000; /* [A] borde oscuro del vidrio de marca */
   --accent: #a3201f; /* [A] sustituye al azul #0F7FFF de enlaces */
   --brand-glass: linear-gradient(180deg, #fff1f0 0%, #ffd9d6 18%, #f3a9a5 50%, #ec9f9b 80%, #f2b6b2 100%); /* [A] sustituye btn.mac */
   --brand-pill: linear-gradient(180deg, #ffe4e1 0%, #f4aca7 42%, #fde9e6 100%); /* [A] sustituye feat-pill.blue */
@@ -41,6 +39,11 @@
   --chrome-border: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.1) 100%); /* [O] */
   --sky: linear-gradient(180deg, #8c2a2c 0%, #c4807d 52%, #f4e4e1 100%); /* [A] sustituye pricing-sky azul */
   --ok: #0f9d3a; /* [O] save badge */
+  /* Semáforo de ventana y estados (alta/media/ok en los mocks) */
+  --tl-close: #ff5f57;
+  --tl-min: #febc2e;
+  --tl-zoom: #28c840;
+  --neutral-edge: #626262; /* borde de .btnNeutral y del botón de video */
 
   /* Movimiento — [O] */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -183,7 +186,7 @@
   width: 7px;
   height: 7px;
   border-radius: 999px;
-  background: #28c840;
+  background: var(--tl-zoom);
   box-shadow: 0 0 0 3px rgba(40, 200, 64, 0.18);
 }
 .time {
@@ -488,7 +491,7 @@
 }
 .btnNeutral {
   background: var(--neutral-glass);
-  border: 1px solid #626262;
+  border: 1px solid var(--neutral-edge);
 }
 .btnMono {
   font-family: var(--font-landing-mono), ui-monospace, monospace;
@@ -533,13 +536,13 @@
   box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.2);
 }
 .dotClose {
-  background: radial-gradient(circle at 50% 35%, #ff8a80, #ff5f57 60%, #e0443e);
+  background: radial-gradient(circle at 50% 35%, #ff8a80, var(--tl-close) 60%, #e0443e);
 }
 .dotMin {
-  background: radial-gradient(circle at 50% 35%, #ffe08a, #febc2e 60%, #dea123);
+  background: radial-gradient(circle at 50% 35%, #ffe08a, var(--tl-min) 60%, #dea123);
 }
 .dotZoom {
-  background: radial-gradient(circle at 50% 35%, #7ee58f, #28c840 60%, #1aab29);
+  background: radial-gradient(circle at 50% 35%, #7ee58f, var(--tl-zoom) 60%, #1aab29);
 }
 .winX {
   width: calc(var(--u) * 8);
@@ -626,7 +629,7 @@
   height: calc(var(--u) * 40);
   padding: 0 calc(var(--u) * 20) calc(var(--u) * 1) calc(var(--u) * 16);
   border-radius: 100px;
-  border: 1px solid #626262;
+  border: 1px solid var(--neutral-edge);
   background: linear-gradient(180deg, rgba(60, 60, 60, 0.55), rgba(20, 20, 20, 0.5));
   backdrop-filter: blur(4px);
   color: #fff;
@@ -2265,8 +2268,8 @@
   right: 22%;
   height: 2px;
   top: 30%;
-  background: #ff5f57;
-  box-shadow: 0 0 8px #ff5f57;
+  background: var(--tl-close);
+  box-shadow: 0 0 8px var(--tl-close);
   animation: scan 2.4s ease-in-out infinite alternate;
 }
 @keyframes scan {
@@ -2338,7 +2341,7 @@
   top: var(--ry, 30%);
   width: var(--rw, 30%);
   height: var(--rh, 20%);
-  border: 2px solid #ff5f57;
+  border: 2px solid var(--tl-close);
   border-radius: 50%;
   rotate: -4deg;
   animation: ringDraw 5s ease-in-out infinite;
