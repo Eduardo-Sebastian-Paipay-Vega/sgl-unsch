@@ -6,6 +6,14 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   experimental: {
     optimizePackageImports: ['primereact', 'lucide-react']
+  },
+  async rewrites() {
+    return [
+      {
+        source: '/500',
+        destination: '/error/500'
+      }
+    ];
   }
 };
 

@@ -1,9 +1,31 @@
 'use client';
 
-import React from 'react';
+import React, { Suspense } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useInstitution } from '@/shared/providers/institution-provider';
 import { ArrowLeft, Lock, Mail } from 'lucide-react';
+
+function ReturnUrlBanner() {
+  const searchParams = useSearchParams();
+  const raw = searchParams.get('returnUrl');
+  const safeReturnUrl =
+    raw && raw.startsWith('/') && !raw.startsWith('//') ? raw : null;
+
+  if (!safeReturnUrl) return null;
+
+  return (
+    <div
+      role="status"
+      className="mb-4 p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700"
+    >
+      Al iniciar sesión volverás automáticamente a:{' '}
+      <code className="font-mono font-semibold text-brand-secondary">
+        {safeReturnUrl}
+      </code>
+    </div>
+  );
+}
 
 export default function LoginPage() {
   const { config } = useInstitution();
@@ -20,6 +42,10 @@ export default function LoginPage() {
             {config.systemName} · {config.name}
           </p>
         </div>
+
+        <Suspense fallback={null}>
+          <ReturnUrlBanner />
+        </Suspense>
 
         <form className="space-y-4">
           <div>

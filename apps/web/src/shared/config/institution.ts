@@ -18,18 +18,19 @@ export const DEFAULT_INSTITUTION_CONFIG: InstitutionBrandingConfig = {
   faviconUrl: '/favicon.ico',
   contactEmail: 'soporte.laboratorios@unsch.edu.pe',
   footerText: 'Universidad Nacional de San Cristóbal de Huamanga · Oficina de TI y Comunicaciones (OTIC)',
+  // Identidad visual canónica: docs/design/IDENTIDAD_VISUAL.md
   colors: {
-    primary: '#00482B',       // Verde Botella Institucional
-    primaryDark: '#00331E',
-    primaryLight: '#0A5C39',
-    secondary: '#002855',     // Azul Institucional
-    secondaryDark: '#001A3A',
-    secondaryLight: '#0A3B75',
-    accent: '#D4AF37',        // Dorado Académico
-    statusOperational: '#2E7D32',
-    statusWarning: '#ED6C02',
-    statusDanger: '#D32F2F',
-    statusNeutral: '#757575'
+    primary: '#4F000B',       // Borgoña institucional
+    primaryDark: '#3A0008',   // Borgoña oscuro
+    primaryLight: '#8F1025',  // Borgoña claro (foco, selección)
+    secondary: '#3A0008',     // Títulos de intranet
+    secondaryDark: '#290006', // Borgoña profundo (final de degradados)
+    secondaryLight: '#7A1E30',// Granate del portal público
+    accent: '#AF8846',        // Dorado institucional
+    statusOperational: '#389F5A',
+    statusWarning: '#E5B229',
+    statusDanger: '#D04343',
+    statusNeutral: '#707070'
   }
 };
 

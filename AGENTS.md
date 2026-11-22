@@ -67,7 +67,9 @@ Cuando se solicite crear, estructurar o revisar un **SDD (Documento de Diseño d
      * `npm run build` (compilación TypeScript sin errores).
    * Todo cambio en el backend debe pasar `npm run build` en `backend/`.
 3. **Identidad Visual:**
-   * Utilizar exclusivamente los tokens de diseño de [`frontend/tailwind.config.ts`](frontend/tailwind.config.ts) y [`frontend/app/globals.css`](frontend/app/globals.css) (Verde botella institucional, Azul UNSCH y colores oficiales CNEB).
+   * La fuente de verdad única es [`docs/design/IDENTIDAD_VISUAL.md`](docs/design/IDENTIDAD_VISUAL.md): borgoña institucional `#4F000B`, marfil `#FAF7F3`, dorado `#AF8846`, granate de portal `#7A1E30`, escala CNEB, tipografía Inter/Outfit/Roboto, movimiento y foco.
+   * Implementar esos tokens en [`apps/web/tailwind.config.ts`](apps/web/tailwind.config.ts) y [`apps/web/src/app/globals.css`](apps/web/src/app/globals.css). Si el código difiere del documento, manda el documento.
+   * La paleta anterior (verde botella `#00482B`, azul `#002855`) queda **reemplazada** y no se usa en código nuevo.
 
 ---
 
@@ -176,3 +178,33 @@ El repositorio mantiene paridad total e interoperabilidad sin colisiones entre l
 4. **Scripts y Herramientas:** Todos los scripts de validación (`lint_rf.py`, `audit_primereact.py`, `project_health.py`) son independientes del entorno y aceptan rutas relativas o absolutas sin efectos secundarios.
 
 
+
+---
+
+## 11. Toolkit global `developer-autopilot-skills` (uso en este repositorio)
+
+El toolkit personal [`developer-autopilot-skills`](https://github.com/Eduardo-Sebastian-Paipay-Vega/developer-autopilot-skills) se instala **a nivel de usuario** (`~/.claude/skills/`, con `install.ps1` o `install.sh`). **No se copia en `.claude/skills/` de este repositorio** para no mezclarlo con las 25 skills propias del proyecto.
+
+### 11.1 Precedencia
+1. `AGENTS.md`, las reglas de `.agents/rules/` y las skills del proyecto (`.claude/skills/`, `.agents/skills/`) **prevalecen siempre** sobre el toolkit global.
+2. Si una skill del toolkit contradice el stack real o la política Git de este repositorio, se ignora esa parte y se sigue la regla del proyecto.
+
+### 11.2 Stack real que deben asumir las skills del toolkit
+* Monorepo **pnpm**: `apps/web` (Next.js 15, React 19, PrimeReact 10.9.9, Tailwind), `apps/api` (NestJS 10), `packages/contracts`.
+* Base de datos: migraciones SQL en `database/migrations/` y semillas en `database/seeds/` (sin ORM de modelos).
+* Despliegue: Docker Compose en servidores OTIC-UNSCH (`infra/docker/`, `docs/deployment/guia-despliegue.md`). **No hay GCP / Cloud Run.**
+
+### 11.3 Aplicabilidad por skill
+| Skill del toolkit | Uso en este repositorio |
+| :--- | :--- |
+| `/iniciar-toolkit` | Permitido. Genera `toolkit.config.json` (ignorado por Git: contiene nombres y correos). Verificar que registre `apps/web` y `apps/api` como rutas de frontend y backend. |
+| `/frontend-standards`, `/frontend-review` | **No aplicar tal cual**: están escritas para Angular + PrimeNG + Signals. En `apps/web` mandan `primereact-guardian` (§5.1) y `vercel-react-best-practices`. Solo como referencia conceptual. |
+| `/mejorar-vista-fija`, `/responsividad`, `/resaltar-fila-abierta`, `/tabla-orden-dinamico` | Permitidas como **patrón**, implementadas con PrimeReact y bajo el protocolo G0–G6 de `primereact-guardian`. |
+| `/support-db`, `/diccionario-datos` | Adaptar: la fuente de verdad son los `.sql` de `database/migrations/`, no modelos Django/ORM. `/diccionario-datos` documenta con `COMMENT ON` en una migración nueva, nunca editando migraciones aplicadas. |
+| `/crear-plan-maestro` | Solo en modo auditoría: el alcance ya está definido en `docs/requirements/`, `docs/plan/` y `docs/architecture/`. No regenerar requisitos. |
+| `/actualizar-contexto` | Permitido; la documentación viva está en `docs/architecture/`. |
+| `/crear-guia-tecnica`, `/crear-manual-usuario` | Permitidos; salida en `docs/manuales/`. |
+| `/resolver-conflicto-merge`, `/reporte-semanal-resumen` | Permitidos. |
+| `/landing-*` | Permitidos solo sobre rutas públicas declaradas en `.claude/landing-design/scope.json`. |
+| `/diagnostico-staging` | **No aplica** (GCP). |
+| `/update-main-staging` | **No aplica** (Cloud Build / Cloud Run). Además contradice §4: prohibido push directo a `main`; todo se integra en `dev`. |

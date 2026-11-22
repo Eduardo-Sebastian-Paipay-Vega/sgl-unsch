@@ -1,6 +1,5 @@
 import React from 'react';
 import { EmptyState } from '@/shared/components/empty-state';
-import { AlertTriangle } from 'lucide-react';
 
 export default function IncidenciasPage() {
   return (
@@ -24,9 +23,9 @@ export default function IncidenciasPage() {
       </div>
 
       <EmptyState
+        variant="zero-inbox"
         title="Cola de Incidencias Vacía"
-        description="No hay incidencias reportadas pendientes de atención técnica en este momento. Las alertas se sincronizarán mediante WebSockets en tiempo real."
-        icon={<AlertTriangle className="w-8 h-8 stroke-[1.5]" />}
+        description="¡Todo al día! No hay incidencias reportadas pendientes de atención técnica en este momento. Las alertas se sincronizarán mediante WebSockets en tiempo real."
       />
     </div>
   );

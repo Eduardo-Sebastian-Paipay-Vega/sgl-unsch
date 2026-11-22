@@ -101,3 +101,6 @@ coverage/
 *.lcov
 
 .playwright-mcp/
+
+# Toolkit global developer-autopilot-skills (contiene datos del equipo)
+toolkit.config.json

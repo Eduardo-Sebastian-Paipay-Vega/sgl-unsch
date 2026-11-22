@@ -1,0 +1,52 @@
+{
+  "version": "1.0.0",
+  "changes": [
+    {
+      "id": "CHG-0001",
+      "title": "Generación y cableado integral de las 15 pantallas de estado y error del sistema con animaciones MDES",
+      "date": "2026-11-22",
+      "type": "UI/UX",
+      "criticality": "C3",
+      "status": "VERIFIED",
+      "requester": "Equipo SGL-UNSCH",
+      "owner": "Frontend / UI-UX Engineering",
+      "approver": "Líder de Proyecto SGL-UNSCH",
+      "dimensions": [
+        "ux-ui",
+        "frontend",
+        "arquitectura",
+        "seguridad",
+        "accesibilidad"
+      ],
+      "modules": [
+        "shared/system-states",
+        "shared/api",
+        "app/(system)",
+        "app/(dashboard)",
+        "app/(auth)"
+      ],
+      "refs": [
+        "RF-001",
+        "RF-014",
+        "RF-041"
+      ],
+      "breakingChange": false,
+      "impactSummary": "Incorpora las 15 pantallas reactivas de estado y error del sistema con animaciones SVG+CSS MDES (M1/M2), rutas físicas Next.js App Router, Error Boundaries e interceptor HTTP centralizado en apiFetch.",
+      "rollbackPlan": "Revertir el directorio apps/web/src/shared/system-states/, las rutas apps/web/src/app/(system)/ y los cambios en layout.tsx, globals.css, next.config.ts y shared/api/client.ts sin impacto en BD ni backend.",
+      "evidences": [
+        "validate-config.mjs: apps/web/src/shared/system-states/motion/mdes.config.json (sgl-unsch-system-states · M2 · svg-css) OK",
+        "audit-motion.mjs: apps/web/src/shared/system-states/motion (0 errores, 0 avisos)",
+        "audit_primereact.py: PrimeReact 10.9.9 (0 errores, 0 avisos)",
+        "pnpm --filter @sgl-unsch/web run typecheck: 0 errores",
+        "pnpm --filter @sgl-unsch/web run build: Next.js 15.5.28 build exitoso"
+      ],
+      "git": {
+        "branch": "feature/CHG-0001-generacion-y-cableado-integral-de-las-15",
+        "commitPrefix": "feat(CHG-0001): ",
+        "pr": null
+      },
+      "docSync": true,
+      "repoSync": true
+    }
+  ]
+}

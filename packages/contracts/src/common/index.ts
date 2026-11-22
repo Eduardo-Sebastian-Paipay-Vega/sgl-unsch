@@ -52,17 +52,17 @@ export interface HealthCheckResult {
 }
 
 export interface InstitutionColorsConfig {
-  primary: string;         // e.g. #00482B
-  primaryDark: string;     // e.g. #00331E
-  primaryLight: string;    // e.g. #0A5C39
-  secondary: string;       // e.g. #002855
-  secondaryDark: string;   // e.g. #001A3A
-  secondaryLight: string;  // e.g. #0A3B75
-  accent: string;          // e.g. #D4AF37
-  statusOperational: string; // e.g. #2E7D32
-  statusWarning: string;     // e.g. #ED6C02
-  statusDanger: string;      // e.g. #D32F2F
-  statusNeutral: string;     // e.g. #757575
+  primary: string;         // e.g. #4F000B
+  primaryDark: string;     // e.g. #3A0008
+  primaryLight: string;    // e.g. #8F1025
+  secondary: string;       // e.g. #3A0008
+  secondaryDark: string;   // e.g. #290006
+  secondaryLight: string;  // e.g. #7A1E30
+  accent: string;          // e.g. #AF8846
+  statusOperational: string; // e.g. #389F5A
+  statusWarning: string;     // e.g. #E5B229
+  statusDanger: string;      // e.g. #D04343
+  statusNeutral: string;     // e.g. #707070
 }
 
 export interface InstitutionBrandingConfig {
