@@ -33,7 +33,7 @@ Características del **conjunto** (revisar al documentar varios RF): sin duplica
 Usar «deberá» para obligación. «Podrá» solo para permisos explícitos del actor, nunca para describir al sistema.
 
 **Deficiente:** «El sistema debe gestionar correctamente el cierre de forma rápida y segura.»
-**Verificable:** «Cuando la Coordinación confirme el cierre de un periodo cuyo registro de notas esté completo, el sistema deberá cambiar su estado a *Cerrado* y rechazar toda edición posterior de calificaciones de ese periodo por parte de docentes.»
+**Verificable:** «Cuando el responsable de laboratorio registre una avería sobre un activo que no esté DE_BAJA, el sistema deberá crear la incidencia en estado REGISTRADA con código correlativo anual y cambiar la condición técnica del activo a EN_FALLA.»
 
 ### 2.2 Cada campo, lo suyo
 

@@ -1,198 +1,221 @@
-# Documento de Diseño de Software (SDD) — [NOMBRE DEL SQUAD]
+# Documento de Diseño de Software (SDD) — [M<n>: NOMBRE DEL MÓDULO]
 
-### Planteles de Aplicación "Guamán Poma de Ayala" — UNSCH
-**Servicio Social Universitario IS-480 (2026-II)**  
-**Estándar Normativo:** IEEE 1016-2009 / ISO/IEC/IEEE 42010
+### SGL-UNSCH — Sistema de Gestión Integral de Laboratorios (UNSCH)
+**Estándar normativo:** IEEE 1016-2009 / ISO/IEC/IEEE 42010  
+**Ubicación:** `docs/architecture/sdd/SDD-M<n>-<modulo>.md` · **Reglas:** [`.agents/rules/sdd_rules.md`](../../../rules/sdd_rules.md)
 
 ---
 
-## Metadatos del Documento
+## Metadatos del documento
 
 | Campo | Detalle |
 |---|---|
-| **Squad Responsable** | [Squad X: Nombre del Squad] |
-| **Líder Técnico** | [Nombres y Apellidos Completos] (`@[github-username]`) |
-| **Rama de Desarrollo** | `feature/squad-[X]/[nombre-modulo]` |
-| **Módulos Asignados** | [Módulo X, Módulo Y] |
-| **Requisitos Trazables** | `RF-[XX]` al `RF-[YY]` ([Total] Requisitos Funcionales) |
-| **Casos de Uso** | `CU-[XXX]-[01]` al `CU-[XXX]-[NN]` |
+| **Módulo** | [M<n>: Nombre según las fichas] |
+| **Responsable técnico** | [Nombres y Apellidos] (`@[github-username]`) |
+| **Rama de desarrollo** | `dev` (o rama temporal `temp/<tema>` desde `dev`, `AGENTS.md` §4) |
+| **Backend** | `apps/api/src/modules/<modulo>/` |
+| **Frontend** | `apps/web/src/modules/<modulo>/` |
+| **Requisitos trazables** | `RF-[NNN]`, `RF-[NNN]`, … ([total] RF; [n] Esenciales) |
+| **Casos de uso** | `CU-[…]`, `CU-[…]`, … (el que declara cada ficha) |
+| **Alcance de release** | [MVP (Esenciales) / Release 2 / Release 3] |
 | **Versión del SDD** | v1.0.0 |
-| **Estado** | [Borrador / En Revisión / Aprobado] |
+| **Estado** | [Borrador / En revisión / Aprobado] |
 
 ---
 
-## 1. Introducción y Alcance del Módulo
+## 1. Introducción y alcance del módulo
 
-### 1.1. Propósito del Documento
-El presente Documento de Diseño de Software (SDD) describe la arquitectura técnica, el diseño detallado de componentes, los modelos de persistencia relacional, los contratos de comunicación API y la estructura de presentación en Next.js para implementar los requisitos asignados al **[Squad X]**.
+### 1.1. Propósito del documento
+Este SDD describe los componentes, el modelo de persistencia, los contratos de API y la estructura de presentación necesarios para implementar los requisitos del módulo **[M<n>]**.
 
-### 1.2. Alcance Funcional
-* [Resumen de funcionalidades que cubre el squad].
-* [Población objetivo: Docentes, Estudiantes, Directivos, Portería, etc.].
+### 1.2. Alcance funcional
+* [Resumen de lo que cubre el módulo, tomado de las fichas].
+* [Actores: según las fichas y el catálogo de roles vigente; marcar la dependencia de PM-01].
+* **Fuera de alcance:** [RF de releases posteriores y exclusiones del Plan Maestro §VI.4 que afectan al módulo].
 
-### 1.3. Supuestos y Restricciones Técnicas
-* **Framework Frontend:** Next.js 15 (React 19, TypeScript) bajo patrón Feature-First.
-* **Backend:** Arquitectura RESTful con autenticación JWT y WebSockets para eventos reactivos.
-* **Base de Datos:** PostgreSQL 16 con particionamiento lógico multi-tenant (`tenant_id`).
-* **Estándar de Seguridad:** Cumplimiento de la Ley N.° 29733 (Protección de Datos Personales del Perú) y OWASP Top 10.
+### 1.3. Supuestos y restricciones técnicas
+* **Frontend:** Next.js 15 (React 19, TypeScript) + PrimeReact 10.9.9 (styled, tema `unsch-lara.css`) + Tailwind, patrón Feature-First.
+* **Backend:** NestJS 10, monolito modular; autenticación por sesión en cookie (RF-001) y autorización por rol y ámbito (RF-002).
+* **Base de datos:** PostgreSQL 16 sin multi-tenant; aislamiento por facultad / escuela / laboratorio. Redis 7 para sesiones e idempotencia.
+* **Despliegue:** Docker Compose en servidores OTIC-UNSCH.
+* **Normativa:** Ley N.° 29733 y D.S. N.° 016-2024-JUS (datos personales); OWASP Top 10.
+
+### 1.4. Decisiones pendientes que afectan al módulo
+| ID | Pregunta | Origen | Impacto en este diseño |
+|---|---|---|---|
+| [P-xx / PM-xx / C-xx] | [Pregunta] | [`conciliacion-conflictos.md` / Plan Maestro] | [Qué queda provisional] |
 
 ---
 
-## 2. Vista Arquitectural del Módulo (Modelo C4)
+## 2. Vista arquitectural del módulo
 
-### 2.1. Diagrama de Contenedores y Flujo de Componentes
+### 2.1. Diagrama de componentes
 
 ```mermaid
 flowchart TD
-    subgraph Frontend["Capa de Presentación (Next.js)"]
-        UI["Páginas y Componentes del Squad<br/>(frontend/modules/squads/squad_X_...)"]
-        Controller["Gestor de Estado<br/>(Controller / BLoC / Riverpod)"]
-        LocalStore["Almacenamiento Local<br/>(Hive / IndexedDB / SecureStorage)"]
+    subgraph Web["apps/web (Next.js)"]
+        Page["Ruta app/(dashboard)/..."]
+        View["modules/<modulo>/components"]
+        Svc["modules/<modulo>/services<br/>(shared/api/client.ts)"]
     end
 
-    subgraph Backend["Capa de Servicios y Negocio (REST / WebSockets)"]
-        Gateway["API Gateway / Router"]
-        Service["Servicio de Dominio del Squad"]
-        Audit["Middleware de Auditoría Inmutable"]
+    subgraph Api["apps/api (NestJS)"]
+        Guard["DynamicRbacGuard<br/>(rol + ámbito)"]
+        Ctrl["<Modulo>Controller"]
+        Dom["<Modulo>Service<br/>(reglas RN e invariantes INV)"]
+        Repo["Repositorio"]
     end
 
-    subgraph Persistencia["Capa de Datos"]
-        DB[(PostgreSQL 16 Multi-Tenant)]
-        Cache[(Redis Cache / Rate Limiting)]
+    subgraph Datos["Persistencia"]
+        DB[(PostgreSQL 16)]
+        Cache[(Redis 7)]
     end
 
-    UI --> Controller
-    Controller <--> LocalStore
-    Controller -->|HTTPS REST / WSS| Gateway
-    Gateway --> Audit
-    Audit --> Service
-    Service <--> DB
-    Service <--> Cache
+    Page --> View --> Svc
+    Svc -->|HTTPS /api/v1| Guard --> Ctrl --> Dom --> Repo
+    Repo -->|misma transacción: dato + auditoria_eventos| DB
+    Dom <--> Cache
 ```
 
-### 2.2. Descripción de Componentes Principales
+### 2.2. Componentes principales
 
-| Componente | Responsabilidad | Tecnologías / Librerías |
+| Componente | Responsabilidad | Ubicación |
 |---|---|---|
-| `[NombreComponenteUI]` | [Responsabilidad visual] | Componente React, PrimeReact / Tailwind |
-| `[NombreService]` | [Lógica de negocio y reglas del CNEB] | TypeScript / Node.js |
-| `[NombreRepository]` | [Acceso a datos y caché local] | Dio, Hive, Http |
+| `[NombreView]` | [Responsabilidad visual] | `apps/web/src/modules/<modulo>/components/` |
+| `[NombreController]` | [Endpoints y roles] | `apps/api/src/modules/<modulo>/` |
+| `[NombreService]` | [Reglas `RN-…` e invariantes `INV-…`] | `apps/api/src/modules/<modulo>/` |
+| `[NombreDto]` | [Contrato compartido] | `packages/contracts/src/<modulo>/` |
 
 ---
 
-## 3. Diseño Detallado de Persistencia (PostgreSQL)
+## 3. Estados e invariantes
 
-### 3.1. Modelo Entidad-Relación del Squad
+Copiar de [`docs/requirements/modelos-estado.md`](../../../../docs/requirements/modelos-estado.md) solo lo que el módulo usa. No añadir estados.
+
+```mermaid
+stateDiagram-v2
+  [*] --> ESTADO_INICIAL
+  ESTADO_INICIAL --> SIGUIENTE: acción (RF-NNN)
+```
+
+| Desde | Hacia | Actor | Precondición | Invariantes |
+|---|---|---|---|---|
+| `[ESTADO]` | `[ESTADO]` | [Rol] | [Condición] | `INV-…` |
+
+---
+
+## 4. Diseño detallado de persistencia (PostgreSQL)
+
+### 4.1. Modelo entidad-relación
 
 ```mermaid
 erDiagram
-    TABLA_PRINCIPAL ||--o{ TABLA_DETALLE : contiene
-    TABLA_PRINCIPAL {
+    LABORATORIOS ||--o{ NOMBRE_TABLA : contiene
+    NOMBRE_TABLA {
         uuid id PK
-        uuid tenant_id FK
-        string nombre
+        uuid laboratorio_id FK
+        string codigo
         string estado
-        timestamptz created_at
-    }
-    TABLA_DETALLE {
-        uuid id PK
-        uuid principal_id FK
-        numeric valor
-        timestamptz fecha_registro
+        int version
+        timestamptz creado_en
+        timestamptz actualizado_en
     }
 ```
 
-### 3.2. Diccionario de Datos y DDL
+### 4.2. DDL (migración nueva `database/migrations/NNN_<descripcion>.sql`)
 
 ```sql
--- DDL para el Squad X
-CREATE TABLE IF NOT EXISTS esquema_squad.nombre_tabla (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    tenant_id VARCHAR(50) NOT NULL,
-    codigo_institucional VARCHAR(30) UNIQUE NOT NULL,
-    nombre VARCHAR(150) NOT NULL,
-    metadata JSONB DEFAULT '{}'::jsonb,
-    is_active BOOLEAN DEFAULT TRUE NOT NULL,
-    created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP NOT NULL,
-    created_by UUID NOT NULL
+-- Migración NNN — M<n> <modulo> (RF-NNN, RF-NNN)
+CREATE TABLE IF NOT EXISTS nombre_tabla (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  codigo VARCHAR(30) UNIQUE NOT NULL,
+  laboratorio_id UUID NOT NULL REFERENCES laboratorios(id) ON DELETE RESTRICT,
+  estado VARCHAR(30) NOT NULL DEFAULT 'ESTADO_INICIAL'
+    CHECK (estado IN ('ESTADO_INICIAL', 'SIGUIENTE')),
+  version INTEGER NOT NULL DEFAULT 1,
+  creado_en TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+  actualizado_en TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
 );
 
--- Índices de alto rendimiento
-CREATE INDEX idx_nombre_tabla_tenant ON esquema_squad.nombre_tabla (tenant_id);
-CREATE INDEX idx_nombre_tabla_codigo ON esquema_squad.nombre_tabla (codigo_institucional);
+CREATE INDEX idx_nombre_tabla_lab ON nombre_tabla(laboratorio_id);
+CREATE INDEX idx_nombre_tabla_estado ON nombre_tabla(estado);
 ```
+
+### 4.3. Datos personales
+| Columna | Finalidad | Base legal / retención | Protección |
+|---|---|---|---|
+| [columna] | [para qué] | [Ley 29733; plazo P-08] | [cifrado, enmascarado, acceso restringido] |
 
 ---
 
-## 4. Contratos de Comunicación (API REST & WebSockets)
+## 5. Contratos de comunicación (API REST)
 
-### 4.1. Endpoint: [Nombre de la Operación]
-* **Método:** `POST` / `GET` / `PUT` / `DELETE`
-* **Ruta:** `/api/v1/[recurso]`
-* **Autenticación:** `Bearer <JWT>` (Roles requeridos: `[ROLES]`)
-* **Headers:** `Content-Type: application/json`, `X-Tenant-ID: [tenant]`
+### 5.1. Endpoint: [nombre de la operación] (`RF-NNN`)
+* **Método y ruta:** `POST /api/v1/[recurso]` (o `POST /api/v1/[recurso]/:id/[accion]` para una transición)
+* **Roles:** `@Roles([ROLES])` · ámbito: [laboratorio / facultad / global]
+* **Cabeceras:** `Content-Type: application/json`, `If-Match: <version>` (mutaciones de entidades versionadas), `Idempotency-Key: <uuid>` (operaciones sensibles)
+* **DTOs:** `[NombreRequestDto]` → `[NombreResponseDto]` en `packages/contracts/src/<modulo>/`
 
-#### Cuerpo de Solicitud (Request Payload JSON):
+#### Solicitud
 ```json
 {
-  "campo_uno": "valor",
-  "campo_dos": 123
+  "campoUno": "valor",
+  "campoDos": 123
 }
 ```
 
-#### Respuesta Exitosa (`200 OK` / `201 Created`):
+#### Respuesta exitosa (`200 OK` / `201 Created`)
+Sobre vigente de `TransformInterceptor` (sujeto a PM-03):
 ```json
 {
   "success": true,
   "data": {
     "id": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
-    "status": "PROCESSED"
-  },
-  "timestamp": "2026-09-22T08:30:00Z"
+    "estado": "ESTADO_INICIAL",
+    "version": 1
+  }
 }
 ```
 
-#### Respuestas de Error:
-* `400 Bad Request`: Parámetros inválidos o fuera de rango.
-* `401 Unauthorized`: Token JWT expirado o ausente.
-* `403 Forbidden`: Rol sin privilegios para esta acción.
-* `422 Unprocessable Entity`: Violación de regla de negocio pedagógica.
+#### Errores
+* `400` validación del DTO · `401` sin sesión · `403` rol o ámbito (RF-002) · `404` no existe
+* `409` / `412` versión desactualizada (RF-039)
+* `422` regla de negocio (`RN-…`) o `ILLEGAL_STATE_TRANSITION`
 
 ---
 
-## 5. Diseño de Interfaz de Usuario en Next.js (Feature-First)
+## 6. Diseño de interfaz (Next.js + PrimeReact)
 
-### 5.1. Estructura de Directorios del Feature
+### 6.1. Rutas y estructura
 
 ```text
-frontend/modules/squads/squad_[X]_[nombre]/
-├── components/                   # Componentes de vista del módulo
-├── hooks/                        # Estado y efectos (React hooks)
-├── services/                     # Clientes HTTP / WebSocket / IndexedDB
-├── types.ts                      # Tipos del dominio (espejo de los contratos)
-├── [Nombre]ModuleView.tsx        # Vista principal del módulo
-└── index.ts                      # Exportación pública del módulo
+apps/web/src/app/(dashboard)/[ruta]/page.tsx   # solo orquesta
+apps/web/src/modules/<modulo>/
+├── components/      # vistas PrimeReact del módulo
+├── hooks/           # estado y efectos
+├── services/        # llamadas a la API sobre shared/api/client.ts
+├── types.ts         # reexporta tipos de @sgl-unsch/contracts
+└── index.ts         # exportación pública
 ```
 
-### 5.2. Flujo y Ergonomía Visual de Pantallas
-* [Descripción del comportamiento ante interacción del usuario].
-* [Manejo de estados: Cargando (Shimmer/Spinner), Éxito, Vacío y Error con reintento].
+### 6.2. Comportamiento de pantallas
+* [Descripción de la interacción, pestañas y diálogos (Plan Maestro §V.4)].
+* Estados de carga, vacío y error con `shared/system-states/`; un estado vacío solo se muestra tras consultar la API.
+* Protocolo `primereact-guardian` (G0–G6) en toda pantalla.
 
 ---
 
-## 6. Seguridad, Resiliencia y Atributos de Calidad (NFR)
+## 7. Seguridad, resiliencia y atributos de calidad
 
-* **Rendimiento:** Tiempos de respuesta de API inferiores a [X] ms.
-* **Resiliencia:** [Estrategia Offline-First / Reintentos con Backoff Exponencial / Búfer local].
-* **Auditoría:** Todo cambio de estado crítico inserta automáticamente un registro inmutable en `audit_logs`.
-* **Privacidad:** Anonimización y enmascaramiento de datos personales según la Ley 29733.
+* **Rendimiento:** `[PENDIENTE: umbral del catálogo RNF - Arquitecto]` (no inventar cifras).
+* **Concurrencia e idempotencia:** RF-039 y RF-038.
+* **Auditoría:** cada mutación crítica inserta en `auditoria_eventos` dentro de la misma transacción (RF-037).
+* **Privacidad:** según §4.3 y la Ley 29733.
 
 ---
 
-## 7. Matriz de Trazabilidad Bidireccional
+## 8. Matriz de trazabilidad bidireccional
 
-| Requisito | Caso de Uso | Tabla(s) PostgreSQL | Endpoint(s) API | Componente Next.js |
-|---|---|---|---|---|
-| `RF-[XX]` | `CU-[XXX]-[01]` | `tabla_uno` | `POST /api/v1/recurso` | `RecursoScreen` |
-| `RF-[YY]` | `CU-[XXX]-[02]` | `tabla_dos` | `GET /api/v1/recurso` | `RecursoList` |
+| Requisito | Caso de uso | Reglas / invariantes | Tabla(s) | Endpoint(s) | Componente Next.js | Prueba |
+|---|---|---|---|---|---|---|
+| `RF-[NNN]` | `CU-[…]` | `RN-…`, `INV-…` | `tabla_uno` | `POST /api/v1/recurso` | `RecursoForm` | [archivo de prueba] |

@@ -3,99 +3,108 @@ name: sdd-authoring
 description: >-
   Guía metodológica y generador estandarizado para la elaboración de Documentos de
   Diseño de Software (Software Design Document - SDD según estándar IEEE 1016 / ISO 42010)
-  para los squads del Sistema de Gestión Escolar Guamán Poma de Ayala - UNSCH.
-  Usar siempre que el usuario o un squad solicite crear, iniciar, estructurar o
-  revisar un SDD, diseño técnico de módulo, arquitectura de software o especificación técnica.
+  para los módulos M1–M6 de SGL-UNSCH, el Sistema de Gestión Integral de Laboratorios de la UNSCH.
+  Usar siempre que el usuario solicite crear, iniciar, estructurar o revisar un SDD,
+  diseño técnico de módulo, arquitectura de software o especificación técnica.
 ---
 
 # Skill: Elaboración de Documentos de Diseño de Software (SDD)
 
-Esta skill proporciona el procedimiento paso a paso, los estándares normativos y la plantilla canónica para redactar el **Documento de Diseño de Software (SDD - Software Design Document)** de cualquier Squad o módulo del Sistema de Gestión Escolar de los Planteles de Aplicación "Guamán Poma de Ayala" (UNSCH - SSU IS-480).
+Esta skill proporciona el procedimiento, los estándares y la plantilla canónica para redactar el **Documento de Diseño de Software (SDD)** de cualquier módulo de SGL-UNSCH (activos TI, soporte y mantenimiento, SST, analítica y gestión académica de laboratorios). Las reglas técnicas obligatorias están en [`.agents/rules/sdd_rules.md`](../../rules/sdd_rules.md).
+
+> [!WARNING]
+> No reutilizar contenido del sistema escolar «Guamán Poma de Ayala» (squads, matrícula, calificaciones, `tenant_id`, `frontend/`, `backend/`).
 
 ---
 
-## 1. Cuándo Activar esta Skill
+## 1. Cuándo activar esta skill
 
-Activa esta skill cuando:
-* Un desarrollador o squad pregunte: *"¿Cómo empiezo mi SDD?"*, *"Crea el SDD para el Squad X"*, o *"Estructura el documento de diseño de software"*.
-* Se requiera formalizar la arquitectura de detalle antes de implementar código en el frontend (Next.js) o el backend.
-* Se necesite auditar o verificar que un SDD cumple con la trazabilidad hacia los Requisitos Funcionales (`RF-XX`) y Casos de Uso (`CU-XXX`).
+* Alguien pregunta *«¿Cómo empiezo el SDD?»*, *«Crea el SDD del módulo M3»* o *«Estructura el documento de diseño»*.
+* Se requiere formalizar el diseño de detalle antes de implementar lógica en `apps/api` o `apps/web` (fase F3 del plan de implementación).
+* Se necesita verificar que un SDD traza a sus RF (`RF-NNN`), casos de uso (`CU-…`) y modelos de estado.
 
 ---
 
-## 2. Flujo de Trabajo para Elaborar un SDD (Paso a Paso)
+## 2. Flujo de trabajo
 
 ```mermaid
 flowchart TD
-    P1["1. Identificar Squad y Alcance<br/>(RFs y Casos de Uso)"] --> P2["2. Diagramar Arquitectura C4<br/>(Contenedor y Componentes)"]
-    P2 --> P3["3. Diseñar Modelo de Datos<br/>(PostgreSQL DDL y Restricciones)"]
-    P3 --> P4["4. Especificar Contratos de API<br/>(REST JSON, WebSockets)"]
-    P4 --> P5["5. Arquitectura de UI en Next.js<br/>(Feature-First, Estados, Componentes)"]
-    P5 --> P6["6. Seguridad, NFRs y Resiliencia<br/>(JWT, RBAC, Offline, Ley 29733)"]
-    P6 --> P7["7. Matriz de Trazabilidad Bidireccional<br/>(RF ↔ CU ↔ BD ↔ API ↔ UI)"]
+    P1["1. Alcance del módulo<br/>(fichas RF + CU + prioridad)"] --> P2["2. Estados e invariantes<br/>(modelos-estado.md)"]
+    P2 --> P3["3. Componentes<br/>(módulo NestJS + módulo web)"]
+    P3 --> P4["4. Modelo de datos<br/>(migración SQL)"]
+    P4 --> P5["5. Contratos de API<br/>(packages/contracts)"]
+    P5 --> P6["6. UI Next.js + PrimeReact"]
+    P6 --> P7["7. Seguridad y RNF"]
+    P7 --> P8["8. Matriz de trazabilidad<br/>(RF ↔ CU ↔ BD ↔ API ↔ UI)"]
 ```
 
-### Paso 1: Definir Identidad y Alcance del Squad
-* Consultar la asignación de responsabilidades:
-  * **Squad 1 (Brandon Montero):** M1, M2, M3, M12 (RF-01 al RF-14, RF-65 al RF-68, RF-72, RF-73, RF-75, RF-76) — Core, Seguridad, RBAC, Auditoría.
-  * **Squad 2 (Sebastián Paipay):** M4, M5, M6, M7 (RF-15 al RF-35, RF-74, RF-77, RF-78) — Matrícula, Kiosco Offline-First, QR, Horas SSU.
-  * **Squad 3 (Steve Ovalle):** M8 (RF-36 al RF-46, RF-79 al RF-82) — Planilla "Modo Excel", Debounce 400ms, Conclusiones MINEDU, Escala Dual.
-  * **Squad 4 (Aracely Rodríguez):** M9, M10 (RF-47 al RF-58, RF-83, RF-89) — Mapas de Calor Drill-Down, Ficha 360°, Deserción, Tablero SSU.
-  * **Squad 5 (Cesar Leon):** M11, M13 (RF-59 al RF-64, RF-69 al RF-71, RF-84 al RF-88) — Libretas PDF, Verificación QR SHA-256, Portal Web.
+### Paso 1: Alcance del módulo
+* Tomar del [Plan Maestro](../../../docs/plan/PLAN_MAESTRO.md) §II y §IV la lista de RF del módulo, su prioridad (el MVP son los Esenciales) y la pantalla a la que pertenece cada uno.
+* Leer **cada ficha** en [`docs/fase de rfh/fichas_rf/`](../../../docs/fase%20de%20rfh/fichas_rf/): enunciado, PRE/POST, flujos, excepciones, reglas `RN-…` y criterios de aceptación. El SDD no añade reglas que no estén en ellas.
+* Revisar los conflictos abiertos del módulo en [`conciliacion-conflictos.md`](../../../docs/requirements/conciliacion-conflictos.md) y listarlos como decisiones pendientes del SDD.
 
-### Paso 2: Vistas Arquitecturales y Diagramas C4
-* Generar diagrama Mermaid de contexto y componentes:
-  * Interacción entre el frontend Next.js (Web / PWA / Móvil).
-  * API Gateway / Capa de Controladores REST y WebSockets.
-  * Capa de Servicios de Dominio y Lógica de Negocio.
-  * Capa de Persistencia: PostgreSQL Multi-Tenant (`tenant_id`), Redis y Almacenamiento Local (Hive/IndexedDB para Offline).
+| Módulo | Backend | Frontend |
+|---|---|---|
+| M1 Identidad, Seguridad y Estructura Organizacional | `apps/api/src/modules/identity` | `apps/web/src/modules/identity` |
+| M2 Inventario y Activos TI | `apps/api/src/modules/assets` | `apps/web/src/modules/assets` |
+| M3 Soporte, Mantenimiento, Metrología y SST | `apps/api/src/modules/support` | `apps/web/src/modules/support` |
+| M4 Analítica, Reportes y Calidad | `apps/api/src/modules/analytics` | `apps/web/src/modules/analytics` |
+| M5 Seguridad, Integridad y Observabilidad | `apps/api/src/modules/integrity`, `health`, `apps/api/src/common` | transversal |
+| M6 Gestión Académica de Laboratorios | `apps/api/src/modules/academic` | `apps/web/src/modules/academic` |
 
-### Paso 3: Diseño Detallado de Base de Datos
-* Especificar tablas con tipos de datos nativos de PostgreSQL:
-  * Claves primarias UUID (`gen_random_uuid()`).
-  * Claves foráneas con integridad referencial (`ON DELETE RESTRICT`).
-  * Campos de auditoría obligatorios: `created_at`, `updated_at`, `created_by`, `tenant_id`.
-  * Triggers de inmutabilidad en tablas sensibles (ej. `audit_logs`, `grade_history`).
+### Paso 2: Estados e invariantes
+* Copiar de [`modelos-estado.md`](../../../docs/requirements/modelos-estado.md) los estados y transiciones que el módulo toca (activo en tres ejes, incidencia, traslado) y citar los invariantes `INV-…`. Un estado nuevo es una decisión pendiente, no un diseño.
 
-### Paso 4: Especificación de Contratos de API
-* Definir endpoints siguiendo la convención:
-  * `POST /api/v1/{recurso}` (Creación)
-  * `GET /api/v1/{recurso}?page=1&limit=20` (Listado paginado)
-  * `GET /api/v1/{recurso}/:id` (Detalle)
-  * `PUT / PATCH /api/v1/{recurso}/:id` (Actualización)
-  * `DELETE /api/v1/{recurso}/:id` (Baja lógica `is_active = false`)
-* Formato JSON estricto: Incluir esquema de solicitud (`Request`) y respuesta exitosa (`200/201 OK`) y de error (`400/401/403/422`).
+### Paso 3: Componentes
+* Diagrama Mermaid con: página Next.js → servicio del módulo web → controlador NestJS → servicio de dominio → repositorio → PostgreSQL / Redis, más los transversales de `apps/api/src/common` (guard RBAC, interceptores, filtro de errores).
+* Arquitectura: monolito modular NestJS desplegado con Docker Compose en servidores OTIC. Sin microservicios, colas externas ni Kubernetes en el MVP (C-26).
 
-### Paso 5: Diseño Frontend en Next.js (Feature-First)
-* Estructurar el módulo bajo `frontend/modules/squads/{squad_name}/`:
-  * `components/`: Componentes de vista de la funcionalidad.
-  * `hooks/`: Estado reactivo y efectos.
-  * `services/`: Consumo de API, WebSocket y persistencia local.
-  * `types.ts`: Tipos del dominio alineados con los contratos.
-  * `index.ts`: Exportación pública del módulo.
+### Paso 4: Modelo de datos
+* DDL como migración nueva en `database/migrations/NNN_*.sql`, aplicando [`sdd_rules.md`](../../rules/sdd_rules.md) §2: UUID con `uuid_generate_v4()`, nombres en español, `creado_en` / `actualizado_en`, `version`, `CHECK` de estados, `ON DELETE RESTRICT` en referencias auditables, sin `tenant_id`.
+* Partir de las tablas existentes de `001_initial_schema.sql` y señalar sus brechas (Plan Maestro §VIII.1).
 
-### Paso 6: Requisitos No Funcionales (NFR) y Seguridad
-* Latencia: < 500 ms en consultas comunes; < 300 ms en escaneo Kiosco; 60 FPS en planilla Excel.
-* Resiliencia Offline: Búfer local capaz de almacenar al menos 2,000 registros desconectados.
-* Seguridad: Cero almacenamiento de contraseñas en texto plano (bcrypt coste >= 12), protección de datos de menores (Ley 29733).
+### Paso 5: Contratos de API
+* Endpoints bajo `/api/v1/<recurso>` con DTOs en `packages/contracts/src/<modulo>/`:
+  * `GET /api/v1/<recurso>?page=1&limit=20` (listado paginado, `PaginatedResult`)
+  * `GET /api/v1/<recurso>/:id` (detalle)
+  * `POST /api/v1/<recurso>` (creación) y `POST /api/v1/<recurso>/:id/<accion>` (transición de estado)
+  * `PATCH /api/v1/<recurso>/:id` (actualización con `If-Match`)
+* Para cada endpoint: roles (`@Roles`), solicitud, respuesta exitosa, errores (`400/401/403/404/409/422`) y cabeceras (`If-Match`, `Idempotency-Key`).
 
-### Paso 7: Matriz de Trazabilidad
-* Toda tabla, endpoint y pantalla debe mapear explícitamente a su código de Requisito Funcional (`RF-XX`) y Caso de Uso (`CU-XXX`).
+### Paso 6: UI Next.js + PrimeReact
+* Rutas en `apps/web/src/app/(dashboard)/…` (o `(public)` para el acceso QR), según el mapa propuesto en el Plan Maestro §V.3.
+* Módulo en `apps/web/src/modules/<modulo>/`:
+  * `components/`: vistas de la funcionalidad.
+  * `hooks/`: estado y efectos.
+  * `services/`: llamadas a la API sobre `shared/api/client.ts`.
+  * `types.ts`: reexporta los tipos de `@sgl-unsch/contracts`; no los duplica.
+  * `index.ts`: exportación pública.
+* Componentes PrimeReact bajo el protocolo `primereact-guardian`; estados de carga, vacío y error con `shared/system-states/`.
 
----
+### Paso 7: Seguridad y requisitos no funcionales
+* Autorización por rol y ámbito (RF-002); el catálogo de roles sigue abierto (PM-01): usar los de las fichas y marcar la dependencia.
+* Auditoría en la misma transacción (RF-037); concurrencia (RF-039); idempotencia (RF-038).
+* Datos personales según Ley 29733 y D.S. 016-2024-JUS.
+* Umbrales de rendimiento: tomarlos del catálogo de RNF cuando exista (WP-5). Mientras tanto, marcar cada umbral como `[PENDIENTE: umbral RNF - Arquitecto]`; no inventar cifras.
 
-## 3. Recursos y Plantilla Maestra
-
-Para iniciar la redacción de un SDD de inmediato, utilizar la plantilla canónica:
-* 📄 **[Plantilla Canónica SDD (IEEE 1016)](./resources/plantilla_sdd.md)**
+### Paso 8: Matriz de trazabilidad
+* Cada tabla, endpoint, componente y prueba mapea a su `RF-NNN`, `CU-…` y, cuando aplique, `RN-…` e `INV-…`.
 
 ---
 
-## 4. Validación del SDD Terminado
+## 3. Recursos
 
-Antes de dar por concluido un SDD, verificar:
-1. ¿Cubre el 100% de los RF asignados al Squad?
-2. ¿Los diagramas Mermaid compilan sin errores de sintaxis?
-3. ¿Los contratos JSON incluyen tipos de datos válidos?
-4. ¿El esquema SQL respeta el aislamiento multi-tenant (`tenant_id`)?
-5. ¿La estructura del frontend se alinea con `frontend/modules/squads/{squad}/`?
+* 📄 **[Plantilla canónica SDD (IEEE 1016)](./resources/plantilla_sdd.md)**
+* 📄 Ubicación de salida: `docs/architecture/sdd/SDD-M<n>-<modulo>.md`
+
+---
+
+## 4. Validación del SDD terminado
+
+1. ¿Cubre el 100 % de los RF del módulo dentro del alcance declarado (MVP o release)?
+2. ¿Usa solo estados de `modelos-estado.md` y roles de las fichas, con las dependencias de PM-01 marcadas?
+3. ¿Los diagramas Mermaid compilan?
+4. ¿El DDL es una migración nueva y cumple `sdd_rules.md` §2 (sin `tenant_id`)?
+5. ¿Los contratos viven en `packages/contracts` y declaran roles y códigos de error?
+6. ¿La estructura de frontend sigue `apps/web/src/modules/<modulo>/`?
+7. ¿Los conflictos abiertos del módulo figuran como decisiones pendientes?

@@ -1,48 +1,51 @@
 # Guía de Directivas y Reglas para Agentes (AGENTS.md)
 
-### Sistema de Gestión Escolar — Planteles de Aplicación "Guamán Poma de Ayala" (UNSCH)
-**Servicio Social Universitario IS-480 (2026-II)**  
+### SGL-UNSCH — Sistema de Gestión Integral de Laboratorios (UNSCH)
+**Gestión de activos TI, instrumental, soporte, seguridad de laboratorio y continuidad académica · IS-488 (2026-II)**  
 **Repositorio Oficial:** `https://github.com/Eduardo-Sebastian-Paipay-Vega/sgl-unsch`
+
+> [!WARNING]
+> Este repositorio **no** es el Sistema de Gestión Escolar «Guamán Poma de Ayala». Matrícula escolar, calificaciones CNEB, libretas, kiosco de portería, carnés y las carpetas `frontend/`, `backend/` y `D - Base 1 - 01092026/` pertenecen a ese otro proyecto y **no existen aquí**. Si una regla o skill las menciona, está desactualizada: se sigue este archivo.
 
 ## 0. Secuencia y Orden Obligatorio de Lectura (Para no perderse en el proyecto)
 
 > [!IMPORTANT]
-> Todo desarrollador, evaluador o agente de IA que interactúe con el repositorio **DEBE seguir la ruta de lectura ordenada** antes de realizar consultas complejas, modificar código o redactar documentación:
-> 1. **Consultar la regla de navegación:** [`.agents/rules/orden_lectura_obligatorio.md`](.agents/rules/orden_lectura_obligatorio.md).
-> 2. **Activar la skill de navegación:** [`.agents/skills/guia-lectura-proyecto/SKILL.md`](.agents/skills/guia-lectura-proyecto/SKILL.md).
-> 3. **Secuencia de 5 Fases:**
->    * **Paso 0:** Límites y Out-of-Scope (`limites_y_alcance_proyecto.md`).
->    * **Paso 1:** 89 Requisitos Funcionales (`requisitos_funcionales.md`) y 89 Casos de Uso.
->    * **Paso 2:** Stack Tecnológico (`stack_tecnologico_proyecto.md`) y Arquitectura C4 (`arquitectura_sistema.md`).
->    * **Paso 3:** Diseño de Detalle por Squad (Reglas SDD y SDD del Squad asignado).
->    * **Paso 4:** Código Frontend en Next.js (`frontend/app/` y `frontend/modules/squads/squad_[X]_[modulo]/`) y Backend en Node.js (`backend/src/`).
+> Todo desarrollador, evaluador o agente de IA que interactúe con el repositorio **DEBE seguir esta ruta de lectura** antes de realizar consultas complejas, modificar código o redactar documentación:
+> * **Paso 0 — Mapa y límites:** [`docs/plan/PLAN_MAESTRO.md`](docs/plan/PLAN_MAESTRO.md) (secciones VI «Reglas inquebrantables» y VI.4 «Out-of-Scope»).
+> * **Paso 1 — Requisitos:** las 89 fichas RF v2.0 en [`docs/fase de rfh/fichas_rf/`](docs/fase%20de%20rfh/fichas_rf/) (fuente canónica de nombre, prioridad, módulo y caso de uso), [`docs/requirements/modelos-estado.md`](docs/requirements/modelos-estado.md) (prevalece sobre cualquier ficha) y [`docs/requirements/conciliacion-conflictos.md`](docs/requirements/conciliacion-conflictos.md).
+> * **Paso 2 — Arquitectura y plan:** [`docs/architecture/`](docs/architecture/) (incluido [ADR-001](docs/architecture/adr/ADR-001-stack-visual-primereact-tailwind.md)) y [`docs/plan/PLAN_IMPLEMENTACION_SGL-UNSCH.md`](docs/plan/PLAN_IMPLEMENTACION_SGL-UNSCH.md).
+> * **Paso 3 — Diseño de detalle:** reglas SDD (§2) y el SDD del módulo, cuando exista.
+> * **Paso 4 — Código:** `apps/web/src/` (Next.js), `apps/api/src/` (NestJS), `packages/contracts/src/` y `database/`.
+>
+> **No usar** [`docs/requirements/matriz-rf-arquitectura.md`](docs/requirements/matriz-rf-arquitectura.md) v1.0: sus nombres de RF no coinciden con las fichas desde RF-003. Tampoco [`.agents/rules/orden_lectura_obligatorio.md`](.agents/rules/orden_lectura_obligatorio.md) ni la skill [`guia-lectura-proyecto`](.agents/skills/guia-lectura-proyecto/SKILL.md) hasta que se actualicen: todavía describen el proyecto Guamán Poma.
 
 ---
 
-## 1. Contexto del Proyecto y Squads
+## 1. Contexto del Proyecto y Módulos
 
-El proyecto cuenta con **89 Requisitos Funcionales (`RF-01` al `RF-89`)** y **89 Casos de Uso** distribuidos en **5 Squads Técnicos Especializados**:
+SGL-UNSCH da trazabilidad patrimonial a los bienes de laboratorio de la UNSCH (OTIC y Unidad de Control Patrimonial), gestiona la mesa de ayuda y el mantenimiento, la seguridad de laboratorio (SST) y genera evidencias para el licenciamiento SUNEDU y la acreditación ICACIT.
 
-1. **Squad 1 - Core y Seguridad:** Brandon Fernando Montero Gutiérrez (`@brandonmontero27-g`)  
-   *M1, M2, M3, M12 (RF-01 al RF-14, RF-65 al RF-68, RF-72, RF-73, RF-75, RF-76)* — JWT, RBAC, Configuración escolar y Auditoría Ley 29733.
-   * **Entrega (Outputs):** módulo core compartido (frontend), middlewares `authenticateJwt` y `requireRoles` (Node.js), endpoints `/api/v1/auth`, `/api/v1/users`, `/api/v1/audit`.
-   * **Consume (Inputs):** `docker-compose.yml` (PostgreSQL 16, Redis 7) y `database/init/01_esquema_consolidado.sql`.
-2. **Squad 2 - Matrícula y Asistencia:** Eduardo Sebastian Paipay Vega (`@Eduardo-Sebastian-Paipay-Vega`) — *Líder de Proyecto*  
-   *M4, M5, M6, M7 (RF-15 al RF-35, RF-74, RF-77, RF-78)* — Matrícula, Kiosco Offline-First (IndexedDB), Carnés QR y Horas SSU.
-   * **Entrega (Outputs):** Kiosco de portería (<200ms), carné QR (`RF-26`), endpoint de sync masivo (`POST /api/v1/attendance/sync-batch`), WebSocket Gateway (`RF-27`).
-   * **Consume (Inputs):** módulo core del Squad 1 (`AccessControlService`, sesiones), tablas `instituciones`, `usuarios` y `anios_lectivos`.
-3. **Squad 3 - Calificaciones y Modo Excel:** Steve Smith Ovalle Luyo (`@steveovalle27-lgtm`) — *Sub Líder*  
-   *M8 (RF-36 al RF-46, RF-79 al RF-82)* — Planilla "Modo Excel", Debounce 400ms, Conclusiones MINEDU y Conversión Dual.
-   * **Entrega (Outputs):** Planilla ágil a 60 FPS por teclado (`RF-38`), asistente de conclusiones (`RF-39`), endpoint en lote (`PATCH /api/v1/grades/batch`) y motor CNEB (`RF-46`).
-   * **Consume (Inputs):** `GradingScaleService` (escala CNEB AD, A, B, C de Squad 1), lista de `matriculas` (Squad 2) y tablas `calificaciones` / `evaluaciones`.
-4. **Squad 4 - Analítica y Dashboards:** Grissel Arascely Rodríguez Quispe (`@Arascely`)  
-   *M9, M10 (RF-47 al RF-58, RF-83, RF-89)* — Mapas de Calor Drill-Down, Ficha 360°, Deserción y Métricas SSU IS-480.
-   * **Entrega (Outputs):** Mapas de calor interactivos, radar chart Ficha 360° (`RF-56`), endpoints de agregación (`/api/v1/analytics/*`).
-   * **Consume (Inputs):** Récord de asistencia (Squad 2), notas (Squad 3), vistas materializadas `vm_rendimiento_seccion` y `vm_asistencia_mensual`.
-5. **Squad 5 - Secretaría y Portal Web:** Cesar Antonio Leon Reyna (`@cesarleon27-ai`)  
-   *M11, M13 (RF-59 al RF-64, RF-69 al RF-71, RF-84 al RF-88)* — Libretas PDF, Verificación QR SHA-256 y Portal Web Institucional.
-   * **Entrega (Outputs):** Libretas escolares en PDF vectorial (`RF-59`), Verificador Público QR sin autenticación (`GET /api/v1/public/verify/:token` — `RF-60`), Portal Web en Vercel (`RF-71`).
-   * **Consume (Inputs):** Membrete oficial (Squad 1), actas/notas consolidadas (Squad 3), cuadros de mérito (Squad 4), configuración `vercel.json`.
+* **Líder de proyecto y arquitectura:** Eduardo Sebastián Paipay Vega (`@Eduardo-Sebastian-Paipay-Vega`).
+* **Requisitos:** 89 RF (`RF-001` a `RF-089`), uno por ficha y cada uno con un caso de uso (`CU-…`). Identificadores con **tres dígitos**.
+* **Alcance:** MVP = 47 RF Esenciales; Release 2 = 35 Deseables; Release 3 = 7 Opcionales (`PLAN_IMPLEMENTACION_SGL-UNSCH.md` §1 y §8).
+* **Fase actual:** F1, cierre de Ingeniería de Requisitos (Gate G1 abierto). El código es un esqueleto: los servicios lanzan `NotImplementedException` y la API aún no tiene conexión a PostgreSQL ni a Redis.
+
+| Módulo (fichas) | Esenciales / Deseables / Opcionales | Backend (`apps/api/src/modules/`) | Frontend (`apps/web/src/modules/`) |
+| :--- | :---: | :--- | :--- |
+| **M1** Identidad, Seguridad y Estructura Organizacional | 7 / 1 / 0 | `identity` | `identity` |
+| **M2** Inventario y Activos TI | 17 / 11 / 3 | `assets` | `assets` |
+| **M3** Soporte, Mantenimiento, Metrología y SST | 14 / 9 / 1 | `support` | `support` |
+| **M4** Analítica, Reportes y Calidad | 4 / 8 / 2 | `analytics` | `analytics` |
+| **M5** Seguridad, Integridad y Observabilidad | 2 / 2 / 0 | `integrity`, `health` | *(transversal)* |
+| **M6** Gestión Académica de Laboratorios | 3 / 4 / 1 | `academic` | `academic` |
+
+El detalle por RF, la jerarquía módulo → pantalla → CU → RF y la matriz E2E están en [`docs/plan/PLAN_MAESTRO.md`](docs/plan/PLAN_MAESTRO.md) §II–§VII.
+
+> [!CAUTION]
+> **Reglas que ningún agente debe inventar ni alterar** (detalle en `PLAN_MAESTRO.md` §VI):
+> * **Roles:** el catálogo está sin cerrar (PM-01). Las fichas fijan `ADMIN`, `RESPONSABLE_FACULTAD`, `RESPONSABLE_LAB` y `TECNICO`; los 8 roles de `packages/contracts` y del seed divergen. No crear roles nuevos ni sinónimos.
+> * **Estados:** solo los de `modelos-estado.md` (activo con tres ejes: `condicion_tecnica`, `disponibilidad`, `situacion_patrimonial`; incidencia `REGISTRADA → ASIGNADA → EN_DIAGNOSTICO → EN_ATENCION → RESUELTA → CERRADA`, o `CANCELADA`).
+> * **Asignación de módulos a integrantes:** pendiente de definir. No reutilizar la distribución de squads del proyecto Guamán Poma.
 
 ---
 
@@ -52,22 +55,24 @@ Cuando se solicite crear, estructurar o revisar un **SDD (Documento de Diseño d
 1. **Activar y consultar la skill `sdd-authoring`** ubicada en [`.agents/skills/sdd-authoring/SKILL.md`](.agents/skills/sdd-authoring/SKILL.md).
 2. **Utilizar la plantilla canónica IEEE 1016** ubicada en [`.agents/skills/sdd-authoring/resources/plantilla_sdd.md`](.agents/skills/sdd-authoring/resources/plantilla_sdd.md).
 3. **Aplicar las reglas técnicas de diseño** estipuladas en [`.agents/rules/sdd_rules.md`](.agents/rules/sdd_rules.md).
-4. **Trazabilidad estricta:** Todo SDD debe mapear a sus Requisitos Funcionales (`D - Base 1 - 01092026/Fase 2/Requisitos Funcionales/Squad X/`) y Casos de Uso (`D - Base 1 - 01092026/Fase 2/Casos de uso/Squad X/`).
+4. **Trazabilidad estricta:** Todo SDD se organiza por módulo (M1–M6) y debe mapear a sus fichas RF en [`docs/fase de rfh/fichas_rf/`](docs/fase%20de%20rfh/fichas_rf/) y al caso de uso que declara cada ficha (campo *Caso de uso*), respetando `docs/requirements/modelos-estado.md`.
 
 ---
 
-## 3. Directivas de Código Frontend (Next.js + TypeScript)
+## 3. Directivas de Código (Next.js + NestJS + TypeScript)
 
-1. **Arquitectura Feature-First:**
-   * El código del squad debe residir exclusivamente en `frontend/modules/squads/squad_[X]_[modulo]/`.
-   * El código transversal y compartido reside en `frontend/modules/shared/` y `frontend/components/`.
-2. **Calidad de Código:**
-   * Todo cambio en el frontend debe pasar limpiamente:
-     * `npm run lint` (0 errores).
-     * `npm run build` (compilación TypeScript sin errores).
-   * Todo cambio en el backend debe pasar `npm run build` en `backend/`.
+1. **Arquitectura Feature-First por módulo:**
+   * Frontend: la lógica de cada módulo reside en `apps/web/src/modules/<modulo>/` (`identity`, `assets`, `support`, `academic`, `analytics`; `landing` para el sitio público). Las páginas de `apps/web/src/app/` solo orquestan rutas y *layouts* (grupos `(auth)`, `(dashboard)`, `(system)`).
+   * Código compartido del frontend: `apps/web/src/shared/` (`api`, `components`, `config`, `prime`, `providers`, `system-states`).
+   * Backend: un módulo NestJS por dominio en `apps/api/src/modules/<modulo>/`; lo transversal (filtros, guards, interceptores) en `apps/api/src/common/`.
+   * DTOs, enums e interfaces compartidas: solo en `packages/contracts/src/`. Esquema de BD: migraciones SQL en `database/migrations/` y semillas en `database/seeds/` (sin ORM de modelos).
+2. **Calidad de Código** (monorepo pnpm; ejecutar desde la raíz):
+   * `pnpm build` (contracts → api → web) sin errores.
+   * `pnpm typecheck` sin errores.
+   * `pnpm lint` con 0 errores. Mientras F2-03 no instale ESLint real, los scripts `lint` de `apps/api` y `apps/web` son un `echo`: no presentar su salida como evidencia de calidad.
+   * Para un solo paquete: `pnpm --filter @sgl-unsch/web …`, `@sgl-unsch/api` o `@sgl-unsch/contracts`.
 3. **Identidad Visual:**
-   * La fuente de verdad única es [`docs/design/IDENTIDAD_VISUAL.md`](docs/design/IDENTIDAD_VISUAL.md): borgoña institucional `#4F000B`, marfil `#FAF7F3`, dorado `#AF8846`, granate de portal `#7A1E30`, escala CNEB, tipografía Inter/Outfit/Roboto, movimiento y foco.
+   * La fuente de verdad única es [`docs/design/IDENTIDAD_VISUAL.md`](docs/design/IDENTIDAD_VISUAL.md): borgoña institucional `#4F000B`, marfil `#FAF7F3`, dorado `#AF8846`, granate de portal `#7A1E30`, tipografía Inter/Outfit/Roboto, movimiento y foco. Su sección de escala de calificación CNEB proviene del sistema escolar de referencia y no aplica a SGL.
    * Implementar esos tokens en [`apps/web/tailwind.config.ts`](apps/web/tailwind.config.ts) y [`apps/web/src/app/globals.css`](apps/web/src/app/globals.css). Si el código difiere del documento, manda el documento.
    * La paleta anterior (verde botella `#00482B`, azul `#002855`) queda **reemplazada** y no se usa en código nuevo.
 
@@ -79,20 +84,20 @@ Cuando se solicite crear, estructurar o revisar un **SDD (Documento de Diseño d
    * Contiene únicamente versiones cerradas, probadas y listas para sustentaciones, demos o despliegue oficial.
    * Prohibido hacer push directo a `main`. Solo recibe merges desde `dev` tras alcanzar hitos validados por el líder.
 2. **`dev` (Desarrollo Activo e Integración Continua):**
-   * Rama principal de trabajo donde convergen los módulos de los 5 squads.
-   * Todo avance se prueba (`npm run lint` y `npm run build`) y se integra directamente en `dev`.
+   * Rama principal de trabajo donde convergen los módulos M1–M6.
+   * Todo avance se prueba (`pnpm build` y `pnpm typecheck`; `pnpm lint` cuando F2-03 instale ESLint real) y se integra directamente en `dev`.
 3. **Ramas temporales / de soporte (Opcionales y Efímeras):**
    * Si un desarrollador necesita aislar un experimento o feature específica, crea una rama temporal desde `dev` (ej. `temp/kiosco-test`) y la elimina inmediatamente tras mergearla hacia `dev`, manteniendo el repositorio limpio.
 
 ## 5. Preferencia de interfaces: PrimeNG
 
-Por solicitud del usuario, usar la skill local [`primeng`](.agents/skills/primeng/SKILL.md) al diseñar o modificar sus interfaces en este repositorio, especialmente el módulo del Squad 3. Su fuente de referencia es `https://github.com/primefaces/primeng.git`.
+Por solicitud del usuario, usar la skill local [`primeng`](.agents/skills/primeng/SKILL.md) al diseñar o modificar sus interfaces en este repositorio. Su fuente de referencia es `https://github.com/primefaces/primeng.git`.
 
 PrimeNG pertenece al ecosistema Angular. En el frontend Next.js, adaptar sus patrones de componentes e interacción a componentes React y a los tokens de tema del frontend. Esta preferencia no cambia el stack tecnológico ni autoriza por sí misma una migración a Angular. Para tareas sin interfaz, continuar con las skills y reglas que correspondan.
 
 ### 5.1 Protocolo PrimeReact Guardian (obligatorio en UI React)
 
-Para cada edición de interfaz en el frontend Next.js con PrimeReact, aplicar el protocolo de [`primereact-guardian`](.agents/skills/primereact-guardian/SKILL.md) (espejo en [`.claude/skills/primereact-guardian/SKILL.md`](.claude/skills/primereact-guardian/SKILL.md)) (fases G0–G6), aun cuando no se mencione la skill: convertir el pedido en matriz Rn, detectar versión/modo instalados (hoy PrimeReact 10.9.9, styled, tema `unsch-lara.css`), verificar la API contra los `.d.ts` locales, reutilizar wrappers y componentes existentes, ejecutar el auditor (`py -I .agents/skills/primereact-guardian/scripts/audit_primereact.py frontend` o `.claude/...`), `npm run lint` y `npm run build`, releer el diff y reportar si no fue posible inspeccionar la UI. No aplicar a Angular/PrimeNG ni Vue/PrimeVue. Invocación explícita: `/primereact-guardian`.
+Para cada edición de interfaz en el frontend Next.js con PrimeReact, aplicar el protocolo de [`primereact-guardian`](.agents/skills/primereact-guardian/SKILL.md) (espejo en [`.claude/skills/primereact-guardian/SKILL.md`](.claude/skills/primereact-guardian/SKILL.md)) (fases G0–G6), aun cuando no se mencione la skill: convertir el pedido en matriz Rn, detectar versión/modo instalados (hoy PrimeReact 10.9.9, styled, tema `unsch-lara.css`), verificar la API contra los `.d.ts` locales, reutilizar wrappers y componentes existentes, ejecutar el auditor (`py -I .agents/skills/primereact-guardian/scripts/audit_primereact.py apps/web` o `.claude/...`), `pnpm lint` y `pnpm build`, releer el diff y reportar si no fue posible inspeccionar la UI. No aplicar a Angular/PrimeNG ni Vue/PrimeVue. Invocación explícita: `/primereact-guardian`.
 
 ---
 
@@ -122,7 +127,7 @@ Para redactar, estandarizar o auditar cualquier Requisito Funcional (`RF-01` al 
 * **Regla de oro:** Un desarrollador debe poder implementar el RF y un tester verificarlo sin inventar reglas no escritas. Las incertidumbres se marcan como `[PENDIENTE: pregunta - actor]`.
 * **Herramienta de verificación:** Linter de calidad automatizado:
   ```bash
-  python .agents/skills/make-rf/scripts/lint_rf.py "D - Base 1 - 01092026/Fase 2/Requisitos Funcionales/Squad X - .../RF-NN.md"
+  python .agents/skills/make-rf/scripts/lint_rf.py "docs/fase de rfh/fichas_rf/RF-NNN.md"
   # O alternativamente desde .claude/skills/...
   ```
 * **Invocación:** `/make-rf RF-XX` o *"documenta el RF-XX"*.

@@ -1,16 +1,19 @@
 # Directivas de Proyecto para Google Antigravity & Gemini (GEMINI.md)
 
-### Sistema de Gestión Escolar — Planteles de Aplicación "Guamán Poma de Ayala" (UNSCH)
-**Servicio Social Universitario IS-480 (2026-II)**  
+### SGL-UNSCH — Sistema de Gestión Integral de Laboratorios (UNSCH)
+**Gestión de activos TI, instrumental, soporte, seguridad de laboratorio y continuidad académica · IS-488 (2026-II)**  
 **Repositorio Oficial:** `https://github.com/Eduardo-Sebastian-Paipay-Vega/sgl-unsch`
 
 Este archivo define las directivas maestras para **Google Antigravity (Antigravity IDE, Antigravity 2.0 y Antigravity CLI `agy`)** y agentes basados en el ecosistema Gemini. Trabaja en sincronía estricta con [`AGENTS.md`](AGENTS.md).
+
+> [!WARNING]
+> Este repositorio **no** es el Sistema de Gestión Escolar «Guamán Poma de Ayala». No existen `frontend/`, `backend/`, squads ni RF de matrícula, notas o libretas.
 
 ---
 
 ## 1. Reglas Maestras y Gobernanza Unificada
 
-Todas las políticas de negocio, arquitectura C4, GitFlow, asignación de los 5 Squads técnicos y límites de alcance están consolidadas en [`AGENTS.md`](AGENTS.md).
+Las políticas de negocio, los módulos M1–M6, GitFlow y las directivas de código están en [`AGENTS.md`](AGENTS.md). Roles, estados canónicos, contratos y límites de alcance (Out-of-Scope) están en [`docs/plan/PLAN_MAESTRO.md`](docs/plan/PLAN_MAESTRO.md) §VI. Los requisitos canónicos son las 89 fichas de [`docs/fase de rfh/fichas_rf/`](docs/fase%20de%20rfh/fichas_rf/) (`RF-001` a `RF-089`).
 
 > [!IMPORTANT]
 > **Secuencia de Lectura Obligatoria:** Todo agente debe consultar primero [`.agents/rules/orden_lectura_obligatorio.md`](.agents/rules/orden_lectura_obligatorio.md) antes de proponer cambios o redactar código.
@@ -79,11 +82,15 @@ A continuación se listan las 25 habilidades modulares configuradas para activac
 Cuando se requiera ejecutar scripts de validación desde Antigravity, utilizar:
 
 ```bash
+# Compilación y tipos del monorepo pnpm (desde la raíz)
+pnpm build
+pnpm typecheck
+
 # Linter de Requisitos Funcionales (make-rf)
-python -I .agents/skills/make-rf/scripts/lint_rf.py "<ruta_a_ficha.md>"
+python -I .agents/skills/make-rf/scripts/lint_rf.py "docs/fase de rfh/fichas_rf/RF-NNN.md"
 
 # Auditor de Imports de PrimeReact (primereact-guardian)
-python -I .agents/skills/primereact-guardian/scripts/audit_primereact.py frontend
+python -I .agents/skills/primereact-guardian/scripts/audit_primereact.py apps/web
 
 # Auditor de Puntuación y Salud de Proyecto (project-audit-status)
 python -I .agents/skills/project-audit-status/scripts/project_health.py --input evidence.json --readme README.md --report docs/project-health/ESTADO_PROYECTO.md

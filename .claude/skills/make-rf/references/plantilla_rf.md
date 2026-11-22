@@ -1,13 +1,13 @@
 # Plantilla maestra RF v2.0
 
-Copiar desde `# RF-NN` hasta el final. Sustituir `<…>`; borrar comentarios `<!-- -->`. Los encabezados `##`/`###` y los prefijos de ID son obligatorios porque el linter los comprueba.
+Copiar desde `# RF-NNN` hasta el final. Sustituir `<…>`; borrar comentarios `<!-- -->`. Los encabezados `##`/`###` y los prefijos de ID son obligatorios porque el linter los comprueba.
 
 ## Convención de identificadores
 
 | Elemento | Formato | Ejemplo | Regla |
 | --- | --- | --- | --- |
-| Requisito | `RF-NN` | `RF-42` | Fijo; nunca se reutiliza ni renumera |
-| Caso de uso | `CU-XXX-NN` | `CU-NOT-07` | El existente en `Casos de uso/` |
+| Requisito | `RF-NNN` | `RF-042` | Fijo; nunca se reutiliza ni renumera |
+| Caso de uso | `CU-XXX-NN` | `CU-ACT-42` | El que ya declara la ficha |
 | Precondición | `PRE-NN` | `PRE-01` | Debe ser comprobable antes de iniciar |
 | Entrada | `EN-NN` | `EN-01` | Un dato por fila |
 | Paso del flujo principal | `N.` | `3.` | Alterna actor / sistema |
@@ -34,13 +34,13 @@ Estados permitidos: `Borrador` → `Propuesto` → `Aprobado` → `Implementado`
 
 | Campo | Valor |
 | --- | --- |
-| ID | RF-NN |
-| Nombre | <Verbo en infinitivo + objeto: «Cerrar oficialmente el periodo académico»> |
+| ID | RF-NNN |
+| Nombre | <Verbo en infinitivo + objeto: «Trasladar activos entre laboratorios»> |
 | Versión | 2.0 |
 | Estado | Borrador |
 | Prioridad | Esencial | Deseable | Opcional |
 | Módulo / submódulo | M<N>: <Módulo> / <Submódulo> |
-| Squad | Squad <N>: <Nombre> |
+| Squad | Squad IS-488: Gestión de Activos TI de Laboratorios |
 | Responsable técnico | <Nombre> (`@usuario`) |
 | Responsable de negocio | <Rol que aprueba> |
 | Caso de uso | [CU-XXX-NN](<ruta relativa>) |

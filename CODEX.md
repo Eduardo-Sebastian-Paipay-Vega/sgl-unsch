@@ -1,16 +1,19 @@
 # Directivas de Proyecto para OpenAI Codex & Copilot (CODEX.md)
 
-### Sistema de Gestión Escolar — Planteles de Aplicación "Guamán Poma de Ayala" (UNSCH)
-**Servicio Social Universitario IS-480 (2026-II)**  
+### SGL-UNSCH — Sistema de Gestión Integral de Laboratorios (UNSCH)
+**Gestión de activos TI, instrumental, soporte, seguridad de laboratorio y continuidad académica · IS-488 (2026-II)**  
 **Repositorio Oficial:** `https://github.com/Eduardo-Sebastian-Paipay-Vega/sgl-unsch`
 
 Este archivo define las instrucciones operativas y de integración para **OpenAI Codex CLI (`codex`)**, **GitHub Copilot** y agentes basados en modelos OpenAI/Codex. Trabaja en sincronía estricta con [`AGENTS.md`](AGENTS.md).
 
+> [!WARNING]
+> Este repositorio **no** es el Sistema de Gestión Escolar «Guamán Poma de Ayala». No existen `frontend/`, `backend/`, squads ni RF de matrícula, notas o libretas.
+
 ---
 
-## 1. Gobernanza y Reglas de Squads
+## 1. Gobernanza y Módulos
 
-Todas las políticas de negocio, arquitectura C4, GitFlow, asignación de los 5 Squads técnicos y límites de alcance están consolidadas en [`AGENTS.md`](AGENTS.md).
+Las políticas de negocio, los módulos M1–M6, GitFlow y las directivas de código están en [`AGENTS.md`](AGENTS.md). Roles, estados canónicos, contratos y límites de alcance (Out-of-Scope) están en [`docs/plan/PLAN_MAESTRO.md`](docs/plan/PLAN_MAESTRO.md) §VI. Los requisitos canónicos son las 89 fichas de [`docs/fase de rfh/fichas_rf/`](docs/fase%20de%20rfh/fichas_rf/) (`RF-001` a `RF-089`).
 
 > [!IMPORTANT]
 > **Secuencia de Lectura Obligatoria:** Todo agente o subproceso de Codex debe consultar primero [`.agents/rules/orden_lectura_obligatorio.md`](.agents/rules/orden_lectura_obligatorio.md) antes de proponer cambios o redactar código.
@@ -22,11 +25,11 @@ Todas las políticas de negocio, arquitectura C4, GitFlow, asignación de los 5 
 Codex CLI soporta el estándar abierto **Agent Skills** (`SKILL.md`) ubicado en [`.agents/skills/`](.agents/skills/). En Codex, puedes invocar habilidades directamente usando el prefijo `$` o mediante selección automática de modelo:
 
 ```text
-> $make-rf RF-42
-> $primereact-guardian Corrige la tabla de notas
+> $make-rf RF-042
+> $primereact-guardian Corrige la tabla de inventario de activos
 > $project-audit-status
-> $sdd-authoring Diseña el módulo de asistencia
-> $plan-mode Analiza la integración de pagos
+> $sdd-authoring Diseña el módulo M3 de incidencias
+> $plan-mode Analiza la conexión de la API a PostgreSQL
 > $code-review
 ```
 
@@ -67,17 +70,20 @@ Codex CLI soporta el estándar abierto **Agent Skills** (`SKILL.md`) ubicado en 
 Codex debe verificar sus cambios antes de reportar una tarea como completada:
 
 ```bash
-# Frontend (Next.js)
-cd frontend && npm run lint && npm run build
+# Monorepo pnpm, desde la raíz (contracts -> api -> web)
+pnpm build
+pnpm typecheck
+pnpm lint   # hoy es un echo en apps/api y apps/web hasta F2-03: no sirve como evidencia
 
-# Backend (Node.js)
-cd backend && npm run build
+# Un solo paquete
+pnpm --filter @sgl-unsch/web build
+pnpm --filter @sgl-unsch/api build
 
 # Linter de Requisitos Funcionales
-python -I .agents/skills/make-rf/scripts/lint_rf.py "<ruta_a_ficha.md>"
+python -I .agents/skills/make-rf/scripts/lint_rf.py "docs/fase de rfh/fichas_rf/RF-NNN.md"
 
 # Auditor PrimeReact
-python -I .agents/skills/primereact-guardian/scripts/audit_primereact.py frontend
+python -I .agents/skills/primereact-guardian/scripts/audit_primereact.py apps/web
 
 # Auditoría de Madurez y Salud (0-1000)
 python -I .agents/skills/project-audit-status/scripts/project_health.py --input evidence.json --readme README.md --report docs/project-health/ESTADO_PROYECTO.md
