@@ -1,0 +1,69 @@
+name: "🔁 Control de cambios de requisitos (Change Request)"
+description: "Propón un cambio a una ficha RF de la línea base aprobada (rf-baseline-v1.0)."
+title: "[CR]: "
+labels: ["change-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Desde el Gate G1, las fichas de `docs/fase de rfh/fichas_rf/` solo cambian por este proceso (WP-10 de `docs/plan/PLAN_CIERRE_F1_REQUISITOS.md`). El líder del proyecto aprueba o rechaza.
+
+  - type: input
+    id: rf
+    attributes:
+      label: "RF afectados"
+      description: "Identificadores con tres dígitos."
+      placeholder: "RF-030, RF-045"
+    validations:
+      required: true
+
+  - type: textarea
+    id: cambio
+    attributes:
+      label: "Cambio propuesto"
+      description: "Qué regla, flujo, entrada o criterio de aceptación cambia, con el texto nuevo propuesto."
+    validations:
+      required: true
+
+  - type: textarea
+    id: motivo
+    attributes:
+      label: "Motivo y fuente"
+      description: "Por qué hace falta: decisión del área usuaria, hallazgo de prueba, norma, etc."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: prioridad
+    attributes:
+      label: "¿Cambia la prioridad MoSCoW?"
+      options:
+        - "No"
+        - "Sí: sube a Esencial (crece el MVP)"
+        - "Sí: baja de Esencial"
+        - "Sí: entre Deseable y Opcional"
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: impacto
+    attributes:
+      label: "Impacto"
+      options:
+        - label: "Modelo de estados (docs/requirements/modelos-estado.md)"
+        - label: "Módulo o submódulo (docs/requirements/catalogo-modulos.md)"
+        - label: "RNF (docs/requirements/catalogo-rnf.md)"
+        - label: "Rutas o endpoints (docs/arquitectura/routes-map.json)"
+        - label: "Esquema de base de datos (database/migrations)"
+        - label: "Pruebas existentes"
+        - label: "Plan e hitos (docs/plan/)"
+
+  - type: textarea
+    id: verificacion
+    attributes:
+      label: "Verificación"
+      description: "Tras aplicar el cambio: `pnpm check:requirements` y `lint_rf.py` sin errores."
+      value: |
+        - [ ] Ficha con versión e historial actualizados
+        - [ ] `pnpm check:requirements` sin errores
+        - [ ] `python .claude/skills/make-rf/scripts/lint_rf.py` sin errores

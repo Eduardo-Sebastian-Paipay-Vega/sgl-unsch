@@ -67,6 +67,8 @@ Generada leyendo las 89 fichas (campos *Nombre* del encabezado `#`, *Prioridad*,
 **Módulos según las fichas:** M1 Identidad, Seguridad y Estructura Organizacional · M2 Inventario y Activos TI · M3 Soporte, Mantenimiento, Metrología y SST · M4 Analítica, Reportes y Calidad · M5 Seguridad, Integridad y Observabilidad · M6 Gestión Académica de Laboratorios.
 
 > [!WARNING]
+> **Actualización 23-nov-2026:** la matriz se regeneró como **v2.0 desde las fichas** y `scripts/requirements/check-matriz.mjs` la verifica en CI; el resto de esta nota describe la v1.0 retirada.
+>
 > **La matriz `docs/requirements/matriz-rf-arquitectura.md` v1.0 (25-oct) no coincide con las fichas.** A partir de RF-003 los nombres divergen: por ejemplo, la matriz llama a RF-003 «Gestión de Usuarios y Cuentas» (ficha: *Gestión de Facultades*), a RF-042 «Auditoría y Conciliación Física» (ficha: *Traslado de Activos*), a RF-043 «Alertas de Vencimiento de Garantías» (ficha: *Baja Patrimonial*) y a RF-089 «Certificación Digital de Horas» (ficha: *Telemetría IoT ambiental*). Sus 89 filas marcan `ESTRUCTURA_DEFINIDA`, pero sus rutas y endpoints no existen en el código. **No usarla como fuente** hasta regenerar la v2.0 exigida por Gate G1.
 
 | RF | Nombre (ficha v2.0) | Módulo · submódulo | Prioridad | Actor principal | Persistencia existente |

@@ -17,7 +17,7 @@
 > * **Paso 3 — Diseño de detalle:** reglas SDD (§2) y el SDD del módulo, cuando exista.
 > * **Paso 4 — Código:** `apps/web/src/` (Next.js), `apps/api/src/` (NestJS), `packages/contracts/src/` y `database/`.
 >
-> **No usar** [`docs/requirements/matriz-rf-arquitectura.md`](docs/requirements/matriz-rf-arquitectura.md) v1.0: sus nombres de RF no coinciden con las fichas desde RF-003. Tampoco [`.agents/rules/orden_lectura_obligatorio.md`](.agents/rules/orden_lectura_obligatorio.md) ni la skill [`guia-lectura-proyecto`](.agents/skills/guia-lectura-proyecto/SKILL.md) hasta que se actualicen: todavía describen el proyecto Guamán Poma.
+> [`docs/requirements/matriz-rf-arquitectura.md`](docs/requirements/matriz-rf-arquitectura.md) es la **v2.0 generada desde las fichas**: no se edita a mano; se regenera y se verifica con `node scripts/requirements/check-matriz.mjs` (también comprueba módulos canónicos, [catálogo de RNF](docs/requirements/catalogo-rnf.md) y reglas únicas). **No usar** [`.agents/rules/orden_lectura_obligatorio.md`](.agents/rules/orden_lectura_obligatorio.md) ni [`.agents/rules/orden_lectura_obligatorio.md`](.agents/rules/orden_lectura_obligatorio.md) ni la skill [`guia-lectura-proyecto`](.agents/skills/guia-lectura-proyecto/SKILL.md) hasta que se actualicen: todavía describen el proyecto Guamán Poma.
 
 ---
 

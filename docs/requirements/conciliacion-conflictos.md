@@ -1,8 +1,8 @@
 # Conciliación de conflictos de requisitos — SGL-UNSCH
 
 **Identificador:** SGL-UNSCH-REQ-CC-001
-**Versión:** 1.0.0
-**Fecha:** 22 de noviembre de 2026
+**Versión:** 1.1.0
+**Fecha:** 22 de noviembre de 2026 (estado actualizado el 23 de noviembre, sección 6)
 **Paquete de trabajo:** WP-1 de `docs/plan/PLAN_CIERRE_F1_REQUISITOS.md` (tareas F1-03 y F1-04)
 **Fuente de los conflictos:** `docs/fase de rfh/REPORTE_AUDITORIA_CONSISTENCIA_RF.md`, sección 2 (C-01 a C-28)
 **Línea base revisada:** fichas `docs/fase de rfh/fichas_rf/` en la rama `dev`
@@ -100,3 +100,42 @@ Las opciones de plazo (7 días en P-04, 5 años en P-08) son propuestas para la 
 | 9 | C-19 | RF-048 | «Aceptación registrada» en lugar de «firma» |
 | 10 | C-14, C-18, C-26 | RF-038, RF-040, RF-044 | Después de aprobar ADR-002 |
 | 11 | C-27 | Varias | Con el catálogo de RNF (WP-5) |
+
+---
+
+## 6. Estado al 23 de noviembre de 2026
+
+Se aplicaron todas las correcciones técnicas de la sección 5 (WP-3), el catálogo de RNF (WP-5) y el [ADR-002](../architecture/adr/ADR-002-estilo-arquitectonico.md) (WP-6, **propuesto**). `pnpm check:requirements` y `lint_rf.py` pasan sobre las 89 fichas.
+
+| Conflicto | Sev. | Estado | Evidencia | Qué falta |
+|---|---|---|---|---|
+| C-04 | ALTA | ✅ Cerrado (R) | RF-009, RF-042 | — |
+| C-06 | ALTA | 🟡 Parte técnica cerrada | RF-043 v2.1: FA-02, RN-ACT-60, CA-03, CA-04; SAL-02 sin «Aprobación legal» | P-01 (roles de cada etapa) |
+| C-07 | ALTA | ✅ Cerrado | RF-041 v2.2: POST-01, RN-ACT-61, RN-ACT-62, EX-02, CA-03 a CA-05 | — |
+| C-08 | ALTA | ⏳ Decisión de negocio | — | P-02 |
+| C-09 | ALTA | ⏳ Técnico + negocio | — | P-03; después, matriz rol × operación (se deriva de los permisos de `routes-map.json`) |
+| C-10 | ALTA | 🟡 Parte técnica cerrada | RF-030 v2.2: RN-INC-18, CA-07 | P-04 (cierre sin RF-045) |
+| C-11 | ALTA | ⏳ Decisión de negocio | — | P-05 |
+| C-13 | ALTA | ✅ Cerrado | RF-031 v2.1 (RN-ANL-22, CA-03); RF-037 v2.1 (RN-SEG-20); RF-012 v2.1 (RN-ACT-15) | — |
+| C-14 | ALTA | ✅ Cerrado, sujeto a ADR-002 | RF-038 v2.2: RN-SEG-23, EX-03, CA-03 | Aprobación de ADR-002 |
+| C-17 | ALTA | ✅ Cerrado | RF-037 v2.1: RN-SEG-20, FA-01, FA-02, CA-03 | — |
+| C-19 | ALTA | ✅ Cerrado | RF-048 v2.1: aceptación registrada, no firma | — |
+| C-22 | ALTA | ⏳ Decisión de negocio | — | P-06 |
+| C-23 | ALTA | ✅ Cerrado | RF-001 v2.1: RN-SEG-21 (CSRF), RN-SEG-22 (inactividad 30 min), CA-04, CA-05; CORS admite `X-CSRF-Token` | — |
+| C-24 | ALTA | ⏳ Decisión de negocio | — | P-07 (acta de línea base) |
+| C-26 | ALTA | ✅ Cerrado, sujeto a ADR-002 | ADR-002; RF-040 v2.1 y RF-044 v2.1 sin Kubernetes ni RabbitMQ | Aprobación de ADR-002 |
+| C-12 | MEDIA | ✅ Cerrado (R) | RF-028, RF-044 | — |
+| C-15 | MEDIA | ✅ Cerrado | RF-035 v2.1: RN-ANL-23, CA-03 | — |
+| C-16 | MEDIA | ✅ Cerrado | RF-033 v2.1: RN-ANL-24, CA-03 | — |
+| C-18 | MEDIA | ✅ Cerrado, sujeto a ADR-002 | RF-040 v2.1: EX-02, CA-03 (Redis crítico) | Aprobación de ADR-002 |
+| C-20 | MEDIA | ✅ Cerrado | RF-012 v2.1: RN-ACT-63, CA-03 | — |
+| C-21 | MEDIA | ✅ Cerrado (R) | RF-022 | — |
+| C-25 | MEDIA | ⏳ Decisión de negocio | RNF-SEG-05 provisional | P-08 |
+| C-27 | MEDIA | ✅ Cerrado | [`catalogo-rnf.md`](catalogo-rnf.md): 33 RNF con métrica, umbral, entorno y método; 204 referencias renumeradas | Medir los umbrales provisionales en F5 |
+| C-28 | MEDIA | ⏳ Diferimiento por confirmar | — | P-09 |
+| C-29 | MEDIA | ✅ Cerrado | [`renumeracion-reglas.md`](renumeracion-reglas.md); `pnpm check:requirements` comprueba reglas únicas | — |
+
+**Resumen:**
+- **Cerrados:** 16, de los cuales 3 dependen de aprobar ADR-002.
+- **Con la parte técnica cerrada:** 2.
+- **Pendientes de decisión de negocio:** 7, recogidos en [`decisiones-negocio.md`](decisiones-negocio.md).

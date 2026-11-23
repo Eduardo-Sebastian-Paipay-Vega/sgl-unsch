@@ -43,6 +43,11 @@ jobs:
       - name: Instalar dependencias
         run: pnpm install --frozen-lockfile
 
+      - name: Verificar línea base de requisitos (matriz, módulos, RNF y fichas)
+        run: |
+          pnpm check:requirements
+          python3 .claude/skills/make-rf/scripts/lint_rf.py "docs/fase de rfh/fichas_rf/"RF-*.md
+
       - name: Ejecutar Linters
         run: pnpm lint
 

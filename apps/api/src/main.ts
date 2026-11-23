@@ -32,7 +32,9 @@ async function bootstrap() {
       'If-Match',
       'X-App-Version',
       'X-Correlation-Id',
-      'X-Request-Id'
+      'X-Request-Id',
+      // Token CSRF que exigen las peticiones que modifican datos (RF-001, RN-SEG-21).
+      'X-CSRF-Token'
     ],
     // Cabeceras de respuesta que el cliente lee entre orígenes (no están en la lista segura de CORS).
     exposedHeaders: [
