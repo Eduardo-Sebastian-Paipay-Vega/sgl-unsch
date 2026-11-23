@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "nest start --watch",
     "build": "nest build",
-    "start": "node dist/main",
-    "start:prod": "node dist/main",
+    "start": "node dist/src/main",
+    "start:prod": "node dist/src/main",
     "lint": "echo 'Linting API... OK'",
     "typecheck": "tsc --noEmit",
     "test": "node --test dist/test/app.e2e-spec.js"

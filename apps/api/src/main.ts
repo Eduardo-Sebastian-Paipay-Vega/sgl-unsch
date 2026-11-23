@@ -24,7 +24,24 @@ async function bootstrap() {
     origin: allowedOrigins,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key', 'If-Match']
+    // Cabeceras que envía apiFetch (apps/web/src/shared/api/client.ts) y las de trazabilidad.
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+      'Idempotency-Key',
+      'If-Match',
+      'X-App-Version',
+      'X-Correlation-Id',
+      'X-Request-Id'
+    ],
+    // Cabeceras de respuesta que el cliente lee entre orígenes (no están en la lista segura de CORS).
+    exposedHeaders: [
+      'Retry-After',
+      'X-Min-App-Version',
+      'X-Correlation-Id',
+      'X-Request-Id',
+      'ETag'
+    ]
   });
 
   // Tubería global de validación de DTOs

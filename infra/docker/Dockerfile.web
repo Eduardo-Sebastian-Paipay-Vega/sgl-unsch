@@ -1,15 +1,25 @@
 # Multi-stage Dockerfile para Next.js 15 Web Frontend SGL-UNSCH
+# Contexto de build: raíz del repositorio (ver infra/docker/docker-compose.yml).
 FROM node:22-alpine AS builder
 
 WORKDIR /app
 
 RUN corepack enable && corepack prepare pnpm@11.3.0 --activate
 
-COPY pnpm-workspace.yaml package.json tsconfig.base.json ./
+# Las variables NEXT_PUBLIC_* se incrustan en el build: deben llegar como build args.
+ARG NEXT_PUBLIC_API_URL=http://localhost:3001/api/v1
+ARG NEXT_PUBLIC_APP_VERSION=1.0.0
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_APP_VERSION=$NEXT_PUBLIC_APP_VERSION
+
+# Manifiestos del workspace. Se copia también el package.json de apps/api para que
+# el lockfile coincida con todos los proyectos declarados en pnpm-workspace.yaml.
+COPY pnpm-workspace.yaml pnpm-lock.yaml package.json .npmrc tsconfig.base.json ./
+COPY apps/api/package.json ./apps/api/package.json
 COPY packages/contracts ./packages/contracts
 COPY apps/web ./apps/web
 
-RUN pnpm install --frozen-lockfile
+RUN pnpm install --frozen-lockfile --filter "@sgl-unsch/web..."
 RUN pnpm --filter @sgl-unsch/contracts run build
 RUN pnpm --filter @sgl-unsch/web run build
 
@@ -18,6 +28,7 @@ FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
+ENV HOSTNAME=0.0.0.0
 
 COPY --from=builder /app/apps/web/public ./apps/web/public
 COPY --from=builder /app/apps/web/.next/standalone ./

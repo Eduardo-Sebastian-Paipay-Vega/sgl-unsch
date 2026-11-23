@@ -1,0 +1,17 @@
+# Contexto de build: raíz del repositorio (docker-compose usa context: ../../).
+# Docker solo lee el .dockerignore de la raíz del contexto, y un patrón sin **/
+# solo coincide en la raíz.
+**/node_modules
+**/.next
+**/dist
+**/*.tsbuildinfo
+**/*.log
+**/.env*
+!.env.example
+.git
+.github
+.agents
+.claude
+.codex
+docs
+graphify-out

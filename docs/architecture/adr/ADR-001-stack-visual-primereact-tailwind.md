@@ -11,7 +11,7 @@
 
 El Sistema de Gestión de Laboratorios (**SGL**) está concebido como una plataforma de software de grado universitario orientada a la administración de activos TI, instrumental científico y continuidad operativa de laboratorios. Su objetivo definitivo es convertirse en un producto de software configurable y comercializable, capaz de desplegarse en distintas universidades (iniciando con la **Universidad Nacional de San Cristóbal de Huamanga - UNSCH** como institución de referencia inicial) sin requerir bifurcaciones de código fuente (*code forks*) para cada cliente institucional.
 
-Se requería definir formalmente la biblioteca de componentes y el sistema de estilos para la capa de presentación web ([`apps/web`](file:///c:/2026%20-%202/sgl-unsch/sgl-unsch/apps/web)) construida sobre **Next.js 15 (React 19, App Router)**.
+Se requería definir formalmente la biblioteca de componentes y el sistema de estilos para la capa de presentación web ([`apps/web`](../../../apps/web)) construida sobre **Next.js 15 (React 19, App Router)**.
 
 ---
 
@@ -30,7 +30,7 @@ Se requería definir formalmente la biblioteca de componentes y el sistema de es
 * **Ventajas:**
   * **Especialización en Datos Complejos:** El componente `DataTable` de PrimeReact es el estándar líder para tablas densas con ordenamiento multinivel, filtrado por columna, paginación en servidor, filas expandibles y exportación nativa a Excel/PDF.
   * **Coexistencia Óptima con Tailwind CSS:** PrimeReact soporta desacoplamiento de estilos y adaptación fluida a variables CSS personalizadas (`CSS Custom Properties`).
-  * **Gobernanza y Reglas de Repositorio:** El repositorio ya cuenta con directivas de calidad consolidadas bajo el protocolo *PrimeReact Guardian* en [`AGENTS.md`](file:///c:/2026%20-%202/sgl-unsch/sgl-unsch/AGENTS.md).
+  * **Gobernanza y Reglas de Repositorio:** El repositorio ya cuenta con directivas de calidad consolidadas bajo el protocolo *PrimeReact Guardian* en [`AGENTS.md`](../../../AGENTS.md).
   * **Iconografía Ligera:** `lucide-react` ofrece más de 1,000 iconos SVG semánticos, tree-shakeable y sin impacto en el bundle inicial.
 
 ### Alternativa C: Componentes Headless (Radix UI / Shadcn UI exclusivo desde cero)

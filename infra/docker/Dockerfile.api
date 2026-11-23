@@ -1,15 +1,19 @@
 # Multi-stage Dockerfile para NestJS Backend SGL-UNSCH
+# Contexto de build: raíz del repositorio (ver infra/docker/docker-compose.yml).
 FROM node:22-alpine AS builder
 
 WORKDIR /app
 
 RUN corepack enable && corepack prepare pnpm@11.3.0 --activate
 
-COPY pnpm-workspace.yaml package.json tsconfig.base.json ./
+# Manifiestos del workspace. Se copia también el package.json de apps/web para que
+# el lockfile coincida con todos los proyectos declarados en pnpm-workspace.yaml.
+COPY pnpm-workspace.yaml pnpm-lock.yaml package.json .npmrc tsconfig.base.json ./
+COPY apps/web/package.json ./apps/web/package.json
 COPY packages/contracts ./packages/contracts
 COPY apps/api ./apps/api
 
-RUN pnpm install --frozen-lockfile
+RUN pnpm install --frozen-lockfile --filter "@sgl-unsch/api..."
 RUN pnpm --filter @sgl-unsch/contracts run build
 RUN pnpm --filter @sgl-unsch/api run build
 
@@ -19,12 +23,15 @@ WORKDIR /app
 ENV NODE_ENV=production
 
 COPY --from=builder /app/package.json ./
+COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/packages/contracts/package.json ./packages/contracts/package.json
 COPY --from=builder /app/packages/contracts/dist ./packages/contracts/dist
 COPY --from=builder /app/apps/api/package.json ./apps/api/package.json
+# pnpm enlaza las dependencias de cada proyecto en su propio node_modules (symlinks a /app/node_modules/.pnpm).
+COPY --from=builder /app/apps/api/node_modules ./apps/api/node_modules
 COPY --from=builder /app/apps/api/dist ./apps/api/dist
-COPY --from=builder /app/node_modules ./node_modules
 
 EXPOSE 3001
 
-CMD ["node", "apps/api/dist/main"]
+# tsconfig incluye src/ y test/, por eso la salida queda en dist/src/.
+CMD ["node", "apps/api/dist/src/main.js"]
