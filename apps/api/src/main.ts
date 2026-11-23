@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { NestFactory, Reflector } from '@nestjs/core';
 import { ValidationPipe, Logger } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
@@ -7,8 +9,30 @@ import { TransformInterceptor } from './common/interceptors/transform.intercepto
 import { AuditLogInterceptor } from './common/interceptors/audit-log.interceptor';
 import { DynamicRbacGuard } from './common/guards/dynamic-rbac.guard';
 
+/**
+ * Carga el primer .env que exista: el del directorio de trabajo o el de la raíz del monorepo
+ * (desde dist/src/main.js). No pisa variables ya definidas; en Docker no hay archivo y mandan
+ * las variables del compose.
+ */
+function loadEnvFile(): void {
+  const candidates = [resolve(process.cwd(), '.env'), resolve(__dirname, '../../../../.env')];
+  const envFile = candidates.find((file) => existsSync(file));
+  if (envFile) process.loadEnvFile(envFile);
+}
+
+/** En producción no se arranca con un secreto JWT ausente o corto. */
+function assertProductionSecrets(): void {
+  if (process.env.NODE_ENV !== 'production') return;
+  const secret = process.env.JWT_SECRET ?? '';
+  if (secret.length < 32) {
+    throw new Error('JWT_SECRET es obligatorio en producción y debe tener al menos 32 caracteres.');
+  }
+}
+
 async function bootstrap() {
   const logger = new Logger('SGL-UNSCH-Bootstrap');
+  loadEnvFile();
+  assertProductionSecrets();
   const app = await NestFactory.create(AppModule);
 
   // Prefijo global de versión de API

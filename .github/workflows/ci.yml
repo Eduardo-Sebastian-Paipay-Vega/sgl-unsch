@@ -59,3 +59,52 @@ jobs:
 
       - name: Ejecutar pruebas estructurales
         run: pnpm test
+
+  migraciones:
+    name: Migraciones contra PostgreSQL 16
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: sgl_ci
+          POSTGRES_PASSWORD: sgl_ci_password
+          POSTGRES_DB: sgl_unsch_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U sgl_ci -d sgl_unsch_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://sgl_ci:sgl_ci_password@localhost:5432/sgl_unsch_ci
+
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js v22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.3.0
+          run_install: false
+
+      - name: Instalar dependencias de la raíz
+        run: pnpm install --frozen-lockfile --filter sgl-unsch-monorepo
+
+      - name: Aplicar migraciones sobre una base vacía
+        run: pnpm db:migrate
+
+      - name: Repetir (debe quedar 0 pendientes)
+        run: |
+          pnpm db:migrate
+          pnpm db:migrate:check | tee check.txt
+          grep -q "Pendientes: 0" check.txt

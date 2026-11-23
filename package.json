@@ -13,10 +13,11 @@
     "typecheck": "pnpm --filter @sgl-unsch/contracts run build && pnpm --recursive run typecheck",
     "test": "pnpm --recursive run test",
     "clean": "pnpm --recursive exec rm -rf dist .next node_modules",
-    "docker:up": "docker compose -f infra/docker/docker-compose.yml up -d",
-    "docker:down": "docker compose -f infra/docker/docker-compose.yml down",
-    "docker:logs": "docker compose -f infra/docker/docker-compose.yml logs -f",
+    "docker:up": "docker compose --env-file .env -f infra/docker/docker-compose.yml up -d",
+    "docker:down": "docker compose --env-file .env -f infra/docker/docker-compose.yml down",
+    "docker:logs": "docker compose --env-file .env -f infra/docker/docker-compose.yml logs -f",
     "db:migrate": "node scripts/run-migrations.mjs",
+    "db:migrate:check": "node scripts/run-migrations.mjs --check",
     "check:requirements": "node scripts/requirements/check-matriz.mjs"
   },
   "keywords": [
@@ -30,5 +31,8 @@
     "postgresql"
   ],
   "author": "UNSCH - IS-488",
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "pg": "^8.23.1"
+  }
 }
