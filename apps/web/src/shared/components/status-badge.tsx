@@ -1,5 +1,5 @@
 import React from 'react';
-import { AssetTechnicalCondition, AssetPatrimonialStatus } from '@sgl-unsch/contracts';
+import { AssetTechnicalCondition, type AssetPatrimonialStatus } from '@sgl-unsch/contracts';
 
 interface StatusBadgeProps {
   status: AssetTechnicalCondition | AssetPatrimonialStatus | string;

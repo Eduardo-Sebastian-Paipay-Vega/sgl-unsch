@@ -18,7 +18,9 @@
     "docker:logs": "docker compose --env-file .env -f infra/docker/docker-compose.yml logs -f",
     "db:migrate": "node scripts/run-migrations.mjs",
     "db:migrate:check": "node scripts/run-migrations.mjs --check",
-    "check:requirements": "node scripts/requirements/check-matriz.mjs && node scripts/requirements/build-matriz-roles.mjs"
+    "check:requirements": "node scripts/requirements/check-matriz.mjs && node scripts/requirements/build-matriz-roles.mjs",
+    "format": "prettier --write \"apps/*/src/**/*.{ts,tsx}\" \"packages/*/src/**/*.ts\"",
+    "test:cov": "pnpm --filter @sgl-unsch/api run test:cov"
   },
   "keywords": [
     "unsch",
@@ -33,6 +35,15 @@
   "author": "UNSCH - IS-488",
   "license": "UNLICENSED",
   "devDependencies": {
-    "pg": "^8.23.1"
+    "@eslint/eslintrc": "^3.3.7",
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.29",
+    "eslint-config-prettier": "^9.1.2",
+    "globals": "^15.15.0",
+    "pg": "^8.23.1",
+    "prettier": "^3.10.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.73.0"
   }
 }

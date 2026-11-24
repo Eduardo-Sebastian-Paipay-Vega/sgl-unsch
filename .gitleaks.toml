@@ -1,0 +1,22 @@
+# Análisis de secretos del CI (F2-12): reglas por defecto de gitleaks más una lista blanca
+# de valores de desarrollo que son públicos a propósito. Un secreto real nunca va al repositorio:
+# se define en .env (ignorado por Git) o en el gestor de secretos del servidor de la OTIC.
+title = "SGL-UNSCH"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Valores de ejemplo y credenciales efímeras del CI"
+regexes = [
+  '''sgl_password_local''',
+  '''sgl_redis_local''',
+  '''sgl_ci_password''',
+  '''super_secret_jwt_key_unsch_is488_dev_only_change_in_prod''',
+  '''secret_jwt_key_32_chars_min_length_unsch''',
+  '''your_api_key_here''',
+]
+paths = [
+  '''pnpm-lock\.yaml''',
+  '''(^|/)\.env\.example$''',
+]

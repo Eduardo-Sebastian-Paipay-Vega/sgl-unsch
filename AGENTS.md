@@ -69,7 +69,8 @@ Cuando se solicite crear, estructurar o revisar un **SDD (Documento de Diseño d
 2. **Calidad de Código** (monorepo pnpm; ejecutar desde la raíz):
    * `pnpm build` (contracts → api → web) sin errores.
    * `pnpm typecheck` sin errores.
-   * `pnpm lint` con 0 errores. Mientras F2-03 no instale ESLint real, los scripts `lint` de `apps/api` y `apps/web` son un `echo`: no presentar su salida como evidencia de calidad.
+   * `pnpm lint` con 0 errores (ESLint 9, configuración única en `eslint.config.mjs`).
+   * `pnpm test` en verde: Jest en `apps/api` (cobertura mínima del 70 % con `test:cov`) y Vitest en `apps/web`.
    * Para un solo paquete: `pnpm --filter @sgl-unsch/web …`, `@sgl-unsch/api` o `@sgl-unsch/contracts`.
 3. **Identidad Visual:**
    * La fuente de verdad única es [`docs/design/IDENTIDAD_VISUAL.md`](docs/design/IDENTIDAD_VISUAL.md): borgoña institucional `#4F000B`, marfil `#FAF7F3`, dorado `#AF8846`, granate de portal `#7A1E30`, tipografía Inter/Outfit/Roboto, movimiento y foco. Su sección de escala de calificación CNEB proviene del sistema escolar de referencia y no aplica a SGL.
@@ -85,7 +86,7 @@ Cuando se solicite crear, estructurar o revisar un **SDD (Documento de Diseño d
    * Prohibido hacer push directo a `main`. Solo recibe merges desde `dev` tras alcanzar hitos validados por el líder.
 2. **`dev` (Desarrollo Activo e Integración Continua):**
    * Rama principal de trabajo donde convergen los módulos M1–M6.
-   * Todo avance se prueba (`pnpm build` y `pnpm typecheck`; `pnpm lint` cuando F2-03 instale ESLint real) y se integra directamente en `dev`.
+   * Todo avance se prueba (`pnpm lint`, `pnpm typecheck`, `pnpm test` y `pnpm build`) y se integra directamente en `dev`.
 3. **Ramas temporales / de soporte (Opcionales y Efímeras):**
    * Si un desarrollador necesita aislar un experimento o feature específica, crea una rama temporal desde `dev` (ej. `temp/kiosco-test`) y la elimina inmediatamente tras mergearla hacia `dev`, manteniendo el repositorio limpio.
 

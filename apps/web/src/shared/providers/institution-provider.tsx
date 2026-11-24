@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { InstitutionBrandingConfig } from '@sgl-unsch/contracts';
+import { type InstitutionBrandingConfig } from '@sgl-unsch/contracts';
 import { DEFAULT_INSTITUTION_CONFIG, getInstitutionConfig } from '../config/institution';
 
 interface InstitutionContextValue {

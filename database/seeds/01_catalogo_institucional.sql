@@ -5,17 +5,14 @@
 
 BEGIN;
 
--- 1. Roles Institucionales
+-- 1. Roles del MVP: catálogo cerrado de 4 roles (RN-SEG-24 de RF-002; decisión P-03, provisional).
+--    Docentes y estudiantes no tienen cuenta. Qué puede hacer cada rol: docs/requirements/matriz-rol-operacion.md
 INSERT INTO roles (codigo_rol, nombre, descripcion) VALUES
-('ADMIN_GENERAL_OTIC', 'Administrador General OTIC', 'Gestión global de la infraestructura y usuarios del sistema'),
-('DECANO_FACULTAD', 'Decano de Facultad', 'Supervisión de indicadores de disponibilidad y acreditación por facultad'),
-('DIRECTOR_ESCUELA', 'Director de Escuela Profesional', 'Revisión de guías de laboratorio y dossier de calidad ICACIT'),
-('RESPONSABLE_LABORATORIO', 'Responsable de Laboratorio', 'Custodia de bienes, programación de mantenimiento y layout 2D'),
-('TECNICO_SOPORTE_OTIC', 'Técnico de Soporte OTIC', 'Diagnóstico y ejecución de mantenimientos correctivos y preventivos'),
-('DOCENTE_UNSCH', 'Docente de Asignatura', 'Consulta de disponibilidad previa (Lab Readiness) y control de asistencia'),
-('ESTUDIANTE_UNSCH', 'Estudiante Universitario', 'Uso de puestos de cómputo, turnos Open Lab y reporte guiado de fallas'),
-('CONTROL_PATRIMONIAL', 'Unidad de Control Patrimonial', 'Conciliación de inventarios físicos según Directiva MEF N.º 0006-2021')
-ON CONFLICT (codigo_rol) DO NOTHING;
+('ADMIN', 'Administrador del sistema (OTIC)', 'Ámbito global: usuarios, estructura organizacional, catálogos y autorización de bajas'),
+('RESPONSABLE_FACULTAD', 'Responsable de Facultad', 'Consulta de indicadores, reportes y evidencias de las facultades a su cargo'),
+('RESPONSABLE_LAB', 'Responsable de Laboratorio', 'Custodia de bienes, incidencias, préstamos y prácticas de los laboratorios a su cargo'),
+('TECNICO', 'Técnico de Soporte', 'Diagnóstico, mantenimiento correctivo y preventivo, y dictamen técnico de bajas')
+ON CONFLICT (codigo_rol) DO UPDATE SET nombre = EXCLUDED.nombre, descripcion = EXCLUDED.descripcion;
 
 -- 2. Facultades Oficiales de la UNSCH
 INSERT INTO facultades (codigo_oficial, nombre) VALUES

@@ -25,6 +25,8 @@ export function HeroVideo() {
 
   useEffect(() => {
     if (!open) return;
+    // El botón que abrió el diálogo recupera el foco al cerrarlo.
+    const trigger = triggerRef.current;
     closeRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false);
@@ -32,7 +34,7 @@ export function HeroVideo() {
     window.addEventListener('keydown', onKey);
     return () => {
       window.removeEventListener('keydown', onKey);
-      triggerRef.current?.focus();
+      trigger?.focus();
     };
   }, [open]);
 

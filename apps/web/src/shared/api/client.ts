@@ -1,4 +1,4 @@
-import { ApiResponse, ApiErrorResponse } from '@sgl-unsch/contracts';
+import { type ApiResponse, type ApiErrorResponse } from '@sgl-unsch/contracts';
 import {
   CURRENT_APP_VERSION,
   emitForceUpdate,

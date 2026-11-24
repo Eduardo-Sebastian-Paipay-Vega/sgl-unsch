@@ -5,7 +5,18 @@ packages:
 allowBuilds:
   '@nestjs/core': true
   '@scarf/scarf': true
+  esbuild: true
 
 onlyBuiltDependencies:
   - '@nestjs/core'
   - '@scarf/scarf'
+  - esbuild
+
+# Parches de seguridad en dependencias transitivas (pnpm audit --prod, F2-12).
+# Retirar cada uno cuando el paquete que lo arrastra publique una versión corregida.
+overrides:
+  'multer@<2.1.0': '^2.1.0'
+  'body-parser@<1.20.9': '^1.20.9'
+  'lodash@<4.17.24': '^4.17.24'
+  'js-yaml@>=4.0.0 <4.3.0': '^4.3.0'
+  'postcss@<8.5.12': '^8.5.12'

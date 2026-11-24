@@ -1,0 +1,59 @@
+import { z } from 'zod';
+
+/** Cadena opcional: una variable vacía cuenta como ausente. */
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (typeof value === 'string' && value.trim() === '' ? undefined : value), schema.optional());
+
+/**
+ * Variables de entorno de la API. Se validan al arrancar: una configuración inválida
+ * detiene el proceso con un mensaje que nombra la variable, nunca su valor.
+ *
+ * DATABASE_URL, REDIS_URL y JWT_SECRET son obligatorias en producción. En desarrollo y en
+ * pruebas son opcionales para que la API arranque sin PostgreSQL ni Redis; entonces
+ * `/health/ready` responde 503 con la dependencia marcada `not_configured`.
+ */
+export const envSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    PORT: z.coerce.number().int().min(1).max(65535).default(3001),
+    API_PREFIX: z
+      .string()
+      .default('api/v1')
+      .transform((value) => value.replace(/^\/+|\/+$/g, '')),
+    CORS_ORIGIN: optional(z.string()),
+    DATABASE_URL: optional(z.string().regex(/^postgres(ql)?:\/\//, 'debe empezar por postgresql://')),
+    REDIS_URL: optional(z.string().regex(/^rediss?:\/\//, 'debe empezar por redis://')),
+    JWT_SECRET: optional(z.string().min(32, 'debe tener al menos 32 caracteres')),
+    LOG_LEVEL: optional(z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])),
+    THROTTLE_TTL_MS: z.coerce.number().int().positive().default(60_000),
+    THROTTLE_LIMIT: z.coerce.number().int().positive().default(120),
+    APP_VERSION: z.string().default('1.0.0')
+  })
+  .superRefine((env, ctx) => {
+    if (env.NODE_ENV !== 'production') return;
+    for (const key of ['DATABASE_URL', 'REDIS_URL', 'JWT_SECRET'] as const) {
+      if (!env[key]) {
+        ctx.addIssue({ code: 'custom', path: [key], message: 'es obligatoria en producción' });
+      }
+    }
+  });
+
+export type AppConfig = z.infer<typeof envSchema>;
+
+export class InvalidConfigError extends Error {
+  constructor(issues: string[]) {
+    super(`Configuración de entorno inválida:\n  - ${issues.join('\n  - ')}`);
+    this.name = 'InvalidConfigError';
+  }
+}
+
+/** Valida las variables de entorno; lanza InvalidConfigError sin revelar valores. */
+export function parseConfig(source: NodeJS.ProcessEnv): AppConfig {
+  const result = envSchema.safeParse(source);
+  if (!result.success) {
+    throw new InvalidConfigError(
+      result.error.issues.map((issue) => `${issue.path.join('.') || '(raíz)'}: ${issue.message}`)
+    );
+  }
+  return result.data;
+}

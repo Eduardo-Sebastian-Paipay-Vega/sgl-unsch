@@ -1,4 +1,4 @@
-import { InstitutionBrandingConfig } from '@sgl-unsch/contracts';
+import { type InstitutionBrandingConfig } from '@sgl-unsch/contracts';
 
 /**
  * Configuración de Identidad Institucional por Defecto (UNSCH - Ayacucho)

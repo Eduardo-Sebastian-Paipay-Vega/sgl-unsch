@@ -1,8 +1,8 @@
 # SGL-UNSCH — Guía de Despliegue e Infraestructura DevOps
 
 **Identificador:** SGL-UNSCH-DEP-2026-001  
-**Versión:** 1.1.0  
-**Fecha:** 23 de noviembre de 2026  
+**Versión:** 1.2.0  
+**Fecha:** 24 de noviembre de 2026  
 **Sistema:** Sistema de Gestión de Activos TI, Instrumental y Continuidad de Laboratorios de la UNSCH (IS-488)  
 **Entorno Objetivo:** Servidores Institucionales de la OTIC — UNSCH (Docker Engine 26+, Docker Compose v2)  
 **Decisión de arquitectura:** monolito modular sobre Docker Compose, sin Kubernetes ([ADR-002](../architecture/adr/ADR-002-estilo-arquitectonico.md))
@@ -11,6 +11,7 @@
 |---|---|---|
 | 1.0.0 | 25-oct-2026 | Versión inicial. |
 | 1.1.0 | 23-nov-2026 | Secretos obligatorios, migraciones reales con `pnpm db:migrate`, red y puertos según el compose vigente, procedimiento de primer despliegue y job de migraciones en CI. |
+| 1.2.0 | 24-nov-2026 | F2: validación del entorno con Zod, sondas `/health/live` y `/health/ready` reales y *healthcheck* de la API en Compose, nuevas variables (`LOG_LEVEL`, `THROTTLE_*`, `APP_VERSION`), CI con ESLint, Jest, Vitest, OpenAPI, `pnpm audit` y gitleaks. |
 
 ---
 
@@ -68,11 +69,15 @@ Se definen en el archivo `.env` de la **raíz del repositorio**, que no se versi
 | `REDIS_URL` | Conexión a Redis (en Docker la arma el compose) | API | Sí fuera de Docker | `redis://:<clave>@localhost:6379/0` |
 | `JWT_SECRET` | Llave de firma de tokens, mínimo 32 caracteres | API | **Sí** en producción | `openssl rand -base64 32` |
 | `JWT_EXPIRATION`, `REFRESH_TOKEN_EXPIRATION` | Vida de los tokens | API | No | `15m`, `7d` |
+| `LOG_LEVEL` | Nivel de log de pino | API | No (`info` en producción, `debug` en desarrollo) | `info` |
+| `THROTTLE_TTL_MS`, `THROTTLE_LIMIT` | Ventana y máximo de peticiones por IP | API | No (`60000`, `120`) | `60000`, `120` |
+| `APP_VERSION` | Versión que informan las sondas y OpenAPI | API | No (`1.0.0`) | `1.0.0` |
 | `NEXT_PUBLIC_API_URL` | URL pública de la API; se incrusta al **compilar** la web | Web (build) | No | `https://laboratorios.unsch.edu.pe/api/v1` |
 | `NEXT_PUBLIC_WS_URL` | URL pública de WebSocket | Web (build) | No | `wss://laboratorios.unsch.edu.pe/ws` |
 
 Reglas:
-- **No hay secretos por defecto.** `docker compose` se niega a arrancar si falta `POSTGRES_PASSWORD`, `REDIS_PASSWORD` o `JWT_SECRET`, y la API no arranca con `NODE_ENV=production` si `JWT_SECRET` falta o tiene menos de 32 caracteres.
+- **No hay secretos por defecto.** `docker compose` se niega a arrancar si falta `POSTGRES_PASSWORD`, `REDIS_PASSWORD` o `JWT_SECRET`, y la API valida su entorno con Zod al arrancar ([`env.schema.ts`](../../apps/api/src/config/env.schema.ts)): con `NODE_ENV=production` no arranca si falta `DATABASE_URL`, `REDIS_URL` o `JWT_SECRET`, o si este tiene menos de 32 caracteres. El mensaje nombra la variable, nunca su valor.
+- En desarrollo esas tres variables son opcionales: la API arranca sin PostgreSQL ni Redis (`pnpm dev`) y `/health/ready` responde 503 con la dependencia marcada `not_configured`.
 - Las contraseñas de PostgreSQL y Redis van dentro de URLs: generarlas en hexadecimal (`openssl rand -hex 24`) para evitar `/`, `+`, `=` y `@`.
 - Cambiar `NEXT_PUBLIC_*` exige reconstruir la imagen web (`docker compose … build sgl-web`).
 
@@ -82,10 +87,19 @@ Reglas:
 
 1. **`sgl-postgres`:** `postgres:16-alpine`, volumen `postgres_data` y sonda `pg_isready`. Monta `database/migrations/` en `/docker-entrypoint-initdb.d`, así que una base **nueva** se crea con todas las migraciones.
 2. **`sgl-redis`:** `redis:7-alpine` con contraseña (`--requirepass`), volumen `redis_data` y sonda `redis-cli ping`.
-3. **`sgl-api`:** `Dockerfile.api` multi-stage sobre Node.js 22. Expone 3001 y espera a que PostgreSQL y Redis estén sanos. Redis es dependencia crítica (RF-040, ADR-002).
-4. **`sgl-web`:** `Dockerfile.web` multi-stage con salida *standalone* de Next.js 15. Expone 3000.
+3. **`sgl-api`:** `Dockerfile.api` multi-stage sobre Node.js 22. Expone 3001 y espera a que PostgreSQL y Redis estén sanos. Su *healthcheck* consulta `/health/ready`. Redis es dependencia crítica (RF-040, ADR-002).
+4. **`sgl-web`:** `Dockerfile.web` multi-stage con salida *standalone* de Next.js 15. Expone 3000 y arranca cuando la API está lista.
 
-Las sondas de vida y disponibilidad son los *healthchecks* de Compose más la comprobación del proxy (RF-040 v2.1); no hay Kubernetes.
+Sondas de la API (RF-040 v2.1), fuera del prefijo `/api/v1`:
+
+| Sonda | Responde 200 cuando | Responde 503 cuando |
+|---|---|---|
+| `GET /health/live` | El proceso atiende | — (si no responde, el proceso está colgado: reiniciar) |
+| `GET /health/ready` | PostgreSQL **y** Redis responden | Alguno no responde, no está configurado, o la API se está apagando |
+
+`GET /api/v1/health` devuelve el mismo estado con 200, para el panel de RF-040. No hay Kubernetes: las sondas las usan Compose y el proxy.
+
+> **No verificado en este equipo (F2-08):** el `docker compose up` de punta a punta no se pudo probar porque el equipo de desarrollo no tiene Docker. Lo cubren el CI (migraciones contra PostgreSQL 16 y pruebas de la API) y la primera instalación en el servidor de la OTIC, que debe seguir la sección 4 y dejar las 4 sondas en verde.
 
 ---
 
@@ -102,7 +116,8 @@ Las sondas de vida y disponibilidad son los *healthchecks* de Compose más la co
 2. Levantar los servicios: `pnpm docker:up`. En el primer arranque PostgreSQL aplica todas las migraciones.
 3. Comprobar la salud:
    ```bash
-   curl -f http://localhost:3001/api/v1/health
+   curl -f http://localhost:3001/health/live
+   curl -f http://localhost:3001/health/ready
    curl -f http://localhost:3000/api/health
    ```
 4. Configurar el proxy inverso hacia los puertos 3000 y 3001 con TLS.
@@ -130,7 +145,11 @@ Se ejecuta en cada *push* y *pull request* hacia `dev` y `main`.
 1. Checkout, Node.js 22 y pnpm 11.3.0 con caché del *store*.
 2. `pnpm install --frozen-lockfile`.
 3. Línea base de requisitos: `pnpm check:requirements` y `lint_rf.py` sobre las 89 fichas.
-4. `pnpm lint`. Hasta F2-03 los scripts de lint de la API y la web son un `echo`: este paso no es evidencia de calidad.
-5. `pnpm typecheck`, `pnpm build` y `pnpm test`.
+4. `pnpm lint`: ESLint 9 con una configuración única ([`eslint.config.mjs`](../../eslint.config.mjs)); falla con cualquier error.
+5. `pnpm typecheck` y `pnpm build`.
+6. Pruebas: Jest en la API con cobertura mínima del 70 % sobre la fundación técnica, y Vitest con Testing Library en la web.
+7. Exporta el contrato OpenAPI y lo publica como artefacto `openapi` de la ejecución.
+
+**Job `seguridad`:** `pnpm audit --prod --audit-level high` (las dependencias transitivas vulnerables se fijan con `overrides` en `pnpm-workspace.yaml`) y gitleaks sobre todo el historial, con la lista blanca de [`.gitleaks.toml`](../../.gitleaks.toml).
 
 **Job `migraciones`:** sobre un PostgreSQL 16 vacío, ejecuta `pnpm db:migrate` y lo repite para comprobar que quedan 0 pendientes.

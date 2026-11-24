@@ -179,7 +179,7 @@ flowchart LR
 | `GET` | `/api/v1/facultades` | api (NestJS) / identity/organizacion | jwt | ADMIN | RF-003 | PLANNED | — |
 | `POST` | `/api/v1/facultades` | api (NestJS) / identity/organizacion | jwt | ADMIN | RF-003 | PLANNED | — |
 | `POST` | `/api/v1/gestion-ambiental/residuos/registro` | api (NestJS) / assets/ambiental | jwt | RESPONSABLE_LAB | RF-081 | PLANNED | — |
-| `GET` | `/api/v1/health` | api (NestJS) / health | public | — | RF-040 | SIMULATED | `apps/api/src/modules/health/health.controller.ts` |
+| `GET` | `/api/v1/health` | api (NestJS) / health | public | — | RF-040 | IMPLEMENTED | `apps/api/src/modules/health/health.controller.ts` |
 | `POST` | `/api/v1/incidencias` | api (NestJS) / support/incidencias | jwt | RESPONSABLE_LAB, TECNICO | RF-018, RF-019, RF-021, RF-022 | PLANNED | — |
 | `PATCH` | `/api/v1/incidencias/{id}/asignacion` | api (NestJS) / support/incidencias | jwt | RESPONSABLE_LAB, ADMIN | RF-023 | PLANNED | — |
 | `PATCH` | `/api/v1/incidencias/{id}/conformidad` | api (NestJS) / support/incidencias | jwt | RESPONSABLE_LAB | RF-045 | PLANNED | — |
@@ -230,8 +230,8 @@ flowchart LR
 | `POST` | `/api/v1/topologia/dependencias` | api (NestJS) / assets/topologia | jwt | ADMIN, RESPONSABLE_LAB, TECNICO | RF-074 | PLANNED | — |
 | `POST` | `/api/v1/usuarios` | api (NestJS) / identity/usuarios | jwt | ADMIN | RF-051 | PLANNED | — |
 | `PATCH` | `/api/v1/usuarios/{id}/estado` | api (NestJS) / identity/usuarios | jwt | ADMIN | RF-051 | PLANNED | — |
-| `GET` | `/health/live` | api (NestJS) / health | public | — | RF-040 | PLANNED | — |
-| `GET` | `/health/ready` | api (NestJS) / health | public | — | RF-040 | PLANNED | — |
+| `GET` | `/health/live` | api (NestJS) / health | public | — | RF-040 | IMPLEMENTED | `apps/api/src/modules/health/health.controller.ts` |
+| `GET` | `/health/ready` | api (NestJS) / health | public | — | RF-040 | IMPLEMENTED | `apps/api/src/modules/health/health.controller.ts` |
 
 ### WebSockets / Tiempo Real
 | Ruta WS | Servicio | Protocolo Auth | Eventos | Archivo |
@@ -259,18 +259,18 @@ flowchart LR
 ## 5. Discrepancias y Hallazgos de Enrutamiento
 
 - **API-LANG-DRIFT:** Los 22 endpoints del código usan inglés (/assets, /incidents, /academic, /analytics, /integrity, /auth/profile) y las fichas fijan español (/activos, /incidencias, /academico, /analitica, /auditoria, /usuarios). Solo POST /api/v1/auth/login coincide. Por precedencia mandan las fichas: renombrar controladores antes de implementar servicios (cada endpoint de código lleva replacedBy).
-- **RBAC-OPEN:** Ningún controlador usa @Roles y no hay estrategia JWT que llene request.user; DynamicRbacGuard deja pasar toda ruta sin roles. Hoy las 22 rutas son públicas, incluido GET /api/v1/integrity/audit-logs.
-- **RBAC-ROLES-PM-01:** Catálogo de roles sin cerrar: fichas = ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO; contracts/seed = 8 roles. Las rutas usan los 4 canónicos; las de actores no canónicos (docente, estudiante, metrología, almacén, analista, director de escuela) llevan «PENDIENTE:PM-01». Los permisos de endpoint se derivan de la pantalla: falta la matriz rol × operación (C-09).
+- **RBAC-OPEN:** Ningún controlador usa @Roles y no hay estrategia JWT que llene request.user (RF-001, F4): DynamicRbacGuard deja pasar las rutas sin @Roles. Ya usa los 4 roles canónicos, sin atajo para ADMIN, y valida el ámbito de laboratorio. Al llegar la autenticación pasa a denegar por defecto (SDD M1/M5).
+- **RBAC-ROLES-PM-01:** RESUELTA (2026-11-24, F2): contracts (UserRole), seed y DynamicRbacGuard usan solo ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB y TECNICO; la matriz rol × operación (docs/requirements/matriz-rol-operacion.md) fija los permisos (P-03, provisional).
 - **SWAGGER-RF-MISLABEL:** Los @ApiOperation citan la numeración de la matriz v1.0: profile RF-003 (→RF-051), assets list RF-015 (→RF-016/017), assets/:id RF-009 (→RF-015), public/qr RF-011 (→RF-047), transfers RF-013 (→RF-042), incidents list RF-025 (→RF-018/030), diagnostics RF-020 (→RF-024), corrective RF-021 (→RF-025), loans/kits RF-029 (→RF-084), seats RF-058 (→RF-054), readiness RF-062 (→RF-063), tco RF-035 (→RF-070), icacit-dossier RF-036 (→RF-087), reliability RF-034 (sin equivalente).
 - **CORS-HEADERS:** RESUELTA (2026-11-22): enableCors admite X-App-Version, X-Correlation-Id y X-Request-Id, y expone Retry-After, X-Min-App-Version, X-Correlation-Id, X-Request-Id y ETag. Antes el preflight rechazaba X-App-Version cuando la API estaba en otro origen y el cliente no podía leer esas cabeceras.
-- **ERROR-ENVELOPE:** PLAN_MAESTRO §VI.5 declara { success: false, error } y el filtro devuelve { statusCode, timestamp, path, error, message, correlationId } sin success. Decidir PM-03 (sobre propio o RFC 7807) antes del primer cliente.
-- **CORRELATION-ID:** Nadie genera X-Correlation-Id/X-Request-Id: el filtro lo copia solo si el cliente lo envía y no lo devuelve en la respuesta. F2-10 pide requestId en logs.
-- **PII-LOGS:** HttpExceptionFilter registra request.url completo (incluye tokens QR públicos y ?q=) y AuditLogInterceptor escribe correo e IP en stdout. Contradice la política de sanitización y C-17.
-- **HEALTH-PATH:** RF-040 exige GET /health/live y GET /health/ready (fuera de /api/v1) con 200/503 reales; el código expone GET /api/v1/health simulado y el web /api/health fijo. Falta exclude en setGlobalPrefix o mapeo en Nginx.
+- **ERROR-ENVELOPE:** RESUELTA (2026-11-24, F2): PM-03 decidido por RFC 9457 (Problem Details, application/problem+json) con type, title, status, detail, instance y code; conserva statusCode, message, path y correlationId para apiFetch.
+- **CORRELATION-ID:** RESUELTA (2026-11-24, F2): pino-http asigna X-Correlation-Id (el del cliente si es seguro, o un UUID), lo devuelve en la respuesta y lo incluye en cada log y en el Problem Details.
+- **PII-LOGS:** RESUELTA (2026-11-24, F2): se eliminó AuditLogInterceptor (la auditoría la escriben los servicios en la misma transacción, RN-SEG-20); los logs y errores usan safeUrl (sin query string y con el token QR oculto) y pino oculta Authorization, Cookie, X-CSRF-Token y campos password/token.
+- **HEALTH-PATH:** RESUELTA (2026-11-24, F2): GET /health/live y GET /health/ready fuera de /api/v1 (exclude en setGlobalPrefix) con 200/503 reales contra PostgreSQL y Redis; /api/v1/health resume el mismo estado. El /api/health de la web sigue siendo la sonda propia de Next.
 - **FE-ROUTE-COLLISION:** PLAN_MAESTRO §V.3 propone /mantenimiento para el plan preventivo, pero /mantenimiento ya es la pantalla 503 a la que redirige apiFetch. Este mapa usa /mantenimientos (plural, convención de colecciones); actualizar §V.3.
 - **SYSTEM-ALIASES:** RESUELTA (2026-11-23): /404 la sirve not-found.tsx; /500 → /error/500 y /503 → /mantenimiento son rewrites de next.config.ts.
 - **DEMO-ROUTE-EXPOSED:** /estados-sistema (catálogo de demostración) es accesible sin sesión en todos los entornos.
-- **SWAGGER-PUBLIC:** Swagger UI (/api/docs) se publica sin autenticación en todos los entornos.
+- **SWAGGER-PUBLIC:** RESUELTA (2026-11-24, F2): Swagger UI solo se monta fuera de producción; el contrato OpenAPI se exporta como artefacto del CI (pnpm --filter @sgl-unsch/api openapi:export).
 - **NO-FRONTEND-GUARD:** No existe middleware.ts: las rutas internas no verifican sesión ni rol, y el menú del layout (dashboard) no filtra por RBAC.
 - **SCOPE-JSON-DRIFT:** scope.json solo lista / como público; /qr/[codigo] (pública, RF-047/059) no está en publicRoutes ni en excludedRoutes, y excludedRoutes no incluye las nuevas rutas internas (/inicio, /organizacion, /usuarios, /mantenimientos, /sst…). Decidir si la ficha QR la gobierna landing-design-guardian.
 - **QR-PARAM-SEMANTICS:** La pantalla propuesta es /qr/[codigo], pero la API pública usa {token} (tokenPublico, RF-047). Si el QR codifica el código patrimonial, el token no aporta protección; alinear el parámetro a token.
@@ -281,7 +281,7 @@ flowchart LR
 - **LATENT-PARAM-SHADOWING:** Segmentos estáticos en la posición de {id}: /activos/importar|traslados frente a /activos/{id}/…, /mantenimientos/programacion|alertas|preventivos frente a /mantenimientos/{id}/…, /laboratorios/muestras/custodia frente a /laboratorios/{id}/…, /academico/sesiones/abrir|cerrar frente a /academico/sesiones/{id}/…. Declarar las rutas estáticas antes que las dinámicas en Nest y validar {id} con ParseUUIDPipe; mejor mover /laboratorios/muestras a /muestras.
 - **API-NAMING-INCONSISTENT:** Prefijo singular /mantenimiento/repuestos (RF-068) frente a /mantenimientos; /dashboard y /public en inglés dentro de una API en español; /academico/sesiones/cerrar sin {id} (RF-055); rutas relativas en RF-042 y RF-043.
 - **WS-UNDEFINED:** RF-036 fija WSS /ws/v1/laboratorios/{id} y canal lab_{laboratorio_id} (Socket.IO por salas), dos modelos distintos (ruta por laboratorio frente a sala). No hay nombres de evento, gateway ni dependencia @nestjs/websockets; fallback SSE pendiente (DP-01).
-- **NO-RATE-LIMIT:** RF-001 (bloqueo tras 5 intentos) y RF-047 (60/min por IP) exigen 429, pero no hay ThrottlerModule ni cliente Redis.
+- **NO-RATE-LIMIT:** RESUELTA (2026-11-24, F2): ThrottlerGuard global (THROTTLE_LIMIT por THROTTLE_TTL_MS, por IP, en memoria del proceso). Los límites específicos de RF-001 (5 intentos) y RF-047 (60/min) se fijan con @Throttle en sus controladores (F4); con varias réplicas el almacén pasa a Redis.
 - **MISSING-LOGOUT:** RF-001 exige POST /api/v1/auth/logout con revocación en Redis; no existe en el código.
 - **FICHA-ORM-REFERENCE:** RF-037 cita «Interceptores automáticos de TypeORM / Prisma» como API, pero el proyecto no usa ORM (SQL plano).
 - **SDD-MISSING:** No existe ningún SDD: las rutas PLANNED son propuesta (PM §V.3 y esta skill) y entran a la línea base solo por control de cambios (change-governance).

@@ -129,7 +129,23 @@ F1 Requisitos ──► G1 ──┬─► F2 Fundación ──► G2 ──┐
 | F2-11 | Generación de OpenAPI desde los decoradores y publicación como artefacto de CI. | `openapi.json` publicado en cada build |
 | F2-12 | Seguridad base: `helmet`, CORS por lista blanca, *rate limiting*, `pnpm audit` y análisis de secretos en CI. | Paso de seguridad en CI |
 
-### 3.2 Gate G2
+### 3.2 Estado al 24-nov-2026
+
+| ID | Estado | Evidencia |
+|---|---|---|
+| F2-01, F2-02 | Hecho | Commit 3aad76d; CI con `--frozen-lockfile` |
+| F2-03 | Hecho | [`eslint.config.mjs`](../../eslint.config.mjs) (ESLint 9, `typescript-eslint`, `eslint-config-next`, `eslint-config-prettier`) y [`.prettierrc.json`](../../.prettierrc.json); `pnpm lint` ejecuta ESLint en los 3 paquetes. Prettier queda como `pnpm format` sin exigirse en CI, para no reformatear todo el código de una vez. |
+| F2-04 | Hecho | Jest + `@nestjs/testing` + supertest en `apps/api/test` (37 pruebas, cobertura 95 % con umbral 70 % sobre la fundación); Vitest + Testing Library en `apps/web` (9 pruebas) |
+| F2-05 | Hecho | [ADR-003](../architecture/adr/ADR-003-persistencia-kysely-sql.md): Kysely + `pg` sobre las migraciones SQL; `DatabaseService` y `RedisService` con conexión perezosa |
+| F2-06 | Hecho | [`env.schema.ts`](../../apps/api/src/config/env.schema.ts) (Zod): en producción no arranca sin `DATABASE_URL`, `REDIS_URL` y `JWT_SECRET` de 32+ caracteres |
+| F2-07 | Hecho | `/health/live` y `/health/ready` fuera de `/api/v1`; 503 real si PostgreSQL o Redis no responden |
+| F2-08 | **No verificado** | El equipo de desarrollo no tiene Docker. Se añadió el *healthcheck* de la API en Compose; la prueba de punta a punta queda para la primera instalación en la OTIC ([guía §3–§4](../deployment/guia-despliegue.md)). |
+| F2-09 | **Diferido** | `dev` existe y el CI corre en cada *push*. La protección de ramas con revisión obligatoria bloquearía el trabajo de un solo integrante y es un cambio de configuración de GitHub que decide el líder; se activa cuando se asignen los módulos a integrantes. |
+| F2-10 | Hecho | nestjs-pino con *correlation id* (`X-Correlation-Id`) en cada log y respuesta; errores RFC 9457 (`application/problem+json`, decisión PM-03) |
+| F2-11 | Hecho | `pnpm --filter @sgl-unsch/api openapi:export`; artefacto `openapi` en cada ejecución del CI |
+| F2-12 | Hecho | helmet con CSP, CORS por lista blanca, `ThrottlerGuard` global, `pnpm audit --prod --audit-level high` y gitleaks en el job `seguridad` |
+
+### 3.3 Gate G2
 
 - [ ] CI verde con lint, typecheck, test y build **reales** en `dev`.
 - [ ] Una persona nueva levanta el sistema con `pnpm install && pnpm docker:up && pnpm db:migrate` siguiendo el README.
