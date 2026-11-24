@@ -1,6 +1,6 @@
 {
   "project": "SGL-UNSCH — Sistema de Gestión Integral de Laboratorios (UNSCH)",
-  "updatedAt": "2026-11-22",
+  "updatedAt": "2026-11-24",
   "conventions": {
     "statuses": {
       "IMPLEMENTED": "Existe en código y funciona según su propósito",
@@ -9,7 +9,7 @@
       "PLANNED": "Planificado desde fichas RF o PLAN_MAESTRO; sin código"
     },
     "releases": "MVP = Esencial, R2 = Deseable, R3 = Opcional (PLAN_IMPLEMENTACION §8)",
-    "roles": "Canónicos (fichas RF-002/RF-051): ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO. «publico» = sin sesión. «PENDIENTE:PM-01» = actor no canónico a resolver. «token-de-maquina» = credencial de agente/sensor.",
+    "roles": "Canónicos (fichas RF-002/RF-051): ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO. «publico» = sin sesión. «DIFERIDO:<RF>/<DP>» = depende de una decisión de Release 2. Matriz rol × operación: docs/requirements/matriz-rol-operacion.md (P-03, provisional). «token-de-maquina» = credencial de agente/sensor.",
     "frontendPaths": "Español, kebab-case, plural para colecciones, [id] para recurso, pestañas con ?tab= (PLAN_MAESTRO §V.3)",
     "apiPaths": "Prefijo /api/v1 (API_PREFIX); parámetros {id} estilo OpenAPI en lo planificado, :id en lo extraído del código"
   },
@@ -656,7 +656,9 @@
         "CU-MNT-75"
       ],
       "roles": [
-        "PENDIENTE:PM-01"
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
       ],
       "purpose": "Calibración y certificados metrológicos ISO/IEC 17025 · CU-MNT-61, CU-MNT-75 · R2 · actor «Responsable de Metrología» no canónico",
       "release": "R2",
@@ -675,8 +677,9 @@
         "CU-MNT-68"
       ],
       "roles": [
-        "TECNICO",
-        "PENDIENTE:PM-01"
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
       ],
       "purpose": "Existencias, reservas y despacho de repuestos · CU-MNT-68 · R2 · actor «Encargado de Almacén» no canónico",
       "release": "R2",
@@ -695,8 +698,8 @@
         "CU-MNT-73"
       ],
       "roles": [
-        "TECNICO",
-        "PENDIENTE:PM-01"
+        "ADMIN",
+        "TECNICO"
       ],
       "purpose": "Base de conocimientos y autoservicio de diagnóstico · CU-MNT-73 · R2 · docentes sin cuenta mientras P-03 siga abierta",
       "release": "R2",
@@ -791,9 +794,10 @@
         "CU-REP-72"
       ],
       "roles": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
         "RESPONSABLE_LAB",
-        "TECNICO",
-        "PENDIENTE:PM-01"
+        "TECNICO"
       ],
       "purpose": "Riesgo y economía: TCO, matriz de riesgos, fallas recurrentes, anomalías · CU-REP-70, CU-REP-71, CU-ANL-32, CU-REP-72 · R2 · actor «Director de Escuela» no canónico",
       "release": "R2",
@@ -900,7 +904,8 @@
         "CU-ACA-79"
       ],
       "roles": [
-        "PENDIENTE:PM-01"
+        "ADMIN",
+        "RESPONSABLE_LAB"
       ],
       "purpose": "Prácticas: pestañas Grupos y puestos, Asistencia, Despacho de insumos · CU-ACA-54, CU-ACA-55, CU-ACA-79 · MVP · actor Docente sin cuenta (PM-01/P-03)",
       "release": "MVP",
@@ -923,7 +928,8 @@
         "CU-ACA-76"
       ],
       "roles": [
-        "PENDIENTE:PM-01"
+        "ADMIN",
+        "RESPONSABLE_LAB"
       ],
       "purpose": "Calendario y reservas, verificación previa, contingencias · CU-ACA-62, CU-ACA-63, CU-ACA-76 · R2",
       "release": "R2",
@@ -942,7 +948,7 @@
         "CU-ACA-83"
       ],
       "roles": [
-        "PENDIENTE:PM-01"
+        "DIFERIDO:RF-083/DP-02"
       ],
       "purpose": "Portal estudiante: estaciones libres y turnos Open Lab · CU-ACA-83 · R2",
       "release": "R2",
@@ -961,7 +967,8 @@
         "CU-ACA-85"
       ],
       "roles": [
-        "PENDIENTE:PM-01"
+        "ADMIN",
+        "RESPONSABLE_LAB"
       ],
       "purpose": "Bitácora de corridas en equipos de alta gama · CU-ACA-85 · R2",
       "release": "R2",
@@ -1245,7 +1252,8 @@
       "file": "apps/api/src/modules/academic/academic.controller.ts",
       "auth": "jwt",
       "permissions": [
-        "PENDIENTE:PM-01"
+        "ADMIN",
+        "RESPONSABLE_LAB"
       ],
       "rf": [
         "RF-055"
@@ -1256,7 +1264,7 @@
       "release": "MVP",
       "origin": "Código (extraer --merge, normalizado)",
       "status": "STUB",
-      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente",
+      "notes": "Roles según matriz rol × operación (P-03, provisional)",
       "replacedBy": [
         "POST /api/v1/academico/sesiones/abrir",
         "POST /api/v1/academico/sesiones/cerrar"
@@ -1270,7 +1278,8 @@
       "file": "apps/api/src/modules/academic/academic.controller.ts",
       "auth": "jwt",
       "permissions": [
-        "PENDIENTE:PM-01"
+        "ADMIN",
+        "RESPONSABLE_LAB"
       ],
       "rf": [
         "RF-054"
@@ -1281,7 +1290,7 @@
       "release": "MVP",
       "origin": "Código (extraer --merge, normalizado)",
       "status": "STUB",
-      "notes": "Swagger cita RF-058; las fichas no declaran este GET"
+      "notes": "Swagger cita RF-058; las fichas no declaran este GET; Roles según matriz rol × operación (P-03, provisional)"
     },
     {
       "method": "GET",
@@ -1291,7 +1300,10 @@
       "file": "apps/api/src/modules/academic/academic.controller.ts",
       "auth": "jwt",
       "permissions": [
-        "PENDIENTE:PM-01"
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
       ],
       "rf": [
         "RF-063"
@@ -1302,7 +1314,7 @@
       "release": "R2",
       "origin": "Código (extraer --merge, normalizado)",
       "status": "STUB",
-      "notes": "Swagger cita RF-062",
+      "notes": "Swagger cita RF-062; Roles según matriz rol × operación (P-03, provisional)",
       "replacedBy": [
         "POST /api/v1/academico/sesiones/{id}/auditar-preparacion"
       ]
@@ -1315,7 +1327,8 @@
       "file": "apps/api/src/modules/academic/academic.controller.ts",
       "auth": "jwt",
       "permissions": [
-        "PENDIENTE:PM-01"
+        "ADMIN",
+        "RESPONSABLE_LAB"
       ],
       "rf": [
         "RF-054"
@@ -1326,7 +1339,7 @@
       "release": "MVP",
       "origin": "Código (extraer --merge, normalizado)",
       "status": "STUB",
-      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente",
+      "notes": "Roles según matriz rol × operación (P-03, provisional)",
       "replacedBy": [
         "POST /api/v1/academico/grupos/{id}/matriculas"
       ]
@@ -1339,7 +1352,8 @@
       "file": "",
       "auth": "jwt",
       "permissions": [
-        "PENDIENTE:PM-01"
+        "ADMIN",
+        "RESPONSABLE_LAB"
       ],
       "rf": [
         "RF-076"
@@ -1350,7 +1364,7 @@
       "release": "R3",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
     },
     {
       "method": "POST",
@@ -1360,7 +1374,8 @@
       "file": "",
       "auth": "jwt",
       "permissions": [
-        "PENDIENTE:PM-01"
+        "ADMIN",
+        "RESPONSABLE_LAB"
       ],
       "rf": [
         "RF-054"
@@ -1371,7 +1386,7 @@
       "release": "MVP",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
     },
     {
       "method": "POST",
@@ -1381,7 +1396,8 @@
       "file": "",
       "auth": "jwt",
       "permissions": [
-        "PENDIENTE:PM-01"
+        "ADMIN",
+        "RESPONSABLE_LAB"
       ],
       "rf": [
         "RF-062"
@@ -1392,7 +1408,7 @@
       "release": "R2",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
     },
     {
       "method": "POST",
@@ -1402,7 +1418,10 @@
       "file": "",
       "auth": "jwt",
       "permissions": [
-        "PENDIENTE:PM-01"
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
       ],
       "rf": [
         "RF-063"
@@ -1413,7 +1432,7 @@
       "release": "R2",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
     },
     {
       "method": "POST",
@@ -1423,7 +1442,8 @@
       "file": "",
       "auth": "jwt",
       "permissions": [
-        "PENDIENTE:PM-01"
+        "ADMIN",
+        "RESPONSABLE_LAB"
       ],
       "rf": [
         "RF-079"
@@ -1434,7 +1454,7 @@
       "release": "MVP",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
     },
     {
       "method": "POST",
@@ -1444,7 +1464,8 @@
       "file": "",
       "auth": "jwt",
       "permissions": [
-        "PENDIENTE:PM-01"
+        "ADMIN",
+        "RESPONSABLE_LAB"
       ],
       "rf": [
         "RF-055"
@@ -1455,7 +1476,7 @@
       "release": "MVP",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
     },
     {
       "method": "POST",
@@ -1465,7 +1486,8 @@
       "file": "",
       "auth": "jwt",
       "permissions": [
-        "PENDIENTE:PM-01"
+        "ADMIN",
+        "RESPONSABLE_LAB"
       ],
       "rf": [
         "RF-055"
@@ -1476,7 +1498,7 @@
       "release": "MVP",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "La ficha no incluye {id} de sesión"
+      "notes": "La ficha no incluye {id} de sesión; Roles según matriz rol × operación (P-03, provisional)"
     },
     {
       "method": "GET",
@@ -1588,7 +1610,6 @@
       "file": "",
       "auth": "jwt",
       "permissions": [
-        "RESPONSABLE_LAB",
         "ADMIN"
       ],
       "rf": [
@@ -1600,7 +1621,7 @@
       "release": "R2",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente; Roles por RN-ACT-64 (P-01/P-03, provisional)"
     },
     {
       "method": "POST",
@@ -1610,8 +1631,7 @@
       "file": "",
       "auth": "jwt",
       "permissions": [
-        "RESPONSABLE_LAB",
-        "ADMIN"
+        "TECNICO"
       ],
       "rf": [
         "RF-043"
@@ -1622,7 +1642,7 @@
       "release": "R2",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente; Roles por RN-ACT-64 (P-01/P-03, provisional)"
     },
     {
       "method": "POST",
@@ -1632,8 +1652,7 @@
       "file": "",
       "auth": "jwt",
       "permissions": [
-        "RESPONSABLE_LAB",
-        "ADMIN"
+        "RESPONSABLE_LAB"
       ],
       "rf": [
         "RF-043"
@@ -1644,7 +1663,7 @@
       "release": "R2",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente; Roles por RN-ACT-64 (P-01/P-03, provisional)"
     },
     {
       "method": "POST",
@@ -1655,7 +1674,6 @@
       "auth": "jwt",
       "permissions": [
         "ADMIN",
-        "RESPONSABLE_FACULTAD",
         "RESPONSABLE_LAB",
         "TECNICO"
       ],
@@ -1668,7 +1686,7 @@
       "release": "R2",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente; RESPONSABLE_FACULTAD solo consulta (mínimo privilegio, P-03)"
     },
     {
       "method": "PATCH",
@@ -1679,7 +1697,6 @@
       "auth": "jwt",
       "permissions": [
         "ADMIN",
-        "RESPONSABLE_FACULTAD",
         "RESPONSABLE_LAB",
         "TECNICO"
       ],
@@ -1692,7 +1709,7 @@
       "release": "MVP",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "422 ASSET_DECOMMISSIONED / ILLEGAL_STATE_TRANSITION (modelos-estado.md)"
+      "notes": "422 ASSET_DECOMMISSIONED / ILLEGAL_STATE_TRANSITION (modelos-estado.md); RESPONSABLE_FACULTAD solo consulta (mínimo privilegio, P-03)"
     },
     {
       "method": "POST",
@@ -1949,9 +1966,10 @@
       "file": "",
       "auth": "jwt",
       "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
         "RESPONSABLE_LAB",
-        "TECNICO",
-        "PENDIENTE:PM-01"
+        "TECNICO"
       ],
       "rf": [
         "RF-032"
@@ -1962,7 +1980,7 @@
       "release": "R3",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
     },
     {
       "method": "POST",
@@ -1972,9 +1990,10 @@
       "file": "",
       "auth": "jwt",
       "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
         "RESPONSABLE_LAB",
-        "TECNICO",
-        "PENDIENTE:PM-01"
+        "TECNICO"
       ],
       "rf": [
         "RF-071"
@@ -1985,7 +2004,7 @@
       "release": "R2",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
     },
     {
       "method": "GET",
@@ -1995,9 +2014,10 @@
       "file": "",
       "auth": "jwt",
       "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
         "RESPONSABLE_LAB",
-        "TECNICO",
-        "PENDIENTE:PM-01"
+        "TECNICO"
       ],
       "rf": [
         "RF-070"
@@ -2008,7 +2028,7 @@
       "release": "R2",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
     },
     {
       "method": "GET",
@@ -2092,9 +2112,10 @@
       "file": "apps/api/src/modules/analytics/analytics.controller.ts",
       "auth": "jwt",
       "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
         "RESPONSABLE_LAB",
-        "TECNICO",
-        "PENDIENTE:PM-01"
+        "TECNICO"
       ],
       "rf": [
         "RF-070"
@@ -2105,7 +2126,7 @@
       "release": "R2",
       "origin": "Código (extraer --merge, normalizado)",
       "status": "STUB",
-      "notes": "Swagger cita RF-035",
+      "notes": "Swagger cita RF-035; Roles según matriz rol × operación (P-03, provisional)",
       "replacedBy": [
         "GET /api/v1/analitica/tco/{id}"
       ]
@@ -2378,7 +2399,8 @@
       "file": "",
       "auth": "jwt",
       "permissions": [
-        "PENDIENTE:PM-01"
+        "ADMIN",
+        "RESPONSABLE_LAB"
       ],
       "rf": [
         "RF-088"
@@ -2389,7 +2411,7 @@
       "release": "R2",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "Actor Docente y Delegado Estudiantil (sin cuenta, P-03)"
+      "notes": "Actor Docente y Delegado Estudiantil (sin cuenta, P-03); Roles según matriz rol × operación (P-03, provisional)"
     },
     {
       "method": "GET",
@@ -2492,8 +2514,8 @@
       "file": "",
       "auth": "jwt",
       "permissions": [
-        "TECNICO",
-        "PENDIENTE:PM-01"
+        "ADMIN",
+        "TECNICO"
       ],
       "rf": [
         "RF-073"
@@ -2504,7 +2526,7 @@
       "release": "R2",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
     },
     {
       "method": "GET",
@@ -2602,7 +2624,7 @@
       "file": "",
       "auth": "jwt",
       "permissions": [
-        "PENDIENTE:PM-01"
+        "DIFERIDO:RF-083/DP-02"
       ],
       "rf": [
         "RF-083"
@@ -2613,7 +2635,7 @@
       "release": "R2",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
     },
     {
       "method": "POST",
@@ -2624,7 +2646,6 @@
       "auth": "jwt",
       "permissions": [
         "ADMIN",
-        "RESPONSABLE_FACULTAD",
         "RESPONSABLE_LAB",
         "TECNICO"
       ],
@@ -2637,7 +2658,7 @@
       "release": "R2",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "Límite de tamaño pendiente → 413"
+      "notes": "Límite de tamaño pendiente → 413; RESPONSABLE_FACULTAD solo consulta (mínimo privilegio, P-03)"
     },
     {
       "method": "GET",
@@ -2757,8 +2778,6 @@
       "file": "",
       "auth": "jwt",
       "permissions": [
-        "ADMIN",
-        "RESPONSABLE_FACULTAD",
         "RESPONSABLE_LAB",
         "TECNICO"
       ],
@@ -2777,7 +2796,7 @@
       "release": "MVP",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "422 ASSET_DECOMMISSIONED; código correlativo y triaje automático; Idempotency-Key"
+      "notes": "422 ASSET_DECOMMISSIONED; código correlativo y triaje automático; Idempotency-Key; Roles por RN-INC-19 (P-01/P-03, provisional)"
     },
     {
       "method": "PATCH",
@@ -2852,7 +2871,6 @@
       "auth": "jwt",
       "permissions": [
         "ADMIN",
-        "RESPONSABLE_FACULTAD",
         "RESPONSABLE_LAB",
         "TECNICO"
       ],
@@ -2865,7 +2883,7 @@
       "release": "MVP",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "422 ILLEGAL_STATE_TRANSITION"
+      "notes": "422 ILLEGAL_STATE_TRANSITION; RESPONSABLE_FACULTAD solo consulta (mínimo privilegio, P-03)"
     },
     {
       "method": "GET",
@@ -3007,7 +3025,9 @@
       "file": "",
       "auth": "jwt",
       "permissions": [
-        "PENDIENTE:PM-01"
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
       ],
       "rf": [
         "RF-061"
@@ -3018,7 +3038,7 @@
       "release": "R2",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
     },
     {
       "method": "POST",
@@ -3136,7 +3156,8 @@
       "file": "",
       "auth": "jwt",
       "permissions": [
-        "PENDIENTE:PM-01"
+        "ADMIN",
+        "RESPONSABLE_LAB"
       ],
       "rf": [
         "RF-085"
@@ -3147,7 +3168,7 @@
       "release": "R2",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
     },
     {
       "method": "POST",
@@ -3333,8 +3354,8 @@
       "file": "",
       "auth": "jwt",
       "permissions": [
-        "RESPONSABLE_LAB",
-        "PENDIENTE:PM-01"
+        "ADMIN",
+        "RESPONSABLE_LAB"
       ],
       "rf": [
         "RF-086"
@@ -3345,7 +3366,7 @@
       "release": "R2",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
     },
     {
       "method": "POST",
@@ -3355,8 +3376,9 @@
       "file": "",
       "auth": "jwt",
       "permissions": [
-        "TECNICO",
-        "PENDIENTE:PM-01"
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
       ],
       "rf": [
         "RF-068"
@@ -3367,7 +3389,7 @@
       "release": "R2",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "Prefijo en singular, distinto de /mantenimientos"
+      "notes": "Prefijo en singular, distinto de /mantenimientos; Roles según matriz rol × operación (P-03, provisional)"
     },
     {
       "method": "POST",
@@ -3435,12 +3457,13 @@
     },
     {
       "method": "POST",
-      "path": "/api/v1/mantenimientos/preventivos/ejecutar",
+      "path": "/api/v1/mantenimientos/preventivos/{id}/iniciar",
       "service": "api (NestJS)",
       "router": "support/mantenimientos",
       "file": "",
       "auth": "jwt",
       "permissions": [
+        "ADMIN",
         "TECNICO"
       ],
       "rf": [
@@ -3452,7 +3475,29 @@
       "release": "MVP",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+      "notes": "Técnico asignado o ADMIN; pone el activo en EN_MANTENIMIENTO (P-05, RN-MAN-07; provisional)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/mantenimientos/preventivos/{id}/ejecutar",
+      "service": "api (NestJS)",
+      "router": "support/mantenimientos",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-050"
+      ],
+      "cu": [
+        "CU-MAN-50"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "PLANNED",
+      "notes": "Técnico asignado o ADMIN (PRE-02); devuelve el activo a OPERATIVO (RN-MAN-07)"
     },
     {
       "method": "POST",
@@ -3504,7 +3549,9 @@
       "file": "",
       "auth": "jwt",
       "permissions": [
-        "PENDIENTE:PM-01"
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
       ],
       "rf": [
         "RF-075"
@@ -3515,7 +3562,7 @@
       "release": "R2",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
     },
     {
       "method": "POST",
@@ -3625,12 +3672,15 @@
     },
     {
       "method": "POST",
-      "path": "/api/v1/public/incidencias/reporte-guiado",
+      "path": "/api/v1/incidencias/reporte-guiado",
       "service": "api (NestJS)",
       "router": "support/publico",
       "file": "",
-      "auth": "public",
-      "permissions": [],
+      "auth": "jwt",
+      "permissions": [
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
       "rf": [
         "RF-059"
       ],
@@ -3640,7 +3690,7 @@
       "release": "MVP",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "Requiere rate limit y anti-abuso (sin sesión)"
+      "notes": "Requiere sesión: sin escritura anónima (P-02, RN-ACT-65, RN-MNT-29; provisional)"
     },
     {
       "method": "GET",
@@ -3697,7 +3747,6 @@
       "auth": "jwt",
       "permissions": [
         "ADMIN",
-        "RESPONSABLE_FACULTAD",
         "RESPONSABLE_LAB",
         "TECNICO"
       ],
@@ -3710,7 +3759,7 @@
       "release": "MVP",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente; RESPONSABLE_FACULTAD solo consulta (mínimo privilegio, P-03)"
     },
     {
       "method": "POST",
@@ -3721,7 +3770,6 @@
       "auth": "jwt",
       "permissions": [
         "ADMIN",
-        "RESPONSABLE_FACULTAD",
         "RESPONSABLE_LAB",
         "TECNICO"
       ],
@@ -3734,7 +3782,7 @@
       "release": "MVP",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente; RESPONSABLE_FACULTAD solo consulta (mínimo privilegio, P-03)"
     },
     {
       "method": "POST",
@@ -3744,9 +3792,10 @@
       "file": "",
       "auth": "jwt",
       "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
         "RESPONSABLE_LAB",
-        "TECNICO",
-        "PENDIENTE:PM-01"
+        "TECNICO"
       ],
       "rf": [
         "RF-072"
@@ -3757,7 +3806,7 @@
       "release": "R3",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
     },
     {
       "method": "POST",
@@ -3789,7 +3838,6 @@
       "auth": "jwt",
       "permissions": [
         "ADMIN",
-        "RESPONSABLE_FACULTAD",
         "RESPONSABLE_LAB",
         "TECNICO"
       ],
@@ -3802,7 +3850,7 @@
       "release": "R3",
       "origin": "Ficha RF v2.0 (§6.3 API)",
       "status": "PLANNED",
-      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente; RESPONSABLE_FACULTAD solo consulta (mínimo privilegio, P-03)"
     },
     {
       "method": "POST",

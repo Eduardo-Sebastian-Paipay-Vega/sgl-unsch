@@ -1,6 +1,6 @@
 # Catálogo Completo de Rutas, Endpoints y Errores — SGL-UNSCH — Sistema de Gestión Integral de Laboratorios (UNSCH)
 
-Fuente única de verdad generada desde `docs/arquitectura/routes-map.json`. Última actualización: **2026-11-22**.
+Fuente única de verdad generada desde `docs/arquitectura/routes-map.json`. Última actualización: **2026-11-24**.
 
 ---
 
@@ -73,21 +73,21 @@ flowchart LR
 | `/mantenimientos` | M3 support | RF-026, RF-050, RF-027, RF-028 | RESPONSABLE_LAB, TECNICO | PLANNED | — | Plan y calendario preventivo, ejecución; R2: próximo mantenimiento y alertas · CU-MNT-26, CU-MAN-50, CU-MNT-27, CU-MNT-28 · MVP |
 | `/sst` | M3 support | RF-080, RF-082 | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | PLANNED | — | Seguridad de laboratorio: MSDS, EPP e inspección de dispositivos de emergencia · CU-SOP-80, CU-SOP-82 · MVP |
 | `/prestamos-instrumental` | M3 support | RF-084 | TECNICO, RESPONSABLE_LAB | PLANNED | — | Préstamo de kits de instrumental con checklist y firma táctil · CU-SOP-84 · MVP |
-| `/metrologia` | M3 support | RF-061, RF-075 | PENDIENTE:PM-01 | PLANNED | — | Calibración y certificados metrológicos ISO/IEC 17025 · CU-MNT-61, CU-MNT-75 · R2 · actor «Responsable de Metrología» no canónico |
-| `/almacen-repuestos` | M3 support | RF-068 | TECNICO, PENDIENTE:PM-01 | PLANNED | — | Existencias, reservas y despacho de repuestos · CU-MNT-68 · R2 · actor «Encargado de Almacén» no canónico |
-| `/base-conocimientos` | M3 support | RF-073 | TECNICO, PENDIENTE:PM-01 | PLANNED | — | Base de conocimientos y autoservicio de diagnóstico · CU-MNT-73 · R2 · docentes sin cuenta mientras P-03 siga abierta |
+| `/metrologia` | M3 support | RF-061, RF-075 | ADMIN, RESPONSABLE_LAB, TECNICO | PLANNED | — | Calibración y certificados metrológicos ISO/IEC 17025 · CU-MNT-61, CU-MNT-75 · R2 · actor «Responsable de Metrología» no canónico |
+| `/almacen-repuestos` | M3 support | RF-068 | ADMIN, RESPONSABLE_LAB, TECNICO | PLANNED | — | Existencias, reservas y despacho de repuestos · CU-MNT-68 · R2 · actor «Encargado de Almacén» no canónico |
+| `/base-conocimientos` | M3 support | RF-073 | ADMIN, TECNICO | PLANNED | — | Base de conocimientos y autoservicio de diagnóstico · CU-MNT-73 · R2 · docentes sin cuenta mientras P-03 siga abierta |
 | `/inicio` | M4 analytics | RF-033, RF-036 | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | PLANNED | — | Dashboard operativo por laboratorio; R2: tiempo real vía WebSocket · CU-ANL-33, CU-ANL-36 · MVP |
 | `/laboratorios/[id]/mapa` | M4 analytics | RF-058 | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | PLANNED | — | Mapa 2D interactivo del laboratorio · CU-ANL-58 · MVP |
 | `/reportes` | M4 analytics | RF-034, RF-035 | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | PLANNED | — | Reportes estructurados y exportación CSV/XLSX · CU-ANL-34, CU-ANL-35 · R2 |
-| `/analitica` | M4 analytics | RF-070, RF-071, RF-032, RF-072 | RESPONSABLE_LAB, TECNICO, PENDIENTE:PM-01 | STUB | `apps/web/src/app/(dashboard)/analitica/page.tsx` | Riesgo y economía: TCO, matriz de riesgos, fallas recurrentes, anomalías · CU-REP-70, CU-REP-71, CU-ANL-32, CU-REP-72 · R2 · actor «Director de Escuela» no canónico |
+| `/analitica` | M4 analytics | RF-070, RF-071, RF-032, RF-072 | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | STUB | `apps/web/src/app/(dashboard)/analitica/page.tsx` | Riesgo y economía: TCO, matriz de riesgos, fallas recurrentes, anomalías · CU-REP-70, CU-REP-71, CU-ANL-32, CU-REP-72 · R2 · actor «Director de Escuela» no canónico |
 | `/acreditacion` | M4 analytics | RF-087, RF-088 | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | PLANNED | — | Dossier SUNEDU / ICACIT; R2: encuestas post-práctica · CU-ANA-87, CU-ANA-88 · MVP |
 | `/monitoreo-ambiental` | M4 analytics | RF-089 | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | PLANNED | — | Condiciones ambientales y sensores IoT · CU-ANA-89 · R2 |
 | `/auditoria` | M5 integrity | RF-037 | ADMIN | PLANNED | — | Visor de pistas de auditoría inmutables · CU-SEG-37 · MVP |
 | `/auditoria/consistencia` | M4 analytics | RF-052 | ADMIN | PLANNED | — | Auditoría automatizada de consistencia (solo lectura) · CU-AUD-52 · R2 |
-| `/practicas` | M6 academic | RF-054, RF-055, RF-079 | PENDIENTE:PM-01 | PLANNED | — | Prácticas: pestañas Grupos y puestos, Asistencia, Despacho de insumos · CU-ACA-54, CU-ACA-55, CU-ACA-79 · MVP · actor Docente sin cuenta (PM-01/P-03) |
-| `/reservas` | M6 academic | RF-062, RF-063, RF-076 | PENDIENTE:PM-01 | PLANNED | — | Calendario y reservas, verificación previa, contingencias · CU-ACA-62, CU-ACA-63, CU-ACA-76 · R2 |
-| `/open-lab` | M6 academic | RF-083 | PENDIENTE:PM-01 | PLANNED | — | Portal estudiante: estaciones libres y turnos Open Lab · CU-ACA-83 · R2 |
-| `/bitacora-investigacion` | M6 academic | RF-085 | PENDIENTE:PM-01 | PLANNED | — | Bitácora de corridas en equipos de alta gama · CU-ACA-85 · R2 |
+| `/practicas` | M6 academic | RF-054, RF-055, RF-079 | ADMIN, RESPONSABLE_LAB | PLANNED | — | Prácticas: pestañas Grupos y puestos, Asistencia, Despacho de insumos · CU-ACA-54, CU-ACA-55, CU-ACA-79 · MVP · actor Docente sin cuenta (PM-01/P-03) |
+| `/reservas` | M6 academic | RF-062, RF-063, RF-076 | ADMIN, RESPONSABLE_LAB | PLANNED | — | Calendario y reservas, verificación previa, contingencias · CU-ACA-62, CU-ACA-63, CU-ACA-76 · R2 |
+| `/open-lab` | M6 academic | RF-083 | DIFERIDO:RF-083/DP-02 | PLANNED | — | Portal estudiante: estaciones libres y turnos Open Lab · CU-ACA-83 · R2 |
+| `/bitacora-investigacion` | M6 academic | RF-085 | ADMIN, RESPONSABLE_LAB | PLANNED | — | Bitácora de corridas en equipos de alta gama · CU-ACA-85 · R2 |
 
 ### 2.5. Pantallas de Error y Estado del Sistema
 | Ruta URL | Módulo | RF | Roles RBAC | Estado | Archivo | Propósito |
@@ -114,26 +114,26 @@ flowchart LR
 | :---: | :--- | :--- | :---: | :--- | :--- | :---: | :--- |
 | `GET` | `/api/docs` | api (NestJS) / swagger | public | — | — | IMPLEMENTED | `apps/api/src/main.ts` |
 | `GET` | `/api/health` | web (Next.js) / web route handler | public | — | RF-040 | SIMULATED | `apps/web/src/app/api/health/route.ts` |
-| `POST` | `/api/v1/academic/attendance` | api (NestJS) / academic | jwt | PENDIENTE:PM-01 | RF-055 | STUB | `apps/api/src/modules/academic/academic.controller.ts` |
-| `GET` | `/api/v1/academic/labs/:labId/seats` | api (NestJS) / academic | jwt | PENDIENTE:PM-01 | RF-054 | STUB | `apps/api/src/modules/academic/academic.controller.ts` |
-| `GET` | `/api/v1/academic/readiness/:sessionId` | api (NestJS) / academic | jwt | PENDIENTE:PM-01 | RF-063 | STUB | `apps/api/src/modules/academic/academic.controller.ts` |
-| `POST` | `/api/v1/academic/seats/assign` | api (NestJS) / academic | jwt | PENDIENTE:PM-01 | RF-054 | STUB | `apps/api/src/modules/academic/academic.controller.ts` |
-| `POST` | `/api/v1/academico/contingencias/buscar-alternativas` | api (NestJS) / academic | jwt | PENDIENTE:PM-01 | RF-076 | PLANNED | — |
-| `POST` | `/api/v1/academico/grupos/{id}/matriculas` | api (NestJS) / academic | jwt | PENDIENTE:PM-01 | RF-054 | PLANNED | — |
-| `POST` | `/api/v1/academico/reservas` | api (NestJS) / academic | jwt | PENDIENTE:PM-01 | RF-062 | PLANNED | — |
-| `POST` | `/api/v1/academico/sesiones/{id}/auditar-preparacion` | api (NestJS) / academic | jwt | PENDIENTE:PM-01 | RF-063 | PLANNED | — |
-| `POST` | `/api/v1/academico/sesiones/{id}/despacho-insumos` | api (NestJS) / academic | jwt | PENDIENTE:PM-01 | RF-079 | PLANNED | — |
-| `POST` | `/api/v1/academico/sesiones/abrir` | api (NestJS) / academic | jwt | PENDIENTE:PM-01 | RF-055 | PLANNED | — |
-| `POST` | `/api/v1/academico/sesiones/cerrar` | api (NestJS) / academic | jwt | PENDIENTE:PM-01 | RF-055 | PLANNED | — |
+| `POST` | `/api/v1/academic/attendance` | api (NestJS) / academic | jwt | ADMIN, RESPONSABLE_LAB | RF-055 | STUB | `apps/api/src/modules/academic/academic.controller.ts` |
+| `GET` | `/api/v1/academic/labs/:labId/seats` | api (NestJS) / academic | jwt | ADMIN, RESPONSABLE_LAB | RF-054 | STUB | `apps/api/src/modules/academic/academic.controller.ts` |
+| `GET` | `/api/v1/academic/readiness/:sessionId` | api (NestJS) / academic | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-063 | STUB | `apps/api/src/modules/academic/academic.controller.ts` |
+| `POST` | `/api/v1/academic/seats/assign` | api (NestJS) / academic | jwt | ADMIN, RESPONSABLE_LAB | RF-054 | STUB | `apps/api/src/modules/academic/academic.controller.ts` |
+| `POST` | `/api/v1/academico/contingencias/buscar-alternativas` | api (NestJS) / academic | jwt | ADMIN, RESPONSABLE_LAB | RF-076 | PLANNED | — |
+| `POST` | `/api/v1/academico/grupos/{id}/matriculas` | api (NestJS) / academic | jwt | ADMIN, RESPONSABLE_LAB | RF-054 | PLANNED | — |
+| `POST` | `/api/v1/academico/reservas` | api (NestJS) / academic | jwt | ADMIN, RESPONSABLE_LAB | RF-062 | PLANNED | — |
+| `POST` | `/api/v1/academico/sesiones/{id}/auditar-preparacion` | api (NestJS) / academic | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-063 | PLANNED | — |
+| `POST` | `/api/v1/academico/sesiones/{id}/despacho-insumos` | api (NestJS) / academic | jwt | ADMIN, RESPONSABLE_LAB | RF-079 | PLANNED | — |
+| `POST` | `/api/v1/academico/sesiones/abrir` | api (NestJS) / academic | jwt | ADMIN, RESPONSABLE_LAB | RF-055 | PLANNED | — |
+| `POST` | `/api/v1/academico/sesiones/cerrar` | api (NestJS) / academic | jwt | ADMIN, RESPONSABLE_LAB | RF-055 | PLANNED | — |
 | `GET` | `/api/v1/activos` | api (NestJS) / assets | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-016, RF-017 | PLANNED | — |
 | `POST` | `/api/v1/activos` | api (NestJS) / assets | jwt | RESPONSABLE_LAB, ADMIN | RF-007, RF-009 | PLANNED | — |
 | `GET` | `/api/v1/activos/{id}` | api (NestJS) / assets | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-015, RF-008 | PLANNED | — |
 | `PATCH` | `/api/v1/activos/{id}` | api (NestJS) / assets | jwt | RESPONSABLE_LAB, ADMIN | RF-009, RF-012, RF-039 | PLANNED | — |
-| `POST` | `/api/v1/activos/{id}/baja/autorizar` | api (NestJS) / assets/bajas | jwt | RESPONSABLE_LAB, ADMIN | RF-043 | PLANNED | — |
-| `POST` | `/api/v1/activos/{id}/baja/dictamen` | api (NestJS) / assets/bajas | jwt | RESPONSABLE_LAB, ADMIN | RF-043 | PLANNED | — |
-| `POST` | `/api/v1/activos/{id}/baja/solicitar` | api (NestJS) / assets/bajas | jwt | RESPONSABLE_LAB, ADMIN | RF-043 | PLANNED | — |
-| `POST` | `/api/v1/activos/{id}/componentes` | api (NestJS) / assets | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-057 | PLANNED | — |
-| `PATCH` | `/api/v1/activos/{id}/estado` | api (NestJS) / assets | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-014 | PLANNED | — |
+| `POST` | `/api/v1/activos/{id}/baja/autorizar` | api (NestJS) / assets/bajas | jwt | ADMIN | RF-043 | PLANNED | — |
+| `POST` | `/api/v1/activos/{id}/baja/dictamen` | api (NestJS) / assets/bajas | jwt | TECNICO | RF-043 | PLANNED | — |
+| `POST` | `/api/v1/activos/{id}/baja/solicitar` | api (NestJS) / assets/bajas | jwt | RESPONSABLE_LAB | RF-043 | PLANNED | — |
+| `POST` | `/api/v1/activos/{id}/componentes` | api (NestJS) / assets | jwt | ADMIN, RESPONSABLE_LAB, TECNICO | RF-057 | PLANNED | — |
+| `PATCH` | `/api/v1/activos/{id}/estado` | api (NestJS) / assets | jwt | ADMIN, RESPONSABLE_LAB, TECNICO | RF-014 | PLANNED | — |
 | `POST` | `/api/v1/activos/{id}/garantias` | api (NestJS) / assets | jwt | ADMIN, TECNICO | RF-066 | PLANNED | — |
 | `GET` | `/api/v1/activos/{id}/historial` | api (NestJS) / analytics/historial | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-031 | PLANNED | — |
 | `GET` | `/api/v1/activos/{id}/pasaporte-digital` | api (NestJS) / assets | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-064 | PLANNED | — |
@@ -145,13 +145,13 @@ flowchart LR
 | `PATCH` | `/api/v1/activos/traslados/{id}/cancelar` | api (NestJS) / assets/traslados | jwt | RESPONSABLE_LAB, ADMIN | RF-042 | PLANNED | — |
 | `PATCH` | `/api/v1/activos/traslados/{id}/recibir` | api (NestJS) / assets/traslados | jwt | RESPONSABLE_LAB, ADMIN | RF-042 | PLANNED | — |
 | `POST` | `/api/v1/activos/traslados/solicitar` | api (NestJS) / assets/traslados | jwt | RESPONSABLE_LAB, ADMIN | RF-042 | PLANNED | — |
-| `GET` | `/api/v1/analitica/fallas-recurrentes` | api (NestJS) / analytics | jwt | RESPONSABLE_LAB, TECNICO, PENDIENTE:PM-01 | RF-032 | PLANNED | — |
-| `POST` | `/api/v1/analitica/riesgos/evaluar-impacto` | api (NestJS) / analytics | jwt | RESPONSABLE_LAB, TECNICO, PENDIENTE:PM-01 | RF-071 | PLANNED | — |
-| `GET` | `/api/v1/analitica/tco/{id}` | api (NestJS) / analytics | jwt | RESPONSABLE_LAB, TECNICO, PENDIENTE:PM-01 | RF-070 | PLANNED | — |
+| `GET` | `/api/v1/analitica/fallas-recurrentes` | api (NestJS) / analytics | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-032 | PLANNED | — |
+| `POST` | `/api/v1/analitica/riesgos/evaluar-impacto` | api (NestJS) / analytics | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-071 | PLANNED | — |
+| `GET` | `/api/v1/analitica/tco/{id}` | api (NestJS) / analytics | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-070 | PLANNED | — |
 | `GET` | `/api/v1/analytics/dashboard` | api (NestJS) / analytics | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-033 | STUB | `apps/api/src/modules/analytics/analytics.controller.ts` |
 | `GET` | `/api/v1/analytics/icacit-dossier` | api (NestJS) / analytics | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-087 | STUB | `apps/api/src/modules/analytics/analytics.controller.ts` |
 | `GET` | `/api/v1/analytics/reliability` | api (NestJS) / analytics | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | — | STUB | `apps/api/src/modules/analytics/analytics.controller.ts` |
-| `GET` | `/api/v1/analytics/tco/:labId` | api (NestJS) / analytics | jwt | RESPONSABLE_LAB, TECNICO, PENDIENTE:PM-01 | RF-070 | STUB | `apps/api/src/modules/analytics/analytics.controller.ts` |
+| `GET` | `/api/v1/analytics/tco/:labId` | api (NestJS) / analytics | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-070 | STUB | `apps/api/src/modules/analytics/analytics.controller.ts` |
 | `GET` | `/api/v1/assets` | api (NestJS) / assets | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-016, RF-017 | STUB | `apps/api/src/modules/assets/assets.controller.ts` |
 | `POST` | `/api/v1/assets` | api (NestJS) / assets | jwt | RESPONSABLE_LAB, ADMIN | RF-007 | STUB | `apps/api/src/modules/assets/assets.controller.ts` |
 | `GET` | `/api/v1/assets/:id` | api (NestJS) / assets | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-015, RF-008 | STUB | `apps/api/src/modules/assets/assets.controller.ts` |
@@ -163,40 +163,40 @@ flowchart LR
 | `POST` | `/api/v1/auth/logout` | api (NestJS) / identity/auth | jwt | publico | RF-001 | PLANNED | — |
 | `GET` | `/api/v1/auth/profile/:id` | api (NestJS) / identity/auth | jwt | ADMIN | RF-051 | STUB | `apps/api/src/modules/identity/identity.controller.ts` |
 | `POST` | `/api/v1/calidad/acreditacion/dossier` | api (NestJS) / analytics/calidad | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-087 | PLANNED | — |
-| `POST` | `/api/v1/calidad/encuestas-post-practica` | api (NestJS) / analytics/calidad | jwt | PENDIENTE:PM-01 | RF-088 | PLANNED | — |
+| `POST` | `/api/v1/calidad/encuestas-post-practica` | api (NestJS) / analytics/calidad | jwt | ADMIN, RESPONSABLE_LAB | RF-088 | PLANNED | — |
 | `GET` | `/api/v1/catalogos/categorias` | api (NestJS) / assets/catalogos | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-011 | PLANNED | — |
 | `GET` | `/api/v1/catalogos/marcas` | api (NestJS) / assets/catalogos | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-046 | PLANNED | — |
 | `GET` | `/api/v1/catalogos/modelos` | api (NestJS) / assets/catalogos | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-046 | PLANNED | — |
 | `POST` | `/api/v1/configuracion/tipos-laboratorio` | api (NestJS) / assets/configuracion | jwt | ADMIN | RF-060 | PLANNED | — |
-| `POST` | `/api/v1/conocimiento/articulos` | api (NestJS) / support/conocimiento | jwt | TECNICO, PENDIENTE:PM-01 | RF-073 | PLANNED | — |
+| `POST` | `/api/v1/conocimiento/articulos` | api (NestJS) / support/conocimiento | jwt | ADMIN, TECNICO | RF-073 | PLANNED | — |
 | `GET` | `/api/v1/dashboard/resumen` | api (NestJS) / analytics/dashboard | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-033 | PLANNED | — |
 | `GET` | `/api/v1/escuelas` | api (NestJS) / identity/organizacion | jwt | ADMIN | RF-004 | PLANNED | — |
 | `POST` | `/api/v1/escuelas` | api (NestJS) / identity/organizacion | jwt | ADMIN | RF-004 | PLANNED | — |
 | `PATCH` | `/api/v1/estaciones/{id}/componentes` | api (NestJS) / assets/estaciones | jwt | RESPONSABLE_LAB, ADMIN | RF-053 | PLANNED | — |
-| `POST` | `/api/v1/estudiantes/open-lab/reservar` | api (NestJS) / academic/open-lab | jwt | PENDIENTE:PM-01 | RF-083 | PLANNED | — |
-| `POST` | `/api/v1/evidencias` | api (NestJS) / support/evidencias | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-020 | PLANNED | — |
+| `POST` | `/api/v1/estudiantes/open-lab/reservar` | api (NestJS) / academic/open-lab | jwt | DIFERIDO:RF-083/DP-02 | RF-083 | PLANNED | — |
+| `POST` | `/api/v1/evidencias` | api (NestJS) / support/evidencias | jwt | ADMIN, RESPONSABLE_LAB, TECNICO | RF-020 | PLANNED | — |
 | `GET` | `/api/v1/exportacion/{recurso}` | api (NestJS) / analytics/exportacion | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-035 | PLANNED | — |
 | `GET` | `/api/v1/facultades` | api (NestJS) / identity/organizacion | jwt | ADMIN | RF-003 | PLANNED | — |
 | `POST` | `/api/v1/facultades` | api (NestJS) / identity/organizacion | jwt | ADMIN | RF-003 | PLANNED | — |
 | `POST` | `/api/v1/gestion-ambiental/residuos/registro` | api (NestJS) / assets/ambiental | jwt | RESPONSABLE_LAB | RF-081 | PLANNED | — |
 | `GET` | `/api/v1/health` | api (NestJS) / health | public | — | RF-040 | SIMULATED | `apps/api/src/modules/health/health.controller.ts` |
-| `POST` | `/api/v1/incidencias` | api (NestJS) / support/incidencias | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-018, RF-019, RF-021, RF-022 | PLANNED | — |
+| `POST` | `/api/v1/incidencias` | api (NestJS) / support/incidencias | jwt | RESPONSABLE_LAB, TECNICO | RF-018, RF-019, RF-021, RF-022 | PLANNED | — |
 | `PATCH` | `/api/v1/incidencias/{id}/asignacion` | api (NestJS) / support/incidencias | jwt | RESPONSABLE_LAB, ADMIN | RF-023 | PLANNED | — |
 | `PATCH` | `/api/v1/incidencias/{id}/conformidad` | api (NestJS) / support/incidencias | jwt | RESPONSABLE_LAB | RF-045 | PLANNED | — |
 | `PATCH` | `/api/v1/incidencias/{id}/diagnostico` | api (NestJS) / support/incidencias | jwt | TECNICO | RF-024 | PLANNED | — |
-| `PATCH` | `/api/v1/incidencias/{id}/estado` | api (NestJS) / support/incidencias | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-030 | PLANNED | — |
+| `PATCH` | `/api/v1/incidencias/{id}/estado` | api (NestJS) / support/incidencias | jwt | ADMIN, RESPONSABLE_LAB, TECNICO | RF-030 | PLANNED | — |
 | `GET` | `/api/v1/incidents` | api (NestJS) / support/incidents | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-018, RF-030 | STUB | `apps/api/src/modules/support/support.controller.ts` |
 | `POST` | `/api/v1/incidents` | api (NestJS) / support/incidents | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-018 | STUB | `apps/api/src/modules/support/support.controller.ts` |
 | `POST` | `/api/v1/incidents/diagnostics` | api (NestJS) / support/incidents | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-024 | STUB | `apps/api/src/modules/support/support.controller.ts` |
 | `POST` | `/api/v1/incidents/loans/kits` | api (NestJS) / support/incidents | jwt | TECNICO, RESPONSABLE_LAB | RF-084 | STUB | `apps/api/src/modules/support/support.controller.ts` |
 | `POST` | `/api/v1/incidents/maintenance/corrective` | api (NestJS) / support/incidents | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-025 | STUB | `apps/api/src/modules/support/support.controller.ts` |
-| `POST` | `/api/v1/instrumentos/{id}/calibraciones` | api (NestJS) / support/metrologia | jwt | PENDIENTE:PM-01 | RF-061 | PLANNED | — |
+| `POST` | `/api/v1/instrumentos/{id}/calibraciones` | api (NestJS) / support/metrologia | jwt | ADMIN, RESPONSABLE_LAB, TECNICO | RF-061 | PLANNED | — |
 | `POST` | `/api/v1/integracion/academica/sincronizar` | api (NestJS) / identity/integracion | api-key | token-de-maquina | RF-077 | PLANNED | — |
 | `GET` | `/api/v1/integrity/audit-logs` | api (NestJS) / integrity | jwt | ADMIN | RF-037 | STUB | `apps/api/src/modules/integrity/integrity.controller.ts` |
 | `POST` | `/api/v1/inventario/jornadas` | api (NestJS) / assets/inventario | jwt | RESPONSABLE_LAB, ADMIN | RF-049 | PLANNED | — |
 | `POST` | `/api/v1/inventario/jornadas/{id}/escanear` | api (NestJS) / assets/inventario | jwt | RESPONSABLE_LAB, ADMIN | RF-049 | PLANNED | — |
 | `POST` | `/api/v1/inventario/sincronizar-lote-offline` | api (NestJS) / assets/inventario | jwt | TECNICO, RESPONSABLE_LAB | RF-065 | PLANNED | — |
-| `POST` | `/api/v1/investigacion/corridas-experimentales` | api (NestJS) / academic/investigacion | jwt | PENDIENTE:PM-01 | RF-085 | PLANNED | — |
+| `POST` | `/api/v1/investigacion/corridas-experimentales` | api (NestJS) / academic/investigacion | jwt | ADMIN, RESPONSABLE_LAB | RF-085 | PLANNED | — |
 | `POST` | `/api/v1/iot/telemetria-ambiental/ingesta` | api (NestJS) / analytics/iot | api-key | token-de-maquina | RF-089 | PLANNED | — |
 | `GET` | `/api/v1/laboratorios` | api (NestJS) / identity/organizacion | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-005 | PLANNED | — |
 | `POST` | `/api/v1/laboratorios` | api (NestJS) / identity/organizacion | jwt | ADMIN | RF-005 | PLANNED | — |
@@ -205,28 +205,29 @@ flowchart LR
 | `PUT` | `/api/v1/laboratorios/{id}/layout` | api (NestJS) / analytics/layout | jwt | RESPONSABLE_LAB, ADMIN | RF-058 | PLANNED | — |
 | `POST` | `/api/v1/laboratorios/{id}/responsables` | api (NestJS) / identity/organizacion | jwt | ADMIN | RF-006 | PLANNED | — |
 | `DELETE` | `/api/v1/laboratorios/{id}/responsables/{usuarioId}` | api (NestJS) / identity/organizacion | jwt | ADMIN | RF-006 | PLANNED | — |
-| `POST` | `/api/v1/laboratorios/muestras/custodia` | api (NestJS) / assets/muestras | jwt | RESPONSABLE_LAB, PENDIENTE:PM-01 | RF-086 | PLANNED | — |
-| `POST` | `/api/v1/mantenimiento/repuestos/despacho` | api (NestJS) / support/repuestos | jwt | TECNICO, PENDIENTE:PM-01 | RF-068 | PLANNED | — |
+| `POST` | `/api/v1/laboratorios/muestras/custodia` | api (NestJS) / assets/muestras | jwt | ADMIN, RESPONSABLE_LAB | RF-086 | PLANNED | — |
+| `POST` | `/api/v1/mantenimiento/repuestos/despacho` | api (NestJS) / support/repuestos | jwt | ADMIN, RESPONSABLE_LAB, TECNICO | RF-068 | PLANNED | — |
 | `POST` | `/api/v1/mantenimientos` | api (NestJS) / support/mantenimientos | jwt | TECNICO | RF-025 | PLANNED | — |
 | `POST` | `/api/v1/mantenimientos/{id}/repuestos` | api (NestJS) / support/mantenimientos | jwt | TECNICO | RF-029 | PLANNED | — |
 | `GET` | `/api/v1/mantenimientos/alertas` | api (NestJS) / support/mantenimientos | jwt | RESPONSABLE_LAB, TECNICO | RF-028 | PLANNED | — |
-| `POST` | `/api/v1/mantenimientos/preventivos/ejecutar` | api (NestJS) / support/mantenimientos | jwt | TECNICO | RF-050 | PLANNED | — |
+| `POST` | `/api/v1/mantenimientos/preventivos/{id}/iniciar` | api (NestJS) / support/mantenimientos | jwt | ADMIN, TECNICO | RF-050 | PLANNED | — |
+| `POST` | `/api/v1/mantenimientos/preventivos/{id}/ejecutar` | api (NestJS) / support/mantenimientos | jwt | ADMIN, TECNICO | RF-050 | PLANNED | — |
 | `POST` | `/api/v1/mantenimientos/programacion` | api (NestJS) / support/mantenimientos | jwt | RESPONSABLE_LAB | RF-026 | PLANNED | — |
 | `POST` | `/api/v1/materiales/kardex/movimiento` | api (NestJS) / assets/materiales | jwt | RESPONSABLE_LAB | RF-078 | PLANNED | — |
-| `POST` | `/api/v1/metrologia/certificados` | api (NestJS) / support/metrologia | jwt | PENDIENTE:PM-01 | RF-075 | PLANNED | — |
+| `POST` | `/api/v1/metrologia/certificados` | api (NestJS) / support/metrologia | jwt | ADMIN, RESPONSABLE_LAB, TECNICO | RF-075 | PLANNED | — |
 | `POST` | `/api/v1/patrimonio/conciliacion-mef` | api (NestJS) / assets/patrimonio | jwt | ADMIN | RF-069 | PLANNED | — |
 | `POST` | `/api/v1/prestamos` | api (NestJS) / assets/prestamos | jwt | RESPONSABLE_LAB, ADMIN | RF-048 | PLANNED | — |
 | `PATCH` | `/api/v1/prestamos/{id}/devolucion` | api (NestJS) / assets/prestamos | jwt | RESPONSABLE_LAB, ADMIN | RF-048 | PLANNED | — |
 | `POST` | `/api/v1/prestamos/kits/despacho-checklist` | api (NestJS) / support/prestamos-instrumental | jwt | TECNICO, RESPONSABLE_LAB | RF-084 | PLANNED | — |
 | `GET` | `/api/v1/public/activos/qr/{token}` | api (NestJS) / assets/publico | public | — | RF-047 | PLANNED | — |
-| `POST` | `/api/v1/public/incidencias/reporte-guiado` | api (NestJS) / support/publico | public | — | RF-059 | PLANNED | — |
+| `POST` | `/api/v1/incidencias/reporte-guiado` | api (NestJS) / support/publico | jwt | RESPONSABLE_LAB, TECNICO | RF-059 | PLANNED | — |
 | `GET` | `/api/v1/reportes/{tipo}` | api (NestJS) / analytics/reportes | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-034 | PLANNED | — |
 | `POST` | `/api/v1/software/licencias/{id}/asignar` | api (NestJS) / assets/licencias | jwt | ADMIN, TECNICO | RF-067 | PLANNED | — |
-| `POST` | `/api/v1/sst/inspecciones-dispositivos` | api (NestJS) / support/sst | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-082 | PLANNED | — |
-| `POST` | `/api/v1/sst/verificaciones-epp` | api (NestJS) / support/sst | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-080 | PLANNED | — |
-| `POST` | `/api/v1/telemetria/analizar-anomalias` | api (NestJS) / analytics/telemetria | jwt | RESPONSABLE_LAB, TECNICO, PENDIENTE:PM-01 | RF-072 | PLANNED | — |
+| `POST` | `/api/v1/sst/inspecciones-dispositivos` | api (NestJS) / support/sst | jwt | ADMIN, RESPONSABLE_LAB, TECNICO | RF-082 | PLANNED | — |
+| `POST` | `/api/v1/sst/verificaciones-epp` | api (NestJS) / support/sst | jwt | ADMIN, RESPONSABLE_LAB, TECNICO | RF-080 | PLANNED | — |
+| `POST` | `/api/v1/telemetria/analizar-anomalias` | api (NestJS) / analytics/telemetria | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-072 | PLANNED | — |
 | `POST` | `/api/v1/telemetria/ingesta` | api (NestJS) / assets/telemetria | api-key | token-de-maquina | RF-056 | PLANNED | — |
-| `POST` | `/api/v1/topologia/dependencias` | api (NestJS) / assets/topologia | jwt | ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO | RF-074 | PLANNED | — |
+| `POST` | `/api/v1/topologia/dependencias` | api (NestJS) / assets/topologia | jwt | ADMIN, RESPONSABLE_LAB, TECNICO | RF-074 | PLANNED | — |
 | `POST` | `/api/v1/usuarios` | api (NestJS) / identity/usuarios | jwt | ADMIN | RF-051 | PLANNED | — |
 | `PATCH` | `/api/v1/usuarios/{id}/estado` | api (NestJS) / identity/usuarios | jwt | ADMIN | RF-051 | PLANNED | — |
 | `GET` | `/health/live` | api (NestJS) / health | public | — | RF-040 | PLANNED | — |

@@ -18,16 +18,16 @@
 
 ## 2. Checklist de la compuerta G1
 
-Las casillas marcadas reflejan el estado del repositorio al 23-nov-2026. Se revisan de nuevo el día de la firma.
+Las casillas marcadas reflejan el estado del repositorio al 24-nov-2026. Se revisan de nuevo el día de la firma.
 
 | # | Criterio | Evidencia | Estado |
 |---|---|---|---|
-| 1 | 0 conflictos BLOQUEANTE o ALTA abiertos; MEDIA resueltos o diferidos | [`conciliacion-conflictos.md`](conciliacion-conflictos.md) §6 | ☐ Quedan los de clase N, que dependen de [`decisiones-negocio.md`](decisiones-negocio.md) |
+| 1 | 0 conflictos BLOQUEANTE o ALTA abiertos; MEDIA resueltos o diferidos | [`conciliacion-conflictos.md`](conciliacion-conflictos.md) §6 | ☑ 24-nov-2026: 25 de 25 cerrados; 9 con decisiones **provisionales** ([`decisiones-negocio.md`](decisiones-negocio.md)) que esta sesión confirma o cambia |
 | 2 | 89/89 fichas con 0 errores y 0 `[PENDIENTE]` | `python .claude/skills/make-rf/scripts/lint_rf.py "docs/fase de rfh/fichas_rf/"RF-*.md` | ☑ 23-nov-2026 |
 | 3 | Catálogo de RNF con método de verificación por RNF | [`catalogo-rnf.md`](catalogo-rnf.md) + `pnpm check:requirements` | ☑ 23-nov-2026 (umbrales provisionales hasta F5) |
 | 4 | Matriz v2.0 coincide 1:1 con las fichas | [`matriz-rf-arquitectura.md`](matriz-rf-arquitectura.md) + `pnpm check:requirements` en CI | ☑ 23-nov-2026 |
 | 5 | Catálogo canónico de módulos | [`catalogo-modulos.md`](catalogo-modulos.md) | ☑ 23-nov-2026 (M1 unido: confirmar) |
-| 6 | ADR de estilo arquitectónico aprobado | [ADR-002](../architecture/adr/ADR-002-estilo-arquitectonico.md) | ☐ Propuesto; falta la aprobación del líder |
+| 6 | ADR de estilo arquitectónico aprobado | [ADR-002](../architecture/adr/ADR-002-estilo-arquitectonico.md) | ☑ Aceptado provisionalmente el 24-nov-2026; se ratifica con esta firma |
 | 7 | Directivas de agentes alineadas | `grep -ri "Guamán Poma" AGENTS.md GEMINI.md CODEX.md .github/` | ☑ commit `7859e50` |
 | 8 | Validación de fichas modificadas con el área usuaria | Sección 3 | ☐ |
 | 9 | Priorización MoSCoW confirmada | Sección 4 | ☐ |
@@ -47,6 +47,13 @@ Fichas Esenciales cambiadas desde la v2.0 que el área usuaria debe recorrer. La
 | RF-037 | Auditoría fuera de HTTP (colas, procesos, importaciones) | C-13, C-17 | | |
 | RF-040 | Sondas sin Kubernetes; Redis crítico | C-18, C-26 | | |
 | RF-041 | Confirmación idempotente y revalidación al confirmar | C-07 | | |
+| RF-002 | Catálogo cerrado de 4 roles y matriz rol × operación (P-03) | C-09 | | |
+| RF-005, RF-007 | Depósitos como ambiente de tipo DEPOSITO (P-06) | C-22 | | |
+| RF-018, RF-047, RF-059 | Reporte de avería solo con sesión; informante sin cuenta (P-02, P-03) | C-08 | | |
+| RF-030 | Cierre manual y cierre tácito a los 7 días (P-04) | C-10 | | |
+| RF-043 | Rol de cada etapa de la baja (P-01) | C-06 | | |
+| RF-050 | `EN_MANTENIMIENTO` durante el preventivo (P-05) | C-11 | | |
+| RF-018, RF-020, RF-037 | Retención de 5 años tras la baja y depuración (P-08) | C-25 | | |
 
 ## 4. Priorización (F1-10)
 

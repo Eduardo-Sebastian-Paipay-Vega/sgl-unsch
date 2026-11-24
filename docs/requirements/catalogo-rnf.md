@@ -26,7 +26,7 @@ Este catálogo define cada RNF **por su significado**, con un identificador esta
 | Característica (ISO/IEC 25010) | RNF | Fichas que los citan |
 |---|---|---:|
 | Eficiencia de desempeño | RNF-REN-01, RNF-REN-02, RNF-REN-03, RNF-REN-04, RNF-REN-05, RNF-REN-06, RNF-REN-07, RNF-REN-08, RNF-REN-09, RNF-REN-10 | 32 |
-| Seguridad | RNF-SEG-01, RNF-SEG-02, RNF-SEG-03, RNF-SEG-04, RNF-SEG-05, RNF-SEG-06, RNF-INT-01, RNF-INT-04 | 70 |
+| Seguridad | RNF-SEG-01, RNF-SEG-02, RNF-SEG-03, RNF-SEG-04, RNF-SEG-05, RNF-SEG-06, RNF-INT-01, RNF-INT-04 | 72 |
 | Fiabilidad | RNF-INT-02, RNF-INT-03, RNF-INT-05, RNF-FIA-01, RNF-FIA-02, RNF-FIA-03, RNF-FIA-04 | 38 |
 | Mantenibilidad | RNF-MAN-01, RNF-MAN-02 | 5 |
 | Compatibilidad | RNF-COM-01 | 1 |
@@ -239,14 +239,14 @@ Este catálogo define cada RNF **por su significado**, con un identificador esta
 | Campo | Valor |
 |---|---|
 | Característica | Seguridad · confidencialidad |
-| Descripción | Solo se recogen los datos personales necesarios, no se exponen en vistas públicas y se conservan según la política de retención (P-08, Ley 29733). |
-| Métrica | Campos personales en respuestas públicas |
+| Descripción | Solo se recogen los datos personales necesarios, no se exponen en vistas públicas y se conservan mientras el activo esté de alta y 5 años después de su baja; vencido el plazo, un proceso programado los depura (P-08 provisional, Ley 29733; RN-INC-21, RN-EVI-03, RN-SEG-25). |
+| Métrica | Campos personales en respuestas públicas; registros personales conservados más allá del plazo |
 | Umbral por defecto | 0 |
 | Percentil | — |
 | Entorno de medición | Cualquiera |
-| Método de verificación | Revisión de DTO públicos y prueba de contrato |
-| Estado | Provisional (retención pendiente de P-08) |
-| Fichas (1) | 088 |
+| Método de verificación | Revisión de DTO públicos y prueba de contrato; prueba de integración del proceso de depuración con fechas simuladas |
+| Estado | Provisional (plazo de 5 años propuesto en P-08, por confirmar en la UAT de F5) |
+| Fichas (6) | 018, 020, 037, 047, 059, 088 |
 
 #### RNF-SEG-06 — Registro de eventos de seguridad
 

@@ -1,6 +1,6 @@
 # ADR-002: Estilo arquitectónico del MVP — monolito modular NestJS + PostgreSQL + Redis
 
-**Estado:** PROPUESTO (pendiente de aprobación del líder del proyecto)
+**Estado:** ACEPTADO PROVISIONALMENTE el 24-nov-2026, por instrucción del líder del proyecto de avanzar hasta el cierre de F3. Se ratifica con la firma del acta de línea base (G1).
 **Fecha:** 23 de noviembre de 2026
 **Decisores:** Líder de proyecto y arquitectura (aprueba) · Agente (redacta)
 **Paquete de trabajo:** WP-6 de [`PLAN_CIERRE_F1_REQUISITOS.md`](../../plan/PLAN_CIERRE_F1_REQUISITOS.md) (tarea F1-09)

@@ -1,8 +1,8 @@
 # Modelos de estado canónicos — SGL-UNSCH
 
 **Identificador:** SGL-UNSCH-REQ-ME-001
-**Versión:** 1.0.0 (propuesta para la línea base `rf-baseline-v1.0`)
-**Fecha:** 22 de noviembre de 2026
+**Versión:** 1.1.0 (propuesta para la línea base `rf-baseline-v1.0`)
+**Fecha:** 24 de noviembre de 2026 (1.0.0: 22-nov-2026)
 **Tarea del plan:** F1-01 y F1-02 (`docs/plan/PLAN_IMPLEMENTACION_SGL-UNSCH.md`)
 **Conflictos que cierra:** C-01, C-02, C-03 y C-05 (`docs/fase de rfh/REPORTE_AUDITORIA_CONSISTENCIA_RF.md`)
 **Estado:** PROPUESTA — pendiente de validación con el área usuaria (tarea F1-05) y del acta de línea base (F1-11)
@@ -30,10 +30,13 @@ Además: `laboratorio_actual_id`, `responsable_custodio_id` y `version` (concurr
 | Desde | Hacia | Disparador | RF |
 |---|---|---|---|
 | `OPERATIVO` | `EN_FALLA` | Registro de cualquier incidencia (RN-INC-05) o devolución de préstamo con daños | RF-018, RF-048 |
-| `EN_FALLA` / `EN_MANTENIMIENTO` | `OPERATIVO` | Mantenimiento `EXITOSO` **y** sin otras incidencias abiertas de prioridad `ALTA`/`CRITICA` | RF-025, RF-014 |
+| `EN_FALLA` | `OPERATIVO` | Mantenimiento correctivo `EXITOSO` **y** sin otras incidencias abiertas de prioridad `ALTA`/`CRITICA` | RF-025, RF-014 |
 | `OPERATIVO` | `EN_FALLA` | Reapertura por disconformidad del responsable | RF-045 |
+| `OPERATIVO` | `EN_MANTENIMIENTO` | El técnico asignado inicia un preventivo (solo desde `OPERATIVO`, RN-MAN-07) | RF-050 |
+| `EN_MANTENIMIENTO` | `OPERATIVO` | Registro del resultado del preventivo, `EXITOSO` o `FALLIDO` | RF-050 |
+| `EN_MANTENIMIENTO` | `EN_FALLA` | El técnico registra una incidencia durante el preventivo (RN-INC-05) | RF-018 |
 
-**Abierto:** ninguna ficha define qué lleva un activo a `EN_MANTENIMIENTO`. Las fichas lo aceptan como valor de entrada y de filtro, pero ningún flujo lo asigna. Se resuelve en F1-03 junto con el mantenimiento preventivo (D-14); hasta entonces el flujo correctivo usa solo `EN_FALLA` y `OPERATIVO`.
+`EN_MANTENIMIENTO` es exclusivo del mantenimiento **preventivo** (decisión P-05, provisional): la orden es de un solo activo (RN-MNT-30) y la condición dura lo que dura la intervención. El flujo correctivo usa solo `EN_FALLA` y `OPERATIVO`.
 
 ### 1.2 Transiciones de `disponibilidad`
 
@@ -77,7 +80,7 @@ stateDiagram-v2
   ASIGNADA --> EN_DIAGNOSTICO: iniciar diagnóstico (RF-024)
   EN_DIAGNOSTICO --> EN_ATENCION: asentar diagnóstico (RF-024)
   EN_ATENCION --> RESUELTA: mantenimiento EXITOSO (RF-025)
-  RESUELTA --> CERRADA: conformidad (RF-045)
+  RESUELTA --> CERRADA: cierre del responsable o cierre tácito a los 7 días (RF-030)
   RESUELTA --> EN_ATENCION: disconformidad con motivo (RF-045)
   REGISTRADA --> CANCELADA: motivo + permiso
   ASIGNADA --> CANCELADA: motivo + permiso
@@ -95,7 +98,8 @@ stateDiagram-v2
 | `ASIGNADA` | `EN_DIAGNOSTICO` | Técnico asignado, `ADMIN` | — | No |
 | `EN_DIAGNOSTICO` | `EN_ATENCION` | Técnico asignado, `ADMIN` | Diagnóstico registrado y sin repuestos pendientes | No |
 | `EN_ATENCION` | `RESUELTA` | Técnico asignado, `ADMIN` | Al menos un mantenimiento con resultado `EXITOSO` | No |
-| `RESUELTA` | `CERRADA` | `RESPONSABLE_LAB` del laboratorio | Conformidad registrada | No |
+| `RESUELTA` | `CERRADA` | `RESPONSABLE_LAB` del laboratorio | — (en Release 2, conformidad de RF-045) | No |
+| `RESUELTA` | `CERRADA` | `SISTEMA:cierre-tacito` | 7 días naturales en `RESUELTA` sin observación (RN-INC-20) | No (motivo fijo) |
 | `RESUELTA` | `EN_ATENCION` | `RESPONSABLE_LAB` del laboratorio | Observación técnica | Sí |
 | `REGISTRADA`, `ASIGNADA`, `EN_DIAGNOSTICO`, `EN_ATENCION` | `CANCELADA` | `RESPONSABLE_LAB`, `ADMIN` | — | Sí |
 
@@ -151,4 +155,7 @@ stateDiagram-v2
 | DEC-03 | C-03 | Se confirma el modelo de tres ejes; `PRESTADO` es un valor de `disponibilidad`, no de condición técnica. `RESERVADO` sale del MVP por no tener flujo. | RF-014, RF-017 | Derivado de CR-01 |
 | DEC-04 | C-05 / D-03 | Traslados: en la misma facultad bastan el responsable de origen (solicita) y el de destino (acepta); entre facultades se exige además la aprobación previa de Control Patrimonial (INV-TRA-01, INV-TRA-02). | RF-042 | Líder del proyecto, 22-nov-2026 |
 
-Decisiones que siguen abiertas y **no** bloquean estos cuatro conflictos: el disparador de `EN_MANTENIMIENTO` (sección 1.1), D-08 (si los préstamos de RF-048 ocurren realmente; RF-048 es Opcional) y C-10 (plazo de observación para cerrar incidencias sin conformidad expresa, necesario porque RF-045 es Deseable y RF-030 es Esencial).
+| DEC-05 | C-10 / HN-06 | Sin RF-045 en el MVP, la incidencia `RESUELTA` la cierra el `RESPONSABLE_LAB` o, a los 7 días naturales sin observación, el proceso de cierre tácito (RN-INC-20). | RF-030, RF-045 | Decisión P-04 (a), **provisional** desde el 24-nov-2026 |
+| DEC-06 | C-11 / HN-05 | `EN_MANTENIMIENTO` solo lo asigna el inicio de un preventivo sobre un activo `OPERATIVO`; el registro del resultado lo devuelve a `OPERATIVO`. La orden preventiva es por equipo. | RF-026, RF-050 | Decisión P-05 (a), **provisional** desde el 24-nov-2026 |
+
+Las decisiones provisionales siguen la regla de desbloqueo de [`decisiones-negocio.md`](decisiones-negocio.md) y se revisan en la UAT de F5. Sigue abierta D-08 (si los préstamos de RF-048 ocurren realmente); RF-048 queda diferido a Release 2 (P-09).
