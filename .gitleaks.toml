@@ -19,4 +19,6 @@ regexes = [
 paths = [
   '''pnpm-lock\.yaml''',
   '''(^|/)\.env\.example$''',
+  # Línea base de landing-design-guardian: mapa archivo → SHA-256 de su contenido (no son credenciales).
+  '''^\.claude/landing-design/change-baseline\.json$''',
 ]
