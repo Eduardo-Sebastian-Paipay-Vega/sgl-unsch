@@ -1,9 +1,10 @@
 # SGL-UNSCH — Infraestructura actual (AS-IS)
 
 **Identificador:** SGL-UNSCH-INFRA-ASIS-001
-**Versión:** 1.0.0
+**Versión:** 1.1.0
 **Fecha de escaneo:** 7 de diciembre de 2026
 **Fuente:** rama `dev`, commit `45bb790` (24-nov-2026). Línea base legible por máquina: [`infra-baseline.json`](./infra-baseline.json).
+**Contexto:** propuesta / prueba de concepto; sin aprobación de la UNSCH ni acceso al servidor real de la OTIC. Lo que depende de la OTIC queda como `NO IDENTIFICADO` o `INFERIDO`.
 **Documentos relacionados:** [`INFRA_TO_BE.md`](./INFRA_TO_BE.md), [`INFRA_GAP_ROADMAP.md`](./INFRA_GAP_ROADMAP.md), ADR-002, ADR-003, `docs/requirements/catalogo-rnf.md`.
 
 ---

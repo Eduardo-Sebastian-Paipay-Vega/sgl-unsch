@@ -1,7 +1,7 @@
 # SGL-UNSCH — Brechas y hoja de ruta de infraestructura (Gap Roadmap)
 
 **Identificador:** SGL-UNSCH-INFRA-GAP-001
-**Versión:** 1.0.0
+**Versión:** 1.1.0
 **Fecha:** 7 de diciembre de 2026
 **Desde:** [`INFRA_AS_IS.md`](./INFRA_AS_IS.md) · **Hacia:** [`INFRA_TO_BE.md`](./INFRA_TO_BE.md) · **Línea base:** [`infra-baseline.json`](./infra-baseline.json)
 
@@ -47,7 +47,7 @@
 
 | # | Tarea | Ubicación del cambio (PR futuro) | Brecha |
 |---|---|---|---|
-| 1.1 | Script `pg_dump -Fc` diario 02:00 (UTC-5) con `zstd`, cifrado (`age`), retención 7 diarios / 4 semanales / 6 mensuales, copia a destino externo. | `infra/backup/` + cron/systemd timer | G-01 |
+| 1.1 | Script `pg_dump -Fc` diario 02:00 (UTC-5) con `zstd`, cifrado (`age`), retención 7 diarios / 4 semanales / 6 mensuales, copia local en volumen separado y copia externa cuando exista destino (estándar 3-2-1, TO-BE §8.4). | `infra/backup/` + cron/systemd timer | G-01 |
 | 1.2 | Simulacro de restauración documentado (medir RTO real) y prueba mensual automatizada sobre una base efímera. | `infra/backup/restore-test.sh`, runbook | G-01 |
 | 1.3 | Redis: `--appendonly yes --appendfsync everysec --maxmemory 384mb --maxmemory-policy volatile-lru`. | `infra/docker/docker-compose.yml` | G-02 |
 | 1.4 | Servicio `sgl-proxy` (Caddy o Nginx) en 80/443; quitar `ports` de `sgl-api` y `sgl-web` (solo `expose`). | `infra/proxy/`, compose | G-03 |
@@ -64,13 +64,13 @@
 ## Fase 2 — Rendimiento (caché de 4 niveles y línea base)
 
 **Objetivo:** cumplir RNF-REN con medición, sin añadir servidores.
-**Coste:** 0 (Cloudflare plan gratuito o Nginx `proxy_cache`).
+**Coste:** 0 (Cloudflare plan Free sobre dominio propio de pruebas, o Nginx `proxy_cache`).
 
 | # | Tarea | Brecha |
 |---|---|---|
 | 2.1 | Interceptor global en la API: `Cache-Control: private, no-store` por defecto; decorador `@PublicCache(ttl)` solo para la lista blanca. | G-10 |
 | 2.2 | `headers()` en `next.config.ts`: `immutable` para `/_next/static/*`; `no-store` para `(dashboard)` y `(auth)`. | G-10 |
-| 2.3 | DNS proxied en Cloudflare con *Cache Rules*: cachear estáticos; bypass con cookie de sesión o `Authorization`; *Authenticated Origin Pulls* o allowlist de IP de Cloudflare en el proxy. | G-11 |
+| 2.3 | Dominio propio de pruebas delegado a Cloudflare Free. *Cache Rules* (máx. 10): cachear estáticos; bypass con cookie de sesión o `Authorization`. La única regla de rate limiting del plan, para el login. *Authenticated Origin Pulls* en el proxy. Límite de subida 100 MB y timeout de origen 125 s (TO-BE §8.3). | G-11 |
 | 2.4 | `CacheService` (cache-aside) sobre `RedisService` con prefijos de §4 TO-BE, TTL ≤ 60 s, invalidación tras `COMMIT`; primero catálogos institucionales. | G-12 |
 | 2.5 | `ThrottlerStorageRedis` para compartir contadores entre réplicas. | G-13 |
 | 2.6 | Escenarios k6 para RNF-REN-01/02/03 y prueba sostenida de 30 min (RNF-REN-09) contra un entorno con 10.000 activos sintéticos; resultados en `docs/infraestructura/`. | G-14 |
@@ -148,14 +148,23 @@
 
 ---
 
-## Decisiones abiertas que bloquean fases
+## Decisiones y supuestos provisionales
 
-| ID | Decisión | Responsable | Bloquea |
-|---|---|---|---|
-| D-12 | Topología, capacidad y volumen reales del servidor OTIC. | OTIC | Dimensionamiento de Fases 1, 4 y 6 |
-| DP-02 | Formato y almacenamiento de firmas y adjuntos. | Líder del proyecto | Fase 3.2 |
-| D-INF-01 | ¿Se permite un proxy de borde de terceros (Cloudflare) para el dominio `unsch.edu.pe`? | OTIC | Fase 2.3 (si no, alternativa Nginx de TO-BE §6) |
-| D-INF-02 | Destino del respaldo externo (segundo servidor OTIC u objeto S3-compatible cifrado). | OTIC | Fase 1.1 |
+La propuesta no tiene aprobación de la UNSCH ni acceso a la OTIC. Cada decisión se resolvió con un estándar (detalle en [`INFRA_TO_BE.md`](./INFRA_TO_BE.md) §8) que se valida o adapta cuando la OTIC responda.
+
+| ID | Decisión | Supuesto adoptado | Estado | Se valida con | Afecta |
+|---|---|---|---|---|---|
+| D-12 | Capacidad real del servidor | 1 nodo, 4 vCPU / 8 GB / 100 GB SSD, Docker Compose | PROVISIONAL | OTIC + prueba k6 (2.6) | Fases 1, 4, 6 |
+| DP-02 | Adjuntos y firmas | MinIO (API S3), buckets privados, URL firmadas ≤ 15 min; firmas SVG/PNG como objeto | PROVISIONAL, adaptable | OTIC (almacenamiento disponible) | Fase 3.2 |
+| D-INF-01 | Proxy de borde | Cloudflare plan Free sobre **dominio propio de pruebas**; dominio oficial como paso futuro | ADOPTADO para la propuesta | Revisión de límites del plan antes de cada fase | Fases 1, 2.3 |
+| D-INF-02 | Destino del respaldo externo | Estándar 3-2-1, cifrado en cliente, inmutable; destino **sin definir** | PROVISIONAL, pendiente | OTIC o presupuesto | Fase 1.1 |
+
+### Pasos futuros al aprobarse el proyecto
+
+1. Presentar a la OTIC el perfil de §8.1 como requisito mínimo, con los resultados de k6.
+2. Elegir el dominio oficial y decidir con la OTIC si se delega a Cloudflare o se usa la alternativa sin terceros (TO-BE §6).
+3. Elegir el destino externo del respaldo y completar la regla "1 fuera del sitio".
+4. Confirmar o reemplazar MinIO por el almacenamiento S3-compatible institucional.
 
 ---
 
