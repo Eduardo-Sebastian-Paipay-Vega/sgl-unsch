@@ -13,8 +13,15 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const mapFile = path.join(root, 'docs', 'arquitectura', 'routes-map.json');
 const outFile = path.join(root, 'docs', 'requirements', 'matriz-rol-operacion.md');
-const ROLES = ['ADMIN', 'RESPONSABLE_FACULTAD', 'RESPONSABLE_LAB', 'TECNICO'];
-const SHORT = { ADMIN: 'ADM', RESPONSABLE_FACULTAD: 'R.FAC', RESPONSABLE_LAB: 'R.LAB', TECNICO: 'TEC' };
+const ROLES = ['ADMIN', 'RESPONSABLE_FACULTAD', 'RESPONSABLE_LAB', 'TECNICO', 'DOCENTE', 'ESTUDIANTE'];
+const SHORT = {
+  ADMIN: 'ADM',
+  RESPONSABLE_FACULTAD: 'R.FAC',
+  RESPONSABLE_LAB: 'R.LAB',
+  TECNICO: 'TEC',
+  DOCENTE: 'DOC',
+  ESTUDIANTE: 'EST'
+};
 const MODULE_BY_DIR = {
   identity: 'M1 Identidad, Seguridad y Estructura Organizacional',
   assets: 'M2 Inventario y Activos TI',
@@ -65,10 +72,10 @@ const row = (e) => {
 let out = `# Matriz rol × operación — SGL-UNSCH
 
 **Generado** desde [\`routes-map.json\`](../arquitectura/routes-map.json) con \`node scripts/requirements/build-matriz-roles.mjs --write\`. No se edita a mano: se cambian los permisos del mapa de rutas y se regenera.
-**Base:** decisión P-03, opción (a), **provisional** desde el 24-nov-2026 ([\`decisiones-negocio.md\`](decisiones-negocio.md)); RN-SEG-24 de [RF-002](../fase%20de%20rfh/fichas_rf/RF-002.md).
+**Base:** decisión P-03, opción (b), **aprobada** el 06-dic-2026 ([\`decisiones-negocio.md\`](decisiones-negocio.md)); RN-SEG-24 de [RF-002](../fase%20de%20rfh/fichas_rf/RF-002.md).
 
 Reglas:
-1. Solo existen 4 roles en el MVP: ${ROLES.map((r) => `\`${r}\``).join(', ')}. Docentes y estudiantes no tienen cuenta.
+1. Existen 6 roles en el MVP: ${ROLES.map((r) => `\`${r}\``).join(', ')}. Docentes y estudiantes acceden por auto-registro automático (JIT) con correo \`@unsch.edu.pe\`.
 2. Una operación sin fila en esta matriz se deniega (HTTP 403).
 3. El rol habilita la operación; el **ámbito** (facultad, escuela o laboratorio asignado, RN-SEG-06 y RN-SEG-07) la restringe después. \`ADMIN\` tiene ámbito global.
 4. Algunas reglas de etapa afinan la matriz dentro de una misma ruta (por ejemplo, RN-ACT-64 en las bajas de RF-043).

@@ -7,6 +7,7 @@ import type { Config } from 'tailwindcss';
 const hsl = (token: string) => `hsl(var(--${token}) / <alpha-value>)`;
 
 const config: Config = {
+  darkMode: 'class',
   content: [
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
     './src/components/**/*.{js,ts,jsx,tsx,mdx}',
@@ -23,6 +24,8 @@ const config: Config = {
           dark: 'var(--brand-primary-dark)',
           light: 'var(--brand-primary-light)',
           deep: 'var(--brand-secondary-dark)',
+          tint: 'var(--brand-tint)',
+          'tint-border': 'var(--brand-tint-border)',
           primary: {
             DEFAULT: 'var(--brand-primary)',
             dark: 'var(--brand-primary-dark)',
@@ -88,6 +91,10 @@ const config: Config = {
         },
 
         // §3 Tokens semánticos (HSL, admiten opacidad: bg-primary/10)
+        canvas: 'var(--surface-canvas)',
+        surface: 'var(--surface-card)',
+        control: { DEFAULT: 'var(--surface-control)', hover: 'var(--surface-control-hover)' },
+        hairline: 'var(--surface-hairline)',
         background: hsl('background'),
         foreground: hsl('foreground'),
         card: { DEFAULT: hsl('card'), foreground: hsl('card-foreground') },
@@ -111,6 +118,7 @@ const config: Config = {
         brand: 'var(--radius)'
       },
       boxShadow: {
+        xs: '0 1px 2px 0 rgb(15 23 42 / 0.05)',
         card: '0 10px 35px rgba(60, 0, 0, 0.08)',
         elevated: '0 20px 40px rgba(80, 0, 0, 0.12)'
       },

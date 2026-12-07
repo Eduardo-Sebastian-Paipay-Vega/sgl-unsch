@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
-import Link from 'next/link';
+import React, { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Button } from 'primereact/button';
 import { Tag } from 'primereact/tag';
+import { Check, Copy } from 'lucide-react';
 import { StateIllustration } from './motion/StateIllustration';
 import type { IllustrationKind, SystemStateAction } from './types';
 
@@ -30,32 +31,96 @@ function ActionButton({
   action: SystemStateAction;
   isPrimary: boolean;
 }) {
-  const buttonEl = (
+  const router = useRouter();
+
+  const handleClick = () => {
+    if (action.disabled) return;
+    action.onClick?.();
+    if (action.href) {
+      router.push(action.href);
+    }
+  };
+
+  return (
     <Button
       type="button"
       label={action.label}
-      onClick={action.onClick}
+      onClick={handleClick}
       disabled={action.disabled}
       loading={action.loading}
       severity={action.severity ?? (isPrimary ? undefined : 'secondary')}
       outlined={action.outlined ?? !isPrimary}
       className={
         isPrimary && !action.severity
-          ? 'bg-brand-primary border-brand-primary hover:bg-brand-primary-dark text-white text-sm font-semibold px-4 py-2.5 rounded-lg'
-          : 'text-sm font-semibold px-4 py-2.5 rounded-lg'
+          ? 'min-h-[44px] bg-brand-primary border-brand-primary hover:bg-brand-primary-dark text-primary-foreground text-sm font-semibold px-4 py-2.5 rounded-lg'
+          : 'min-h-[44px] text-sm font-semibold px-4 py-2.5 rounded-lg'
       }
     />
   );
+}
 
-  if (action.href && !action.disabled) {
-    return (
-      <Link href={action.href} className="inline-flex">
-        {buttonEl}
-      </Link>
-    );
-  }
+function TraceIdSupportPanel({ traceId }: { traceId: string }) {
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
 
-  return buttonEl;
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
+  const handleCopy = async () => {
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(traceId);
+      }
+      setCopied(true);
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+      timerRef.current = window.setTimeout(() => {
+        setCopied(false);
+      }, 2500);
+    } catch {
+      // Clipboard API unavailable in restricted context
+    }
+  };
+
+  return (
+    <details className="w-full mt-5 text-left bg-muted border border-border rounded-xl px-4 py-3 text-xs text-muted-foreground">
+      <summary className="cursor-pointer font-semibold text-foreground select-none min-h-[44px] flex items-center">
+        Detalle técnico para soporte
+      </summary>
+      <div className="mt-2 flex items-center justify-between gap-3">
+        <div className="font-mono text-[11px] break-all text-foreground">
+          Código de referencia: <strong>{traceId}</strong>
+        </div>
+        <Button
+          type="button"
+          size="small"
+          outlined
+          severity="secondary"
+          aria-label="Copiar código de referencia"
+          onClick={() => {
+            void handleCopy();
+          }}
+          icon={
+            copied ? (
+              <Check className="w-4 h-4 text-utility-success" aria-hidden="true" />
+            ) : (
+              <Copy className="w-4 h-4" aria-hidden="true" />
+            )
+          }
+          className="shrink-0 min-h-[44px] min-w-[44px]"
+        />
+      </div>
+      <span role="status" aria-live="polite" className="sr-only">
+        {copied ? 'Código copiado' : ''}
+      </span>
+    </details>
+  );
 }
 
 export function SystemStateLayout({
@@ -91,7 +156,7 @@ export function SystemStateLayout({
         compact ? 'py-8' : 'min-h-[65vh] py-12'
       } outline-none`}
     >
-      <div className="w-full max-w-lg bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8 text-center flex flex-col items-center">
+      <div className="w-full max-w-lg bg-card border border-border text-foreground rounded-2xl shadow-sm p-6 sm:p-8 text-center flex flex-col items-center">
         <div className="mb-4">
           <StateIllustration kind={illustration} />
         </div>
@@ -102,26 +167,17 @@ export function SystemStateLayout({
           </div>
         )}
 
-        <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+        <h1 className="font-heading text-xl sm:text-2xl font-bold text-foreground tracking-tight">
           {title}
         </h1>
 
-        <p className="mt-2 text-sm text-slate-600 leading-relaxed max-w-md">
+        <p className="mt-2 text-sm text-muted-foreground leading-relaxed max-w-md">
           {description}
         </p>
 
         {children && <div className="w-full mt-5">{children}</div>}
 
-        {traceId && (
-          <details className="w-full mt-5 text-left bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-xs text-slate-600">
-            <summary className="cursor-pointer font-semibold text-slate-700 select-none">
-              Detalle técnico para soporte
-            </summary>
-            <div className="mt-2 font-mono text-[11px] break-all text-slate-700">
-              Código de referencia: <strong>{traceId}</strong>
-            </div>
-          </details>
-        )}
+        {traceId && <TraceIdSupportPanel traceId={traceId} />}
 
         {(primaryAction || secondaryAction) && (
           <div className="mt-6 w-full flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">

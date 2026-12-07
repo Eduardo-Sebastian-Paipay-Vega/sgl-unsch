@@ -2,11 +2,11 @@
  * Contratos y tipos para M2: Activos y Patrimonio de Laboratorios UNSCH
  */
 
+/** Eje `condicion_tecnica` (docs/requirements/modelos-estado.md §1, 003_activos.sql). */
 export enum AssetTechnicalCondition {
   OPERATIVO = 'OPERATIVO',
   EN_FALLA = 'EN_FALLA',
-  EN_MANTENIMIENTO = 'EN_MANTENIMIENTO',
-  DESCONOCIDO = 'DESCONOCIDO'
+  EN_MANTENIMIENTO = 'EN_MANTENIMIENTO'
 }
 
 export enum AssetPatrimonialStatus {
@@ -15,12 +15,26 @@ export enum AssetPatrimonialStatus {
   DE_BAJA = 'DE_BAJA'
 }
 
+/** Eje `disponibilidad` (docs/requirements/modelos-estado.md §1, MVP). */
+export enum AssetAvailability {
+  DISPONIBLE = 'DISPONIBLE',
+  PRESTADO = 'PRESTADO',
+  EN_TRASLADO = 'EN_TRASLADO'
+}
+
 export enum AssetCategory {
   COMPUTO = 'COMPUTO',
-  INSTRUMENTAL_CIENTIFICO = 'INSTRUMENTAL_CIENTIFICO',
-  REDES_Y_COMUNICACIONES = 'REDES_Y_COMUNICACIONES',
-  MOBILIARIO_ESPECIALIZADO = 'MOBILIARIO_ESPECIALIZADO',
-  REACTIVO_QUIMICO = 'REACTIVO_QUIMICO'
+  LAPTOP = 'LAPTOP',
+  SERVIDOR = 'SERVIDOR',
+  MONITOR = 'MONITOR',
+  PROYECTOR = 'PROYECTOR',
+  SWITCH = 'SWITCH',
+  ROUTER = 'ROUTER',
+  ACCESS_POINT = 'ACCESS_POINT',
+  IMPRESORA = 'IMPRESORA',
+  UPS = 'UPS',
+  IOT = 'IOT',
+  PERIFERICO = 'PERIFERICO'
 }
 
 export interface AssetHardwareSpec {
@@ -35,41 +49,86 @@ export interface AssetHardwareSpec {
 
 export interface AssetSummaryDto {
   id: string;
-  codigoPatrimonialUnsch: string;
-  categoria: AssetCategory;
+  codigoInstitucional: string;
+  codigoPatrimonialSbn?: string | null;
+  categoria: string;
   marca: string;
   modelo: string;
-  numeroSerie: string;
+  numeroSerie?: string | null;
   condicionTecnica: AssetTechnicalCondition;
+  disponibilidad: AssetAvailability;
   situacionPatrimonial: AssetPatrimonialStatus;
   laboratorioId: string;
-  nombreLaboratorio: string;
-  puestoId?: string;
-  codigoPuesto?: string;
-  codigoQrUrl: string;
-  fechaAdquisicion?: string;
+  nombreLaboratorio?: string;
+  puestoId?: string | null;
+  posicionFisica?: string | null;
+  tokenPublicoQr: string;
+  version: number;
+  fechaAdquisicion?: string | null;
+  actualizadoEn: string;
 }
 
+export interface AssetDetailDto extends AssetSummaryDto {
+  responsableCustodioId?: string | null;
+  esquemaAtributosId?: string | null;
+  especificacionesTecnicas: Record<string, unknown>;
+}
+
+/**
+ * Proyección pública cerrada para QR (RF-047, RN-ACT-32..34):
+ * excluye estrictamente IP, MAC, serie, costos y datos personales del custodio.
+ */
 export interface PublicAssetSummaryDto {
-  codigoPatrimonialUnsch: string;
-  categoria: AssetCategory;
+  codigoInstitucional: string;
+  categoria: string;
   marca: string;
   modelo: string;
   condicionTecnica: AssetTechnicalCondition;
-  laboratorioNombre: string;
-  puestoAsignado?: string;
-  especificacionesPublicas: Partial<AssetHardwareSpec>;
+  disponibilidad: AssetAvailability;
+  nombreLaboratorio: string;
+  pabellon: string;
 }
 
 export interface CreateAssetDto {
-  codigoPatrimonialUnsch: string;
-  categoria: AssetCategory;
+  codigoInstitucional: string;
+  codigoPatrimonialSbn?: string | null;
+  categoria: string;
   marca: string;
   modelo: string;
-  numeroSerie: string;
+  numeroSerie?: string | null;
   laboratorioId: string;
-  puestoId?: string;
-  especificaciones?: AssetHardwareSpec;
+  puestoId?: string | null;
+  posicionFisica?: string | null;
+  responsableCustodioId?: string | null;
+  esquemaAtributosId?: string | null;
+  especificacionesTecnicas?: Record<string, unknown>;
+  fechaAdquisicion?: string | null;
+}
+
+export interface AssetCategoryDto {
+  codigo: string;
+  nombre: string;
+  requiereSerie: boolean;
+  periodicidadDias?: number | null;
+  estaActiva: boolean;
+}
+
+export interface LabTypeSchemaDto {
+  codigo: string;
+  nombre: string;
+  versionEsquema?: number;
+  esquema?: Record<string, unknown>;
+}
+
+export interface SupplyDto {
+  id: string;
+  laboratorioId: string;
+  codigo: string;
+  nombre: string;
+  unidadMedida: string;
+  stockMinimo: number;
+  saldoTotal: number;
+  version: number;
 }
 
 export interface AssetTransferRequestDto {

@@ -1,0 +1,3972 @@
+{
+  "project": "sgl-unsch",
+  "updatedAt": "2026-11-25",
+  "stack": {
+    "frontend": "Next.js 15 (React 19, TypeScript 5.7)",
+    "ui_libraries": [
+      "PrimeReact 10.9.9 (styled, tema unsch-lara.css)"
+    ],
+    "css_framework": "Tailwind CSS 3.4"
+  },
+  "sources": {
+    "routesMap": "docs/arquitectura/routes-map.json",
+    "planMaestro": "docs/planeacion/plan-maestro.md",
+    "designTokens": "docs/diseno/design-tokens.json",
+    "detectedRfsCount": 89,
+    "detectedCusCount": 65
+  },
+  "screens": [
+    {
+      "id": "SCR-001",
+      "code": "SCR-PUB-01",
+      "name": "Portal Público / Landing Page Institucional",
+      "path": "/",
+      "module": "portal-publico",
+      "group": "public",
+      "rf": [],
+      "cu": [],
+      "roles": [
+        "publico"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Presentar la infraestructura tecnológica y de laboratorios de la UNSCH, difundir los servicios de cómputo y especializados, y proveer acceso directo al sistema interno (/login) y a la consulta de fichas QR.",
+      "userFlow": [
+        "Usuario anónimo ingresa a la URL raíz del portal institucional.",
+        "Explora el Hero Section con estadísticas de capacidad y laboratorios activos.",
+        "Filtra el directorio público de laboratorios por facultad o busca por nombre.",
+        "Hace clic en \"Ingresar a la Plataforma\" para iniciar sesión o en \"Escanear QR\" para consultar un bien patrimonial."
+      ],
+      "layout": "LandingShell (Portal Público institucional sin sidebar)",
+      "components": [
+        "Top Navigation Bar con Escudo UNSCH y enlaces institucionales (PrimeReact Toolbar, Button)",
+        "Hero Section con Bento Grid de estadísticas clave (PrimeReact Card, Tag)",
+        "Directorio público de laboratorios (PrimeReact DataView, Dropdown, InputText)",
+        "Footer institucional con enlaces a OTIC, licenciamiento SUNEDU y acreditación ICACIT"
+      ],
+      "fields": [
+        {
+          "name": "facultad_filtro",
+          "type": "string",
+          "required": false,
+          "validation": "Opcional, ID o código de facultad",
+          "source": "filtro_local"
+        },
+        {
+          "name": "termino_busqueda",
+          "type": "string",
+          "required": false,
+          "validation": "Texto libre máx 100 caracteres",
+          "source": "filtro_local"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton Bento Grid y tarjetas de laboratorio tipo placeholder animado con CSS tokenizado",
+        "empty": "Empty State cuando ningún laboratorio coincide con los filtros de búsqueda",
+        "error": "ErrorScreen 500/502 con reintento automático y contacto de soporte OTIC",
+        "responsive": "Móvil <768px: menú hamburguesa en TopBar, Bento Grid colapsa a 1 columna y DataView en modo lista"
+      },
+      "endpoints": [
+        "GET /api/v1/public/labs-summary",
+        "GET /api/v1/public/stats"
+      ],
+      "acceptanceCriteria": [
+        "Cumple tokens institucionales: Borgoña #4F000B, Dorado #AF8846 y Marfil #FAF7F3 con contraste WCAG 2.2 AA.",
+        "Carga en menos de 1.5s sin requerir autenticación ni tokens JWT.",
+        "Totalmente responsive en dispositivos de 360px a 2560px sin scroll horizontal involuntario.",
+        "Enlaces a /login y /qr/[codigo] funcionales y accesibles mediante teclado."
+      ],
+      "file": "apps/web/src/app/page.tsx"
+    },
+    {
+      "id": "SCR-002",
+      "code": "SCR-PUB-02",
+      "name": "Ficha Pública Segura QR y Reporte Guiado de Fallas",
+      "path": "/qr/[codigo]",
+      "module": "M2 assets",
+      "group": "public",
+      "rf": [
+        "RF-047",
+        "RF-059"
+      ],
+      "cu": [
+        "CU-ACT-47",
+        "CU-MNT-59"
+      ],
+      "roles": [
+        "publico"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Permitir a estudiantes, docentes o cualquier usuario consultar datos públicos de un activo patrimonial escaneando su etiqueta QR y enviar reportes guiados de fallas sin requerir inicio de sesión.",
+      "userFlow": [
+        "Usuario escanea el código QR de un bien con la cámara de su smartphone o ingresa el código patrimonial en la URL.",
+        "Visualiza la ficha pública del activo: código, denominación, laboratorio, modelo y estado general de operatividad.",
+        "Si el equipo presenta fallas, presiona el botón \"Reportar Avería o Incidencia\".",
+        "Completa el formulario guiado: tipo de falla, descripción breve, puesto/ubicación y fotografía opcional.",
+        "Envía el reporte y recibe un código de seguimiento de ticket para verificar su atención."
+      ],
+      "layout": "LandingShell (Ficha pública segura aislada orientada a móviles)",
+      "components": [
+        "Encabezado institucional con verificación de autenticidad del bien (PrimeReact Tag, Badge)",
+        "Tarjeta de especificaciones públicas del activo (PrimeReact Card, Divider)",
+        "Formulario de reporte guiado de incidencias (PrimeReact InputText, Dropdown, InputTextarea, FileUpload)",
+        "Diálogo modal de confirmación con ticket generado (PrimeReact Dialog, Button)",
+        "Toast de notificaciones y feedback de envío (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "codigo_patrimonial",
+          "type": "string",
+          "required": true,
+          "validation": "Alfanumérico 8-16 caracteres",
+          "source": "params.codigo"
+        },
+        {
+          "name": "tipo_falla",
+          "type": "enum",
+          "required": true,
+          "validation": "HARDWARE | SOFTWARE | CONECTIVIDAD | ELECTRICO",
+          "source": "formulario"
+        },
+        {
+          "name": "descripcion_falla",
+          "type": "string",
+          "required": true,
+          "validation": "Mínimo 10, máximo 500 caracteres",
+          "source": "formulario"
+        },
+        {
+          "name": "correo_reportante",
+          "type": "email",
+          "required": false,
+          "validation": "Formato email institucional @unsch.edu.pe opcional",
+          "source": "formulario"
+        },
+        {
+          "name": "evidencia_foto",
+          "type": "file",
+          "required": false,
+          "validation": "JPG/PNG máx 5MB",
+          "source": "formulario"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton Card replicando la estructura de la ficha patrimonial",
+        "empty": "Empty State ilustrado: \"Código QR o bien patrimonial no encontrado\"",
+        "error": "Error 429 Too Many Requests si se superan 60 consultas/min por IP con temporizador regresivo",
+        "responsive": "Diseño móvil prioritario (Mobile-First 360-480px) con botones de acción grandes de 48px de alto"
+      },
+      "endpoints": [
+        "GET /api/v1/public/assets/:code",
+        "POST /api/v1/public/incidents/report"
+      ],
+      "acceptanceCriteria": [
+        "No expone datos confidenciales del activo (costo de adquisición, serie de placa madre ni custodio personal).",
+        "Limita peticiones a 60 req/min por IP (RN-ACT-34) para prevenir recolección masiva de inventario.",
+        "Reporte guiado genera ticket con estado REGISTRADA en el módulo M3.",
+        "Accesible por lectores de pantalla y con contraste visual certificado."
+      ],
+      "file": "apps/web/src/app/qr/[codigo]/page.tsx"
+    },
+    {
+      "id": "SCR-003",
+      "code": "SCR-AUT-01",
+      "name": "Inicio de Sesión Institucional (Autenticación y RBAC)",
+      "path": "/login",
+      "module": "M1 identity",
+      "group": "auth",
+      "rf": [
+        "RF-001"
+      ],
+      "cu": [
+        "CU-AUT-01"
+      ],
+      "roles": [
+        "publico"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Autenticar a los usuarios del sistema (ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO) emitiendo cookies HttpOnly seguras con tokens JWT y derivando al dashboard correspondiente según el rol.",
+      "userFlow": [
+        "Usuario accede a /login o es redirigido desde una ruta protegida con ?returnUrl=...",
+        "Ingresa su correo institucional (@unsch.edu.pe) y contraseña.",
+        "El cliente valida el formato con Zod antes del envío.",
+        "Al enviar, el backend autentica, fija cookie HttpOnly segura y devuelve datos de sesión y permisos.",
+        "El frontend redirige al usuario al dashboard operativo (/inicio) o a la ruta solicitada en returnUrl."
+      ],
+      "layout": "AuthCardLayout (Tarjeta centrada con fondo borgoña institucional y escudo UNSCH)",
+      "components": [
+        "Card de autenticación con sombra suave y borde dorado (PrimeReact Card)",
+        "Campo correo electrónico con ícono pi-envelope (PrimeReact InputText)",
+        "Campo contraseña con visor de caracteres y toggle (PrimeReact Password)",
+        "Botón de inicio de sesión con spinner de carga (PrimeReact Button)",
+        "Mensaje de error inline ante credenciales inválidas (PrimeReact Message)",
+        "Toast global para errores de red o bloqueo de cuenta (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "email",
+          "type": "string",
+          "required": true,
+          "validation": "Email institucional válido terminado en @unsch.edu.pe",
+          "source": "formulario"
+        },
+        {
+          "name": "password",
+          "type": "string",
+          "required": true,
+          "validation": "Mínimo 8 caracteres, al menos 1 mayúscula y 1 número",
+          "source": "formulario"
+        },
+        {
+          "name": "remember_me",
+          "type": "boolean",
+          "required": false,
+          "validation": "Booleano opcional",
+          "source": "formulario"
+        }
+      ],
+      "states": {
+        "loading": "Botón con estado loading activo y campos deshabilitados durante autenticación",
+        "empty": "Campos listos para inserción de credenciales con foco inicial en email",
+        "error": "Mensaje de error contextual si hay credenciales inválidas (401) o cuenta inactiva (403)",
+        "responsive": "En móvil la tarjeta ocupa el 92% del ancho de pantalla con padding optimizado para teclado virtual"
+      },
+      "endpoints": [
+        "POST /api/v1/identity/auth/login",
+        "GET /api/v1/identity/auth/me"
+      ],
+      "acceptanceCriteria": [
+        "Almacena tokens de sesión únicamente en cookies HttpOnly SameSite=Strict (cero almacenamiento de JWT en localStorage/sessionStorage).",
+        "Aplica bloqueo de cuenta o retardo tras 5 intentos fallidos consecutivos (RN-SEG-03).",
+        "Redirige limpiamente a la ruta indicada en el query param returnUrl tras el login exitoso.",
+        "Cumple accesibilidad con navegación completa por teclado (Tab, Enter) y etiquetas ARIA."
+      ],
+      "file": "apps/web/src/app/(auth)/login/page.tsx"
+    },
+    {
+      "id": "SCR-004",
+      "code": "SCR-M1-01",
+      "name": "Estructura Organizacional (Facultades, Escuelas, Salas y Custodios)",
+      "path": "/organizacion",
+      "module": "M1 identity",
+      "group": "internal",
+      "rf": [
+        "RF-003",
+        "RF-004",
+        "RF-005",
+        "RF-006"
+      ],
+      "cu": [
+        "CU-ORG-03",
+        "CU-ORG-04",
+        "CU-ORG-05",
+        "CU-ORG-06"
+      ],
+      "roles": [
+        "ADMIN"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Gestionar la jerarquía física y académica de la UNSCH: registrar facultades, escuelas profesionales, salas de laboratorios/depósitos y asignar formalmente custodios y responsables.",
+      "userFlow": [
+        "Administrador accede a /organizacion y navega entre las pestañas Facultades, Escuelas, Laboratorios y Custodios.",
+        "Filtra las salas por facultad o escuela profesional adscrita.",
+        "Hace clic en \"+ Nuevo Laboratorio\" para abrir el modal de registro de ambientes.",
+        "Selecciona el tipo de ambiente (LABORATORIO o DEPOSITO); si es depósito, los puestos se bloquean en 0.",
+        "Guarda el registro y visualiza la tabla actualizada con notificación Toast."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar + Vista Fija (Tabs superiores y tabla con scroll)",
+      "components": [
+        "Pestañas de navegación por nivel jerárquico (PrimeReact TabView, TabPanel)",
+        "Toolbar de acciones con botones de creación y búsqueda (PrimeReact Toolbar, Button, InputText)",
+        "Tabla de ambientes con ordenamiento y paginador (PrimeReact DataTable, Column)",
+        "Modal de creación/edición de ambiente o custodio (PrimeReact Dialog, Dropdown, InputNumber, RadioButton)",
+        "Diálogo de confirmación para bajas o reasignaciones (PrimeReact ConfirmDialog)",
+        "Notificaciones toast flotantes (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "codigo_sala",
+          "type": "string",
+          "required": true,
+          "validation": "Alfanumérico mayúsculas ^[A-Z0-9-]{3,10}$",
+          "source": "formulario"
+        },
+        {
+          "name": "nombre",
+          "type": "string",
+          "required": true,
+          "validation": "Texto 3-100 caracteres",
+          "source": "formulario"
+        },
+        {
+          "name": "escuela_id",
+          "type": "uuid",
+          "required": true,
+          "validation": "UUID válido de escuela existente",
+          "source": "formulario"
+        },
+        {
+          "name": "pabellon",
+          "type": "string",
+          "required": true,
+          "validation": "Texto máx 50 caracteres",
+          "source": "formulario"
+        },
+        {
+          "name": "tipo_ambiente",
+          "type": "enum",
+          "required": true,
+          "validation": "LABORATORIO | DEPOSITO",
+          "source": "formulario"
+        },
+        {
+          "name": "capacidad_puestos",
+          "type": "number",
+          "required": true,
+          "validation": "Entero >= 0 (0 obligatorio si es DEPOSITO)",
+          "source": "formulario"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton Table con 5 filas y 6 columnas simuladas",
+        "empty": "Empty State contextual con botón para registrar la primera entidad de la pestaña activa",
+        "error": "Mensaje de error con opción de recargar datos si falla el endpoint",
+        "responsive": "En móvil apila los controles del toolbar y permite scroll horizontal en la tabla sin truncar datos"
+      },
+      "endpoints": [
+        "GET /api/v1/identity/organization/faculties",
+        "GET /api/v1/identity/organization/schools",
+        "GET /api/v1/identity/organization/laboratories",
+        "POST /api/v1/identity/organization/laboratories",
+        "PATCH /api/v1/identity/organization/laboratories/:id"
+      ],
+      "acceptanceCriteria": [
+        "Restringido estrictamente al rol ADMIN; otros roles reciben 403 sin cierre de sesión.",
+        "Valida que si tipo_ambiente es DEPOSITO, la capacidad de puestos sea estrictamente 0 (RN-ORG-09).",
+        "Las mutaciones envían cabecera If-Match con la versión de entidad para evitar sobreescritura concurrente.",
+        "Tabla mantiene vista fija con scroll vertical únicamente en el cuerpo de datos."
+      ],
+      "file": "apps/web/src/app/(dashboard)/organizacion/page.tsx"
+    },
+    {
+      "id": "SCR-005",
+      "code": "SCR-M1-02",
+      "name": "Gestión de Usuarios, Roles y Ámbitos Territoriales",
+      "path": "/usuarios",
+      "module": "M1 identity",
+      "group": "internal",
+      "rf": [
+        "RF-051",
+        "RF-002"
+      ],
+      "cu": [
+        "CU-SEG-51",
+        "CU-AUT-02"
+      ],
+      "roles": [
+        "ADMIN"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Administrar el ciclo de vida de los operadores del sistema: alta de usuarios, asignación de los 4 roles del catálogo cerrado (ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO) y delimitación de su ámbito territorial (facultad o salas asignadas).",
+      "userFlow": [
+        "Administrador accede a /usuarios para visualizar el personal técnico y responsable habilitado.",
+        "Filtra por rol o estado de cuenta (ACTIVO / INACTIVO).",
+        "Presiona \"+ Nuevo Usuario\" para desplegar el modal de creación.",
+        "Ingresa DNI, nombres, apellidos, correo institucional y selecciona el rol.",
+        "Si el rol es RESPONSABLE_FACULTAD o RESPONSABLE_LAB, se activa el selector multiselect para vincular las salas correspondientes.",
+        "Guarda y el sistema envía correo con enlace seguro de activación de cuenta."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar + Vista Fija (Filtros superiores y DataTable central)",
+      "components": [
+        "Barra de herramientas con filtros de rol, búsqueda por DNI/nombre y botón nuevo (PrimeReact Toolbar, Dropdown, InputText, Button)",
+        "Tabla de usuarios con estado en badge y chips de salas asignadas (PrimeReact DataTable, Column, Tag, Chip)",
+        "Diálogo de alta/edición de usuario (PrimeReact Dialog, MultiSelect, Dropdown, InputText)",
+        "Diálogo de reseteo de credenciales y revocación de acceso (PrimeReact ConfirmDialog)",
+        "Toast de confirmación (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "dni",
+          "type": "string",
+          "required": true,
+          "validation": "8 dígitos numéricos exactos",
+          "source": "formulario"
+        },
+        {
+          "name": "nombres",
+          "type": "string",
+          "required": true,
+          "validation": "Texto 2-60 caracteres",
+          "source": "formulario"
+        },
+        {
+          "name": "apellidos",
+          "type": "string",
+          "required": true,
+          "validation": "Texto 2-60 caracteres",
+          "source": "formulario"
+        },
+        {
+          "name": "email",
+          "type": "string",
+          "required": true,
+          "validation": "Email institucional @unsch.edu.pe",
+          "source": "formulario"
+        },
+        {
+          "name": "rol",
+          "type": "enum",
+          "required": true,
+          "validation": "ADMIN | RESPONSABLE_FACULTAD | RESPONSABLE_LAB | TECNICO",
+          "source": "formulario"
+        },
+        {
+          "name": "laboratorios_asignados",
+          "type": "array",
+          "required": false,
+          "validation": "Array de UUIDs de laboratorios",
+          "source": "formulario"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton Table con 6 filas",
+        "empty": "Empty State: \"No se encontraron usuarios registrados con los filtros aplicados\"",
+        "error": "ErrorState con traceId si no se puede conectar con el servicio de identidad",
+        "responsive": "En móvil colapsa las columnas secundarias y permite ver el detalle de asignaciones en un Drawer lateral"
+      },
+      "endpoints": [
+        "GET /api/v1/identity/users",
+        "POST /api/v1/identity/users",
+        "PATCH /api/v1/identity/users/:id",
+        "POST /api/v1/identity/users/:id/reset-password"
+      ],
+      "acceptanceCriteria": [
+        "Permite únicamente seleccionar uno de los 4 roles del catálogo cerrado oficial (RN-SEG-24).",
+        "Impide la auto-eliminación o desactivación de la cuenta propia del ADMIN en sesión.",
+        "Genera registro de auditoría inmutable en M5 con cada cambio de rol o estado de cuenta.",
+        "Valida que el DNI no esté duplicado en el sistema."
+      ],
+      "file": "apps/web/src/app/(dashboard)/usuarios/page.tsx"
+    },
+    {
+      "id": "SCR-006",
+      "code": "SCR-M1-03",
+      "name": "Directorio y Catálogo de Laboratorios y Salas Especializadas",
+      "path": "/laboratorios",
+      "module": "M1 identity",
+      "group": "internal",
+      "rf": [
+        "RF-005"
+      ],
+      "cu": [
+        "CU-ORG-05"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Visualizar el directorio operativo de salas de cómputo y laboratorios especializados, consultar aforos, responsables de custodia actuales, ubicación física y acceder directamente a su inventario o mapa.",
+      "userFlow": [
+        "Usuario accede a /laboratorios observando las salas según su ámbito territorial asignado.",
+        "Aplica filtros por facultad, tipo de ambiente o estado operativo.",
+        "Selecciona una sala para ver la tarjeta detallada con aforo, equipamiento y responsable.",
+        "Accede a accesos directos: \"Ver Activos\", \"Ver Mapa 2D\" o \"Ver Estaciones de Trabajo\"."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar + Vista Fija (Grilla de tarjetas o tabla conmutables)",
+      "components": [
+        "Selector de vista Grilla / Tabla (PrimeReact SelectButton)",
+        "Filtros por Facultad y Escuela Profesional (PrimeReact Dropdown, InputText)",
+        "Tarjetas de laboratorio con indicadores de puestos y activos (PrimeReact Card, ProgressBar, Tag)",
+        "Tabla alternativa para auditoría rápida (PrimeReact DataTable, Column)",
+        "Botones de acción rápida hacia mapa y puestos (PrimeReact Button)"
+      ],
+      "fields": [
+        {
+          "name": "facultad_id",
+          "type": "uuid",
+          "required": false,
+          "validation": "UUID opcional de facultad",
+          "source": "filtro"
+        },
+        {
+          "name": "tipo_ambiente",
+          "type": "enum",
+          "required": false,
+          "validation": "TODOS | LABORATORIO | DEPOSITO",
+          "source": "filtro"
+        },
+        {
+          "name": "busqueda",
+          "type": "string",
+          "required": false,
+          "validation": "Texto libre",
+          "source": "filtro"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton Cards con 6 tarjetas placeholder",
+        "empty": "Empty State: \"No tienes laboratorios asignados bajo tu ámbito\"",
+        "error": "ErrorScreen con opción de reintento si falla la carga del catálogo",
+        "responsive": "Grilla se adapta a 1 columna en móvil, 2 en tablet y 3-4 en pantallas grandes"
+      },
+      "endpoints": [
+        "GET /api/v1/identity/organization/laboratories",
+        "GET /api/v1/identity/organization/laboratories/:id/summary"
+      ],
+      "acceptanceCriteria": [
+        "Filtra los datos según el ámbito del rol: RESPONSABLE_FACULTAD ve solo su facultad; RESPONSABLE_LAB solo sus salas.",
+        "Muestra claramente la distinción entre depósitos (0 puestos) y laboratorios académicos.",
+        "Navegación directa a /laboratorios/[id]/mapa y /laboratorios/[id]/estaciones."
+      ],
+      "file": "apps/web/src/app/(dashboard)/laboratorios/page.tsx"
+    },
+    {
+      "id": "SCR-007",
+      "code": "SCR-M2-01",
+      "name": "Inventario General de Activos TI e Instrumental",
+      "path": "/activos",
+      "module": "M2 assets",
+      "group": "internal",
+      "rf": [
+        "RF-016",
+        "RF-017"
+      ],
+      "cu": [
+        "CU-ACT-16",
+        "CU-ACT-17"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Bandeja central de consulta, búsqueda multicriterio y auditoría de los activos de laboratorio de la universidad con soporte para los 3 ejes de estado (técnico, disponibilidad, patrimonial), paginación de servidor y exportación.",
+      "userFlow": [
+        "Usuario ingresa a /activos y observa el listado de bienes filtrados por su ámbito de custodia.",
+        "Utiliza los filtros multicriterio: código patrimonial, sala, condición técnica, disponibilidad y situación patrimonial.",
+        "Visualiza los resultados en la tabla con resaltado de estado en tags de colores oficiales.",
+        "Selecciona un activo para ir a su Ficha Integral (/activos/[id]) o para editarlo si tiene permisos.",
+        "Si tiene rol administrativo, puede presionar \"+ Nuevo Activo\" o \"Importación Masiva\"."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar + Vista Fija (Filtros persistentes + DataTable de alto rendimiento)",
+      "components": [
+        "Barra superior con botones de acción primaria (+ Nuevo, Importar, Conciliar, Exportar) (PrimeReact Toolbar, Button, SplitButton)",
+        "Panel colapsable de filtros multicriterio (PrimeReact Accordion, Dropdown, MultiSelect, InputText, Calendar)",
+        "Tabla de inventario con vista fija, selección de filas y paginador (PrimeReact DataTable, Column, Paginator)",
+        "Tags semánticos de triple eje de estado (PrimeReact Tag)",
+        "Menú contextual por fila con acciones según rol (PrimeReact ContextMenu)",
+        "Toast de feedback (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "codigo_patrimonial",
+          "type": "string",
+          "required": false,
+          "validation": "Búsqueda por prefijo o código completo",
+          "source": "filtro"
+        },
+        {
+          "name": "laboratorio_id",
+          "type": "uuid",
+          "required": false,
+          "validation": "UUID de sala",
+          "source": "filtro"
+        },
+        {
+          "name": "condicion_tecnica",
+          "type": "enum",
+          "required": false,
+          "validation": "OPERATIVO | INOPERATIVO | EN_MANTENIMIENTO | OBSOLETO",
+          "source": "filtro"
+        },
+        {
+          "name": "disponibilidad",
+          "type": "enum",
+          "required": false,
+          "validation": "DISPONIBLE | EN_USO | PRESTADO | ASIGNADO_DOCENTE",
+          "source": "filtro"
+        },
+        {
+          "name": "situacion_patrimonial",
+          "type": "enum",
+          "required": false,
+          "validation": "ALTA | PROCESO_BAJA | DADO_DE_BAJA | NO_HABIDO",
+          "source": "filtro"
+        },
+        {
+          "name": "tipo_bien",
+          "type": "enum",
+          "required": false,
+          "validation": "COMPUTO | INSTRUMENTAL | MOBILIARIO | REDES",
+          "source": "filtro"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton Table con 10 filas y simulación de tags",
+        "empty": "Empty State dual: \"No se encontraron activos para los filtros\" (con botón Limpiar filtros) o \"Aún no hay activos registrados\" (con botón + Nuevo Activo)",
+        "error": "ErrorScreen con código HTTP y botón para reintentar la consulta",
+        "responsive": "En móvil oculta columnas accesorias y ofrece tarjeta resumen expandible para cada bien"
+      },
+      "endpoints": [
+        "GET /api/v1/assets",
+        "GET /api/v1/assets/export"
+      ],
+      "acceptanceCriteria": [
+        "Cumple el modelo canónico de tres ejes de estado de docs/requirements/modelos-estado.md (RN-ACT-01).",
+        "Aplica patrón de Vista Fija: cabecera y paginador inmóviles, scroll vertical confinado a las filas.",
+        "Permite resaltar la última fila abierta (/resaltar-fila-abierta) al regresar de la ficha de detalle.",
+        "Paginación de servidor eficiente con soporte para más de 10,000 registros."
+      ],
+      "file": "apps/web/src/app/(dashboard)/activos/page.tsx"
+    },
+    {
+      "id": "SCR-008",
+      "code": "SCR-M2-02",
+      "name": "Alta Individual de Activo TI / Instrumental",
+      "path": "/activos/nuevo",
+      "module": "M2 assets",
+      "group": "internal",
+      "rf": [
+        "RF-007",
+        "RF-008",
+        "RF-009",
+        "RF-011",
+        "RF-012",
+        "RF-013",
+        "RF-060",
+        "RF-046"
+      ],
+      "cu": [
+        "CU-ACT-07",
+        "CU-ACT-08",
+        "CU-ACT-09",
+        "CU-ACT-11",
+        "CU-ACT-12",
+        "CU-ACT-13",
+        "CU-ACT-60",
+        "CU-ACT-46"
+      ],
+      "roles": [
+        "RESPONSABLE_LAB",
+        "ADMIN"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Formulario estructurado en secciones para el alta individual de un activo: datos patrimoniales, especificaciones técnicas (hardware/red), asignación física a sala/puesto, garantías y generación automática de código QR institucional.",
+      "userFlow": [
+        "Operador autorizado ingresa a /activos/nuevo.",
+        "Completa Sección 1: Datos Patrimoniales (código patrimonial único, número de serie, marca, modelo, descripción).",
+        "Completa Sección 2: Categorización (tipo de bien, subcategoría, orden de compra/PECOSA).",
+        "Completa Sección 3: Especificaciones Técnicas si es cómputo (procesador, RAM, almacenamiento, MAC, IP).",
+        "Completa Sección 4: Ubicación (facultad, sala de laboratorio, número de puesto).",
+        "Presiona \"Guardar y Registrar Activo\"; el sistema valida con Zod y envía cabecera Idempotency-Key.",
+        "Tras el éxito, muestra diálogo con el código QR generado para impresión inmediata y redirige a la ficha."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar (Formulario en Cards agrupadas con navegación interna)",
+      "components": [
+        "Barra superior con migas de pan y botones Cancelar / Guardar (PrimeReact BreadCrumb, Toolbar, Button)",
+        "Cards agrupadas por sección temática (PrimeReact Card, Divider)",
+        "Campos de entrada con validación inline (PrimeReact InputText, Dropdown, InputNumber, Calendar, InputTextarea)",
+        "Carga de fotografías o ficha técnica PDF (PrimeReact FileUpload)",
+        "Modal de generación de QR imprimible tras el guardado (PrimeReact Dialog, Button)",
+        "Toast de confirmación (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "codigo_patrimonial",
+          "type": "string",
+          "required": true,
+          "validation": "Alfanumérico único 8-16 caracteres",
+          "source": "formulario"
+        },
+        {
+          "name": "numero_serie",
+          "type": "string",
+          "required": true,
+          "validation": "Alfanumérico único",
+          "source": "formulario"
+        },
+        {
+          "name": "marca",
+          "type": "string",
+          "required": true,
+          "validation": "Texto 2-50 caracteres",
+          "source": "formulario"
+        },
+        {
+          "name": "modelo",
+          "type": "string",
+          "required": true,
+          "validation": "Texto 2-50 caracteres",
+          "source": "formulario"
+        },
+        {
+          "name": "tipo_bien",
+          "type": "enum",
+          "required": true,
+          "validation": "COMPUTO | INSTRUMENTAL | MOBILIARIO | OTRO",
+          "source": "formulario"
+        },
+        {
+          "name": "laboratorio_id",
+          "type": "uuid",
+          "required": true,
+          "validation": "UUID válido de sala permitida",
+          "source": "formulario"
+        },
+        {
+          "name": "puesto_numero",
+          "type": "number",
+          "required": false,
+          "validation": "Entero positivo menor o igual al aforo",
+          "source": "formulario"
+        },
+        {
+          "name": "fecha_adquisicion",
+          "type": "date",
+          "required": true,
+          "validation": "Fecha menor o igual a hoy",
+          "source": "formulario"
+        },
+        {
+          "name": "mac_address",
+          "type": "string",
+          "required": false,
+          "validation": "Formato ^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$",
+          "source": "formulario"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton Form simulando los bloques temáticos durante carga de catálogos auxiliares",
+        "empty": "Formulario listo en blanco para captura de datos",
+        "error": "Alerta contextual si el código patrimonial o serie ya existen en la base de datos (409 Conflict)",
+        "responsive": "En móvil los formularios colapsan de 2-3 columnas a 1 columna continua con botones fijos al pie"
+      },
+      "endpoints": [
+        "GET /api/v1/identity/organization/laboratories",
+        "POST /api/v1/assets"
+      ],
+      "acceptanceCriteria": [
+        "Envía cabecera Idempotency-Key obligatoria para garantizar mutaciones patrimoniales atómicas.",
+        "Verifica unicidad de código patrimonial y número de serie antes del guardado.",
+        "Genera inmediatamente la etiqueta QR conforme a las especificaciones institucionales (RF-046).",
+        "Cumple todas las reglas de negocio de M2 y previene campos vacíos requeridos."
+      ],
+      "file": "apps/web/src/app/(dashboard)/activos/nuevo/page.tsx"
+    },
+    {
+      "id": "SCR-009",
+      "code": "SCR-M2-03",
+      "name": "Ficha Integral del Activo (Pestañas Multidimensionales)",
+      "path": "/activos/[id]",
+      "module": "M2 assets",
+      "group": "internal",
+      "rf": [
+        "RF-015",
+        "RF-014",
+        "RF-010",
+        "RF-031",
+        "RF-064",
+        "RF-057",
+        "RF-074"
+      ],
+      "cu": [
+        "CU-ACT-15",
+        "CU-ACT-14",
+        "CU-ACT-10",
+        "CU-ANL-31",
+        "CU-ACT-64",
+        "CU-ACT-57",
+        "CU-ACT-74"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Vista de 360 grados de un bien patrimonial con pestañas especializadas: datos generales, hoja de vida técnica, historial de mantenimientos, trazabilidad de traslados/custodios, cálculo de depreciación económica y visor de código QR.",
+      "userFlow": [
+        "Usuario accede a la ficha desde el inventario o escaneando un código QR autenticado.",
+        "Observa el banner superior con estado del bien (los 3 ejes), código, ubicación y botones de acción rápida.",
+        "Pestaña 1 (General): Especificaciones, marca, modelo, fotos del equipo.",
+        "Pestaña 2 (Hoja de Vida): Componentes internos, periféricos y cambios de hardware.",
+        "Pestaña 3 (Mantenimientos): Tabla de tickets e intervenciones preventivas/correctivas.",
+        "Pestaña 4 (Trazabilidad): Línea de tiempo de traslados, custodios y resoluciones.",
+        "Pestaña 5 (Económica): Valor de adquisición, depreciación acumulada y valor residual actual."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar (Header con badges + TabView con 5 pestañas de contenido)",
+      "components": [
+        "Header de ficha con fotografía, triple tag de estado y acciones (PrimeReact Card, Tag, Button, SplitButton)",
+        "Pestañas de detalle por dimensión (PrimeReact TabView, TabPanel)",
+        "Timeline de eventos históricos y traslados (PrimeReact Timeline)",
+        "Tabla de intervenciones técnicas e incidencias (PrimeReact DataTable, Column)",
+        "Visor e impresión de etiqueta QR con formato oficial (PrimeReact Dialog, Image, Button)",
+        "Toast de notificaciones (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "validation": "UUID válido en ruta",
+          "source": "params.id"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton con header y pestañas animadas mientras recupera la ficha completa",
+        "empty": "Empty State en pestañas que aún no posean historial (ej. \"Sin incidencias registradas\")",
+        "error": "Error 404 si el ID no existe o 403 si el bien está fuera del ámbito territorial del usuario",
+        "responsive": "En móvil el encabezado se apila verticalmente y las pestañas se convierten en menú horizontal scrollable"
+      },
+      "endpoints": [
+        "GET /api/v1/assets/:id",
+        "GET /api/v1/assets/:id/history",
+        "GET /api/v1/assets/:id/maintenance",
+        "GET /api/v1/assets/:id/depreciation"
+      ],
+      "acceptanceCriteria": [
+        "Muestra de forma destacada el estado en los 3 ejes según docs/requirements/modelos-estado.md.",
+        "Permite imprimir o descargar la etiqueta QR en alta resolución.",
+        "Cálculo de depreciación lineal conforme a la directiva patrimonial de la universidad.",
+        "Botones de acción (Editar, Mantenimiento, Traslado) condicionados estrictamente a los roles permitidos."
+      ],
+      "file": "apps/web/src/app/(dashboard)/activos/[id]/page.tsx"
+    },
+    {
+      "id": "SCR-010",
+      "code": "SCR-M2-04",
+      "name": "Edición de Activo con Concurrencia Optimista",
+      "path": "/activos/[id]/editar",
+      "module": "M2 assets",
+      "group": "internal",
+      "rf": [
+        "RF-009",
+        "RF-011",
+        "RF-012",
+        "RF-013",
+        "RF-039"
+      ],
+      "cu": [
+        "CU-ACT-09",
+        "CU-ACT-11",
+        "CU-ACT-12",
+        "CU-ACT-13",
+        "CU-SEG-39"
+      ],
+      "roles": [
+        "RESPONSABLE_LAB",
+        "ADMIN"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Modificar los datos descriptivos, técnicos y de asignación física de un activo, protegiendo la consistencia patrimonial mediante control de concurrencia optimista (cabecera If-Match con número de versión).",
+      "userFlow": [
+        "Operador autorizado ingresa a /activos/[id]/editar desde la ficha del activo.",
+        "Visualiza los datos actuales precargados en el formulario.",
+        "Modifica campos permitidos (ubicación, puesto, descripción, componentes, estado de conservación).",
+        "Campos inmutables como código patrimonial o histórico permanecen de solo lectura.",
+        "Presiona \"Guardar Cambios\"; el cliente envía la petición PATCH incluyendo If-Match: <version>.",
+        "Si otro usuario modificó el bien simultáneamente, el sistema alerta de conflicto (412 Precondition Failed) permitiendo recargar sin perder datos."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar (Formulario en Cards con barra fija de acciones)",
+      "components": [
+        "Barra superior con botón Volver y Guardar Cambios (PrimeReact Toolbar, Button)",
+        "Campos de edición agrupados por sección (PrimeReact InputText, Dropdown, InputTextarea, InputNumber)",
+        "Banner de aviso de concurrencia optimista / versión de registro (PrimeReact Message)",
+        "Diálogo de resolución de conflicto ante error 412 (PrimeReact Dialog, Button)",
+        "Toast de feedback (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "validation": "UUID del activo",
+          "source": "params.id"
+        },
+        {
+          "name": "descripcion",
+          "type": "string",
+          "required": true,
+          "validation": "Texto 5-255 caracteres",
+          "source": "formulario"
+        },
+        {
+          "name": "laboratorio_id",
+          "type": "uuid",
+          "required": true,
+          "validation": "UUID de sala",
+          "source": "formulario"
+        },
+        {
+          "name": "puesto_numero",
+          "type": "number",
+          "required": false,
+          "validation": "Entero positivo o nulo",
+          "source": "formulario"
+        },
+        {
+          "name": "condicion_tecnica",
+          "type": "enum",
+          "required": true,
+          "validation": "OPERATIVO | INOPERATIVO | EN_MANTENIMIENTO | OBSOLETO",
+          "source": "formulario"
+        },
+        {
+          "name": "version",
+          "type": "number",
+          "required": true,
+          "validation": "Número de versión entero para concurrencia",
+          "source": "entidad"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton Form mientras carga el activo y sus catálogos",
+        "empty": "No aplica (carga con datos existentes)",
+        "error": "Manejo especial de error 412 Precondition Failed con diálogo de comparación de versiones",
+        "responsive": "En móvil la barra de acciones se ancla en la parte inferior de la pantalla para fácil acceso táctil"
+      },
+      "endpoints": [
+        "GET /api/v1/assets/:id",
+        "PATCH /api/v1/assets/:id"
+      ],
+      "acceptanceCriteria": [
+        "Envía siempre la cabecera If-Match con la versión actual de la entidad.",
+        "Bloquea la edición del código patrimonial (inmutable salvo proceso de baja o rectificación formal).",
+        "Genera diff estructurado en la pista de auditoría inmutable de M5.",
+        "Valida que los cambios de estado cumplan con las transiciones permitidas en modelos-estado.md."
+      ],
+      "file": "apps/web/src/app/(dashboard)/activos/[id]/editar/page.tsx"
+    },
+    {
+      "id": "SCR-011",
+      "code": "SCR-M2-05",
+      "name": "Carga Masiva Atómica Prevalidada (Wizard en 3 Pasos)",
+      "path": "/activos/importar",
+      "module": "M2 assets",
+      "group": "internal",
+      "rf": [
+        "RF-041"
+      ],
+      "cu": [
+        "CU-ACT-41"
+      ],
+      "roles": [
+        "RESPONSABLE_LAB",
+        "ADMIN"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Importar lotes masivos de activos patrimoniales mediante archivo Excel/CSV con prevalidación en cliente, verificación de integridad SHA-256 e inserción atómica \"todo o nada\" en el backend.",
+      "userFlow": [
+        "Usuario accede a /activos/importar y descarga la plantilla oficial (.xlsx o .csv).",
+        "Paso 1: Arrastra el archivo completado a la zona de carga.",
+        "Paso 2: El sistema computa el hash SHA-256 localmente, pre-valida el esquema y muestra la grilla de vista previa con errores destacados en rojo.",
+        "Si hay errores, el botón \"Confirmar Importación\" permanece deshabilitado hasta corregir el archivo.",
+        "Paso 3: Si 100% de filas son válidas, presiona \"Procesar Importación Atómica\". El backend ejecuta la carga en una sola transacción SQL.",
+        "Recibe resumen del lote importado con opción de descargar las etiquetas QR en PDF consolidado."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar (Asistente Wizard con PrimeReact Steps)",
+      "components": [
+        "Indicador de pasos del asistente (PrimeReact Steps)",
+        "Zona interactiva de drag-and-drop de archivos (PrimeReact FileUpload)",
+        "Tabla de previsualización de datos con filtrado de filas con error (PrimeReact DataTable, Column, Tag)",
+        "Botón de descarga de plantilla oficial y descarga de reporte de errores (PrimeReact Button)",
+        "Barra de progreso de validación e ingesta (PrimeReact ProgressBar)",
+        "Toast de notificaciones (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "archivo_lote",
+          "type": "file",
+          "required": true,
+          "validation": "Excel (.xlsx) o CSV UTF-8 máx 15MB",
+          "source": "archivo"
+        },
+        {
+          "name": "hash_sha256",
+          "type": "string",
+          "required": true,
+          "validation": "Hash SHA-256 de 64 caracteres hex",
+          "source": "computado"
+        },
+        {
+          "name": "laboratorio_destino_id",
+          "type": "uuid",
+          "required": true,
+          "validation": "UUID de sala receptora",
+          "source": "formulario"
+        }
+      ],
+      "states": {
+        "loading": "ProgressBar activo durante lectura y cálculo de hash criptográfico en cliente",
+        "empty": "Paso 1 esperando arrastrar el archivo con instrucciones claras y enlace a la plantilla",
+        "error": "Tabla de previsualización colorea celdas con errores (formatos inválidos, códigos duplicados)",
+        "responsive": "En móvil permite seleccionar el archivo mediante el explorador nativo y ver el resumen del lote"
+      },
+      "endpoints": [
+        "POST /api/v1/assets/import/validate",
+        "POST /api/v1/assets/import/execute",
+        "GET /api/v1/assets/import/template"
+      ],
+      "acceptanceCriteria": [
+        "Transacción 100% atómica: si una sola fila falla en servidor, se revierte todo el lote sin inconsistencias.",
+        "Calcula y envía el hash SHA-256 del archivo para garantizar integridad en tránsito.",
+        "Muestra con precisión número de fila y nombre de columna de cualquier error de validación.",
+        "Genera códigos QR para todo el lote con opción de descarga de PDF masivo para imprenta."
+      ],
+      "file": "apps/web/src/app/(dashboard)/activos/importar/page.tsx"
+    },
+    {
+      "id": "SCR-012",
+      "code": "SCR-M2-06",
+      "name": "Reconciliación Patrimonial Institucional (Directiva MEF)",
+      "path": "/activos/conciliacion",
+      "module": "M2 assets",
+      "group": "internal",
+      "rf": [
+        "RF-069",
+        "RF-049"
+      ],
+      "cu": [
+        "CU-INV-69",
+        "CU-INV-49"
+      ],
+      "roles": [
+        "ADMIN"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Herramienta de conciliación física vs contable según normativa MEF: comparar los registros del sistema con el inventario físico anual, detectar sobrantes, faltantes o desubicaciones, y emitir el acta oficial de conciliación.",
+      "userFlow": [
+        "Administrador accede a /activos/conciliacion y crea o selecciona un período de inventario anual.",
+        "Visualiza las métricas comparativas: Total Registrados, Verificados Físicamente, Faltantes y Sobrantes.",
+        "Carga el archivo de conteo físico escaneado por los técnicos en campo.",
+        "La pantalla realiza el cruce automático identificando discrepancias de ubicación o estado.",
+        "Genera el Informe Oficial de Conciliación Patrimonial exportable en PDF y XLSX para Control Patrimonial."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar + Vista Fija (Dashboard comparativo superior + DataTable de discrepancias)",
+      "components": [
+        "Métricas de balance patrimonial en Bento Cards (PrimeReact Card, ProgressBar, Badge)",
+        "Selector de período anual de inventario (PrimeReact Dropdown)",
+        "Filtros por estado de conciliación: CONCILIADO, FALTANTE, SOBRANTE, DESUBICADO (PrimeReact SelectButton)",
+        "Tabla de discrepancias con acciones de regularización (PrimeReact DataTable, Column, Tag, Button)",
+        "Modal de generación de acta oficial de conciliación (PrimeReact Dialog, Button)",
+        "Toast de notificaciones (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "periodo_anio",
+          "type": "number",
+          "required": true,
+          "validation": "Año de 4 dígitos",
+          "source": "formulario"
+        },
+        {
+          "name": "laboratorio_id",
+          "type": "uuid",
+          "required": false,
+          "validation": "UUID de sala o Todas",
+          "source": "filtro"
+        },
+        {
+          "name": "estado_conciliacion",
+          "type": "enum",
+          "required": false,
+          "validation": "TODOS | COINCIDENTE | FALTANTE | SOBRANTE | DESUBICADO",
+          "source": "filtro"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton con métricas y tabla durante el cruce de datos",
+        "empty": "Empty State: \"No se registran discrepancias en el período seleccionado\"",
+        "error": "ErrorScreen con opción de reintentar si falla la consulta del balance",
+        "responsive": "En móvil las tarjetas de métricas se apilan y la tabla muestra la vista compacta"
+      },
+      "endpoints": [
+        "GET /api/v1/assets/reconciliation/summary",
+        "GET /api/v1/assets/reconciliation/discrepancies",
+        "POST /api/v1/assets/reconciliation/generate-report"
+      ],
+      "acceptanceCriteria": [
+        "Cumple estrictamente las directivas de la Dirección General de Abastecimiento (DGA-MEF).",
+        "Genera actas foliadas con firmas de los miembros de la Comisión de Inventario.",
+        "Registra en la pista de auditoría inmutable de M5 el cierre del proceso de conciliación."
+      ],
+      "file": "apps/web/src/app/(dashboard)/activos/conciliacion/page.tsx"
+    },
+    {
+      "id": "SCR-013",
+      "code": "SCR-M2-07",
+      "name": "Traslados, Bajas Patrimoniales y Préstamos Externos",
+      "path": "/activos/movimientos",
+      "module": "M2 assets",
+      "group": "internal",
+      "rf": [
+        "RF-042",
+        "RF-043",
+        "RF-048"
+      ],
+      "cu": [
+        "CU-ACT-42",
+        "CU-ACT-43",
+        "CU-ACT-48"
+      ],
+      "roles": [
+        "RESPONSABLE_LAB",
+        "ADMIN"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Gestionar el ciclo de reubicación y desincorporación de bienes: traslados entre salas o facultades con acta de entrega-recepción, trámites de baja patrimonial por obsolescencia o daño irreparable, y préstamos temporales.",
+      "userFlow": [
+        "Usuario accede a /activos/movimientos para ver las solicitudes activas de traslado y baja.",
+        "Presiona \"+ Registrar Movimiento\" y selecciona el tipo: TRASLADO, BAJA o PRESTAMO.",
+        "Para traslados: selecciona el bien, sala origen, sala destino y motivo justificado.",
+        "Para bajas: adjunta informe técnico justificatorio y resolución de baja.",
+        "El sistema actualiza el eje de situación_patrimonial a PROCESO_BAJA o mueve el bien según corresponda.",
+        "Descarga la papeleta de movimiento autorizada en PDF."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar + Vista Fija (Tabs por tipo de movimiento + DataTable)",
+      "components": [
+        "Pestañas para Traslados, Bajas y Préstamos (PrimeReact TabView, TabPanel)",
+        "Toolbar de acciones con botón de nuevo movimiento y filtros de estado (PrimeReact Toolbar, Button, Dropdown)",
+        "Tabla de movimientos históricos y pendientes con tags de aprobación (PrimeReact DataTable, Column, Tag)",
+        "Modal de registro de movimiento con selección de activos (PrimeReact Dialog, AutoComplete, Dropdown, InputTextarea, FileUpload)",
+        "Toast de feedback (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "tipo_movimiento",
+          "type": "enum",
+          "required": true,
+          "validation": "TRASLADO | BAJA | PRESTAMO",
+          "source": "formulario"
+        },
+        {
+          "name": "activo_id",
+          "type": "uuid",
+          "required": true,
+          "validation": "UUID del bien",
+          "source": "formulario"
+        },
+        {
+          "name": "laboratorio_destino_id",
+          "type": "uuid",
+          "required": false,
+          "validation": "UUID de sala destino",
+          "source": "formulario"
+        },
+        {
+          "name": "motivo",
+          "type": "string",
+          "required": true,
+          "validation": "Mínimo 10 caracteres",
+          "source": "formulario"
+        },
+        {
+          "name": "documento_sustento",
+          "type": "file",
+          "required": false,
+          "validation": "PDF máx 10MB",
+          "source": "formulario"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton Table con 5 filas",
+        "empty": "Empty State: \"No hay movimientos pendientes de autorización\"",
+        "error": "ErrorState con botón de reintento si falla la consulta",
+        "responsive": "En móvil la tabla colapsa a tarjetas de resumen con acciones rápidas"
+      },
+      "endpoints": [
+        "GET /api/v1/assets/movements",
+        "POST /api/v1/assets/movements",
+        "PATCH /api/v1/assets/movements/:id/approve"
+      ],
+      "acceptanceCriteria": [
+        "Solo el ADMIN puede autorizar bajas patrimoniales definitivas.",
+        "Cambia de forma atómica la ubicación física del bien al aprobarse el traslado.",
+        "Genera el documento oficial de papeleta de desplazamiento de bienes."
+      ],
+      "file": "apps/web/src/app/(dashboard)/activos/movimientos/page.tsx"
+    },
+    {
+      "id": "SCR-014",
+      "code": "SCR-M2-08",
+      "name": "Garantías, Contratos de Soporte y Licencias de Software",
+      "path": "/contratos-licencias",
+      "module": "M2 assets",
+      "group": "internal",
+      "rf": [
+        "RF-066",
+        "RF-067"
+      ],
+      "cu": [
+        "CU-ACT-66",
+        "CU-ACT-67"
+      ],
+      "roles": [
+        "ADMIN",
+        "TECNICO"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Control de garantías de fábrica de equipamiento de laboratorio, contratos de soporte y licenciamiento de software académico/científico (MATLAB, AutoCAD, Windows, etc.) con alertas de vencimiento temprano.",
+      "userFlow": [
+        "Personal técnico accede a /contratos-licencias para monitorear contratos vigentes y licencias.",
+        "Observa alertas automáticas de contratos próximos a vencer (en 30, 60 y 90 días).",
+        "Presiona \"+ Registrar Licencia\" para agregar un paquete de software y asignar las claves a máquinas específicas.",
+        "Consulta la relación de equipos cubiertos por póliza de garantía vigente ante fallas."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar + Vista Fija (Alertas superiores + DataTable)",
+      "components": [
+        "Alertas de expiración en tarjetas coloreadas (PrimeReact Messages, Card)",
+        "Tabla de licencias con cálculo de asientos utilizados vs disponibles (PrimeReact DataTable, Column, ProgressBar, Tag)",
+        "Modal de alta/edición de contrato o licencia (PrimeReact Dialog, InputText, Calendar, InputNumber, Dropdown)",
+        "Toast de notificaciones (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "nombre_software_contrato",
+          "type": "string",
+          "required": true,
+          "validation": "Texto 2-100 caracteres",
+          "source": "formulario"
+        },
+        {
+          "name": "proveedor",
+          "type": "string",
+          "required": true,
+          "validation": "Texto 2-100 caracteres",
+          "source": "formulario"
+        },
+        {
+          "name": "cantidad_licencias",
+          "type": "number",
+          "required": true,
+          "validation": "Entero mayor a 0",
+          "source": "formulario"
+        },
+        {
+          "name": "fecha_inicio",
+          "type": "date",
+          "required": true,
+          "validation": "Fecha válida",
+          "source": "formulario"
+        },
+        {
+          "name": "fecha_vencimiento",
+          "type": "date",
+          "required": true,
+          "validation": "Mayor a fecha_inicio",
+          "source": "formulario"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton Table con 6 filas",
+        "empty": "Empty State: \"No se registran licencias ni pólizas configuradas\"",
+        "error": "ErrorScreen si falla la sincronización con el backend",
+        "responsive": "En móvil la barra de asientos muestra porcentaje compacto"
+      },
+      "endpoints": [
+        "GET /api/v1/assets/contracts",
+        "POST /api/v1/assets/contracts",
+        "GET /api/v1/assets/licenses",
+        "POST /api/v1/assets/licenses"
+      ],
+      "acceptanceCriteria": [
+        "Alerta visualmente en color amarillo (60 días) y rojo (30 días) contratos por vencer.",
+        "Controla que no se asignen más licencias que las adquiridas formalmente.",
+        "Permite vincular activos físicos específicos a la póliza o licencia."
+      ],
+      "file": "apps/web/src/app/(dashboard)/contratos-licencias/page.tsx"
+    },
+    {
+      "id": "SCR-015",
+      "code": "SCR-M2-09",
+      "name": "Kardex de Insumos, Residuos Peligrosos (RESPEL) y RAEE",
+      "path": "/insumos",
+      "module": "M2 assets",
+      "group": "internal",
+      "rf": [
+        "RF-078",
+        "RF-081",
+        "RF-086"
+      ],
+      "cu": [
+        "CU-ACT-78, 81, 86"
+      ],
+      "roles": [
+        "RESPONSABLE_LAB"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Control de inventario de materiales consumibles de laboratorios (químicos, reactivos, cables, componentes electrónicos), gestión ambiental de residuos peligrosos (RESPEL) y manejo de residuos de aparatos eléctricos y electrónicos (RAEE).",
+      "userFlow": [
+        "Responsable de laboratorio accede a /insumos y consulta las existencias en stock.",
+        "Registra movimientos de entrada o salida de insumos mediante el Kardex (método PEPS).",
+        "En la pestaña RESPEL registra la generación de residuos peligrosos vinculándolos a su respectiva hoja de seguridad MSDS.",
+        "En la pestaña RAEE clasifica componentes dados de baja para disposición ambiental final."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar + Vista Fija (Tabs por categoría de insumos/residuos)",
+      "components": [
+        "Pestañas para Insumos Generales, RESPEL y RAEE (PrimeReact TabView, TabPanel)",
+        "Alertas de stock mínimo y fecha de caducidad (PrimeReact Message, Tag)",
+        "Tabla de movimientos Kardex (PrimeReact DataTable, Column, Badge)",
+        "Modal de registro de movimiento o generación de residuo (PrimeReact Dialog, Dropdown, InputNumber, Calendar, InputTextarea)",
+        "Toast de notificaciones (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "denominacion",
+          "type": "string",
+          "required": true,
+          "validation": "Texto 2-100 caracteres",
+          "source": "formulario"
+        },
+        {
+          "name": "tipo_material",
+          "type": "enum",
+          "required": true,
+          "validation": "REACTIVO | MATERIAL_CONSUMIBLE | RESPEL | RAEE",
+          "source": "formulario"
+        },
+        {
+          "name": "stock_actual",
+          "type": "number",
+          "required": true,
+          "validation": "Numérico >= 0",
+          "source": "formulario"
+        },
+        {
+          "name": "stock_minimo",
+          "type": "number",
+          "required": true,
+          "validation": "Numérico >= 0",
+          "source": "formulario"
+        },
+        {
+          "name": "unidad_medida",
+          "type": "string",
+          "required": true,
+          "validation": "Unidad (kg, l, unidades, etc.)",
+          "source": "formulario"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton Table con 5 filas",
+        "empty": "Empty State: \"Sin insumos registrados en este laboratorio\"",
+        "error": "ErrorScreen ante fallas de red",
+        "responsive": "En móvil la tabla ofrece scroll horizontal fluido sin truncar unidades de medida"
+      },
+      "endpoints": [
+        "GET /api/v1/assets/supplies",
+        "POST /api/v1/assets/supplies/movement",
+        "GET /api/v1/assets/hazardous-waste"
+      ],
+      "acceptanceCriteria": [
+        "Alerta cuando el stock actual desciende por debajo del stock mínimo establecido.",
+        "Exige hoja MSDS obligatoria para cualquier registro de material clasificado como RESPEL.",
+        "Emite reporte consolidado para la Dirección de Gestión Ambiental de la universidad."
+      ],
+      "file": "apps/web/src/app/(dashboard)/insumos/page.tsx"
+    },
+    {
+      "id": "SCR-016",
+      "code": "SCR-M2-10",
+      "name": "Estaciones de Trabajo y Telemetría por Computadora",
+      "path": "/laboratorios/[id]/estaciones",
+      "module": "M2 assets",
+      "group": "internal",
+      "rf": [
+        "RF-056",
+        "RF-053"
+      ],
+      "cu": [
+        "CU-ACT-56, 53"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Monitorear en tiempo real el estado de las computadoras asignadas a cada puesto de trabajo en la sala: telemetría del agente local (uptime, uso de CPU/RAM/Disco, software instalado, bloqueos y sesión activa).",
+      "userFlow": [
+        "Usuario accede a la pantalla de estaciones de una sala específica.",
+        "Observa la cuadrícula de puestos con el estado de cada PC (verde: operativa/en línea, gris: apagada, rojo: alerta o fuera de línea).",
+        "Hace clic en un puesto para ver los detalles de telemetría: hardware, espacio en disco, último reporte del agente y software.",
+        "Puede ejecutar acciones remotas autorizadas: solicitar reporte de inventario o emitir bloqueo preventivo."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar (Selector de sala + Grilla de puestos con telemetría)",
+      "components": [
+        "Encabezado con métricas de la sala (% PCs encendidas, ocupadas, alertas) (PrimeReact Card, ProgressBar)",
+        "Grilla de puestos tipo plano con íconos de computadoras (PrimeReact DataView, Tag, Badge)",
+        "Drawer lateral o Dialog con el detalle de telemetría del equipo seleccionado (PrimeReact Sidebar, Divider, Knob)",
+        "Botones de acción de telemetría (PrimeReact Button)",
+        "Toast de notificaciones (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "laboratorio_id",
+          "type": "uuid",
+          "required": true,
+          "validation": "UUID de sala en ruta",
+          "source": "params.id"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton Grid de puestos de cómputo",
+        "empty": "Empty State: \"No hay estaciones de cómputo configuradas en esta sala\"",
+        "error": "ErrorScreen si falla la conexión con el servicio de telemetría",
+        "responsive": "En móvil la grilla se ajusta a 2 columnas con tarjetas compactas"
+      },
+      "endpoints": [
+        "GET /api/v1/assets/workstations/:labId",
+        "GET /api/v1/assets/workstations/:id/telemetry",
+        "POST /api/v1/assets/workstations/:id/command"
+      ],
+      "acceptanceCriteria": [
+        "Muestra la última señal de vida (heartbeat) de cada PC con antigüedad en minutos.",
+        "Alerta si el disco duro principal tiene menos de 10% de espacio libre disponible.",
+        "Sincroniza periódicamente el estado sin recargar la página completa."
+      ],
+      "file": "apps/web/src/app/(dashboard)/laboratorios/[id]/estaciones/page.tsx"
+    },
+    {
+      "id": "SCR-017",
+      "code": "SCR-M3-01",
+      "name": "Bandeja Operativa de Incidencias y Mesa de Ayuda",
+      "path": "/incidencias",
+      "module": "M3 support",
+      "group": "internal",
+      "rf": [
+        "RF-018",
+        "RF-019",
+        "RF-021",
+        "RF-022",
+        "RF-030"
+      ],
+      "cu": [
+        "CU-INC-18, 19, 21, 22, 30"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Mesa de ayuda técnica: registrar tickets de falla en equipos o infraestructura, realizar triaje con criticidad (BAJA, MEDIA, ALTA, CRITICA), asignar técnicos responsables y monitorear el flujo de vida del ticket (REGISTRADA -> ASIGNADA -> EN_DIAGNOSTICO -> EN_ATENCION -> RESUELTA -> CERRADA).",
+      "userFlow": [
+        "Usuario accede a /incidencias observando la bandeja según su rol (técnicos ven sus tickets asignados; responsables ven su sala).",
+        "Filtra por estado del ticket, prioridad o sala de laboratorio.",
+        "Presiona \"+ Registrar Incidencia\" para abrir un ticket nuevo vinculando un activo o reportando falla general.",
+        "Personal autorizado asigna el ticket a un técnico con estimación de tiempo de atención.",
+        "Hace clic en un ticket para abrir el detalle operativo (/incidencias/[id])."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar + Vista Fija (KPIs de tickets superiores + DataTable con vista fija)",
+      "components": [
+        "Métricas de tickets (Abiertas, En Atención, Críticas, SLA por vencer) (PrimeReact Card, Badge)",
+        "Barra de herramientas con botón nuevo ticket y filtros rápidos (PrimeReact Toolbar, Button, Dropdown, InputText)",
+        "Tabla de incidencias con tags de estado canónico y prioridad (PrimeReact DataTable, Column, Tag)",
+        "Modal de creación rápida de ticket (PrimeReact Dialog, Dropdown, InputText, InputTextarea, FileUpload)",
+        "Toast de notificaciones (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "titulo",
+          "type": "string",
+          "required": true,
+          "validation": "Texto 5-100 caracteres",
+          "source": "formulario"
+        },
+        {
+          "name": "descripcion",
+          "type": "string",
+          "required": true,
+          "validation": "Mínimo 15 caracteres",
+          "source": "formulario"
+        },
+        {
+          "name": "laboratorio_id",
+          "type": "uuid",
+          "required": true,
+          "validation": "UUID de sala",
+          "source": "formulario"
+        },
+        {
+          "name": "activo_id",
+          "type": "uuid",
+          "required": false,
+          "validation": "UUID de activo o nulo si es de sala",
+          "source": "formulario"
+        },
+        {
+          "name": "prioridad",
+          "type": "enum",
+          "required": true,
+          "validation": "BAJA | MEDIA | ALTA | CRITICA",
+          "source": "formulario"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton Table con 8 filas",
+        "empty": "Empty State dual: \"Zero Inbox: no hay incidencias pendientes\" o \"Sin resultados para los filtros\"",
+        "error": "ErrorScreen con traceId ante fallas en la mesa de ayuda",
+        "responsive": "En móvil la prioridad y estado se presentan en badges condensados sobre la descripción"
+      },
+      "endpoints": [
+        "GET /api/v1/support/incidents",
+        "POST /api/v1/support/incidents",
+        "GET /api/v1/support/incidents/stats"
+      ],
+      "acceptanceCriteria": [
+        "Cumple estrictamente el flujo de estados canónico de docs/requirements/modelos-estado.md.",
+        "Al registrar incidencia sobre un activo, actualiza automáticamente el eje de disponibilidad a EN_MANTENIMIENTO.",
+        "Soporta vista fija y persistencia de filtros entre navegaciones."
+      ],
+      "file": "apps/web/src/app/(dashboard)/incidencias/page.tsx"
+    },
+    {
+      "id": "SCR-018",
+      "code": "SCR-M3-02",
+      "name": "Detalle de Incidencia, Triaje, Diagnóstico y Reparación",
+      "path": "/incidencias/[id]",
+      "module": "M3 support",
+      "group": "internal",
+      "rf": [
+        "RF-023",
+        "RF-024",
+        "RF-025",
+        "RF-020",
+        "RF-045"
+      ],
+      "cu": [
+        "CU-INC-23, 24, 25, 20, 45"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Espacio de trabajo del técnico para atender una incidencia: registrar notas de diagnóstico, cambiar estados según el flujo oficial, solicitar repuestos de almacén, adjuntar evidencias fotográficas y registrar la solución técnica para el cierre formal.",
+      "userFlow": [
+        "Técnico abre la incidencia asignada.",
+        "Examina la información del problema, activo afectado, historial técnico y evidencias iniciales.",
+        "Cambia el estado a EN_DIAGNOSTICO y luego a EN_ATENCION ingresando bitácora de acciones realizadas.",
+        "Si requiere repuestos, solicita las piezas desde el botón \"Requerir Repuesto\".",
+        "Una vez resuelta la falla, completa el diagnóstico final, causa raíz y solución aplicada, cambiando el estado a RESUELTA.",
+        "El responsable de laboratorio valida la conformidad y marca el ticket como CERRADA."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar (Diseño en dos columnas: información principal y bitácora lateral)",
+      "components": [
+        "Header con código de ticket, tag de estado y prioridad, y cronómetro de SLA (PrimeReact Card, Tag, Badge)",
+        "Timeline interactivo de avance de la incidencia (PrimeReact Timeline)",
+        "Formulario de actualización de estado y bitácora técnica (PrimeReact Dropdown, InputTextarea, Button)",
+        "Galería de evidencias fotográficas adjuntas (PrimeReact Image, Galleria)",
+        "Diálogo de solicitud de repuestos o cambio de componentes (PrimeReact Dialog, Dropdown, InputNumber)",
+        "Toast de notificaciones (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "required": true,
+          "validation": "UUID de incidencia",
+          "source": "params.id"
+        },
+        {
+          "name": "nuevo_estado",
+          "type": "enum",
+          "required": true,
+          "validation": "Transición válida según modelos-estado.md",
+          "source": "formulario"
+        },
+        {
+          "name": "comentario_bitacora",
+          "type": "string",
+          "required": true,
+          "validation": "Mínimo 10 caracteres",
+          "source": "formulario"
+        },
+        {
+          "name": "causa_raiz",
+          "type": "string",
+          "required": false,
+          "validation": "Requerido para pasar a RESUELTA",
+          "source": "formulario"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton con layout de 2 columnas",
+        "empty": "No aplica (carga con datos del ticket)",
+        "error": "Error 404 si la incidencia no existe o 403 si el técnico no tiene asignado el ámbito",
+        "responsive": "En móvil la columna lateral de bitácora se sitúa debajo de la información del problema"
+      },
+      "endpoints": [
+        "GET /api/v1/support/incidents/:id",
+        "PATCH /api/v1/support/incidents/:id/status",
+        "POST /api/v1/support/incidents/:id/notes",
+        "POST /api/v1/support/incidents/:id/parts-request"
+      ],
+      "acceptanceCriteria": [
+        "Impide transiciones de estado ilegales (ej. pasar de REGISTRADA directamente a CERRADA sin pasar por RESUELTA).",
+        "Registra firma de conformidad y restablece el activo a DISPONIBLE al cerrar el ticket.",
+        "Mide el tiempo de atención contra el SLA establecido según la prioridad (RN-SOP-05)."
+      ],
+      "file": "apps/web/src/app/(dashboard)/incidencias/[id]/page.tsx"
+    },
+    {
+      "id": "SCR-019",
+      "code": "SCR-M3-03",
+      "name": "Plan y Calendario de Mantenimiento Preventivo",
+      "path": "/mantenimientos",
+      "module": "M3 support",
+      "group": "internal",
+      "rf": [
+        "RF-026",
+        "RF-050",
+        "RF-027",
+        "RF-028"
+      ],
+      "cu": [
+        "CU-MNT-26, 50, 27, 28"
+      ],
+      "roles": [
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Planificación, programación y seguimiento de los planes de mantenimiento preventivo semestrales y anuales de los laboratorios: calendarios de ejecución, listas de chequeo (checklists) estandarizadas y registro de actas de servicio.",
+      "userFlow": [
+        "Personal técnico accede a /mantenimientos para consultar el cronograma del semestre académico.",
+        "Alterna entre vista Calendario y vista Lista de mantenimientos programados.",
+        "Presiona \"+ Programar Mantenimiento\" definiendo sala, rango de fechas y checklist aplicable.",
+        "Durante la ejecución, marca los ítems de la lista de verificación (limpieza interna, pasta térmica, calibración).",
+        "Finaliza la orden emitiendo el acta técnica digital."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar + Vista Fija (Conmutador Calendario/Lista + DataTable)",
+      "components": [
+        "Selector de vista Calendario / Lista (PrimeReact SelectButton)",
+        "Vista de calendario mensual con eventos coloreados por estado (PrimeReact Calendar integrado o vista FullCalendar)",
+        "Tabla de órdenes preventivas con barra de progreso de checklist (PrimeReact DataTable, Column, ProgressBar, Tag)",
+        "Modal de ejecución de checklist con switches por ítem (PrimeReact Dialog, InputSwitch, InputTextarea, Button)",
+        "Toast de notificaciones (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "laboratorio_id",
+          "type": "uuid",
+          "required": true,
+          "validation": "UUID de sala",
+          "source": "formulario"
+        },
+        {
+          "name": "fecha_programada",
+          "type": "date",
+          "required": true,
+          "validation": "Fecha válida futura o actual",
+          "source": "formulario"
+        },
+        {
+          "name": "tipo_mantenimiento",
+          "type": "enum",
+          "required": true,
+          "validation": "PREVENTIVO_HARDWARE | PREVENTIVO_SOFTWARE | CALIBRACION",
+          "source": "formulario"
+        },
+        {
+          "name": "tecnico_asignado_id",
+          "type": "uuid",
+          "required": true,
+          "validation": "UUID del técnico",
+          "source": "formulario"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton de calendario o tabla según la vista activa",
+        "empty": "Empty State: \"No hay mantenimientos preventivos programados para este mes\"",
+        "error": "ErrorScreen si falla la carga del calendario",
+        "responsive": "En móvil la vista calendario colapsa a lista cronológica compacta"
+      },
+      "endpoints": [
+        "GET /api/v1/support/maintenance/plans",
+        "POST /api/v1/support/maintenance/plans",
+        "PATCH /api/v1/support/maintenance/:id/execute"
+      ],
+      "acceptanceCriteria": [
+        "Permite asociar checklists específicos según la familia del activo (computadoras, microscopios, espectrómetros).",
+        "Cambia el estado de los activos vinculados a EN_MANTENIMIENTO durante la ventana de ejecución.",
+        "Genera reportes de cumplimiento preventivo para acreditación ICACIT."
+      ],
+      "file": "apps/web/src/app/(dashboard)/mantenimientos/page.tsx"
+    },
+    {
+      "id": "SCR-020",
+      "code": "SCR-M3-04",
+      "name": "Seguridad y Salud en el Trabajo (SST), Hojas MSDS e Inspecciones",
+      "path": "/sst",
+      "module": "M3 support",
+      "group": "internal",
+      "rf": [
+        "RF-080",
+        "RF-082"
+      ],
+      "cu": [
+        "CU-SOP-80, 82"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Gestión de la seguridad física y química de los laboratorios: repositorio digital de hojas de datos de seguridad (MSDS / FDS) accesibles por código QR, registro de inspecciones periódicas de extintores/botiquines y protocolos de emergencia.",
+      "userFlow": [
+        "Usuario accede a /sst para consultar el cumplimiento de seguridad de las salas.",
+        "Pestaña 1 (Hojas MSDS): Búsqueda rápida de sustancias químicas y visualización de pictogramas de riesgo GHS/NFPA 704.",
+        "Pestaña 2 (Inspecciones): Registro de chequeos de extintores, lavaojos, rutas de evacuación y botiquines.",
+        "Pestaña 3 (Reporte de Incidentes SST): Declaración de conatos de incendio, derrames o accidentes en laboratorio."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar + Vista Fija (Tabs temáticos + Tarjetas con pictogramas GHS)",
+      "components": [
+        "Pestañas para MSDS, Inspecciones y Reporte de Emergencias (PrimeReact TabView, TabPanel)",
+        "Buscador de sustancias con visualizador de diamantes NFPA y rombos GHS (PrimeReact InputText, Card, Image)",
+        "Tabla de inspecciones de seguridad con semáforos de vencimiento (PrimeReact DataTable, Column, Tag)",
+        "Modal de carga de nueva hoja MSDS en PDF (PrimeReact Dialog, FileUpload, InputText, Dropdown)",
+        "Toast de notificaciones (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "nombre_quimico",
+          "type": "string",
+          "required": true,
+          "validation": "Texto 2-100 caracteres",
+          "source": "formulario"
+        },
+        {
+          "name": "numero_cas",
+          "type": "string",
+          "required": false,
+          "validation": "Formato estándar CAS ^[0-9]{2,7}-[0-9]{2}-[0-9]$",
+          "source": "formulario"
+        },
+        {
+          "name": "rombo_salud",
+          "type": "number",
+          "required": true,
+          "validation": "0 a 4",
+          "source": "formulario"
+        },
+        {
+          "name": "rombo_inflamabilidad",
+          "type": "number",
+          "required": true,
+          "validation": "0 a 4",
+          "source": "formulario"
+        },
+        {
+          "name": "rombo_inestabilidad",
+          "type": "number",
+          "required": true,
+          "validation": "0 a 4",
+          "source": "formulario"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton con cuadrícula de tarjetas de seguridad",
+        "empty": "Empty State: \"No hay hojas MSDS registradas para este laboratorio\"",
+        "error": "ErrorScreen si falla la consulta del repositorio de seguridad",
+        "responsive": "En móvil los pictogramas de riesgo se visualizan en lista expandible accesible"
+      },
+      "endpoints": [
+        "GET /api/v1/support/sst/msds",
+        "POST /api/v1/support/sst/msds",
+        "GET /api/v1/support/sst/inspections",
+        "POST /api/v1/support/sst/inspections"
+      ],
+      "acceptanceCriteria": [
+        "Cumple los requerimientos de seguridad de SUNEDU (Condición Básica de Calidad IV).",
+        "Las hojas MSDS deben ser consultables inmediatamente mediante lectura de QR en el frasco o mesa de trabajo.",
+        "Alerta cuando una inspección de extintor o botiquín esté vencida o por vencer."
+      ],
+      "file": "apps/web/src/app/(dashboard)/sst/page.tsx"
+    },
+    {
+      "id": "SCR-021",
+      "code": "SCR-M3-05",
+      "name": "Préstamo de Kits de Instrumental Menor y Firma Digital",
+      "path": "/prestamos-instrumental",
+      "module": "M3 support",
+      "group": "internal",
+      "rf": [
+        "RF-084"
+      ],
+      "cu": [
+        "CU-SOP-84"
+      ],
+      "roles": [
+        "TECNICO",
+        "RESPONSABLE_LAB"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Control de despacho y devolución de cajas o kits de herramientas e instrumental (osciloscopios portátiles, multímetros, probadores de cable, material de vidrio) para prácticas de alumnos y docentes con captura de firma digital táctil.",
+      "userFlow": [
+        "Técnico de laboratorio atiende en mostrador al estudiante o docente solicitante.",
+        "Ingresa el código de matrícula o DNI para verificar habilitación académica.",
+        "Escanea los ítems o kit de instrumental a entregar.",
+        "El solicitante firma en la pantalla táctil de la estación o tablet de atención.",
+        "Al finalizar la práctica, el técnico recibe el kit, verifica operatividad de los ítems y cierra el préstamo."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar (Terminal de despacho con panel de firma en canvas)",
+      "components": [
+        "Buscador de usuario solicitante por DNI/código (PrimeReact InputText, Button, Card)",
+        "Lista de ítems agregados al préstamo con estado de entrega (PrimeReact DataTable, Column, Tag)",
+        "Canvas interactivo de captura de firma manuscrita digital (Componente Canvas personalizado + PrimeReact Button)",
+        "Toast de confirmación (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "solicitante_dni",
+          "type": "string",
+          "required": true,
+          "validation": "8 dígitos numéricos",
+          "source": "formulario"
+        },
+        {
+          "name": "solicitante_nombre",
+          "type": "string",
+          "required": true,
+          "validation": "Texto 2-100 caracteres",
+          "source": "formulario"
+        },
+        {
+          "name": "kit_o_activo_id",
+          "type": "uuid",
+          "required": true,
+          "validation": "UUID del instrumental",
+          "source": "formulario"
+        },
+        {
+          "name": "firma_base64",
+          "type": "string",
+          "required": true,
+          "validation": "Imagen PNG en base64 de la firma",
+          "source": "canvas"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton Form durante verificación de usuario",
+        "empty": "Formulario listo para nueva atención de préstamo",
+        "error": "Alerta si el solicitante tiene préstamos vencidos sin devolver (bloqueo preventivo)",
+        "responsive": "En tablets y pantallas táctiles el canvas de firma se abre en modal de pantalla completa"
+      },
+      "endpoints": [
+        "GET /api/v1/support/loans/active",
+        "POST /api/v1/support/loans",
+        "PATCH /api/v1/support/loans/:id/return"
+      ],
+      "acceptanceCriteria": [
+        "Almacena la firma digital y emite comprobante digital al correo del solicitante.",
+        "Impide prestar activos que figuren en estado EN_MANTENIMIENTO o INOPERATIVO.",
+        "Alerta al técnico de la mora o retraso al finalizar la jornada."
+      ],
+      "file": "apps/web/src/app/(dashboard)/prestamos-instrumental/page.tsx"
+    },
+    {
+      "id": "SCR-022",
+      "code": "SCR-M3-06",
+      "name": "Protocolos de Calibración y Metrología ISO/IEC 17025",
+      "path": "/metrologia",
+      "module": "M3 support",
+      "group": "internal",
+      "rf": [
+        "RF-061",
+        "RF-075"
+      ],
+      "cu": [
+        "CU-MNT-61, 75"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Control metrológico de instrumental de alta precisión (balanzas analíticas, espectrofotómetros, termómetros patrón): curvas de calibración, cálculo de incertidumbre, certificados de laboratorio acreditado y trazabilidad ISO/IEC 17025.",
+      "userFlow": [
+        "Usuario accede a /metrologia para revisar el estado metrológico del instrumental.",
+        "Observa el semáforo de vigencia de calibración de cada equipo.",
+        "Registra un nuevo certificado de calibración emitido por entidad autorizada (ej. INACAL).",
+        "Adjunta el informe técnico con puntos de calibración, error e incertidumbre expandida."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar + Vista Fija (Semáforos de vigencia + DataTable)",
+      "components": [
+        "Tarjetas de estado metrológico (Vigente, Próximo a calibrar, Vencido) (PrimeReact Card, Tag)",
+        "Tabla de instrumental sujeto a calibración con fecha de vencimiento (PrimeReact DataTable, Column, Badge)",
+        "Modal de registro de certificado metrológico (PrimeReact Dialog, InputText, Calendar, FileUpload, InputNumber)",
+        "Toast de notificaciones (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "activo_id",
+          "type": "uuid",
+          "required": true,
+          "validation": "UUID del instrumento",
+          "source": "formulario"
+        },
+        {
+          "name": "numero_certificado",
+          "type": "string",
+          "required": true,
+          "validation": "Alfanumérico 3-50 caracteres",
+          "source": "formulario"
+        },
+        {
+          "name": "laboratorio_calibrador",
+          "type": "string",
+          "required": true,
+          "validation": "Entidad emisora",
+          "source": "formulario"
+        },
+        {
+          "name": "fecha_calibracion",
+          "type": "date",
+          "required": true,
+          "validation": "Fecha válida",
+          "source": "formulario"
+        },
+        {
+          "name": "fecha_proxima_calibracion",
+          "type": "date",
+          "required": true,
+          "validation": "Mayor a fecha_calibracion",
+          "source": "formulario"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton Table con 5 filas",
+        "empty": "Empty State: \"No hay instrumentos con requerimiento metrológico en esta sala\"",
+        "error": "ErrorScreen si falla la consulta",
+        "responsive": "En móvil la tabla muestra vista compacta destacando el semáforo de vigencia"
+      },
+      "endpoints": [
+        "GET /api/v1/support/metrology/certificates",
+        "POST /api/v1/support/metrology/certificates"
+      ],
+      "acceptanceCriteria": [
+        "Alerta con 60 y 30 días de anticipación el vencimiento de calibración de equipos críticos.",
+        "Almacena PDF original del certificado para auditorías de acreditación ICACIT."
+      ],
+      "file": "apps/web/src/app/(dashboard)/metrologia/page.tsx"
+    },
+    {
+      "id": "SCR-023",
+      "code": "SCR-M3-07",
+      "name": "Almacén y Despacho de Repuestos Técnicos",
+      "path": "/almacen-repuestos",
+      "module": "M3 support",
+      "group": "internal",
+      "rf": [
+        "RF-068"
+      ],
+      "cu": [
+        "CU-MNT-68"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Control de stock de partes y repuestos para mantenimiento (memorias RAM, discos de estado sólido, fuentes de poder, pantallas, cables y fusibles): registro de entradas, despachos asociados a órdenes de trabajo y alertas de stock crítico.",
+      "userFlow": [
+        "Técnico accede a /almacen-repuestos para verificar disponibilidad de piezas antes de atender una falla.",
+        "Filtra por categoría de componente o busca por modelo/compatibilidad.",
+        "Genera una orden de despacho vinculando el repuesto al ticket de incidencia correspondiente.",
+        "El sistema deduce automáticamente las piezas del stock y actualiza el Kardex de repuestos."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar + Vista Fija (Filtros superiores + DataTable de inventario de piezas)",
+      "components": [
+        "Alertas de piezas bajo stock mínimo (PrimeReact Message, Card)",
+        "Tabla de repuestos con ubicación en estantería y stock disponible (PrimeReact DataTable, Column, Tag, ProgressBar)",
+        "Modal de registro de entrada de nuevas piezas o ajuste de inventario (PrimeReact Dialog, InputText, Dropdown, InputNumber)",
+        "Toast de notificaciones (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "codigo_parte",
+          "type": "string",
+          "required": true,
+          "validation": "Alfanumérico único",
+          "source": "formulario"
+        },
+        {
+          "name": "descripcion",
+          "type": "string",
+          "required": true,
+          "validation": "Texto 3-100 caracteres",
+          "source": "formulario"
+        },
+        {
+          "name": "categoria",
+          "type": "enum",
+          "required": true,
+          "validation": "RAM | DISCO | FUENTE | PLACA | CABLE | OTRO",
+          "source": "formulario"
+        },
+        {
+          "name": "stock_disponible",
+          "type": "number",
+          "required": true,
+          "validation": "Entero >= 0",
+          "source": "formulario"
+        },
+        {
+          "name": "ubicacion_estante",
+          "type": "string",
+          "required": false,
+          "validation": "Texto máx 30 caracteres",
+          "source": "formulario"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton Table con 6 filas",
+        "empty": "Empty State: \"No hay repuestos registrados en almacén\"",
+        "error": "ErrorScreen ante fallas del servidor",
+        "responsive": "En móvil la tabla prioriza el código, categoría y stock numérico"
+      },
+      "endpoints": [
+        "GET /api/v1/support/parts",
+        "POST /api/v1/support/parts",
+        "POST /api/v1/support/parts/dispatch"
+      ],
+      "acceptanceCriteria": [
+        "Exige vincular obligatoriamente un ID de incidencia válido para autorizar el despacho de piezas.",
+        "Alerta cuando el stock llega al límite de seguridad predeterminado."
+      ],
+      "file": "apps/web/src/app/(dashboard)/almacen-repuestos/page.tsx"
+    },
+    {
+      "id": "SCR-024",
+      "code": "SCR-M3-08",
+      "name": "Base de Conocimientos Técnicos y Autoservicio",
+      "path": "/base-conocimientos",
+      "module": "M3 support",
+      "group": "internal",
+      "rf": [
+        "RF-073"
+      ],
+      "cu": [
+        "CU-MNT-73"
+      ],
+      "roles": [
+        "ADMIN",
+        "TECNICO"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Repositorio colaborativo de guías técnicas, manuales de solución a fallas comunes de laboratorio, configuraciones de red y procedimientos operativos estándar (SOP) para estandarizar la atención técnica.",
+      "userFlow": [
+        "Técnico accede a /base-conocimientos y busca guías usando palabras clave o categorías.",
+        "Consulta artículos con diagramas, pasos de resolución y software recomendado.",
+        "Si es autor o administrador, presiona \"+ Nuevo Artículo\" redactando contenido con formato enriquecido.",
+        "Puede calificar la utilidad del artículo (\"Me sirvió\") o compartirlo con otros integrantes del equipo."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar (Buscador central tipo Knowledge Base + Listado de guías en cards)",
+      "components": [
+        "Buscador semántico prominente con autocompletado (PrimeReact AutoComplete, InputText)",
+        "Categorías temáticas en chips filtrables (PrimeReact Chip, Tag)",
+        "Grilla de artículos técnicos con métricas de visitas y votos (PrimeReact DataView, Card, Button)",
+        "Modal/Página de redacción de artículos con editor Markdown (PrimeReact Dialog, InputTextarea, Button)",
+        "Toast de notificaciones (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "titulo",
+          "type": "string",
+          "required": true,
+          "validation": "Texto 5-150 caracteres",
+          "source": "formulario"
+        },
+        {
+          "name": "categoria",
+          "type": "string",
+          "required": true,
+          "validation": "Texto",
+          "source": "formulario"
+        },
+        {
+          "name": "contenido_markdown",
+          "type": "string",
+          "required": true,
+          "validation": "Mínimo 50 caracteres",
+          "source": "formulario"
+        },
+        {
+          "name": "tags",
+          "type": "array",
+          "required": false,
+          "validation": "Array de strings",
+          "source": "formulario"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton Cards simulando artículos",
+        "empty": "Empty State: \"No se encontraron guías que coincidan con tu búsqueda\"",
+        "error": "ErrorScreen si falla la consulta",
+        "responsive": "En móvil la cuadrícula se transforma en lista vertical simple de fácil lectura"
+      },
+      "endpoints": [
+        "GET /api/v1/support/kb/articles",
+        "POST /api/v1/support/kb/articles",
+        "GET /api/v1/support/kb/articles/:id"
+      ],
+      "acceptanceCriteria": [
+        "Permite búsqueda rápida por texto en títulos, etiquetas y contenido.",
+        "Soporta formato Markdown y enlaces a manuales técnicos oficiales."
+      ],
+      "file": "apps/web/src/app/(dashboard)/base-conocimientos/page.tsx"
+    },
+    {
+      "id": "SCR-025",
+      "code": "SCR-M4-01",
+      "name": "Dashboard Operativo por Laboratorio en Tiempo Real",
+      "path": "/inicio",
+      "module": "M4 analytics",
+      "group": "internal",
+      "rf": [
+        "RF-033",
+        "RF-036"
+      ],
+      "cu": [
+        "CU-ANL-33, 36"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Pantalla principal de inicio tras el login: panel de control gerencial y operativo que presenta en tiempo real la disponibilidad global de laboratorios (% puestos operativos), métricas MTBF/MTTR, volumen de incidencias activas y alertas urgentes de mantenimiento.",
+      "userFlow": [
+        "Usuario autenticado ingresa a /inicio.",
+        "El sistema adapta automáticamente el alcance del dashboard a su rol territorial (UNSCH global para ADMIN, Facultad para RESPONSABLE_FACULTAD, salas propias para RESPONSABLE_LAB).",
+        "Visualiza las tarjetas de KPIs principales (Disponibilidad global, Activos operativos, Incidencias abiertas, MTTR promedio).",
+        "Revisa los gráficos de tendencia de incidencias y uso de laboratorios.",
+        "Accede a la lista de accesos directos y notificaciones prioritarias del sistema."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar + Vista Fija (Bento Grid superior de KPIs + Gráficos interactivos + Listas de actividad)",
+      "components": [
+        "Selector de laboratorio o ámbito territorial (PrimeReact Dropdown)",
+        "Bento Grid de 4 KPIs ejecutivos con barras de progreso circulares (PrimeReact Card, Knob, Tag)",
+        "Gráficos interactivos de disponibilidad y tiempos de respuesta (PrimeReact Chart o gráficos SVG institucionales)",
+        "Tabla compacta de últimas incidencias reportadas (PrimeReact DataTable, Column, Tag)",
+        "Panel lateral de avisos y alertas críticas del sistema (PrimeReact Messages, Card)"
+      ],
+      "fields": [
+        {
+          "name": "ambito_filtro_id",
+          "type": "uuid",
+          "required": false,
+          "validation": "UUID opcional de sala/facultad",
+          "source": "filtro"
+        },
+        {
+          "name": "rango_fechas",
+          "type": "string",
+          "required": false,
+          "validation": "HOY | SEMANA | MES | SEMESTRE",
+          "source": "filtro"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton Bento Grid con placeholders para KPIs y gráficos",
+        "empty": "Empty State si no se registran actividades recientes en el ámbito",
+        "error": "ErrorScreen si los servicios de analítica no responden",
+        "responsive": "En móvil el Bento Grid colapsa a tarjetas individuales de 1 columna con navegación vertical fluida"
+      },
+      "endpoints": [
+        "GET /api/v1/analytics/dashboard/kpis",
+        "GET /api/v1/analytics/dashboard/charts",
+        "GET /api/v1/analytics/dashboard/recent-activity"
+      ],
+      "acceptanceCriteria": [
+        "Calcula en tiempo real la métrica de disponibilidad: puestos operativos / puestos totales (RF-033).",
+        "Calcula MTBF (Mean Time Between Failures) y MTTR (Mean Time To Repair) conforme a RF-036.",
+        "Respeta estrictamente el catálogo de 4 roles cerrados y el alcance territorial."
+      ],
+      "file": "apps/web/src/app/(dashboard)/inicio/page.tsx"
+    },
+    {
+      "id": "SCR-026",
+      "code": "SCR-M4-02",
+      "name": "Visualizador Interactivo 2D de Mapas de Laboratorio",
+      "path": "/laboratorios/[id]/mapa",
+      "module": "M4 analytics",
+      "group": "internal",
+      "rf": [
+        "RF-058"
+      ],
+      "cu": [
+        "CU-ANL-58"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Plano interactivo en 2D de la distribución física de puestos, mesas, racks, equipos de cómputo y salidas de emergencia de un laboratorio: permite identificar visualmente qué puestos presentan fallas, cuáles están ocupados y acceder a la ficha del equipo con un clic.",
+      "userFlow": [
+        "Usuario accede al mapa de una sala específica.",
+        "Visualiza el plano arquitectónico en SVG/Canvas con la disposición de mesas y puestos de trabajo.",
+        "Los puestos se colorean dinámicamente según su estado (verde: operativo, rojo: con incidencia activa, amarillo: mantenimiento, gris: vacío).",
+        "Al hacer clic o tap en un puesto, se abre una tarjeta flotante (Popover) con los datos del activo y botón para abrir ticket.",
+        "Si tiene rol de administrador o responsable, puede alternar a modo edición para reorganizar las coordenadas de los puestos."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar (Lienzo interactivo 2D a pantalla completa con controles de zoom y leyenda)",
+      "components": [
+        "Lienzo de dibujo 2D interactivo con pan & zoom (SVG/Canvas estructurado con Tailwind y CSS tokens)",
+        "Controles de zoom (+, -, reset) y selector de capas (PrimeReact Button, SelectButton)",
+        "Leyenda semántica flotante con conteo de puestos por estado (PrimeReact Card, Tag)",
+        "Tarjeta flotante (OverlayPanel) al seleccionar un puesto con resumen del bien (PrimeReact OverlayPanel, Button)",
+        "Toast de notificaciones (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "laboratorio_id",
+          "type": "uuid",
+          "required": true,
+          "validation": "UUID de sala en ruta",
+          "source": "params.id"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton simulando el plano de la sala mientras descarga la disposición",
+        "empty": "Empty State: \"Esta sala aún no tiene configurado un mapa de distribución física\"",
+        "error": "ErrorScreen si falla la carga de la configuración espacial",
+        "responsive": "En móvil habilita gestos táctiles pinch-to-zoom y doble tap para centrar la vista"
+      },
+      "endpoints": [
+        "GET /api/v1/analytics/maps/:labId",
+        "PATCH /api/v1/analytics/maps/:labId/layout"
+      ],
+      "acceptanceCriteria": [
+        "Renderiza el mapa en tiempo real sincronizado con el estado de incidencias y operatividad del activo.",
+        "Pasa pruebas de rendimiento con al menos 60 puestos simultáneos a 60 fps.",
+        "Ofrece alternativa accesible en tabla para usuarios con tecnologías de asistencia."
+      ],
+      "file": "apps/web/src/app/(dashboard)/laboratorios/[id]/mapa/page.tsx"
+    },
+    {
+      "id": "SCR-027",
+      "code": "SCR-M4-03",
+      "name": "Centro de Reportes Estructurados y Exportación CSV/XLSX",
+      "path": "/reportes",
+      "module": "M4 analytics",
+      "group": "internal",
+      "rf": [
+        "RF-034",
+        "RF-035"
+      ],
+      "cu": [
+        "CU-ANL-34, 35"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Generador de reportes técnicos y patrimoniales con filtros multicriterio avanzados, plantillas predefinidas (inventario, hojas de vida, órdenes de trabajo, consumo de insumos) y exportación en formatos estándar CSV, XLSX y PDF foliado.",
+      "userFlow": [
+        "Usuario accede a /reportes y selecciona una plantilla predefinida o crea una consulta personalizada.",
+        "Configura los filtros: rango de fechas, facultades, tipo de activo, estado técnico.",
+        "Presiona \"Previsualizar Reporte\" para ver las primeras 50 filas en pantalla.",
+        "Selecciona el formato de exportación deseado (Excel con formato institucional, CSV o PDF oficial).",
+        "Descarga el archivo generado por el servidor con nombre estandarizado."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar + Vista Fija (Generador de consultas superior + Previsualización en tabla)",
+      "components": [
+        "Catálogo de reportes preconfigurados en tarjetas (PrimeReact Card, Button)",
+        "Formulario de filtros de fecha y ámbito (PrimeReact Calendar, Dropdown, MultiSelect)",
+        "Tabla de previsualización de datos (PrimeReact DataTable, Column)",
+        "Botones de descarga con íconos de formato (PrimeReact Button, SplitButton)",
+        "Toast de feedback (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "tipo_reporte",
+          "type": "enum",
+          "required": true,
+          "validation": "INVENTARIO | INCIDENCIAS | MANTENIMIENTOS | DEPRECIACION",
+          "source": "formulario"
+        },
+        {
+          "name": "fecha_inicio",
+          "type": "date",
+          "required": true,
+          "validation": "Fecha válida",
+          "source": "formulario"
+        },
+        {
+          "name": "fecha_fin",
+          "type": "date",
+          "required": true,
+          "validation": "Mayor o igual a fecha_inicio",
+          "source": "formulario"
+        },
+        {
+          "name": "formato",
+          "type": "enum",
+          "required": true,
+          "validation": "XLSX | CSV | PDF",
+          "source": "formulario"
+        }
+      ],
+      "states": {
+        "loading": "ProgressBar mientras el servidor compila y genera el archivo de exportación",
+        "empty": "Empty State: \"Selecciona una plantilla o parámetros para previsualizar el reporte\"",
+        "error": "ErrorScreen si los filtros generan un conjunto de datos excesivo (>100,000 filas)",
+        "responsive": "En móvil permite solicitar el reporte y recibir enlace de descarga por correo institucional"
+      },
+      "endpoints": [
+        "POST /api/v1/analytics/reports/generate",
+        "GET /api/v1/analytics/reports/templates"
+      ],
+      "acceptanceCriteria": [
+        "Los archivos XLSX generados incluyen logotipo oficial de la UNSCH y metadatos de autoría.",
+        "Tiempos de generación menores a 3 segundos para reportes de hasta 5,000 registros."
+      ],
+      "file": "apps/web/src/app/(dashboard)/reportes/page.tsx"
+    },
+    {
+      "id": "SCR-028",
+      "code": "SCR-M4-04",
+      "name": "Analítica Económica (TCO), Riesgo y Detección de Anomalías",
+      "path": "/analitica",
+      "module": "M4 analytics",
+      "group": "internal",
+      "rf": [
+        "RF-070",
+        "RF-071",
+        "RF-032",
+        "RF-072"
+      ],
+      "cu": [
+        "CU-REP-70, 71, 32, 72"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Módulo de inteligencia y costos de propiedad: cálculo del Costo Total de Propiedad (TCO = adquisición + mantenimientos + licencias + energía), detección de anomalías en consumo o frecuencia de averías, y matriz de riesgo tecnológico.",
+      "userFlow": [
+        "Usuario accede a /analitica para evaluar la eficiencia del gasto tecnológico en laboratorios.",
+        "Analiza las gráficas de TCO por sala y modelo de equipamiento para identificar equipos que superan su costo de reemplazo.",
+        "Revisa la lista de anomalías detectadas (ej. computadoras con fallas recurrentes o consumo anómalo).",
+        "Evalúa las recomendaciones automáticas de renovación tecnológica."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar + Vista Fija (Bento Grid analítico + Gráficos comparativos)",
+      "components": [
+        "Tarjetas con métricas de TCO acumulado y costo promedio por hora de uso (PrimeReact Card, Tag)",
+        "Gráficos de dispersión y barras de costo acumulado vs valor de reposición (PrimeReact Chart o SVG tokenizados)",
+        "Tabla de equipos candidatos a recambio por obsolescencia económica (PrimeReact DataTable, Column, Badge)",
+        "Toast de notificaciones (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "facultad_id",
+          "type": "uuid",
+          "required": false,
+          "validation": "UUID de facultad",
+          "source": "filtro"
+        },
+        {
+          "name": "umbral_costo_reemplazo",
+          "type": "number",
+          "required": false,
+          "validation": "Porcentaje (ej. 70%)",
+          "source": "filtro"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton con gráficos animados",
+        "empty": "Empty State: \"No se registran suficientes datos históricos para el cálculo de TCO\"",
+        "error": "ErrorScreen si falla el motor analítico",
+        "responsive": "En móvil los gráficos se simplifican a métricas numéricas con tarjetas de resumen"
+      },
+      "endpoints": [
+        "GET /api/v1/analytics/tco/summary",
+        "GET /api/v1/analytics/anomalies",
+        "GET /api/v1/analytics/risk-matrix"
+      ],
+      "acceptanceCriteria": [
+        "Calcula el TCO incorporando el historial completo de intervenciones del módulo M3.",
+        "Emite alertas cuando el costo acumulado de mantenimiento supera el 50% del valor de reposición del bien."
+      ],
+      "file": "apps/web/src/app/(dashboard)/analitica/page.tsx"
+    },
+    {
+      "id": "SCR-029",
+      "code": "SCR-M4-05",
+      "name": "Dossier de Acreditación Universitaria ICACIT / SUNEDU",
+      "path": "/acreditacion",
+      "module": "M4 analytics",
+      "group": "internal",
+      "rf": [
+        "RF-087",
+        "RF-088"
+      ],
+      "cu": [
+        "CU-ANA-87, 88"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Generador automatizado del dossier documental de evidencias de infraestructura de laboratorios para procesos de evaluación externa de calidad: licenciamiento institucional SUNEDU (CBC IV) y acreditación de programas de ingeniería ICACIT (Criterio 6).",
+      "userFlow": [
+        "Responsable de calidad o administrador ingresa a /acreditacion.",
+        "Selecciona el marco de evaluación objetivo: SUNEDU CBC IV o ICACIT Criterio 6 (Instalaciones y Equipamiento).",
+        "El sistema audita automáticamente el cumplimiento de los estándares requeridos y marca en semáforo el estado de cada evidencia.",
+        "Visualiza evidencias adjuntas: inventarios al día, planes de mantenimiento ejecutados, hojas MSDS y registros metrológicos.",
+        "Presiona \"Compilar Dossier Completo\" para generar un paquete consolidado en PDF con índice interactivo y sellos digitales."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar + Vista Fija (Checklist de estándares con semáforos de cumplimiento)",
+      "components": [
+        "Selector de marco de acreditación (PrimeReact SelectButton)",
+        "Resumen de porcentaje de cumplimiento por estándar (PrimeReact ProgressBar, Badge)",
+        "Acordeón interactivo con cada criterio normativo y sus evidencias vinculadas (PrimeReact Accordion, AccordionTab)",
+        "Tabla de evidencias con botones de previsualización de documentos (PrimeReact DataTable, Column, Button)",
+        "Botón de compilación masiva de dossier (PrimeReact Button)",
+        "Toast de notificaciones (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "marco_normativo",
+          "type": "enum",
+          "required": true,
+          "validation": "SUNEDU_CBC_IV | ICACIT_CRITERIO_6",
+          "source": "formulario"
+        },
+        {
+          "name": "escuela_id",
+          "type": "uuid",
+          "required": true,
+          "validation": "UUID de programa académico",
+          "source": "formulario"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton con barras de progreso de estándares",
+        "empty": "Empty State: \"Selecciona un programa académico para evaluar el dossier\"",
+        "error": "ErrorScreen si falla la verificación de evidencias",
+        "responsive": "En móvil el acordeón colapsa las descripciones largas y permite ver el estado general"
+      },
+      "endpoints": [
+        "GET /api/v1/analytics/accreditation/status",
+        "POST /api/v1/analytics/accreditation/compile"
+      ],
+      "acceptanceCriteria": [
+        "Mapea exactamente los indicadores del Modelo de Licenciamiento Institucional de SUNEDU y los Criterios ICACIT.",
+        "Genera índice y numeración correlativa en el PDF del dossier compilado."
+      ],
+      "file": "apps/web/src/app/(dashboard)/acreditacion/page.tsx"
+    },
+    {
+      "id": "SCR-030",
+      "code": "SCR-M4-06",
+      "name": "Monitoreo Ambiental IoT (Temperatura, Humedad, Energía)",
+      "path": "/monitoreo-ambiental",
+      "module": "M4 analytics",
+      "group": "internal",
+      "rf": [
+        "RF-089"
+      ],
+      "cu": [
+        "CU-ANA-89"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Tablero de telemetría de sensores IoT instalados en centros de datos, cuartos de servidores y laboratorios especializados: monitoreo de temperatura ambiente, humedad relativa, presencia de humo y consumo eléctrico en tiempo real.",
+      "userFlow": [
+        "Usuario accede a /monitoreo-ambiental seleccionando una sala equipada con sensores.",
+        "Observa las lecturas en tiempo real de temperatura (°C) y humedad (% RH) con medidores tipo reloj (Knob).",
+        "Revisa el histórico de las últimas 24 horas para detectar picos de calor o fallas en el aire acondicionado.",
+        "Si una variable sale de los umbrales de seguridad, el sistema genera una alerta visual y notifica a los técnicos."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar + Vista Fija (Indicadores Knob superiores + Gráfico de serie temporal)",
+      "components": [
+        "Medidores circulares de temperatura y humedad con colores según umbral (PrimeReact Knob, Card, Tag)",
+        "Gráfico de serie temporal con líneas de umbral crítico (PrimeReact Chart o SVG interactivo)",
+        "Tabla de eventos y alertas ambientales registradas (PrimeReact DataTable, Column, Tag)",
+        "Toast de alertas inmediatas (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "laboratorio_id",
+          "type": "uuid",
+          "required": true,
+          "validation": "UUID de sala",
+          "source": "filtro"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton Knobs con efecto pulsante",
+        "empty": "Empty State: \"Esta sala no cuenta con sensores ambientales IoT registrados\"",
+        "error": "ErrorScreen si se pierde la telemetría del gateway IoT",
+        "responsive": "En móvil los medidores se organizan en 2 columnas y el gráfico permite scroll horizontal táctil"
+      },
+      "endpoints": [
+        "GET /api/v1/analytics/iot/readings/:labId",
+        "GET /api/v1/analytics/iot/alerts"
+      ],
+      "acceptanceCriteria": [
+        "Actualiza las lecturas automáticamente cada 30 segundos sin refresco de página completa.",
+        "Alerta de forma inmediata si la temperatura supera los 24°C en salas de servidores o centros de cómputo."
+      ],
+      "file": "apps/web/src/app/(dashboard)/monitoreo-ambiental/page.tsx"
+    },
+    {
+      "id": "SCR-031",
+      "code": "SCR-M5-01",
+      "name": "Visor de Pistas de Auditoría Inmutables (WORM)",
+      "path": "/auditoria",
+      "module": "M5 integrity",
+      "group": "internal",
+      "rf": [
+        "RF-037"
+      ],
+      "cu": [
+        "CU-SEG-37"
+      ],
+      "roles": [
+        "ADMIN"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Inspección forense de pistas de auditoría inmutables (Write Once, Read Many): registro criptográficamente seguro de todas las operaciones del sistema (altas, modificaciones, eliminaciones, accesos y cambios de rol) con identificación de usuario, IP, traceId y diferencias en formato JSON (diff antes/después).",
+      "userFlow": [
+        "Administrador accede a /auditoria para investigar eventos o cambios patrimoniales sensibles.",
+        "Aplica filtros por usuario, entidad (Activo, Incidencia, Usuario, Sala), tipo de evento (CREATE, UPDATE, DELETE, LOGIN) o rango de fechas.",
+        "Explora las entradas en la tabla de auditoría inmutable.",
+        "Hace clic en una entrada para abrir el visor de diferencias JSON destacando en verde lo agregado y en rojo lo modificado/eliminado.",
+        "Exporta la evidencia con firma criptográfica para peritajes o auditorías de control interno."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar + Vista Fija (Filtros superiores + DataTable con visor JSON expandible)",
+      "components": [
+        "Filtros por Entidad, Acción, Usuario y Rango de Fechas (PrimeReact Dropdown, Calendar, InputText)",
+        "Tabla de auditoría con ordenamiento temporal descendente inmutable (PrimeReact DataTable, Column, Tag)",
+        "Visor interactivo de diffs JSON (antes vs después) (Componente de código con syntax highlighting)",
+        "Modal de verificación de integridad de cadena de bloques / hashes (PrimeReact Dialog, Button)",
+        "Toast de notificaciones (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "entidad",
+          "type": "string",
+          "required": false,
+          "validation": "Nombre de tabla o módulo",
+          "source": "filtro"
+        },
+        {
+          "name": "accion",
+          "type": "enum",
+          "required": false,
+          "validation": "CREATE | UPDATE | DELETE | LOGIN | LOGOUT",
+          "source": "filtro"
+        },
+        {
+          "name": "usuario_id",
+          "type": "uuid",
+          "required": false,
+          "validation": "UUID de usuario",
+          "source": "filtro"
+        },
+        {
+          "name": "fecha_inicio",
+          "type": "date",
+          "required": false,
+          "validation": "Fecha válida",
+          "source": "filtro"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton Table con 10 filas",
+        "empty": "Empty State: \"No se encontraron eventos de auditoría para los criterios seleccionados\"",
+        "error": "Error 403 si el usuario no es ADMIN o 500 ante fallo en la base WORM",
+        "responsive": "En móvil la tabla muestra vista resumida y abre el visor de diffs en Drawer de pantalla completa"
+      },
+      "endpoints": [
+        "GET /api/v1/integrity/audit-logs",
+        "GET /api/v1/integrity/audit-logs/:id",
+        "POST /api/v1/integrity/audit-logs/verify-hash"
+      ],
+      "acceptanceCriteria": [
+        "Acceso restringido de manera absoluta al rol ADMIN con verificación de sesión MFA/token activo.",
+        "Muestra de forma exacta los valores anteriores y nuevos en formato JSON diff.",
+        "Verifica la integridad de la secuencia mediante función hash criptográfica SHA-256."
+      ],
+      "file": "apps/web/src/app/(dashboard)/auditoria/page.tsx"
+    },
+    {
+      "id": "SCR-032",
+      "code": "SCR-M4-07",
+      "name": "Auditoría Automatizada de Consistencia Operacional",
+      "path": "/auditoria/consistencia",
+      "module": "M4 analytics",
+      "group": "internal",
+      "rf": [
+        "RF-052"
+      ],
+      "cu": [
+        "CU-AUD-52"
+      ],
+      "roles": [
+        "ADMIN"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Herramienta de diagnóstico de integridad de datos entre módulos: detecta inconsistencias operativas como activos en uso con tickets de reparación abiertos, custodios asignados a salas inexistentes, discrepancias de estados en los 3 ejes o registros huérfanos.",
+      "userFlow": [
+        "Administrador accede a /auditoria/consistencia y presiona \"Ejecutar Diagnóstico de Reglas\".",
+        "El sistema evalúa las 245 reglas únicas del proyecto y muestra el panel de discrepancias detectadas.",
+        "Examina la lista de anomalías clasificadas por severidad (ALTA, MEDIA, BAJA).",
+        "Selecciona una inconsistencia y ejecuta la acción de regularización guiada o automática."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar + Vista Fija (Resumen de salud de datos + Tabla de inconsistencias)",
+      "components": [
+        "Panel de estado de consistencia de la base de datos (PrimeReact Card, ProgressBar, Badge)",
+        "Tabla de inconsistencias con descripción del conflicto y sugerencia de corrección (PrimeReact DataTable, Column, Tag, Button)",
+        "Modal de confirmación de reparación atómica de datos (PrimeReact ConfirmDialog)",
+        "Toast de notificaciones (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "severidad",
+          "type": "enum",
+          "required": false,
+          "validation": "TODAS | ALTA | MEDIA | BAJA",
+          "source": "filtro"
+        },
+        {
+          "name": "modulo",
+          "type": "enum",
+          "required": false,
+          "validation": "TODOS | IDENTIDAD | ACTIVOS | SOPORTE | ACADEMICO",
+          "source": "filtro"
+        }
+      ],
+      "states": {
+        "loading": "ProgressBar animado durante el análisis cruzado de reglas",
+        "empty": "Empty State de felicitación: \"100% de coherencia: cero inconsistencias detectadas\"",
+        "error": "ErrorScreen si falla el script de auditoría",
+        "responsive": "En móvil apila las anomalías en tarjetas descriptivas con botón de acción"
+      },
+      "endpoints": [
+        "GET /api/v1/analytics/consistency/check",
+        "POST /api/v1/analytics/consistency/repair"
+      ],
+      "acceptanceCriteria": [
+        "Verifica el cumplimiento de todas las invariantes de modelos-estado.md.",
+        "Las correcciones automáticas se ejecutan en transacciones atómicas con registro en M5."
+      ],
+      "file": "apps/web/src/app/(dashboard)/auditoria/consistencia/page.tsx"
+    },
+    {
+      "id": "SCR-033",
+      "code": "SCR-M6-01",
+      "name": "Gestión de Prácticas Académicas (Puestos, Asistencia y Despacho)",
+      "path": "/practicas",
+      "module": "M6 academic",
+      "group": "internal",
+      "rf": [
+        "RF-054",
+        "RF-055",
+        "RF-079"
+      ],
+      "cu": [
+        "CU-ACA-54, 55, 79"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Control de sesiones de práctica de laboratorio: asignación de puestos de cómputo a estudiantes matriculados, registro de asistencia mediante código QR, control de puntualidad y entrega/recepción de equipamiento especializado para la sesión.",
+      "userFlow": [
+        "Responsable de laboratorio o docente inicia una sesión de práctica programada.",
+        "El sistema proyecta o muestra el código QR de sesión de práctica.",
+        "Los estudiantes escanean el QR desde sus terminales o teléfonos, registrando su asistencia y ocupando automáticamente un puesto libre en el mapa.",
+        "El responsable supervisa en tiempo real el plano de ocupación de puestos y despacha kits complementarios si aplica.",
+        "Al concluir el turno, cierra la sesión académica emitiendo el consolidado de asistencia."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar + Vista Fija (Plano de puestos en vivo + Tabla de asistencia)",
+      "components": [
+        "Barra superior de sesión académica (Asignatura, Docente, Turno, Hora restante) (PrimeReact Toolbar, Tag, Badge)",
+        "Grilla visual interactiva de puestos del laboratorio en tiempo real (PrimeReact DataView, Card, Tag)",
+        "Tabla de estudiantes asistentes con hora de registro y puesto asignado (PrimeReact DataTable, Column, Button)",
+        "Modal de proyección de código QR dinámico de asistencia (PrimeReact Dialog, Image)",
+        "Toast de confirmación (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "codigo_asignatura",
+          "type": "string",
+          "required": true,
+          "validation": "Alfanumérico 4-10 caracteres",
+          "source": "formulario"
+        },
+        {
+          "name": "grupo_practica",
+          "type": "string",
+          "required": true,
+          "validation": "Texto máx 10 caracteres",
+          "source": "formulario"
+        },
+        {
+          "name": "docente_nombre",
+          "type": "string",
+          "required": true,
+          "validation": "Texto 2-100 caracteres",
+          "source": "formulario"
+        },
+        {
+          "name": "laboratorio_id",
+          "type": "uuid",
+          "required": true,
+          "validation": "UUID de sala",
+          "source": "formulario"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton con plano de puestos y tabla de lista",
+        "empty": "Empty State: \"No hay sesión de práctica activa en este momento\"",
+        "error": "ErrorScreen ante fallos de sincronización",
+        "responsive": "En móvil permite al docente pasar asistencia manual con toques sobre la lista de alumnos"
+      },
+      "endpoints": [
+        "GET /api/v1/academic/practices/active",
+        "POST /api/v1/academic/practices/start",
+        "POST /api/v1/academic/practices/attendance",
+        "PATCH /api/v1/academic/practices/:id/close"
+      ],
+      "acceptanceCriteria": [
+        "Asigna un puesto de trabajo único por alumno impidiendo colisiones o doble asignación.",
+        "Registra marcas temporales exactas de ingreso y salida.",
+        "Exporta la lista de asistencia en formato compatible con el sistema académico."
+      ],
+      "file": "apps/web/src/app/(dashboard)/practicas/page.tsx"
+    },
+    {
+      "id": "SCR-034",
+      "code": "SCR-M6-02",
+      "name": "Calendario y Reservas Extraordinarias de Laboratorios",
+      "path": "/reservas",
+      "module": "M6 academic",
+      "group": "internal",
+      "rf": [
+        "RF-062",
+        "RF-063",
+        "RF-076"
+      ],
+      "cu": [
+        "CU-ACA-62, 63, 76"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Gestión de solicitudes de uso extraordinario de salas de cómputo y laboratorios: reservas para exámenes de admisión, talleres de extensión, sustentaciones de tesis o contingencias académicas con verificación de disponibilidad de aforo.",
+      "userFlow": [
+        "Usuario autorizado ingresa a /reservas para planificar el uso de salas.",
+        "Revisa el calendario con la disponibilidad de las salas por franjas horarias.",
+        "Selecciona una sala, fecha y rango de horas disponible, completando el formulario de solicitud.",
+        "El responsable de la sala evalúa la petición, autoriza o rechaza con motivo formal.",
+        "Al confirmarse la reserva, el calendario bloquea la sala evitando duplicidad de programación."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar + Vista Fija (Calendario semanal/mensual de salas + Panel de solicitudes)",
+      "components": [
+        "Calendario de reservas por franja horaria (PrimeReact Calendar o vista semanal tipo agenda)",
+        "Filtros por Facultad y Sala (PrimeReact Dropdown)",
+        "Tabla de solicitudes pendientes de aprobación (PrimeReact DataTable, Column, Tag, Button)",
+        "Modal de registro de nueva reserva (PrimeReact Dialog, Calendar, Dropdown, InputText, InputTextarea)",
+        "Toast de notificaciones (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "laboratorio_id",
+          "type": "uuid",
+          "required": true,
+          "validation": "UUID de sala",
+          "source": "formulario"
+        },
+        {
+          "name": "fecha_inicio",
+          "type": "datetime",
+          "required": true,
+          "validation": "Fecha y hora futura válida",
+          "source": "formulario"
+        },
+        {
+          "name": "fecha_fin",
+          "type": "datetime",
+          "required": true,
+          "validation": "Mayor a fecha_inicio",
+          "source": "formulario"
+        },
+        {
+          "name": "motivo_evento",
+          "type": "string",
+          "required": true,
+          "validation": "Mínimo 10 caracteres",
+          "source": "formulario"
+        },
+        {
+          "name": "aforo_requerido",
+          "type": "number",
+          "required": true,
+          "validation": "Menor o igual al aforo de la sala",
+          "source": "formulario"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton de agenda semanal",
+        "empty": "Empty State: \"No hay reservas programadas para la semana\"",
+        "error": "ErrorScreen si falla la consulta del calendario",
+        "responsive": "En móvil la vista agenda se convierte en listado cronológico de eventos del día"
+      },
+      "endpoints": [
+        "GET /api/v1/academic/reservations",
+        "POST /api/v1/academic/reservations",
+        "PATCH /api/v1/academic/reservations/:id/approve"
+      ],
+      "acceptanceCriteria": [
+        "Valida que el aforo solicitado no exceda la capacidad máxima del ambiente (RN-ACA-04).",
+        "Impide solapamiento o traslape de horarios en la misma sala."
+      ],
+      "file": "apps/web/src/app/(dashboard)/reservas/page.tsx"
+    },
+    {
+      "id": "SCR-035",
+      "code": "SCR-M6-03",
+      "name": "Portal Estudiante / Turnos Libres Open Lab",
+      "path": "/open-lab",
+      "module": "M6 academic",
+      "group": "internal",
+      "rf": [
+        "RF-083"
+      ],
+      "cu": [
+        "CU-ACA-83"
+      ],
+      "roles": [
+        "ADMIN",
+        "DIFERIDO:RF-083/DP-02"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Gestión de turnos libres en salas de cómputo para estudiantes fuera del horario de clases regulares: reserva de puesto de estudio individual, consulta de disponibilidad de computadoras en tiempo real y registro de ingreso.",
+      "userFlow": [
+        "Estudiante consulta los laboratorios con puestos disponibles para acceso libre.",
+        "Selecciona una sala y solicita un turno de uso libre (1 a 2 horas).",
+        "Al llegar al laboratorio, confirma su llegada escaneando el código QR del puesto asignado.",
+        "El sistema controla el tiempo de sesión liberando el puesto automáticamente al finalizar."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar (Portal de autoservicio de turnos con tarjetas de salas)",
+      "components": [
+        "Tarjetas de salas con contador de puestos libres disponibles (PrimeReact Card, Badge, ProgressBar)",
+        "Modal de reserva de turno libre para estudiante (PrimeReact Dialog, Calendar, Button)",
+        "Toast de confirmación (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "laboratorio_id",
+          "type": "uuid",
+          "required": true,
+          "validation": "UUID de sala con acceso libre",
+          "source": "formulario"
+        },
+        {
+          "name": "duracion_horas",
+          "type": "number",
+          "required": true,
+          "validation": "1 o 2 horas",
+          "source": "formulario"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton Cards de salas",
+        "empty": "Empty State: \"No hay salas de cómputo en horario de Open Lab en este momento\"",
+        "error": "ErrorScreen ante desconexión",
+        "responsive": "Adaptado a pantallas móviles de estudiantes con botones táctiles claros"
+      },
+      "endpoints": [
+        "GET /api/v1/academic/open-lab/availability",
+        "POST /api/v1/academic/open-lab/reserve"
+      ],
+      "acceptanceCriteria": [
+        "Módulo catalogado como Release 2 con rol de acceso de estudiantes regulado por decisión DP-02.",
+        "Control estricto de aforo sin exceder la capacidad física instalada."
+      ],
+      "file": "apps/web/src/app/(dashboard)/open-lab/page.tsx"
+    },
+    {
+      "id": "SCR-036",
+      "code": "SCR-M6-04",
+      "name": "Bitácora Experimental de Equipamiento de Alta Gama",
+      "path": "/bitacora-investigacion",
+      "module": "M6 academic",
+      "group": "internal",
+      "rf": [
+        "RF-085"
+      ],
+      "cu": [
+        "CU-ACA-85"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Registro de uso y parámetros de operación para instrumental científico de alta gama (cromatógrafos, difractómetros de rayos X, servidores de cálculo de alto rendimiento): control de horas de encendido, calibración previa y proyectos de investigación asociados.",
+      "userFlow": [
+        "Investigador o técnico autorizado accede a la bitácora antes de iniciar un experimento.",
+        "Selecciona el equipo especializado y registra el proyecto de investigación (código VRI-UNSCH).",
+        "Ingresa las condiciones ambientales y parámetros de operación iniciales.",
+        "Al concluir, registra las horas efectivas de uso y observaciones técnicas del instrumental."
+      ],
+      "layout": "IntranetShell + EnterpriseSidebar + Vista Fija (Listado de proyectos y bitácora de uso)",
+      "components": [
+        "Buscador de equipos científicos de alta gama (PrimeReact Dropdown, Card)",
+        "Tabla de registros de la bitácora con horas de uso acumuladas (PrimeReact DataTable, Column, Tag)",
+        "Modal de registro de sesión experimental (PrimeReact Dialog, InputText, Dropdown, InputNumber, InputTextarea)",
+        "Toast de notificaciones (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "activo_id",
+          "type": "uuid",
+          "required": true,
+          "validation": "UUID del equipo de alta gama",
+          "source": "formulario"
+        },
+        {
+          "name": "codigo_proyecto_vri",
+          "type": "string",
+          "required": true,
+          "validation": "Código oficial de proyecto de investigación",
+          "source": "formulario"
+        },
+        {
+          "name": "horas_uso",
+          "type": "number",
+          "required": true,
+          "validation": "Numérico mayor a 0",
+          "source": "formulario"
+        },
+        {
+          "name": "observaciones",
+          "type": "string",
+          "required": false,
+          "validation": "Texto libre",
+          "source": "formulario"
+        }
+      ],
+      "states": {
+        "loading": "Skeleton Table con 5 filas",
+        "empty": "Empty State: \"Sin registros de uso experimental para este equipo\"",
+        "error": "ErrorScreen si falla la consulta",
+        "responsive": "En móvil la tabla colapsa a tarjetas de sesión con datos resumidos"
+      },
+      "endpoints": [
+        "GET /api/v1/academic/research-log",
+        "POST /api/v1/academic/research-log"
+      ],
+      "acceptanceCriteria": [
+        "Soporta evidencias para la Dirección de Investigación y el licenciamiento SUNEDU.",
+        "Almacena horas de uso para alimentar el cálculo de desgaste y TCO en M4."
+      ],
+      "file": "apps/web/src/app/(dashboard)/bitacora-investigacion/page.tsx"
+    },
+    {
+      "id": "SCR-037",
+      "code": "SCR-M2-11",
+      "name": "Inventario Móvil Offline-First (Terminal Kiosco)",
+      "path": "/inventario-movil",
+      "module": "M2 assets",
+      "group": "terminal",
+      "rf": [
+        "RF-065"
+      ],
+      "cu": [
+        "CU-INV-65"
+      ],
+      "roles": [
+        "TECNICO",
+        "RESPONSABLE_LAB"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Aplicación web progresiva (PWA) de pantalla completa optimizada para smartphones y terminales de escaneo: permite realizar el inventario físico en sótanos o salas sin cobertura Wi-Fi almacenando lecturas en IndexedDB y sincronizando automáticamente al reconectar.",
+      "userFlow": [
+        "Técnico abre /inventario-movil en su dispositivo móvil antes de iniciar la ronda de campo.",
+        "Presiona \"Descargar Base Local\" para almacenar en IndexedDB el catálogo de bienes de la sala objetivo.",
+        "Activa la cámara o lector láser para escanear de forma continua los códigos QR o de barras de los equipos.",
+        "La pantalla emite feedback sonoro y háptico confirmando cada lectura y marcando el bien como \"Verificado\".",
+        "Al terminar la ronda o detectar conexión de red, presiona \"Sincronizar Lote con Servidor\" consolidando los datos."
+      ],
+      "layout": "TerminalFullScreenLayout (Interfaz oscura de alto contraste sin barra de navegación lateral)",
+      "components": [
+        "Visor de cámara para lectura de QR (integración HTML5 QR Scanner + Canvas)",
+        "Contador en tiempo real de bienes escaneados vs pendientes (PrimeReact ProgressBar, Badge)",
+        "Lista rápida de últimos 5 bienes leídos en sesión local (PrimeReact DataTable / DataView)",
+        "Botón gigante de sincronización con indicador de conexión online/offline (PrimeReact Button)",
+        "Toast con feedback auditivo y visual (PrimeReact Toast)"
+      ],
+      "fields": [
+        {
+          "name": "codigo_escaneado",
+          "type": "string",
+          "required": true,
+          "validation": "Código QR o código de barras",
+          "source": "escaner"
+        },
+        {
+          "name": "laboratorio_id",
+          "type": "uuid",
+          "required": true,
+          "validation": "UUID de sala seleccionada",
+          "source": "almacen_local"
+        }
+      ],
+      "states": {
+        "loading": "Spinner compacto mientras guarda en IndexedDB local",
+        "empty": "Estado inicial: \"Cámara lista para escanear etiquetas\"",
+        "error": "Indicador visual si se escanea un código no reconocido o perteneciente a otra sala",
+        "responsive": "100% diseñado para uso vertical en smartphones con botones de al menos 54px para uso con guantes"
+      },
+      "endpoints": [
+        "GET /api/v1/assets/offline-pack/:labId",
+        "POST /api/v1/assets/reconciliation/sync-batch"
+      ],
+      "acceptanceCriteria": [
+        "Funciona 100% desconectado de internet una vez descargado el paquete local de la sala.",
+        "Almacena las lecturas en IndexedDB con marca de tiempo y coordenadas aproximadas.",
+        "Resuelve conflictos de duplicados en la cola de sincronización de manera determinista."
+      ],
+      "file": "apps/web/src/app/(terminal)/inventario-movil/page.tsx"
+    },
+    {
+      "id": "SCR-038",
+      "code": "SCR-SYS-01",
+      "name": "Estado del Sistema: Solicitud Inválida (Bad Request)",
+      "path": "/400",
+      "module": "sistema-errores",
+      "group": "system",
+      "rf": [],
+      "cu": [],
+      "roles": [
+        "publico"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Presentar error de validación de parámetros o payload con botón para retornar al dashboard.",
+      "userFlow": [
+        "El usuario o el sistema redirige a /400 ante una condición HTTP 400.",
+        "Visualiza ilustración SVG tokenizada y mensaje claro en lenguaje no técnico.",
+        "Si aplica, visualiza el traceId institucional de correlación para soporte OTIC.",
+        "Presiona el botón de acción contextual para volver al inicio, reintentar o iniciar sesión."
+      ],
+      "layout": "SystemStateCenteredLayout (Tarjeta centrada con animación SVG institucional y cero sidebar)",
+      "components": [
+        "Ilustración vectorial animada SVG tokenizada institucional (apps/web/src/shared/system-states/)",
+        "Encabezado de estado y código de error en tipografía Outfit (PrimeReact Divider, Card)",
+        "Identificador de correlación traceId copiable al portapapeles (PrimeReact Tag, Button)",
+        "Botones de acción primaria y secundaria (Reintentar, Ir al Inicio) (PrimeReact Button)"
+      ],
+      "fields": [
+        {
+          "name": "traceId",
+          "type": "string",
+          "required": false,
+          "validation": "UUIDv4 de correlación de error",
+          "source": "query_o_cabecera"
+        },
+        {
+          "name": "returnUrl",
+          "type": "string",
+          "required": false,
+          "validation": "URL de retorno segura",
+          "source": "query"
+        },
+        {
+          "name": "retryAfter",
+          "type": "number",
+          "required": false,
+          "validation": "Segundos para reintento automático",
+          "source": "query"
+        }
+      ],
+      "states": {
+        "loading": "Renderizado instantáneo sin llamada a APIs externas",
+        "empty": "No aplica",
+        "error": "Autocontenido: no genera errores recursivos",
+        "responsive": "Totalmente centrado y adaptado para pantallas desde 320px de ancho"
+      },
+      "endpoints": [],
+      "acceptanceCriteria": [
+        "Utiliza animaciones SVG con CSS tokenizado sin dependencias externas pesadas.",
+        "Soporta modo oscuro y respeta la preferencia del sistema prefers-reduced-motion.",
+        "Muestra traceId con botón para copiar al portapapeles en errores 500 y 504.",
+        "No expone jamás stack traces, consultas SQL ni información interna de servidores."
+      ],
+      "file": "apps/web/src/app/(system)/400/page.tsx"
+    },
+    {
+      "id": "SCR-039",
+      "code": "SCR-SYS-02",
+      "name": "Estado del Sistema: Sesión Expirada o No Autenticado (Unauthorized)",
+      "path": "/401",
+      "module": "sistema-errores",
+      "group": "system",
+      "rf": [],
+      "cu": [],
+      "roles": [
+        "publico"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Capturar el returnUrl y redirigir limpiamente a la pantalla de login institucional.",
+      "userFlow": [
+        "El usuario o el sistema redirige a /401 ante una condición HTTP 401.",
+        "Visualiza ilustración SVG tokenizada y mensaje claro en lenguaje no técnico.",
+        "Si aplica, visualiza el traceId institucional de correlación para soporte OTIC.",
+        "Presiona el botón de acción contextual para volver al inicio, reintentar o iniciar sesión."
+      ],
+      "layout": "SystemStateCenteredLayout (Tarjeta centrada con animación SVG institucional y cero sidebar)",
+      "components": [
+        "Ilustración vectorial animada SVG tokenizada institucional (apps/web/src/shared/system-states/)",
+        "Encabezado de estado y código de error en tipografía Outfit (PrimeReact Divider, Card)",
+        "Identificador de correlación traceId copiable al portapapeles (PrimeReact Tag, Button)",
+        "Botones de acción primaria y secundaria (Reintentar, Ir al Inicio) (PrimeReact Button)"
+      ],
+      "fields": [
+        {
+          "name": "traceId",
+          "type": "string",
+          "required": false,
+          "validation": "UUIDv4 de correlación de error",
+          "source": "query_o_cabecera"
+        },
+        {
+          "name": "returnUrl",
+          "type": "string",
+          "required": false,
+          "validation": "URL de retorno segura",
+          "source": "query"
+        },
+        {
+          "name": "retryAfter",
+          "type": "number",
+          "required": false,
+          "validation": "Segundos para reintento automático",
+          "source": "query"
+        }
+      ],
+      "states": {
+        "loading": "Renderizado instantáneo sin llamada a APIs externas",
+        "empty": "No aplica",
+        "error": "Autocontenido: no genera errores recursivos",
+        "responsive": "Totalmente centrado y adaptado para pantallas desde 320px de ancho"
+      },
+      "endpoints": [],
+      "acceptanceCriteria": [
+        "Utiliza animaciones SVG con CSS tokenizado sin dependencias externas pesadas.",
+        "Soporta modo oscuro y respeta la preferencia del sistema prefers-reduced-motion.",
+        "Muestra traceId con botón para copiar al portapapeles en errores 500 y 504.",
+        "No expone jamás stack traces, consultas SQL ni información interna de servidores."
+      ],
+      "file": "apps/web/src/app/(system)/401/page.tsx"
+    },
+    {
+      "id": "SCR-040",
+      "code": "SCR-SYS-03",
+      "name": "Estado del Sistema: Acceso Restringido por RBAC o Ámbito (Forbidden)",
+      "path": "/403",
+      "module": "sistema-errores",
+      "group": "system",
+      "rf": [],
+      "cu": [],
+      "roles": [
+        "publico"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Informar que el usuario carece de permisos para el recurso o sala sin cerrar su sesión activa.",
+      "userFlow": [
+        "El usuario o el sistema redirige a /403 ante una condición HTTP 403.",
+        "Visualiza ilustración SVG tokenizada y mensaje claro en lenguaje no técnico.",
+        "Si aplica, visualiza el traceId institucional de correlación para soporte OTIC.",
+        "Presiona el botón de acción contextual para volver al inicio, reintentar o iniciar sesión."
+      ],
+      "layout": "SystemStateCenteredLayout (Tarjeta centrada con animación SVG institucional y cero sidebar)",
+      "components": [
+        "Ilustración vectorial animada SVG tokenizada institucional (apps/web/src/shared/system-states/)",
+        "Encabezado de estado y código de error en tipografía Outfit (PrimeReact Divider, Card)",
+        "Identificador de correlación traceId copiable al portapapeles (PrimeReact Tag, Button)",
+        "Botones de acción primaria y secundaria (Reintentar, Ir al Inicio) (PrimeReact Button)"
+      ],
+      "fields": [
+        {
+          "name": "traceId",
+          "type": "string",
+          "required": false,
+          "validation": "UUIDv4 de correlación de error",
+          "source": "query_o_cabecera"
+        },
+        {
+          "name": "returnUrl",
+          "type": "string",
+          "required": false,
+          "validation": "URL de retorno segura",
+          "source": "query"
+        },
+        {
+          "name": "retryAfter",
+          "type": "number",
+          "required": false,
+          "validation": "Segundos para reintento automático",
+          "source": "query"
+        }
+      ],
+      "states": {
+        "loading": "Renderizado instantáneo sin llamada a APIs externas",
+        "empty": "No aplica",
+        "error": "Autocontenido: no genera errores recursivos",
+        "responsive": "Totalmente centrado y adaptado para pantallas desde 320px de ancho"
+      },
+      "endpoints": [],
+      "acceptanceCriteria": [
+        "Utiliza animaciones SVG con CSS tokenizado sin dependencias externas pesadas.",
+        "Soporta modo oscuro y respeta la preferencia del sistema prefers-reduced-motion.",
+        "Muestra traceId con botón para copiar al portapapeles en errores 500 y 504.",
+        "No expone jamás stack traces, consultas SQL ni información interna de servidores."
+      ],
+      "file": "apps/web/src/app/(system)/403/page.tsx"
+    },
+    {
+      "id": "SCR-041",
+      "code": "SCR-SYS-04",
+      "name": "Estado del Sistema: Recurso o Ruta No Encontrada (Not Found)",
+      "path": "/404",
+      "module": "sistema-errores",
+      "group": "system",
+      "rf": [],
+      "cu": [],
+      "roles": [
+        "publico"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Notificar que la URL no existe en el sistema, ofreciendo volver al inicio.",
+      "userFlow": [
+        "El usuario o el sistema redirige a /404 ante una condición HTTP 404.",
+        "Visualiza ilustración SVG tokenizada y mensaje claro en lenguaje no técnico.",
+        "Si aplica, visualiza el traceId institucional de correlación para soporte OTIC.",
+        "Presiona el botón de acción contextual para volver al inicio, reintentar o iniciar sesión."
+      ],
+      "layout": "SystemStateCenteredLayout (Tarjeta centrada con animación SVG institucional y cero sidebar)",
+      "components": [
+        "Ilustración vectorial animada SVG tokenizada institucional (apps/web/src/shared/system-states/)",
+        "Encabezado de estado y código de error en tipografía Outfit (PrimeReact Divider, Card)",
+        "Identificador de correlación traceId copiable al portapapeles (PrimeReact Tag, Button)",
+        "Botones de acción primaria y secundaria (Reintentar, Ir al Inicio) (PrimeReact Button)"
+      ],
+      "fields": [
+        {
+          "name": "traceId",
+          "type": "string",
+          "required": false,
+          "validation": "UUIDv4 de correlación de error",
+          "source": "query_o_cabecera"
+        },
+        {
+          "name": "returnUrl",
+          "type": "string",
+          "required": false,
+          "validation": "URL de retorno segura",
+          "source": "query"
+        },
+        {
+          "name": "retryAfter",
+          "type": "number",
+          "required": false,
+          "validation": "Segundos para reintento automático",
+          "source": "query"
+        }
+      ],
+      "states": {
+        "loading": "Renderizado instantáneo sin llamada a APIs externas",
+        "empty": "No aplica",
+        "error": "Autocontenido: no genera errores recursivos",
+        "responsive": "Totalmente centrado y adaptado para pantallas desde 320px de ancho"
+      },
+      "endpoints": [],
+      "acceptanceCriteria": [
+        "Utiliza animaciones SVG con CSS tokenizado sin dependencias externas pesadas.",
+        "Soporta modo oscuro y respeta la preferencia del sistema prefers-reduced-motion.",
+        "Muestra traceId con botón para copiar al portapapeles en errores 500 y 504.",
+        "No expone jamás stack traces, consultas SQL ni información interna de servidores."
+      ],
+      "file": "apps/web/src/app/not-found.tsx"
+    },
+    {
+      "id": "SCR-042",
+      "code": "SCR-SYS-05",
+      "name": "Estado del Sistema: Demasiadas Solicitudes (Rate Limit Exceeded)",
+      "path": "/429",
+      "module": "sistema-errores",
+      "group": "system",
+      "rf": [],
+      "cu": [],
+      "roles": [
+        "publico"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Manejar exceso de peticiones con cuenta regresiva en segundos basada en retryAfter.",
+      "userFlow": [
+        "El usuario o el sistema redirige a /429 ante una condición HTTP 429.",
+        "Visualiza ilustración SVG tokenizada y mensaje claro en lenguaje no técnico.",
+        "Si aplica, visualiza el traceId institucional de correlación para soporte OTIC.",
+        "Presiona el botón de acción contextual para volver al inicio, reintentar o iniciar sesión."
+      ],
+      "layout": "SystemStateCenteredLayout (Tarjeta centrada con animación SVG institucional y cero sidebar)",
+      "components": [
+        "Ilustración vectorial animada SVG tokenizada institucional (apps/web/src/shared/system-states/)",
+        "Encabezado de estado y código de error en tipografía Outfit (PrimeReact Divider, Card)",
+        "Identificador de correlación traceId copiable al portapapeles (PrimeReact Tag, Button)",
+        "Botones de acción primaria y secundaria (Reintentar, Ir al Inicio) (PrimeReact Button)"
+      ],
+      "fields": [
+        {
+          "name": "traceId",
+          "type": "string",
+          "required": false,
+          "validation": "UUIDv4 de correlación de error",
+          "source": "query_o_cabecera"
+        },
+        {
+          "name": "returnUrl",
+          "type": "string",
+          "required": false,
+          "validation": "URL de retorno segura",
+          "source": "query"
+        },
+        {
+          "name": "retryAfter",
+          "type": "number",
+          "required": false,
+          "validation": "Segundos para reintento automático",
+          "source": "query"
+        }
+      ],
+      "states": {
+        "loading": "Renderizado instantáneo sin llamada a APIs externas",
+        "empty": "No aplica",
+        "error": "Autocontenido: no genera errores recursivos",
+        "responsive": "Totalmente centrado y adaptado para pantallas desde 320px de ancho"
+      },
+      "endpoints": [],
+      "acceptanceCriteria": [
+        "Utiliza animaciones SVG con CSS tokenizado sin dependencias externas pesadas.",
+        "Soporta modo oscuro y respeta la preferencia del sistema prefers-reduced-motion.",
+        "Muestra traceId con botón para copiar al portapapeles en errores 500 y 504.",
+        "No expone jamás stack traces, consultas SQL ni información interna de servidores."
+      ],
+      "file": "apps/web/src/app/(system)/429/page.tsx"
+    },
+    {
+      "id": "SCR-043",
+      "code": "SCR-SYS-06",
+      "name": "Estado del Sistema: Error Interno del Servidor (Internal Server Error)",
+      "path": "/500",
+      "module": "sistema-errores",
+      "group": "system",
+      "rf": [],
+      "cu": [],
+      "roles": [
+        "publico"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Capturar fallos inesperados de servidor mostrando traceId único para soporte OTIC sin stack trace.",
+      "userFlow": [
+        "El usuario o el sistema redirige a /500 ante una condición HTTP 500.",
+        "Visualiza ilustración SVG tokenizada y mensaje claro en lenguaje no técnico.",
+        "Si aplica, visualiza el traceId institucional de correlación para soporte OTIC.",
+        "Presiona el botón de acción contextual para volver al inicio, reintentar o iniciar sesión."
+      ],
+      "layout": "SystemStateCenteredLayout (Tarjeta centrada con animación SVG institucional y cero sidebar)",
+      "components": [
+        "Ilustración vectorial animada SVG tokenizada institucional (apps/web/src/shared/system-states/)",
+        "Encabezado de estado y código de error en tipografía Outfit (PrimeReact Divider, Card)",
+        "Identificador de correlación traceId copiable al portapapeles (PrimeReact Tag, Button)",
+        "Botones de acción primaria y secundaria (Reintentar, Ir al Inicio) (PrimeReact Button)"
+      ],
+      "fields": [
+        {
+          "name": "traceId",
+          "type": "string",
+          "required": false,
+          "validation": "UUIDv4 de correlación de error",
+          "source": "query_o_cabecera"
+        },
+        {
+          "name": "returnUrl",
+          "type": "string",
+          "required": false,
+          "validation": "URL de retorno segura",
+          "source": "query"
+        },
+        {
+          "name": "retryAfter",
+          "type": "number",
+          "required": false,
+          "validation": "Segundos para reintento automático",
+          "source": "query"
+        }
+      ],
+      "states": {
+        "loading": "Renderizado instantáneo sin llamada a APIs externas",
+        "empty": "No aplica",
+        "error": "Autocontenido: no genera errores recursivos",
+        "responsive": "Totalmente centrado y adaptado para pantallas desde 320px de ancho"
+      },
+      "endpoints": [],
+      "acceptanceCriteria": [
+        "Utiliza animaciones SVG con CSS tokenizado sin dependencias externas pesadas.",
+        "Soporta modo oscuro y respeta la preferencia del sistema prefers-reduced-motion.",
+        "Muestra traceId con botón para copiar al portapapeles en errores 500 y 504.",
+        "No expone jamás stack traces, consultas SQL ni información interna de servidores."
+      ],
+      "file": "apps/web/next.config.ts"
+    },
+    {
+      "id": "SCR-044",
+      "code": "SCR-SYS-07",
+      "name": "Estado del Sistema: Error Interno del Servidor (Ruta Canónica /error/500)",
+      "path": "/error/500",
+      "module": "sistema-errores",
+      "group": "system",
+      "rf": [],
+      "cu": [],
+      "roles": [
+        "publico"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Destino directo para captura global de excepciones del servidor con traceId.",
+      "userFlow": [
+        "El usuario o el sistema redirige a /error/500 ante una condición HTTP 500.",
+        "Visualiza ilustración SVG tokenizada y mensaje claro en lenguaje no técnico.",
+        "Si aplica, visualiza el traceId institucional de correlación para soporte OTIC.",
+        "Presiona el botón de acción contextual para volver al inicio, reintentar o iniciar sesión."
+      ],
+      "layout": "SystemStateCenteredLayout (Tarjeta centrada con animación SVG institucional y cero sidebar)",
+      "components": [
+        "Ilustración vectorial animada SVG tokenizada institucional (apps/web/src/shared/system-states/)",
+        "Encabezado de estado y código de error en tipografía Outfit (PrimeReact Divider, Card)",
+        "Identificador de correlación traceId copiable al portapapeles (PrimeReact Tag, Button)",
+        "Botones de acción primaria y secundaria (Reintentar, Ir al Inicio) (PrimeReact Button)"
+      ],
+      "fields": [
+        {
+          "name": "traceId",
+          "type": "string",
+          "required": false,
+          "validation": "UUIDv4 de correlación de error",
+          "source": "query_o_cabecera"
+        },
+        {
+          "name": "returnUrl",
+          "type": "string",
+          "required": false,
+          "validation": "URL de retorno segura",
+          "source": "query"
+        },
+        {
+          "name": "retryAfter",
+          "type": "number",
+          "required": false,
+          "validation": "Segundos para reintento automático",
+          "source": "query"
+        }
+      ],
+      "states": {
+        "loading": "Renderizado instantáneo sin llamada a APIs externas",
+        "empty": "No aplica",
+        "error": "Autocontenido: no genera errores recursivos",
+        "responsive": "Totalmente centrado y adaptado para pantallas desde 320px de ancho"
+      },
+      "endpoints": [],
+      "acceptanceCriteria": [
+        "Utiliza animaciones SVG con CSS tokenizado sin dependencias externas pesadas.",
+        "Soporta modo oscuro y respeta la preferencia del sistema prefers-reduced-motion.",
+        "Muestra traceId con botón para copiar al portapapeles en errores 500 y 504.",
+        "No expone jamás stack traces, consultas SQL ni información interna de servidores."
+      ],
+      "file": "apps/web/src/app/(system)/error/500/page.tsx"
+    },
+    {
+      "id": "SCR-045",
+      "code": "SCR-SYS-08",
+      "name": "Estado del Sistema: Puerta de Enlace Incorrecta (Bad Gateway)",
+      "path": "/502",
+      "module": "sistema-errores",
+      "group": "system",
+      "rf": [],
+      "cu": [],
+      "roles": [
+        "publico"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Notificar que el proxy inverso (Nginx) no puede conectar con la API de NestJS.",
+      "userFlow": [
+        "El usuario o el sistema redirige a /502 ante una condición HTTP 502.",
+        "Visualiza ilustración SVG tokenizada y mensaje claro en lenguaje no técnico.",
+        "Si aplica, visualiza el traceId institucional de correlación para soporte OTIC.",
+        "Presiona el botón de acción contextual para volver al inicio, reintentar o iniciar sesión."
+      ],
+      "layout": "SystemStateCenteredLayout (Tarjeta centrada con animación SVG institucional y cero sidebar)",
+      "components": [
+        "Ilustración vectorial animada SVG tokenizada institucional (apps/web/src/shared/system-states/)",
+        "Encabezado de estado y código de error en tipografía Outfit (PrimeReact Divider, Card)",
+        "Identificador de correlación traceId copiable al portapapeles (PrimeReact Tag, Button)",
+        "Botones de acción primaria y secundaria (Reintentar, Ir al Inicio) (PrimeReact Button)"
+      ],
+      "fields": [
+        {
+          "name": "traceId",
+          "type": "string",
+          "required": false,
+          "validation": "UUIDv4 de correlación de error",
+          "source": "query_o_cabecera"
+        },
+        {
+          "name": "returnUrl",
+          "type": "string",
+          "required": false,
+          "validation": "URL de retorno segura",
+          "source": "query"
+        },
+        {
+          "name": "retryAfter",
+          "type": "number",
+          "required": false,
+          "validation": "Segundos para reintento automático",
+          "source": "query"
+        }
+      ],
+      "states": {
+        "loading": "Renderizado instantáneo sin llamada a APIs externas",
+        "empty": "No aplica",
+        "error": "Autocontenido: no genera errores recursivos",
+        "responsive": "Totalmente centrado y adaptado para pantallas desde 320px de ancho"
+      },
+      "endpoints": [],
+      "acceptanceCriteria": [
+        "Utiliza animaciones SVG con CSS tokenizado sin dependencias externas pesadas.",
+        "Soporta modo oscuro y respeta la preferencia del sistema prefers-reduced-motion.",
+        "Muestra traceId con botón para copiar al portapapeles en errores 500 y 504.",
+        "No expone jamás stack traces, consultas SQL ni información interna de servidores."
+      ],
+      "file": "apps/web/src/app/(system)/502/page.tsx"
+    },
+    {
+      "id": "SCR-046",
+      "code": "SCR-SYS-09",
+      "name": "Estado del Sistema: Servicio No Disponible (Service Unavailable)",
+      "path": "/503",
+      "module": "sistema-errores",
+      "group": "system",
+      "rf": [],
+      "cu": [],
+      "roles": [
+        "publico"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Informar que el servicio está temporalmente inactivo con redirección hacia /mantenimiento.",
+      "userFlow": [
+        "El usuario o el sistema redirige a /503 ante una condición HTTP 503.",
+        "Visualiza ilustración SVG tokenizada y mensaje claro en lenguaje no técnico.",
+        "Si aplica, visualiza el traceId institucional de correlación para soporte OTIC.",
+        "Presiona el botón de acción contextual para volver al inicio, reintentar o iniciar sesión."
+      ],
+      "layout": "SystemStateCenteredLayout (Tarjeta centrada con animación SVG institucional y cero sidebar)",
+      "components": [
+        "Ilustración vectorial animada SVG tokenizada institucional (apps/web/src/shared/system-states/)",
+        "Encabezado de estado y código de error en tipografía Outfit (PrimeReact Divider, Card)",
+        "Identificador de correlación traceId copiable al portapapeles (PrimeReact Tag, Button)",
+        "Botones de acción primaria y secundaria (Reintentar, Ir al Inicio) (PrimeReact Button)"
+      ],
+      "fields": [
+        {
+          "name": "traceId",
+          "type": "string",
+          "required": false,
+          "validation": "UUIDv4 de correlación de error",
+          "source": "query_o_cabecera"
+        },
+        {
+          "name": "returnUrl",
+          "type": "string",
+          "required": false,
+          "validation": "URL de retorno segura",
+          "source": "query"
+        },
+        {
+          "name": "retryAfter",
+          "type": "number",
+          "required": false,
+          "validation": "Segundos para reintento automático",
+          "source": "query"
+        }
+      ],
+      "states": {
+        "loading": "Renderizado instantáneo sin llamada a APIs externas",
+        "empty": "No aplica",
+        "error": "Autocontenido: no genera errores recursivos",
+        "responsive": "Totalmente centrado y adaptado para pantallas desde 320px de ancho"
+      },
+      "endpoints": [],
+      "acceptanceCriteria": [
+        "Utiliza animaciones SVG con CSS tokenizado sin dependencias externas pesadas.",
+        "Soporta modo oscuro y respeta la preferencia del sistema prefers-reduced-motion.",
+        "Muestra traceId con botón para copiar al portapapeles en errores 500 y 504.",
+        "No expone jamás stack traces, consultas SQL ni información interna de servidores."
+      ],
+      "file": "apps/web/next.config.ts"
+    },
+    {
+      "id": "SCR-047",
+      "code": "SCR-SYS-10",
+      "name": "Estado del Sistema: Mantenimiento Programado del Sistema",
+      "path": "/mantenimiento",
+      "module": "sistema-errores",
+      "group": "system",
+      "rf": [],
+      "cu": [],
+      "roles": [
+        "publico"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Muestra ventana de mantenimiento institucional de servidores con hora estimada de retorno (ETA).",
+      "userFlow": [
+        "El usuario o el sistema redirige a /mantenimiento ante una condición HTTP 503.",
+        "Visualiza ilustración SVG tokenizada y mensaje claro en lenguaje no técnico.",
+        "Si aplica, visualiza el traceId institucional de correlación para soporte OTIC.",
+        "Presiona el botón de acción contextual para volver al inicio, reintentar o iniciar sesión."
+      ],
+      "layout": "SystemStateCenteredLayout (Tarjeta centrada con animación SVG institucional y cero sidebar)",
+      "components": [
+        "Ilustración vectorial animada SVG tokenizada institucional (apps/web/src/shared/system-states/)",
+        "Encabezado de estado y código de error en tipografía Outfit (PrimeReact Divider, Card)",
+        "Identificador de correlación traceId copiable al portapapeles (PrimeReact Tag, Button)",
+        "Botones de acción primaria y secundaria (Reintentar, Ir al Inicio) (PrimeReact Button)"
+      ],
+      "fields": [
+        {
+          "name": "traceId",
+          "type": "string",
+          "required": false,
+          "validation": "UUIDv4 de correlación de error",
+          "source": "query_o_cabecera"
+        },
+        {
+          "name": "returnUrl",
+          "type": "string",
+          "required": false,
+          "validation": "URL de retorno segura",
+          "source": "query"
+        },
+        {
+          "name": "retryAfter",
+          "type": "number",
+          "required": false,
+          "validation": "Segundos para reintento automático",
+          "source": "query"
+        }
+      ],
+      "states": {
+        "loading": "Renderizado instantáneo sin llamada a APIs externas",
+        "empty": "No aplica",
+        "error": "Autocontenido: no genera errores recursivos",
+        "responsive": "Totalmente centrado y adaptado para pantallas desde 320px de ancho"
+      },
+      "endpoints": [],
+      "acceptanceCriteria": [
+        "Utiliza animaciones SVG con CSS tokenizado sin dependencias externas pesadas.",
+        "Soporta modo oscuro y respeta la preferencia del sistema prefers-reduced-motion.",
+        "Muestra traceId con botón para copiar al portapapeles en errores 500 y 504.",
+        "No expone jamás stack traces, consultas SQL ni información interna de servidores."
+      ],
+      "file": "apps/web/src/app/(system)/mantenimiento/page.tsx"
+    },
+    {
+      "id": "SCR-048",
+      "code": "SCR-SYS-11",
+      "name": "Estado del Sistema: Tiempo de Espera Agotado (Gateway Timeout)",
+      "path": "/504",
+      "module": "sistema-errores",
+      "group": "system",
+      "rf": [],
+      "cu": [],
+      "roles": [
+        "publico"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Notificar que la base de datos o microservicio tardó demasiado en responder con botón de reintento.",
+      "userFlow": [
+        "El usuario o el sistema redirige a /504 ante una condición HTTP 504.",
+        "Visualiza ilustración SVG tokenizada y mensaje claro en lenguaje no técnico.",
+        "Si aplica, visualiza el traceId institucional de correlación para soporte OTIC.",
+        "Presiona el botón de acción contextual para volver al inicio, reintentar o iniciar sesión."
+      ],
+      "layout": "SystemStateCenteredLayout (Tarjeta centrada con animación SVG institucional y cero sidebar)",
+      "components": [
+        "Ilustración vectorial animada SVG tokenizada institucional (apps/web/src/shared/system-states/)",
+        "Encabezado de estado y código de error en tipografía Outfit (PrimeReact Divider, Card)",
+        "Identificador de correlación traceId copiable al portapapeles (PrimeReact Tag, Button)",
+        "Botones de acción primaria y secundaria (Reintentar, Ir al Inicio) (PrimeReact Button)"
+      ],
+      "fields": [
+        {
+          "name": "traceId",
+          "type": "string",
+          "required": false,
+          "validation": "UUIDv4 de correlación de error",
+          "source": "query_o_cabecera"
+        },
+        {
+          "name": "returnUrl",
+          "type": "string",
+          "required": false,
+          "validation": "URL de retorno segura",
+          "source": "query"
+        },
+        {
+          "name": "retryAfter",
+          "type": "number",
+          "required": false,
+          "validation": "Segundos para reintento automático",
+          "source": "query"
+        }
+      ],
+      "states": {
+        "loading": "Renderizado instantáneo sin llamada a APIs externas",
+        "empty": "No aplica",
+        "error": "Autocontenido: no genera errores recursivos",
+        "responsive": "Totalmente centrado y adaptado para pantallas desde 320px de ancho"
+      },
+      "endpoints": [],
+      "acceptanceCriteria": [
+        "Utiliza animaciones SVG con CSS tokenizado sin dependencias externas pesadas.",
+        "Soporta modo oscuro y respeta la preferencia del sistema prefers-reduced-motion.",
+        "Muestra traceId con botón para copiar al portapapeles en errores 500 y 504.",
+        "No expone jamás stack traces, consultas SQL ni información interna de servidores."
+      ],
+      "file": "apps/web/src/app/(system)/504/page.tsx"
+    },
+    {
+      "id": "SCR-049",
+      "code": "SCR-SYS-12",
+      "name": "Estado del Sistema: Sin Conexión de Red (Offline Fallback)",
+      "path": "/offline",
+      "module": "sistema-errores",
+      "group": "system",
+      "rf": [],
+      "cu": [],
+      "roles": [
+        "publico"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Detectar pérdida de conectividad a internet informando al usuario y pausando peticiones.",
+      "userFlow": [
+        "El usuario o el sistema redirige a /offline ante una condición HTTP OFFLINE.",
+        "Visualiza ilustración SVG tokenizada y mensaje claro en lenguaje no técnico.",
+        "Si aplica, visualiza el traceId institucional de correlación para soporte OTIC.",
+        "Presiona el botón de acción contextual para volver al inicio, reintentar o iniciar sesión."
+      ],
+      "layout": "SystemStateCenteredLayout (Tarjeta centrada con animación SVG institucional y cero sidebar)",
+      "components": [
+        "Ilustración vectorial animada SVG tokenizada institucional (apps/web/src/shared/system-states/)",
+        "Encabezado de estado y código de error en tipografía Outfit (PrimeReact Divider, Card)",
+        "Identificador de correlación traceId copiable al portapapeles (PrimeReact Tag, Button)",
+        "Botones de acción primaria y secundaria (Reintentar, Ir al Inicio) (PrimeReact Button)"
+      ],
+      "fields": [
+        {
+          "name": "traceId",
+          "type": "string",
+          "required": false,
+          "validation": "UUIDv4 de correlación de error",
+          "source": "query_o_cabecera"
+        },
+        {
+          "name": "returnUrl",
+          "type": "string",
+          "required": false,
+          "validation": "URL de retorno segura",
+          "source": "query"
+        },
+        {
+          "name": "retryAfter",
+          "type": "number",
+          "required": false,
+          "validation": "Segundos para reintento automático",
+          "source": "query"
+        }
+      ],
+      "states": {
+        "loading": "Renderizado instantáneo sin llamada a APIs externas",
+        "empty": "No aplica",
+        "error": "Autocontenido: no genera errores recursivos",
+        "responsive": "Totalmente centrado y adaptado para pantallas desde 320px de ancho"
+      },
+      "endpoints": [],
+      "acceptanceCriteria": [
+        "Utiliza animaciones SVG con CSS tokenizado sin dependencias externas pesadas.",
+        "Soporta modo oscuro y respeta la preferencia del sistema prefers-reduced-motion.",
+        "Muestra traceId con botón para copiar al portapapeles en errores 500 y 504.",
+        "No expone jamás stack traces, consultas SQL ni información interna de servidores."
+      ],
+      "file": "apps/web/src/app/(system)/offline/page.tsx"
+    },
+    {
+      "id": "SCR-050",
+      "code": "SCR-SYS-13",
+      "name": "Estado del Sistema: Catálogo de Demostración de Estados del Sistema",
+      "path": "/estados-sistema",
+      "module": "sistema-errores",
+      "group": "system",
+      "rf": [],
+      "cu": [],
+      "roles": [
+        "publico"
+      ],
+      "status": "UI_READY",
+      "dataStage": "FRONTEND_FIRST_STUB",
+      "purpose": "Página de auditoría visual interna para verificar todos los estados y animaciones SVG del sistema.",
+      "userFlow": [
+        "El usuario o el sistema redirige a /estados-sistema ante una condición HTTP DEMO.",
+        "Visualiza ilustración SVG tokenizada y mensaje claro en lenguaje no técnico.",
+        "Si aplica, visualiza el traceId institucional de correlación para soporte OTIC.",
+        "Presiona el botón de acción contextual para volver al inicio, reintentar o iniciar sesión."
+      ],
+      "layout": "SystemStateCenteredLayout (Tarjeta centrada con animación SVG institucional y cero sidebar)",
+      "components": [
+        "Ilustración vectorial animada SVG tokenizada institucional (apps/web/src/shared/system-states/)",
+        "Encabezado de estado y código de error en tipografía Outfit (PrimeReact Divider, Card)",
+        "Identificador de correlación traceId copiable al portapapeles (PrimeReact Tag, Button)",
+        "Botones de acción primaria y secundaria (Reintentar, Ir al Inicio) (PrimeReact Button)"
+      ],
+      "fields": [
+        {
+          "name": "traceId",
+          "type": "string",
+          "required": false,
+          "validation": "UUIDv4 de correlación de error",
+          "source": "query_o_cabecera"
+        },
+        {
+          "name": "returnUrl",
+          "type": "string",
+          "required": false,
+          "validation": "URL de retorno segura",
+          "source": "query"
+        },
+        {
+          "name": "retryAfter",
+          "type": "number",
+          "required": false,
+          "validation": "Segundos para reintento automático",
+          "source": "query"
+        }
+      ],
+      "states": {
+        "loading": "Renderizado instantáneo sin llamada a APIs externas",
+        "empty": "No aplica",
+        "error": "Autocontenido: no genera errores recursivos",
+        "responsive": "Totalmente centrado y adaptado para pantallas desde 320px de ancho"
+      },
+      "endpoints": [],
+      "acceptanceCriteria": [
+        "Utiliza animaciones SVG con CSS tokenizado sin dependencias externas pesadas.",
+        "Soporta modo oscuro y respeta la preferencia del sistema prefers-reduced-motion.",
+        "Muestra traceId con botón para copiar al portapapeles en errores 500 y 504.",
+        "No expone jamás stack traces, consultas SQL ni información interna de servidores."
+      ],
+      "file": "apps/web/src/app/(system)/estados-sistema/page.tsx"
+    }
+  ]
+}

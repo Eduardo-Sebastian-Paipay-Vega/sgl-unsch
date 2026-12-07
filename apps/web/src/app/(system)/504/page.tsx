@@ -11,7 +11,7 @@ export default async function GatewayTimeoutPage({
     typeof params.traceId === 'string' ? params.traceId : undefined;
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-slate-50">
+    <main className="min-h-screen flex items-center justify-center bg-background">
       <ErrorScreen code={504} traceId={traceId} />
     </main>
   );

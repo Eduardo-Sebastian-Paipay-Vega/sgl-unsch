@@ -1,96 +1,94 @@
 'use client';
 
-import React from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import React, { useState } from 'react';
+import { Menu } from 'lucide-react';
 import { useInstitution } from '@/shared/providers/institution-provider';
-import { LayoutDashboard, Server, AlertCircle, BarChart3, Home } from 'lucide-react';
+import { SessionProvider, useSession } from '@/shared/providers/session-provider';
+import { AppSidebar } from '@/shared/components/sidebar';
+import { ThemeToggle } from '@/shared/components/theme-toggle';
+import { SkeletonScreen } from '@/shared/system-states';
 
+/**
+ * Layout del área autenticada. El rol activo sale de la sesión real (`GET /auth/me`, PD-R02):
+ * ya no existe selector de rol ni rol por defecto en el cliente.
+ */
 export default function DashboardLayout({
   children
 }: {
   children: React.ReactNode;
 }) {
-  const { config } = useInstitution();
-  const pathname = usePathname();
+  return (
+    <SessionProvider>
+      <DashboardShell>{children}</DashboardShell>
+    </SessionProvider>
+  );
+}
 
-  const navLinks = [
-    { href: '/laboratorios', label: 'Laboratorios', icon: Server },
-    { href: '/activos', label: 'Activos', icon: LayoutDashboard },
-    { href: '/incidencias', label: 'Incidencias', icon: AlertCircle },
-    { href: '/analitica', label: 'Analítica', icon: BarChart3 }
-  ];
+function DashboardShell({ children }: { children: React.ReactNode }) {
+  const { config } = useInstitution();
+  const { status, session, error, refresh, logout } = useSession();
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+
+  if (status !== 'authenticated' || !session) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background text-foreground px-4">
+        {status === 'error' ? (
+          <div role="alert" className="max-w-md text-center space-y-3">
+            <p className="text-sm text-foreground">{error ?? 'No se pudo verificar la sesión.'}</p>
+            <button
+              type="button"
+              onClick={() => void refresh()}
+              className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors text-sm"
+            >
+              Reintentar
+            </button>
+          </div>
+        ) : (
+          <div className="w-full max-w-[1440px]" aria-busy="true">
+            <SkeletonScreen />
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
-      {/* Barra de Navegación Institucional Parametrizada */}
-      <header className="bg-brand-header text-white shadow-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
-          <div className="flex items-center space-x-3">
-            <Link
-              href="/"
-              className="w-9 h-9 rounded-full bg-brand-accent flex items-center justify-center text-brand-secondary font-black text-xs shadow-sm hover:opacity-90 transition"
-              title={config.name}
-            >
-              {config.acronym}
-            </Link>
-            <div>
-              <Link href="/" className="font-bold text-lg tracking-tight hover:text-white/90">
-                {config.code}
-              </Link>
-              <span className="hidden sm:inline-block ml-2 text-xs text-white/80">
-                | {config.systemName}
-              </span>
-            </div>
-          </div>
+    <div className="min-h-screen flex bg-background text-foreground">
+      {/* Sidebar Izquierdo acoplado (260px expandido / 68px colapsado + Drawer móvil) */}
+      <AppSidebar
+        currentRole={session.rol}
+        userName={session.usuario.nombreCompleto}
+        onLogout={() => void logout()}
+        isMobileOpen={isMobileNavOpen}
+        onMobileClose={() => setIsMobileNavOpen(false)}
+      />
 
-          <nav className="flex space-x-1 sm:space-x-2 text-xs font-medium">
-            <Link
-              href="/"
-              className={`flex items-center px-2.5 py-1.5 rounded-lg transition ${
-                pathname === '/'
-                  ? 'bg-white/20 text-white font-semibold'
-                  : 'text-white/80 hover:bg-white/10 hover:text-white'
-              }`}
-            >
-              <Home className="w-3.5 h-3.5 mr-1.5" />
-              <span className="hidden md:inline">Inicio</span>
-            </Link>
-
-            {navLinks.map((link) => {
-              const Icon = link.icon;
-              const isActive = pathname.startsWith(link.href);
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={`flex items-center px-2.5 py-1.5 rounded-lg transition ${
-                    isActive
-                      ? 'bg-white/20 text-white font-semibold'
-                      : 'text-white/80 hover:bg-white/10 hover:text-white'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5 mr-1.5" />
-                  <span>{link.label}</span>
-                </Link>
-              );
-            })}
-          </nav>
+      {/* Área Principal de Contenido */}
+      <div className="flex-1 min-w-0 flex flex-col min-h-screen">
+        {/* Barra mínima solo en móvil (<768px) para abrir el drawer */}
+        <div className="md:hidden h-14 px-4 flex items-center justify-between bg-card border-b border-border sticky top-0 z-20">
+          <button
+            type="button"
+            onClick={() => setIsMobileNavOpen(true)}
+            className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+            aria-label="Abrir menú de navegación"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+          <span className="text-sm font-semibold text-foreground">SGL {config.code}</span>
+          <ThemeToggle variant="icon" />
         </div>
-      </header>
 
-      {/* Contenido Principal */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
-        {children}
-      </main>
+        {/* Vista Principal */}
+        <main className="flex-1 px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 pb-8 lg:pb-10 max-w-[1440px] w-full mx-auto">
+          {children}
+        </main>
 
-      {/* Pie de Página Institucional Configurable */}
-      <footer className="bg-slate-900 text-slate-400 py-4 text-center text-xs">
-        <p>{config.footerText}</p>
-        <p className="mt-1 text-[11px] text-slate-500">
-          {config.name} · {config.cityCountry}
-        </p>
-      </footer>
+        {/* Footer Minimalista */}
+        <footer className="min-h-16 border-t border-border px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-center text-center text-xs text-muted-foreground bg-background shrink-0">
+          <p>{config.footerText}</p>
+        </footer>
+      </div>
     </div>
   );
 }

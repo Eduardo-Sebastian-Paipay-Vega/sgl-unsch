@@ -3,6 +3,7 @@ import { Inter, Outfit } from 'next/font/google';
 import './globals.css';
 import { PrimeProvider } from '@/shared/providers/prime-provider';
 import { InstitutionProvider } from '@/shared/providers/institution-provider';
+import { THEME_INIT_SCRIPT, ThemeProvider } from '@/shared/providers/theme-provider';
 import { getInstitutionConfig } from '@/shared/config/institution';
 import { SystemStateRuntime } from '@/shared/system-states/SystemStateRuntime';
 
@@ -26,14 +27,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={`${inter.variable} ${outfit.variable}`}>
-      <body className="min-h-screen antialiased">
-        <PrimeProvider>
-          <InstitutionProvider initialConfig={institution}>
-            {children}
-            <SystemStateRuntime />
-          </InstitutionProvider>
-        </PrimeProvider>
+    <html lang="es" suppressHydrationWarning className={`${inter.variable} ${outfit.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-screen antialiased bg-background text-foreground">
+        <ThemeProvider defaultTheme="system" disableTransitionOnChange>
+          <PrimeProvider>
+            <InstitutionProvider initialConfig={institution}>
+              {children}
+              <SystemStateRuntime />
+            </InstitutionProvider>
+          </PrimeProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

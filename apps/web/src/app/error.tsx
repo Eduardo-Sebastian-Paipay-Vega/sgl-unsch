@@ -17,7 +17,7 @@ export default function SegmentError({
   }, [error]);
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-slate-50">
+    <main className="min-h-screen flex items-center justify-center bg-background">
       <ErrorScreen
         code={500}
         traceId={error.digest}

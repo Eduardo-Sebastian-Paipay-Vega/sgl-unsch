@@ -60,11 +60,11 @@ export function FullPageLoader({
       role="status"
       aria-busy="true"
       aria-live="polite"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 backdrop-blur-xs px-4 outline-none"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs px-4 outline-none"
     >
-      <div className="w-full max-w-sm bg-white border border-slate-200 rounded-2xl shadow-2xl p-6 text-center flex flex-col items-center">
+      <div className="w-full max-w-sm bg-card border border-border rounded-2xl shadow-2xl p-6 text-center flex flex-col items-center">
         <StateIllustration kind="loader" />
-        <p className="mt-3 text-sm font-semibold text-slate-900">{message}</p>
+        <p className="mt-3 text-sm font-semibold text-foreground">{message}</p>
 
         <div className="w-full mt-4">
           {hasRealProgress ? (

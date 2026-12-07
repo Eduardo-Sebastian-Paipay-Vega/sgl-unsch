@@ -1,0 +1,131 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "$description": "Tokens del landing UNSCH Labs. source: observed = leído de la referencia; inferred = deducido de medidas; adapted = decisión de marca. cssVar = variable en apps/web/src/modules/landing/landing.module.css (.root).",
+  "project": "sgl-unsch",
+  "updatedAt": "2026-11-30",
+  "colorSchemes": ["light"],
+  "brand": {
+    "primary": "#4F000B",
+    "primaryDark": "#3A0008",
+    "primaryDeep": "#290006",
+    "primaryLight": "#8F1025",
+    "secondary": "#FAF7F3",
+    "accent": "#AF8846",
+    "surface": "#FFFFFF",
+    "bodyBg": "#FFFCF8",
+    "foreground": "#202020",
+    "muted": "#F5F5F5",
+    "mutedForeground": "#616161",
+    "border": "#EBEBEB"
+  },
+  "utilities": {
+    "success": "#389F5A",
+    "error": "#D04343",
+    "warning": "#E5B229",
+    "info": "#3A567B"
+  },
+  "typography": {
+    "sans": "Inter, system-ui, sans-serif",
+    "heading": "Outfit, Inter, system-ui, sans-serif",
+    "mono": "Geist Mono, ui-monospace, monospace"
+  },
+  "geometry": {
+    "radius": "0.75rem",
+    "sidebarExpanded": "260px",
+    "sidebarCollapsed": "68px"
+  },
+  "focus": {
+    "outlineWidth": "3px",
+    "outlineOffset": "3px",
+    "outlineColor": "#8F1025"
+  },
+  "landingOverrides": {
+    "containerSelector": ".landing-page",
+    "primary": "#5E0000",
+    "accent": "#A3201F",
+    "portalPrimaryLegacy": "#7A1E30",
+    "publicRoutes": ["/"],
+    "referenceRoute": "/",
+    "loadedFonts": ["Inter", "Geist Mono"]
+  },
+  "color": {
+    "bg": { "$value": "#f5f5f5", "$type": "color", "cssVar": "--bg", "source": "observed" },
+    "ink": { "$value": "#000000", "$type": "color", "cssVar": "--ink", "source": "observed" },
+    "ink-75": { "$value": "rgba(0,0,0,0.75)", "$type": "color", "cssVar": "--ink-75", "source": "observed" },
+    "ink-60": { "$value": "rgba(0,0,0,0.6)", "$type": "color", "cssVar": "--ink-60", "source": "observed" },
+    "ink-55": { "$value": "rgba(0,0,0,0.55)", "$type": "color", "cssVar": "--ink-55", "source": "observed" },
+    "ink-50": { "$value": "rgba(0,0,0,0.5)", "$type": "color", "cssVar": "--ink-50", "source": "observed" },
+    "ink-45": { "$value": "rgba(0,0,0,0.45)", "$type": "color", "cssVar": "--ink-45", "source": "observed" },
+    "ink-40": { "$value": "rgba(0,0,0,0.4)", "$type": "color", "cssVar": "--ink-40", "source": "observed" },
+    "ink-30": { "$value": "rgba(0,0,0,0.3)", "$type": "color", "cssVar": "--ink-30", "source": "observed" },
+    "hairline": { "$value": "rgba(0,0,0,0.05)", "$type": "color", "cssVar": "--hairline", "source": "observed" },
+    "dotted": { "$value": "rgba(0,0,0,0.15)", "$type": "color", "cssVar": "--dotted", "source": "observed" },
+    "grid-dot": { "$value": "rgba(0,0,0,0.13)", "$type": "color", "cssVar": "--grid-dot", "source": "observed" },
+    "white-glint": { "$value": "rgba(255,255,255,0.8)", "$type": "color", "cssVar": "--white-glint", "source": "observed" },
+    "ok": { "$value": "#0f9d3a", "$type": "color", "cssVar": "--ok", "source": "observed" },
+    "brand": { "$value": "#5e0000", "$type": "color", "cssVar": "--brand", "source": "adapted", "note": "Granate muestreado del logotipo UNSCH Labs" },
+    "brand-ink": { "$value": "#3d0000", "$type": "color", "cssVar": "--brand-ink", "source": "adapted" },
+    "accent": { "$value": "#a3201f", "$type": "color", "cssVar": "--accent", "source": "adapted", "note": "Sustituye al azul de enlaces de la referencia" }
+  },
+  "gradient": {
+    "neutral-glass": { "$value": "linear-gradient(180deg,#fbfbfb 0%,#ededed 42%,#e4e4e4 100%)", "cssVar": "--neutral-glass", "source": "observed" },
+    "label-glass": { "$value": "linear-gradient(180deg,#fff 0%,#e7e7e7 42%,#fbfbfb 100%)", "cssVar": "--label-glass", "source": "observed" },
+    "frost": { "$value": "linear-gradient(180deg,rgba(255,255,255,.3) 0%,rgba(231,231,231,.3) 42%,rgba(251,251,251,.3) 100%)", "cssVar": "--frost", "source": "observed" },
+    "chrome": { "$value": "linear-gradient(90deg,#d6d5d7 0%,#f0f0f0 50%,#d6d5d7 100%)", "cssVar": "--chrome", "source": "observed" },
+    "chrome-border": { "$value": "linear-gradient(180deg,#000 0%,rgba(0,0,0,.1) 100%)", "cssVar": "--chrome-border", "source": "observed" },
+    "brand-glass": { "$value": "linear-gradient(180deg,#fff1f0 0%,#ffd9d6 18%,#f3a9a5 50%,#ec9f9b 80%,#f2b6b2 100%)", "cssVar": "--brand-glass", "source": "adapted" },
+    "brand-pill": { "$value": "linear-gradient(180deg,#ffe4e1 0%,#f4aca7 42%,#fde9e6 100%)", "cssVar": "--brand-pill", "source": "adapted" },
+    "sky": { "$value": "linear-gradient(180deg,#8c2a2c 0%,#c4807d 52%,#f4e4e1 100%)", "cssVar": "--sky", "source": "adapted", "note": "La referencia usa una foto de nubes azul (no reutilizada)" }
+  },
+  "font": {
+    "family": {
+      "sans": { "$value": "Inter", "cssVar": "--font-landing-sans", "source": "observed", "license": "OFL-1.1", "delivery": "next/font/google (autoalojada)" },
+      "mono": { "$value": "Geist Mono", "cssVar": "--font-landing-mono", "source": "observed", "license": "OFL-1.1", "delivery": "next/font/google (autoalojada)" }
+    },
+    "size": {
+      "display": { "$value": "88u", "source": "observed" },
+      "section-title": { "$value": "56u", "source": "observed" },
+      "lead": { "$value": "20u", "source": "observed" },
+      "body": { "$value": "16u", "source": "observed" },
+      "menu": { "$value": "14px", "source": "observed" },
+      "caption": { "$value": "12u", "source": "observed" }
+    },
+    "weight": { "regular": { "$value": 400, "source": "observed" }, "medium": { "$value": 500, "source": "observed" } },
+    "lineHeight": { "tight": { "$value": 1.1, "source": "observed" }, "heading": { "$value": 1.2, "source": "observed" }, "body": { "$value": 1.5, "source": "observed" } },
+    "letterSpacing": { "default": { "$value": "-0.03em", "source": "observed" }, "menu": { "$value": "-0.42px", "source": "observed" } }
+  },
+  "space": {
+    "$description": "Escala en múltiplos de 4 deducida de las medidas (u = unidad escalada).",
+    "scale": { "$value": [4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 128], "source": "inferred" }
+  },
+  "radius": {
+    "pill": { "$value": "999px", "source": "observed" },
+    "window": { "$value": "12px", "source": "observed" },
+    "card": { "$value": "16px", "source": "observed" }
+  },
+  "shadow": {
+    "lg": { "$value": "0 10px 24px rgba(0,0,0,0.12)", "cssVar": "--shadow-lg", "source": "observed" },
+    "md": { "$value": "0 4px 12px rgba(0,0,0,0.08)", "cssVar": "--shadow-md", "source": "observed" }
+  },
+  "motion": {
+    "ease-out-soft": { "$value": "cubic-bezier(0.22,1,0.36,1)", "cssVar": "--ease-out-soft", "source": "observed" },
+    "ease-spring": { "$value": "cubic-bezier(0.2,0.9,0.25,1)", "cssVar": "--ease-spring", "source": "observed" },
+    "hero-stagger": { "$value": "0.11s + i * 0.016s", "source": "inferred" }
+  },
+  "layout": {
+    "unit": { "$value": "min(1px, 100cqw / 1440)", "cssVar": "--u", "source": "adapted", "note": "Equivalente a zoom: calc(100vw/1440px) de la referencia" },
+    "stage-width": { "$value": "1440px", "source": "observed" },
+    "menubar-height": { "$value": "52px + 1px border", "source": "observed" },
+    "breakpoints": {
+      "desktop-fixed": { "$value": "min-width: 1440px", "source": "observed" },
+      "desktop-scaled": { "$value": "1024px – 1439.98px", "source": "observed" },
+      "tablet": { "$value": "768px – 1023px", "source": "observed" },
+      "mobile": { "$value": "max-width: 1023px", "source": "observed" }
+    },
+    "section-top": {
+      "$description": "Offset en el escenario (sin barra de menú) a 1440px",
+      "hero": 0, "features": 927, "manifesto": 2680, "feedback": 3458, "pricing": 4677, "faq": 5919, "footer": 7186,
+      "source": "observed"
+    }
+  }
+}

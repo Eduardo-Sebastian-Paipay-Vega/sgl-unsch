@@ -43,7 +43,7 @@ El detalle por RF, la jerarquía módulo → pantalla → CU → RF y la matriz 
 
 > [!CAUTION]
 > **Reglas que ningún agente debe inventar ni alterar** (detalle en `PLAN_MAESTRO.md` §VI):
-> * **Roles:** catálogo cerrado de 4 roles en el MVP: `ADMIN`, `RESPONSABLE_FACULTAD`, `RESPONSABLE_LAB` y `TECNICO` (decisión P-03, provisional; RN-SEG-24 de RF-002). Qué puede hacer cada uno lo fija [`docs/requirements/matriz-rol-operacion.md`](docs/requirements/matriz-rol-operacion.md), generada desde `routes-map.json`. Docentes y estudiantes no tienen cuenta. No crear roles nuevos ni sinónimos.
+> * **Roles:** catálogo cerrado de **6 roles** en el MVP (`P-03 (b)`, aprobada el 06-dic-2026; RN-SEG-24 de RF-002): `ADMIN`, `RESPONSABLE_FACULTAD`, `RESPONSABLE_LAB`, `TECNICO`, `DOCENTE` y `ESTUDIANTE` (estos dos últimos por auto-registro JIT `@unsch.edu.pe`, más reporte QR público anónimo `P-02 (b)`). Qué puede hacer cada uno lo fija [`docs/requirements/matriz-rol-operacion.md`](docs/requirements/matriz-rol-operacion.md), generada desde `routes-map.json`. No crear roles nuevos ni sinónimos.
 > * **Estados:** solo los de `modelos-estado.md` (activo con tres ejes: `condicion_tecnica`, `disponibilidad`, `situacion_patrimonial`; incidencia `REGISTRADA → ASIGNADA → EN_DIAGNOSTICO → EN_ATENCION → RESUELTA → CERRADA`, o `CANCELADA`).
 > * **Asignación de módulos a integrantes:** pendiente de definir. No reutilizar la distribución de squads del proyecto Guamán Poma.
 

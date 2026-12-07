@@ -111,16 +111,16 @@ export function OfflineIndicator({
     <div
       role="status"
       aria-live="assertive"
-      className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:right-4 z-50 max-w-md bg-slate-900 text-white border border-slate-700 rounded-xl shadow-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3"
+      className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:right-4 z-50 max-w-md bg-zinc-900 text-zinc-50 border border-zinc-700 rounded-xl shadow-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-3"
     >
       <div className="flex items-start gap-2.5 flex-1">
         <WifiOff
-          className="w-5 h-5 text-amber-400 shrink-0 mt-0.5"
+          className="w-5 h-5 text-brand-status-warning shrink-0 mt-0.5"
           aria-hidden="true"
         />
         <div className="text-xs leading-relaxed">
-          <p className="font-semibold text-white">Sin conexión a internet</p>
-          <p className="text-slate-300">
+          <p className="font-semibold text-zinc-50">Sin conexión a internet</p>
+          <p className="text-zinc-300">
             {cachedMode
               ? 'Mostrando datos guardados en caché. Se sincronizará al reconectar.'
               : 'Comprueba tu red para continuar operando con normalidad.'}
@@ -136,7 +136,7 @@ export function OfflineIndicator({
         size="small"
         severity="warning"
         onClick={handleRetryConnection}
-        className="shrink-0 text-xs font-semibold px-3 py-1.5 rounded-lg"
+        className="shrink-0 min-h-[44px] text-xs font-semibold px-3 py-1.5 rounded-lg"
       />
     </div>
   );

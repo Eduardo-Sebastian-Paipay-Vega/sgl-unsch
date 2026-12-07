@@ -165,7 +165,18 @@ F1 Requisitos ──► G1 ──┬─► F2 Fundación ──► G2 ──┐
 | SDD-M4/M6 (Inc. 4) | Lecturas agregadas y vistas materializadas, definición de «tiempo real» (C-16), dossier SUNEDU/ICACIT. |
 | Modelo de datos v2 | ERD completo y migraciones `002+`, índices, restricciones de unicidad normalizadas (C-20), optimistic locking con columna `version` (RF-039). |
 
-**Gate G3:** el SDD del incremento siguiente está aprobado antes de iniciar su primer sprint.
+### 4.1 Estado al 06-dic-2026 (Fase F3 cerrada en repositorio)
+
+| Entregable | Estado | Evidencia |
+|---|---|---|
+| **SDD-M1/M5 (Inc. 1)** | Hecho (`v2.0.0`) | [`docs/architecture/sdd/SDD-M1-M5-identity-integrity.md`](../architecture/sdd/SDD-M1-M5-identity-integrity.md) (IEEE 1016, 6 roles JIT `P-03 (b)`, `SessionDO`, RLS multi-tenant y Outbox) |
+| **SDD-M2 (Inc. 2)** | Hecho (`v2.0.0`) | [`docs/architecture/sdd/SDD-M2-assets.md`](../architecture/sdd/SDD-M2-assets.md) (IEEE 1016, 17 RF Esenciales, 3 ejes, QR anónimo `P-02 (b)`, KV y `BulkAssetImportWorkflow`) |
+| **SDD-M3 (Inc. 3)** | Hecho (`v2.0.0`) | [`docs/architecture/sdd/SDD-M3-support.md`](../architecture/sdd/SDD-M3-support.md) (IEEE 1016, 14 RF Esenciales, FSM incidencias, QR anónimo `P-02 (b)`, R2 y SST) |
+| **SDD-M4/M6 (Inc. 4)** | Hecho (`v2.0.0`) | [`docs/architecture/sdd/SDD-M4-M6-analytics-academic.md`](../architecture/sdd/SDD-M4-M6-analytics-academic.md) (IEEE 1016, `LabRoomDO` WS, streaming CSV, `AccreditationDossierWorkflow` y Open Lab `RF-083`) |
+| **Blueprint Cloud Serverless** | Hecho | [`docs/architecture/cloud-evolution/`](../architecture/cloud-evolution/PLAN_IMPLEMENTACION_CLOUD_SERVERLESS.md) (10 documentos de evaluación, ADR, datos, tiempo real, seguridad y escalabilidad) |
+| **Modelo de datos v2.1 (Migraciones `002`–`006`)** | Hecho | [`002_identidad_integridad.sql`](../../database/migrations/002_identidad_integridad.sql), [`003_activos.sql`](../../database/migrations/003_activos.sql), [`004_soporte_mantenimiento_sst.sql`](../../database/migrations/004_soporte_mantenimiento_sst.sql), [`005_academico_analitica.sql`](../../database/migrations/005_academico_analitica.sql) y [`006_multi_tenant_rls.sql`](../../database/migrations/006_multi_tenant_rls.sql) |
+
+**Gate G3:** **Aprobado en repositorio** (los 4 SDD `v2.0.0`, el modelo de datos `001`–`006` y el blueprint Cloud Serverless están alineados con `P-02 (b)` y `P-03 (b)`).
 
 ---
 

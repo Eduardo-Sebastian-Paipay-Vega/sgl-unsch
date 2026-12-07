@@ -54,7 +54,7 @@ export function ForceUpdateGate({ minVersion }: ForceUpdateGateProps) {
       role="alertdialog"
       aria-modal="true"
       aria-label="Actualización obligatoria del sistema"
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/75 backdrop-blur-xs overflow-y-auto p-4"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 backdrop-blur-xs overflow-y-auto p-4"
     >
       <SystemStateLayout
         compact
@@ -70,9 +70,9 @@ export function ForceUpdateGate({ minVersion }: ForceUpdateGateProps) {
           onClick: handleForceReload
         }}
       >
-        <div className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-xs text-slate-600 flex items-center justify-between gap-2">
+        <div className="bg-muted border border-border rounded-xl px-4 py-3 text-xs text-muted-foreground flex items-center justify-between gap-2">
           <span>
-            Versión actual: <strong className="font-mono">{updateEvent.currentVersion}</strong>
+            Versión actual: <strong className="font-mono text-foreground">{updateEvent.currentVersion}</strong>
           </span>
           <span>
             Requerida: <strong className="font-mono text-brand-primary">{updateEvent.requiredVersion}</strong>

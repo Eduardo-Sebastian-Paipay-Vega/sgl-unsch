@@ -39,8 +39,13 @@ import { safeUrl } from '../../common/http/safe-url';
               'req.headers["x-csrf-token"]',
               'res.headers["set-cookie"]',
               '*.password',
+              '*.passwordHash',
+              '*.password_hash',
               '*.token',
-              '*.refreshToken'
+              '*.refreshToken',
+              '*.tokenPublicoQr',
+              '*.token_publico_qr',
+              '*.dni'
             ],
             censor: '[OCULTO]'
           },

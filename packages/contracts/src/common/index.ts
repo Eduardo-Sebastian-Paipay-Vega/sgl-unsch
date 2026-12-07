@@ -117,3 +117,48 @@ export interface InstitutionBrandingConfig {
   footerText: string;
   colors: InstitutionColorsConfig;
 }
+
+export interface AuditLogEntryDto {
+  id: string;
+  usuarioId?: string | null;
+  actorSistema?: string | null;
+  accion: string;
+  entidad: string;
+  entidadId?: string | null;
+  detalles: Record<string, unknown>;
+  direccionIp?: string | null;
+  correlationId?: string | null;
+  fechaEvento: string;
+}
+
+export interface AuditLogDetailDto extends AuditLogEntryDto {
+  agenteUsuario?: string | null;
+}
+
+/** Categorías de almacenamiento de objetos en Cloudflare R2 (IMP-10, RNF-SEG-04). */
+export type StorageCategory =
+  | 'EVIDENCIA_INCIDENCIA'
+  | 'HOJA_MSDS'
+  | 'CERTIFICADO_METROLOGIA'
+  | 'DOSSIER_ACREDITACION';
+
+export interface PresignUploadRequestDto {
+  categoria: StorageCategory;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  entidadId?: string;
+}
+
+export interface PresignUploadResponseDto {
+  objectKey: string;
+  uploadUrl: string;
+  expiresAt: string;
+  maxSizeBytes: number;
+}
+
+export interface PresignDownloadResponseDto {
+  objectKey: string;
+  downloadUrl: string;
+  expiresAt: string;
+}

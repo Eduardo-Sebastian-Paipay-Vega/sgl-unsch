@@ -57,10 +57,10 @@ Las cifras propuestas (7 días en P-04, 5 años en P-08) son puntos de partida p
 
 | Opción | Detalle | Impacto |
 |---|---|---|
-| ☒ (a) | No: el QR público muestra la ficha reducida y pide iniciar sesión para reportar | Sin superficie anónima de escritura; RF-047 y RF-059 pierden el «reporte guiado sin autenticación» |
-| ☐ (b) | Sí, con nombre y correo institucional obligatorios y límite por IP | Hay que definir datos, verificación del correo y moderación |
+| ☐ (a) | No: el QR público muestra la ficha reducida y pide iniciar sesión para reportar | Sin superficie anónima de escritura; RF-047 y RF-059 pierden el «reporte guiado sin autenticación» |
+| ☒ (b) | Sí: reporte **anónimo** desde el QR público (sin requerir sesión ni registro por el técnico), con límite por IP y protección anti-abuso | Mantiene `RF-047` y `RF-059` como reporte guiado sin autenticación; requiere rate limiting (WAF/Edge) y moderación |
 
-**Fichas afectadas:** RF-047, RF-059, RF-018. **Decisión:** (a), **provisional** · aplicada en RF-047 v2.2 (RN-ACT-65), RF-059 v2.2 (RN-MNT-29) y RF-018 v2.2 · **Firma:** pendiente
+**Fichas afectadas:** RF-047, RF-059, RF-018. **Decisión:** (b) — **aprobada el 06-dic-2026** (reportes anónimos sin intervención del técnico). Pendiente propagar a las fichas RF afectadas · **Firma:** pendiente acta G1
 
 ### P-03 · Cuentas de docentes y estudiantes (C-09)
 
@@ -68,10 +68,10 @@ Las cifras propuestas (7 días en P-04, 5 años en P-08) son puntos de partida p
 
 | Opción | Detalle | Impacto |
 |---|---|---|
-| ☒ (a) | No en el MVP: el RESPONSABLE_LAB registra reportes y préstamos en su nombre | Se mantienen los 4 roles; «docente» y «estudiante» quedan como datos, no como actores con acceso |
-| ☐ (b) | Rol nuevo DOCENTE, solo para reportar averías | Cierra parte de PM-01 con un quinto rol; afecta RF-002, RF-018, RF-048 y RF-083 |
+| ☐ (a) | No en el MVP: el RESPONSABLE_LAB registra reportes y préstamos en su nombre | Se mantienen los 4 roles; «docente» y «estudiante» quedan como datos, no como actores con acceso |
+| ☒ (b) | Sí: roles `DOCENTE` y `ESTUDIANTE` con **auto-registro automático (JIT)** mediante correo institucional `@unsch.edu.pe`, sin requerir aprobación previa de un administrador | Amplía el catálogo de 4 a **6 roles** (`ADMIN`, `RESPONSABLE_FACULTAD`, `RESPONSABLE_LAB`, `TECNICO`, `DOCENTE`, `ESTUDIANTE`); acceso automático con la información del propio usuario vinculada a su cuenta `@unsch.edu.pe`; requiere envío de correo (`D-07`) |
 
-**Fichas afectadas:** RF-002, RF-018, RF-034, RF-048, RF-083. **Decisión:** (a), **provisional** · aplicada en RF-002 v2.2 (RN-SEG-24, [matriz rol × operación](matriz-rol-operacion.md)), RF-018, RF-059 y RF-083 v2.2 (DP-02). Cierra PM-01 · **Firma:** pendiente
+**Fichas afectadas:** RF-002, RF-018, RF-034, RF-048, RF-083. **Decisión:** (b) — **aprobada el 06-dic-2026** (auto-registro automático `@unsch.edu.pe` para `DOCENTE` y `ESTUDIANTE`, sin aprobación del `ADMIN`). Pendiente propagar a `RF-002`, `matriz-rol-operacion.md` y fichas afectadas · **Firma:** pendiente acta G1
 
 ### P-07 · Fuente normativa (C-24)
 
@@ -160,8 +160,8 @@ RF-030 (Esencial) cierra por conformidad de RF-045 (Deseable). Sin RF-045 en el 
 | ID | Opción | Decidió | Fecha | Provisional | Fichas actualizadas |
 |---|---|---|---|---|---|
 | P-01 | (a) | Regla de desbloqueo, por instrucción del líder | 24-nov-2026 | Sí | RF-043, RF-014 |
-| P-02 | (a) | Regla de desbloqueo, por instrucción del líder | 24-nov-2026 | Sí | RF-047, RF-059, RF-018 |
-| P-03 | (a) | Regla de desbloqueo, por instrucción del líder | 24-nov-2026 | Sí | RF-002, RF-018, RF-059, RF-083; matriz rol × operación |
+| P-02 | (b) | Reporte anónimo por QR público (sin técnico) | 06-dic-2026 | No (aprobada; pendiente propagar a fichas) | RF-047, RF-059, RF-018 |
+| P-03 | (b) | Roles `DOCENTE` y `ESTUDIANTE` vía `@unsch.edu.pe` (JIT) | 06-dic-2026 | No (aprobada; pendiente propagar a fichas/matriz) | RF-002, RF-018, RF-059, RF-083; matriz rol × operación |
 | P-04 | (a) | Regla de desbloqueo, por instrucción del líder | 24-nov-2026 | Sí | RF-030, RF-045; modelos-estado.md |
 | P-05 | (a) | Regla de desbloqueo, por instrucción del líder | 24-nov-2026 | Sí | RF-050, RF-026; modelos-estado.md |
 | P-06 | (a) | Regla de desbloqueo, por instrucción del líder | 24-nov-2026 | Sí | RF-005, RF-007, RF-013 |

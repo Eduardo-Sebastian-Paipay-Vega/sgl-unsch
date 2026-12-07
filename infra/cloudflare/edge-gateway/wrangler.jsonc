@@ -1,0 +1,80 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sgl-unsch-edge-gateway",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "APP_ENV": "production",
+    "DEFAULT_TENANT_ID": "00000000-0000-4000-8000-000000000001",
+    "ALLOWED_JIT_DOMAIN": "unsch.edu.pe"
+  },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "REPLACE_WITH_HYPERDRIVE_ID"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "CONFIG_KV",
+      "id": "REPLACE_WITH_KV_NAMESPACE_ID"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "EVIDENCE_R2",
+      "bucket_name": "sgl-unsch-evidencias"
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "DOMAIN_EVENTS_QUEUE",
+        "queue": "sgl-unsch-domain-events"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "sgl-unsch-domain-events",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5
+      }
+    ]
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "SESSION_DO",
+        "class_name": "SessionDO"
+      },
+      {
+        "name": "LAB_ROOM_DO",
+        "class_name": "LabRoomDO"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["SessionDO", "LabRoomDO"]
+    }
+  ],
+  "services": [
+    { "binding": "INTEGRITY_SVC", "service": "sgl-unsch-integrity-worker" },
+    { "binding": "IDENTITY_SVC", "service": "sgl-unsch-identity-worker" },
+    { "binding": "ASSETS_SVC", "service": "sgl-unsch-assets-worker" },
+    { "binding": "SUPPORT_SVC", "service": "sgl-unsch-support-worker" },
+    { "binding": "ANALYTICS_SVC", "service": "sgl-unsch-analytics-worker" },
+    { "binding": "ACADEMIC_SVC", "service": "sgl-unsch-academic-worker" }
+  ],
+  "analytics_engine_datasets": [
+    {
+      "binding": "ANALYTICS_ENGINE",
+      "dataset": "sgl_unsch_edge_metrics"
+    }
+  ]
+}

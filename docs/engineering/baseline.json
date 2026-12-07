@@ -1,0 +1,97 @@
+{
+  "capturedAt": "2026-11-30T20:41:00.000Z",
+  "projectName": "sgl-unsch",
+  "git": {
+    "branch": "dev",
+    "commit": "45bb790",
+    "remote": "https://github.com/Eduardo-Sebastian-Paipay-Vega/sgl-unsch.git",
+    "dirtyCount": 300
+  },
+  "manifests": [
+    "package.json",
+    "apps/api/package.json",
+    "apps/web/package.json",
+    "packages/contracts/package.json",
+    "pnpm-workspace.yaml"
+  ],
+  "detectedStack": [
+    "pnpm 11.3.0 (monorepo)",
+    "TypeScript ^5.9.3 / ^5.7.3",
+    "Next.js ^15.1.6",
+    "React ^19.0.0",
+    "PrimeReact ^10.9.9 (styled, unsch-lara.css)",
+    "Tailwind CSS ^3.4.17",
+    "Vitest ^3.2.7",
+    "NestJS ^10.4.15",
+    "Kysely ^0.28.20 + pg ^8.23.1",
+    "ioredis ^5.11.1",
+    "helmet ^8.3.0 + @nestjs/throttler ^6.8.0",
+    "class-validator ^0.14.1 + zod ^4.6.7",
+    "nestjs-pino ^4.6.1",
+    "Jest ^29.7.0 + Supertest ^7.3.2",
+    "PostgreSQL 16 (SQL plano 001..005)",
+    "Redis 7"
+  ],
+  "scripts": {
+    "dev": "pnpm --parallel --filter @sgl-unsch/* run dev",
+    "dev:api": "pnpm --filter @sgl-unsch/api run dev",
+    "dev:web": "pnpm --filter @sgl-unsch/web run dev",
+    "build": "pnpm --filter @sgl-unsch/contracts run build && pnpm --filter @sgl-unsch/api run build && pnpm --filter @sgl-unsch/web run build",
+    "lint": "pnpm --recursive run lint",
+    "typecheck": "pnpm --filter @sgl-unsch/contracts run build && pnpm --recursive run typecheck",
+    "test": "pnpm --recursive run test",
+    "test:cov": "pnpm --filter @sgl-unsch/api run test:cov",
+    "db:migrate": "node scripts/run-migrations.mjs",
+    "db:migrate:check": "node scripts/run-migrations.mjs --check",
+    "check:requirements": "node scripts/requirements/check-matriz.mjs && node scripts/requirements/build-matriz-roles.mjs"
+  },
+  "preexistingErrors": [
+    {
+      "auditor": "appsec-engineering",
+      "rule": "SEC-003",
+      "severity": "HIGH",
+      "file": "apps/web/src/modules/support/screens/knowledge/SafeMarkdownView.tsx:7",
+      "note": "Uso de renderizado HTML crudo pendiente de sanitización explícita"
+    },
+    {
+      "auditor": "appsec-engineering",
+      "rule": "SEC-003",
+      "severity": "HIGH",
+      "file": "apps/web/src/app/layout.tsx:32",
+      "note": "THEME_INIT_SCRIPT estático anti-FOUC en script inline"
+    }
+  ],
+  "preexistingWarnings": [
+    {
+      "auditor": "db-guardian",
+      "rule": "HISTORICAL-DESTRUCTIVE-MIGRATION",
+      "file": "database/migrations/002_identidad_integridad.sql",
+      "note": "DROP COLUMN esta_activo, DROP COLUMN facultad_id (migración aplicada) y TRUNCATE ON en trigger WORM (falso positivo de regex). Requiere --allow-destructive al auditar."
+    },
+    {
+      "auditor": "db-guardian",
+      "rule": "FK-INDEX-AND-PII-NAMING",
+      "count": 44,
+      "note": "44 avisos de FKs sin índice explícito o columnas como clave/dni/token"
+    },
+    {
+      "auditor": "design-tokens-source",
+      "rule": "DUPLICATE-CSS-TOKENS-IN-SKILLS",
+      "count": 313,
+      "note": "Tokens duplicados en .agents/skills/motion-design-engineer y .claude/skills/motion-design-engineer"
+    },
+    {
+      "auditor": "busqueda",
+      "rule": "SEO-QA-001",
+      "file": "tests/seo/",
+      "note": "Directorio tests/seo/ aún no creado (puntuación SEO inicial 88/100)"
+    },
+    {
+      "auditor": "backend-architect",
+      "rule": "BE-006",
+      "file": "apps/api/src/export-openapi.ts:22",
+      "note": "console.log preexistente en script de exportación OpenAPI (0 críticos/altos en apps/api)"
+    }
+  ],
+  "note": "Línea base capturada al inicializar todos los skills documentarios de base sin editar código fuente."
+}

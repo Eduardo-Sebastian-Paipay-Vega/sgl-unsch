@@ -66,9 +66,18 @@ describe('API (e2e)', () => {
     expect(res.headers['x-powered-by']).toBeUndefined();
   });
 
-  it('los servicios de dominio aún no implementados responden 501 y no 500', async () => {
+  it('una ruta de dominio sin sesión responde 401 RFC 9457 y nunca 500', async () => {
     const res = await request(app.getHttpServer()).get('/api/v1/activos');
-    expect([401, 403, 404, 501]).toContain(res.status);
-    expect(res.status).not.toBe(500);
+    expect(res.status).toBe(401);
+    expect(res.headers['content-type']).toContain('application/problem+json');
+  });
+
+  it.each([
+    ['POST', '/api/v1/analytics/consistency/repair'],
+    ['POST', '/api/v1/public/incidents/report'],
+    ['POST', '/api/v1/assets/workstations/00000000-0000-4000-8000-000000000000/command']
+  ])('TEST-SEC-07: la ruta prohibida %s %s no existe (404)', async (_method, path) => {
+    const res = await request(app.getHttpServer()).post(path).send({});
+    expect(res.status).toBe(404);
   });
 });

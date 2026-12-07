@@ -4,6 +4,7 @@ import { SkipThrottle } from '@nestjs/throttler';
 import type { Response } from 'express';
 import type { HealthCheckResult, LivenessResult } from '@sgl-unsch/contracts';
 import { SkipTransform } from '../../common/interceptors/transform.interceptor';
+import { Public } from '../../common/decorators/public.decorator';
 import { HealthService } from './health.service';
 
 /**
@@ -12,6 +13,7 @@ import { HealthService } from './health.service';
  * mantiene como resumen para el panel de RF-040.
  */
 @ApiTags('Integridad y Salud del Sistema')
+@Public()
 @SkipThrottle()
 @SkipTransform()
 @Controller('health')

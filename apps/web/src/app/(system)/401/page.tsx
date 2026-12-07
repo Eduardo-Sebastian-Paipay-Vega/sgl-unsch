@@ -11,7 +11,7 @@ export default async function UnauthorizedPage({
     typeof params.returnUrl === 'string' ? params.returnUrl : undefined;
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-slate-50">
+    <main className="min-h-screen flex items-center justify-center bg-background">
       <ErrorScreen code={401} returnUrl={returnUrl} />
     </main>
   );

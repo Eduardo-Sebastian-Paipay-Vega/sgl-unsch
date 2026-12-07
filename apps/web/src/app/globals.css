@@ -1,6 +1,6 @@
 /* ==============================================================================
    Identidad visual canónica UNSCH — fuente de verdad: docs/design/IDENTIDAD_VISUAL.md
-   PrimeReact: tema Lara adaptado (generado por scripts/build-prime-theme.mjs)
+   PrimeReact: tema Lara Claro + Oscuro adaptado (generado por scripts/build-prime-theme.mjs)
    ============================================================================== */
 @import '../shared/prime/theme/unsch-lara.css';
 @import 'primereact/resources/primereact.min.css';
@@ -17,12 +17,14 @@
   --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-heading: var(--font-outfit), var(--font-sans);
 
-  /* ---- 2.1 Marca */
+  /* ---- 2.1 Marca (Modo Claro Canónico UNSCH) */
   --primary-colors-primary-brand: #4F000B;
   --primary-colors-secondary-brand: #FFFFFF;
   --secondary-colors-primary-brand-dark: #3A0008;
   --secondary-colors-primary-brand-light: #8F1025;
   --secondary-colors-primary-brand-deep: #290006;
+  --brand-tint: rgba(79, 0, 11, 0.08);
+  --brand-tint-border: rgba(79, 0, 11, 0.22);
   --secondary-colors-tan: #D6D3C4;
 
   /* ---- 2.2 Grises */
@@ -60,7 +62,15 @@
   --utilities-warning: #E5B229;
   --utilities-info: #3A567B;
 
-  /* ---- Variables white-label (InstitutionProvider las sobrescribe por universidad).
+  /* Tokens de Sidebar Marfil Cálido Institucional (docs/design/IDENTIDAD_VISUAL.md) */
+  --sidebar-ivory-bg: #FAF7F3;
+  --sidebar-ivory-border: #E8E2D8;
+  --sidebar-ivory-hover: #EFE9DF;
+  --sidebar-ivory-footer: #F3ECE1;
+  --sidebar-ivory-text: #2A2421;
+  --sidebar-ivory-muted: #6B625B;
+
+  /* ---- Variables white-label (InstitutionProvider las sobrescribe solo si difieren).
      Valores por defecto = identidad UNSCH. */
   --brand-primary: var(--primary-colors-primary-brand);
   --brand-primary-dark: var(--secondary-colors-primary-brand-dark);
@@ -74,35 +84,49 @@
   --brand-status-danger: var(--utilities-error);
   --brand-status-neutral: var(--secondary-colors-gray-500);
 
-  /* ---- 3. Tokens semánticos (HSL; Tailwind los consume como hsl(var(--x))) */
-  --background: 0 0% 100%;
-  --foreground: 0 0% 13%;
+  /* ---- Superficies adaptativas Light Mode */
+  --page-background: #FAF8F5;
+  --surface-canvas: #FAF8F5;
+  --surface-card: #FFFFFF;
+  --surface-control: #F4F1EC;
+  --surface-control-hover: #EAE5DD;
+  --surface-hairline: #E6E2DC;
+  --surface-hairline-subtle: #F0ECE6;
+  --selection-background: var(--secondary-colors-primary-brand-light);
+
+  /* ---- Tokens de gráficos SVG */
+  --chart-grid: #EAE5DD;
+  --chart-axis: #78716C;
+  --chart-hover: #F5F2EC;
+  --chart-series-primary: #4F000B;
+  --chart-series-secondary: #AF8846;
+  --chart-series-tertiary: #D6CEC2;
+
+  /* ---- 3. Tokens semánticos Light Mode (HSL; Tailwind los consume como hsl(var(--x))) */
+  --background: 36 33% 97%;
+  --foreground: 20 14% 12%;
   --card: 0 0% 100%;
-  --card-foreground: 0 0% 13%;
+  --card-foreground: 20 14% 12%;
   --popover: 0 0% 100%;
-  --popover-foreground: 0 0% 13%;
+  --popover-foreground: 20 14% 12%;
   --primary: 352 100% 15%;
   --primary-foreground: 34 41% 97%;
   --secondary: 34 41% 97%;
   --secondary-foreground: 352 100% 15%;
-  --muted: 0 0% 96%;
-  --muted-foreground: 0 0% 38%;
-  --accent: 34 35% 93%;
+  --muted: 34 22% 94%;
+  --muted-foreground: 24 8% 40%;
+  --accent: 34 30% 92%;
   --accent-foreground: 352 100% 15%;
-  --destructive: 0 60% 54%;
+  --destructive: 0 60% 50%;
   --destructive-foreground: 0 0% 100%;
   --gold: 38 43% 48%;
   --gold-foreground: 0 0% 100%;
-  --border: 0 0% 92%;
-  --input: 0 0% 82%;
+  --border: 34 18% 88%;
+  --input: 34 15% 82%;
   --ring: 352 100% 15%;
   --radius: 0.75rem;
 
-  /* ---- Fondo del documento y selección (§1) */
-  --page-background: #FFFCF8;
-  --selection-background: var(--secondary-colors-primary-brand-light);
-
-  /* ---- 9. PrimeReact: el primario sigue a la marca activa */
+  /* ---- 9. PrimeReact Light Mode */
   --primary-color: var(--brand-primary);
   --primary-color-text: #FFFFFF;
   --prime-focus-ring: #E3C4C4;
@@ -122,9 +146,104 @@
   --motion-dur-slow: 560ms;
 }
 
+/* ==============================================================================
+   Modo Oscuro (html.dark) — Obsidian minimalista + Guinda UNSCH #8B1E28
+   ============================================================================== */
+html.dark {
+  color-scheme: dark;
+
+  --primary-colors-primary-brand: #8B1E28;
+  --primary-colors-secondary-brand: #FAFAFA;
+  --secondary-colors-primary-brand-dark: #6E161F;
+  --secondary-colors-primary-brand-light: #A82834;
+  --secondary-colors-primary-brand-deep: #4A0E14;
+  --brand-tint: rgba(139, 30, 40, 0.16);
+  --brand-tint-border: rgba(139, 30, 40, 0.35);
+
+  /* Escala de grises adaptada para mantener contraste AA en clases text-gray-* / border-gray-* */
+  --secondary-colors-gray-100: #18181B;
+  --secondary-colors-gray-200: #222226;
+  --secondary-colors-gray-300: #323238;
+  --secondary-colors-gray-400: #52525B;
+  --secondary-colors-gray-500: #A1A1AA;
+  --secondary-colors-gray-600: #A1A1AA;
+  --secondary-colors-gray-700: #D4D4D8;
+  --secondary-colors-gray-800: #E4E4E7;
+  --secondary-colors-gray-900: #FAFAFA;
+
+  --accent-colors-ivory: #18181B;
+  --accent-colors-gold: #C9A25E;
+
+  --links-link: #F08A93;
+  --links-link-hover: #F8B4BA;
+
+  --utilities-success: #34D399;
+  --utilities-error: #FB7185;
+  --utilities-warning: #FBBF24;
+  --utilities-info: #38BDF8;
+
+  --sidebar-ivory-bg: #111113;
+  --sidebar-ivory-border: #222226;
+  --sidebar-ivory-hover: #18181B;
+  --sidebar-ivory-footer: #141417;
+  --sidebar-ivory-text: #FAFAFA;
+  --sidebar-ivory-muted: #A1A1AA;
+
+  --page-background: #0A0A0B;
+  --surface-canvas: #0A0A0B;
+  --surface-card: #111113;
+  --surface-control: #18181B;
+  --surface-control-hover: #27272A;
+  --surface-hairline: #222226;
+  --surface-hairline-subtle: #1C1C20;
+
+  --chart-grid: #1F1F23;
+  --chart-axis: #71717A;
+  --chart-hover: #18181B;
+  --chart-series-primary: #F4F4F5;
+  --chart-series-secondary: #A1A1AA;
+  --chart-series-tertiary: #52525B;
+
+  --background: 240 5% 4%;
+  --foreground: 0 0% 98%;
+  --card: 240 6% 7%;
+  --card-foreground: 0 0% 98%;
+  --popover: 240 6% 10%;
+  --popover-foreground: 0 0% 98%;
+  --primary: 355 65% 33%;
+  --primary-foreground: 0 0% 98%;
+  --secondary: 240 5% 11%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 240 5% 11%;
+  --muted-foreground: 240 5% 65%;
+  --accent: 240 4% 16%;
+  --accent-foreground: 0 0% 98%;
+  --destructive: 0 65% 56%;
+  --destructive-foreground: 0 0% 100%;
+  --gold: 38 48% 58%;
+  --gold-foreground: 0 0% 10%;
+  --border: 240 6% 14%;
+  --input: 240 6% 14%;
+  --ring: 355 65% 42%;
+
+  --primary-color: var(--brand-primary);
+  --primary-color-text: #FAFAFA;
+  --prime-focus-ring: rgba(168, 40, 52, 0.35);
+  --prime-highlight-bg: rgba(139, 30, 40, 0.22);
+}
+
+/* Terminal de campo (SCR-037) mantiene alto contraste oscuro fijo */
+.terminal-fixed-dark {
+  color-scheme: dark;
+  --secondary-colors-gray-800: #18181B;
+  --secondary-colors-gray-900: #111113;
+  --secondary-colors-black: #000000;
+  --accent-colors-ivory: #FAF7F3;
+}
+
 body {
   background-color: var(--page-background);
-  color: var(--secondary-colors-gray-900);
+  color: hsl(var(--foreground));
   font-family: var(--font-sans);
   margin: 0;
   padding: 0;
@@ -139,14 +258,19 @@ body {
 /* ---- 14. Foco global */
 a:focus-visible,
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible {
   outline: 3px solid var(--secondary-colors-primary-brand-light);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
 /* Clases utilitarias institucionales parametrizadas */
 .bg-brand-header {
   background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-primary-dark) 55%, var(--brand-secondary-dark) 100%);
+}
+
+html.dark .bg-brand-header {
+  background: linear-gradient(135deg, #2B080D 0%, #160609 55%, #0A0A0B 100%);
 }
 
 .border-brand-accent {
@@ -157,8 +281,75 @@ input:focus-visible {
   color: var(--brand-primary);
 }
 
+html.dark .text-brand-primary {
+  color: #F07B86;
+}
+
 .text-brand-secondary {
   color: var(--brand-secondary);
+}
+
+html.dark .text-brand-secondary {
+  color: #E4E4E7;
+}
+
+/* Scrollbars limpios para diseño flotante */
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(150, 150, 150, 0.25) transparent;
+}
+.sidebar-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(150, 150, 150, 0.25);
+  border-radius: 9999px;
+}
+.sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(150, 150, 150, 0.45);
+}
+
+/* Ocultar barra de desplazamiento sin perder funcionalidad de scroll */
+.sidebar-nav::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+.sidebar-nav,
+.no-scrollbar {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+/* Transiciones fluidas para sidebar dinámico y acordeones de subrutas */
+.sidebar-shell {
+  transition: width 200ms var(--motion-ease-standard), transform 200ms var(--motion-ease-standard);
+}
+
+.sidebar-submenu {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 180ms ease-out;
+}
+
+.sidebar-submenu[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+.sidebar-submenu > div {
+  overflow: hidden;
+}
+
+.sidebar-chevron {
+  transition: transform 150ms ease;
+}
+
+.sidebar-chevron[data-open="true"] {
+  transform: rotate(90deg);
 }
 
 .bg-brand-primary {
@@ -167,6 +358,22 @@ input:focus-visible {
 
 .bg-brand-secondary {
   background-color: var(--brand-secondary);
+}
+
+.bg-sidebar-ivory {
+  background-color: var(--sidebar-ivory-bg);
+}
+
+.border-sidebar-ivory {
+  border-color: var(--sidebar-ivory-border);
+}
+
+.text-sidebar-ivory-text {
+  color: var(--sidebar-ivory-text);
+}
+
+.text-sidebar-ivory-muted {
+  color: var(--sidebar-ivory-muted);
 }
 
 /* ---- 12. Animaciones utilitarias */
@@ -196,11 +403,275 @@ input:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .fade-in,
-  .card-hover-lift {
+  .card-hover-lift,
+  .sidebar-shell,
+  .sidebar-submenu,
+  .sidebar-chevron {
     animation: none;
-    transition: none;
+    transition: none !important;
   }
   .card-hover-lift:hover {
     transform: none;
   }
+}
+
+/* ---- Estandarización Light Mode Pill Badges & Superficies PrimeReact ---- */
+.p-card {
+  background-color: var(--surface-card);
+  color: hsl(var(--card-foreground));
+  border: 1px solid var(--surface-hairline);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(20, 12, 8, 0.04);
+}
+
+.p-datatable .p-datatable-thead > tr > th {
+  background-color: var(--surface-control);
+  color: hsl(var(--muted-foreground));
+  border-color: var(--surface-hairline);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.p-datatable .p-datatable-tbody > tr {
+  background-color: var(--surface-card);
+  color: hsl(var(--foreground));
+}
+
+.p-datatable .p-datatable-tbody > tr > td {
+  border-color: var(--surface-hairline-subtle);
+}
+
+.p-datatable .p-datatable-tbody > tr:hover {
+  background-color: var(--surface-control);
+}
+
+.p-paginator {
+  background-color: var(--surface-card);
+  color: hsl(var(--muted-foreground));
+  border-color: var(--surface-hairline);
+}
+
+.p-paginator .p-paginator-pages .p-paginator-page.p-highlight {
+  background-color: var(--brand-primary);
+  color: #FFFFFF;
+  font-weight: 600;
+  border-radius: 9999px;
+}
+
+.p-tag {
+  border-radius: 9999px;
+  font-weight: 600;
+  border: 1px solid #E2DDD5;
+  background-color: #F4F1EC;
+  color: #3F3A36;
+  padding: 0.2rem 0.625rem;
+}
+
+.p-tag.p-tag-success {
+  background-color: rgba(16, 185, 129, 0.12);
+  color: #047857;
+  border-color: rgba(16, 185, 129, 0.28);
+}
+
+.p-tag.p-tag-warning {
+  background-color: rgba(245, 158, 11, 0.14);
+  color: #B45309;
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+.p-tag.p-tag-danger {
+  background-color: rgba(244, 63, 94, 0.12);
+  color: #BE123C;
+  border-color: rgba(244, 63, 94, 0.28);
+}
+
+.p-tag.p-tag-info {
+  background-color: rgba(14, 165, 233, 0.12);
+  color: #0369A1;
+  border-color: rgba(14, 165, 233, 0.28);
+}
+
+.p-tag.p-tag-secondary {
+  background-color: #F1EDE7;
+  color: #44403C;
+  border-color: #DDD6CC;
+}
+
+.p-badge {
+  border-radius: 9999px;
+  font-weight: 600;
+}
+
+.p-badge.p-badge-success {
+  background-color: rgba(16, 185, 129, 0.12);
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.28);
+}
+
+.p-badge.p-badge-warning {
+  background-color: rgba(245, 158, 11, 0.14);
+  color: #B45309;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.p-badge.p-badge-danger {
+  background-color: rgba(244, 63, 94, 0.12);
+  color: #BE123C;
+  border: 1px solid rgba(244, 63, 94, 0.28);
+}
+
+.p-badge.p-badge-info {
+  background-color: rgba(14, 165, 233, 0.12);
+  color: #0369A1;
+  border: 1px solid rgba(14, 165, 233, 0.28);
+}
+
+/* ---- Estandarización Dark Mode Pill Badges & Superficies PrimeReact ---- */
+html.dark .p-card {
+  background-color: #111113;
+  color: #FAFAFA;
+  border: 1px solid #222226;
+  box-shadow: none;
+}
+
+html.dark .p-datatable .p-datatable-thead > tr > th {
+  background-color: #111113;
+  color: #A1A1AA;
+  border-color: #222226;
+}
+
+html.dark .p-datatable .p-datatable-tbody > tr {
+  background-color: #111113;
+  color: #FAFAFA;
+}
+
+html.dark .p-datatable .p-datatable-tbody > tr > td {
+  border-color: #1C1C20;
+}
+
+html.dark .p-datatable .p-datatable-tbody > tr:hover {
+  background-color: #18181B;
+}
+
+html.dark .p-inputtext,
+html.dark .p-dropdown,
+html.dark .p-multiselect,
+html.dark .p-calendar .p-inputtext {
+  background-color: #18181B;
+  color: #FAFAFA;
+  border-color: #222226;
+}
+
+html.dark .p-dropdown-panel,
+html.dark .p-multiselect-panel,
+html.dark .p-dialog,
+html.dark .p-overlaypanel {
+  background-color: #18181B;
+  color: #FAFAFA;
+  border: 1px solid #27272A;
+}
+
+html.dark .p-dialog .p-dialog-header,
+html.dark .p-dialog .p-dialog-content,
+html.dark .p-dialog .p-dialog-footer {
+  background-color: #111113;
+  color: #FAFAFA;
+  border-color: #222226;
+}
+
+html.dark .p-paginator {
+  background-color: #111113;
+  color: #A1A1AA;
+  border-color: #222226;
+}
+
+html.dark .p-paginator .p-paginator-pages .p-paginator-page.p-highlight {
+  background-color: var(--brand-primary);
+  color: #FAFAFA;
+}
+
+html.dark .p-tag {
+  border: 1px solid #27272A;
+  background-color: #18181B;
+  color: #D4D4D8;
+}
+
+html.dark .p-tag.p-tag-success {
+  background-color: rgba(16, 185, 129, 0.1);
+  color: #34D399;
+  border-color: rgba(16, 185, 129, 0.2);
+}
+
+html.dark .p-tag.p-tag-warning {
+  background-color: rgba(245, 158, 11, 0.1);
+  color: #FBBF24;
+  border-color: rgba(245, 158, 11, 0.2);
+}
+
+html.dark .p-tag.p-tag-danger {
+  background-color: rgba(244, 63, 94, 0.1);
+  color: #FB7185;
+  border-color: rgba(244, 63, 94, 0.2);
+}
+
+html.dark .p-tag.p-tag-info {
+  background-color: rgba(56, 189, 248, 0.1);
+  color: #38BDF8;
+  border-color: rgba(56, 189, 248, 0.2);
+}
+
+html.dark .p-tag.p-tag-secondary {
+  background-color: #27272A;
+  color: #D4D4D8;
+  border-color: #3F3F46;
+}
+
+html.dark .p-badge.p-badge-success {
+  background-color: rgba(16, 185, 129, 0.1);
+  color: #34D399;
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+html.dark .p-badge.p-badge-warning {
+  background-color: rgba(245, 158, 11, 0.1);
+  color: #FBBF24;
+  border: 1px solid rgba(245, 158, 11, 0.2);
+}
+
+html.dark .p-badge.p-badge-danger {
+  background-color: rgba(244, 63, 94, 0.1);
+  color: #FB7185;
+  border: 1px solid rgba(244, 63, 94, 0.2);
+}
+
+html.dark .p-badge.p-badge-info {
+  background-color: rgba(56, 189, 248, 0.1);
+  color: #38BDF8;
+  border: 1px solid rgba(56, 189, 248, 0.2);
+}
+
+/* ---- Normalización transversal de TabView (RFC-UI-001) ---- */
+.p-tabview .p-tabview-nav {
+  background-color: transparent;
+  border-color: var(--surface-hairline);
+}
+
+.p-tabview .p-tabview-nav li .p-tabview-nav-link {
+  background-color: transparent;
+}
+
+.p-tabview .p-tabview-panels {
+  background-color: transparent;
+  color: hsl(var(--foreground));
+  padding: 1rem 0 0 0;
+}
+
+html.dark .p-tabview .p-tabview-nav {
+  background-color: transparent;
+  border-color: #222226;
+}
+
+html.dark .p-tabview .p-tabview-panels {
+  background-color: transparent;
+  color: #FAFAFA;
 }

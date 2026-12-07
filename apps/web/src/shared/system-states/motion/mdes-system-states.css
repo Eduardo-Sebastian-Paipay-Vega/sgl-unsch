@@ -11,7 +11,7 @@
   --motion-warning: var(--brand-status-warning);
   --motion-success: var(--brand-status-operational);
   --motion-neutral: var(--brand-status-neutral);
-  --motion-surface: var(--accent-colors-ivory, #FAF7F3);
+  --motion-surface: var(--accent-colors-ivory);
   --motion-stroke: var(--brand-secondary-dark);
 
   --motion-width: 148px;
@@ -33,6 +33,32 @@
   aspect-ratio: var(--motion-aspect);
   color: var(--motion-primary);
   line-height: 0;
+}
+
+.mdes[data-motion-theme="brand"] {
+  --motion-primary: var(--brand-primary);
+  --motion-secondary: var(--brand-secondary);
+  --motion-accent: var(--brand-accent);
+  --motion-danger: var(--brand-status-danger);
+  --motion-warning: var(--brand-status-warning);
+  --motion-success: var(--brand-status-operational);
+  --motion-neutral: var(--brand-status-neutral);
+  --motion-surface: var(--accent-colors-ivory);
+  --motion-stroke: var(--brand-secondary-dark);
+}
+
+.mdes[data-motion-theme="dark"],
+html.dark .mdes,
+html.dark .mdes[data-motion-theme="brand"] {
+  --motion-primary: var(--brand-primary-light);
+  --motion-secondary: #A1A1AA;
+  --motion-accent: var(--brand-accent);
+  --motion-danger: var(--brand-status-danger);
+  --motion-warning: var(--brand-status-warning);
+  --motion-success: var(--brand-status-operational);
+  --motion-neutral: hsl(var(--muted-foreground));
+  --motion-surface: #18181B;
+  --motion-stroke: #3F3F46;
 }
 
 .mdes > svg {
@@ -176,10 +202,19 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .mdes,
   .mdes *,
   .mdes *::before,
   .mdes *::after {
     animation: none !important;
     transition: none !important;
   }
+}
+
+.mdes[data-motion-reduced="static"],
+.mdes[data-motion-reduced="static"] *,
+.mdes[data-motion-reduced="static"] *::before,
+.mdes[data-motion-reduced="static"] *::after {
+  animation: none !important;
+  transition: none !important;
 }

@@ -2737,3 +2737,87 @@
     display: none;
   }
 }
+
+/* ================================================================== Theme Toggle & Dark Mode */
+.themeToggleBtn {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+}
+
+:global(html.dark) .root {
+  --bg: #0a0a0b;
+  --ink: #fafafa;
+  --ink-60: rgba(250, 250, 250, 0.72);
+  --ink-55: rgba(250, 250, 250, 0.65);
+  --ink-50: rgba(250, 250, 250, 0.6);
+  --ink-45: rgba(250, 250, 250, 0.55);
+  --ink-40: rgba(250, 250, 250, 0.5);
+  --ink-30: rgba(250, 250, 250, 0.38);
+  --hairline: rgba(255, 255, 255, 0.08);
+  --dotted: rgba(255, 255, 255, 0.16);
+  --grid-dot: rgba(255, 255, 255, 0.14);
+  --white-glint: rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 10px 28px rgba(0, 0, 0, 0.55);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.45);
+  --brand: #c83e4b;
+  --accent: #f07b86;
+  --brand-glass: linear-gradient(180deg, #5e141b 0%, #7d1b24 35%, #8b1e28 65%, #4a0e14 100%);
+  --brand-pill: linear-gradient(180deg, #421216 0%, #651b22 45%, #360d11 100%);
+  --neutral-glass: linear-gradient(180deg, #27272a 0%, #1c1c20 42%, #141417 100%);
+  --label-glass: linear-gradient(180deg, #222226 0%, #18181b 42%, #1f1f24 100%);
+  --frost: linear-gradient(180deg, rgba(39, 39, 42, 0.6) 0%, rgba(24, 24, 27, 0.6) 42%, rgba(17, 17, 19, 0.6) 100%);
+  --chrome: linear-gradient(90deg, #18181b 0%, #27272a 50%, #18181b 100%);
+  --chrome-border: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 100%);
+  --sky: linear-gradient(180deg, #4a1218 0%, #270e12 52%, #111113 100%);
+  --neutral-edge: #52525b;
+}
+
+:global(html.dark) .root .logoImg {
+  filter: brightness(1.35) contrast(1.08);
+}
+
+:global(html.dark) .root .skip {
+  background: #18181b;
+  color: #fafafa;
+}
+
+:global(html.dark) .root .mcc {
+  background: rgba(17, 17, 19, 0.94);
+  color: #fafafa;
+}
+
+:global(html.dark) .root .wbars i {
+  background: #fafafa;
+}
+
+:global(html.dark) .root .featPill,
+:global(html.dark) .root .btnBrand,
+:global(html.dark) .root .btnNeutral {
+  color: #fafafa;
+}
+
+:global(html.dark) .root .card,
+:global(html.dark) .root .cardBody,
+:global(html.dark) .root .faqItem {
+  background: #111113;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+:global(html.dark) .root .prBody {
+  background: linear-gradient(#111113 25%, rgba(17, 17, 19, 0) 100%);
+}
+
+:global(html.dark) .root .footLink:hover {
+  color: #fafafa !important;
+}
+
+:global(html.dark) .root .mock {
+  color: #fafafa;
+  background: #111113;
+}
+
+:global(html.dark) .root .mockKpi {
+  background: #18181b;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}

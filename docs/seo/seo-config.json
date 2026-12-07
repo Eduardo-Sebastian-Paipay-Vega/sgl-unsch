@@ -1,0 +1,98 @@
+{
+  "project": "SGL-UNSCH",
+  "projectType": "institutional-portal-with-app",
+  "canonicalDomain": "https://laboratorios.unsch.edu.pe",
+  "locale": "es-PE",
+  "updatedAt": "2026-11-30",
+  "sources": {
+    "routesMap": "docs/arquitectura/routes-map.json",
+    "designTokens": "docs/diseno/design-tokens.json",
+    "landingScope": ".claude/landing-design/scope.json"
+  },
+  "organization": {
+    "name": "SGL-UNSCH",
+    "url": "https://laboratorios.unsch.edu.pe/",
+    "description": "SGL-UNSCH - Sistema de Gestion Integral de Laboratorios (activos TI, instrumental, soporte, SST y continuidad academica) - UNSCH",
+    "logo": "https://laboratorios.unsch.edu.pe/logo.png"
+  },
+  "theme": {
+    "themeColor": "#4F000B",
+    "backgroundColor": "#FFFFFF"
+  },
+  "robots": {
+    "allow": [
+      "/"
+    ],
+    "disallow": [
+      "/acreditacion/",
+      "/activos/",
+      "/admin/",
+      "/almacen-repuestos/",
+      "/analitica/",
+      "/api/",
+      "/api/private/",
+      "/auditoria/",
+      "/base-conocimientos/",
+      "/bitacora-investigacion/",
+      "/contratos-licencias/",
+      "/dashboard/",
+      "/incidencias/",
+      "/inicio/",
+      "/insumos/",
+      "/intranet/",
+      "/inventario-movil/",
+      "/laboratorios/",
+      "/login",
+      "/login/",
+      "/mantenimientos/",
+      "/metrologia/",
+      "/monitoreo-ambiental/",
+      "/open-lab/",
+      "/organizacion/",
+      "/practicas/",
+      "/prestamos-instrumental/",
+      "/qr/",
+      "/reportes/",
+      "/reservas/",
+      "/sst/",
+      "/usuarios/"
+    ],
+    "stagingNoIndexHeader": "X-Robots-Tag: noindex, nofollow"
+  },
+  "redirects": [],
+  "pages": [
+    {
+      "path": "/",
+      "indexable": true,
+      "title": "SGL-UNSCH | Sistema de Gestión Integral de Laboratorios UNSCH",
+      "description": "Plataforma institucional de la Universidad Nacional de San Cristóbal de Huamanga (UNSCH) para trazabilidad de activos TI, instrumental científico, soporte, SST y continuidad académica.",
+      "canonicalUrl": "https://laboratorios.unsch.edu.pe/",
+      "robots": "index, follow",
+      "ogType": "website",
+      "ogImage": "https://laboratorios.unsch.edu.pe/og/default.jpg",
+      "locale": "es_PE",
+      "lastModified": "2026-11-30"
+    },
+    {
+      "path": "/qr/[codigo]",
+      "indexable": false,
+      "title": "Ficha Pública QR de Activo | SGL-UNSCH",
+      "description": "Consulta operativa puntual de un activo de laboratorio UNSCH mediante código QR institucional (no indexable).",
+      "canonicalUrl": "https://laboratorios.unsch.edu.pe/qr/[codigo]",
+      "robots": "noindex, nofollow",
+      "ogType": "website",
+      "ogImage": "https://laboratorios.unsch.edu.pe/og/default.jpg",
+      "locale": "es_PE",
+      "lastModified": "2026-11-30"
+    }
+  ],
+  "geo": {
+    "authorAttribution": true,
+    "publishDates": true,
+    "llmsTxtEnabled": false
+  },
+  "analytics": {
+    "searchConsoleVerified": false,
+    "analyticsProvider": "none"
+  }
+}

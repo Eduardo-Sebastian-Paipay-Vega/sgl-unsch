@@ -1,0 +1,20 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "sgl-unsch-web-worker",
+  "main": "src/worker-entry.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "../../../apps/web/public",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "API_GATEWAY",
+      "service": "sgl-unsch-edge-gateway"
+    }
+  ]
+}

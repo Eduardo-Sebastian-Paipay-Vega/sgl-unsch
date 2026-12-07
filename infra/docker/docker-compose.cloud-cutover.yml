@@ -1,0 +1,42 @@
+# Topología post-corte (IMP-22): activar tras 14 días de operación estable en Cloudflare.
+# Retira sgl-api (NestJS) y sgl-redis; conserva únicamente PostgreSQL 16 (RLS) y Cloudflare Tunnel.
+
+services:
+  sgl-postgres:
+    image: postgres:16-alpine
+    container_name: sgl-postgres-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sgl_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: ${POSTGRES_DB:-sgl_unsch}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../../database/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sgl_user} -d ${POSTGRES_DB:-sgl_unsch}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - sgl-internal-network
+
+  sgl-cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: sgl-cloudflared-tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN:?Defina CLOUDFLARE_TUNNEL_TOKEN en .env}
+    depends_on:
+      sgl-postgres:
+        condition: service_healthy
+    networks:
+      - sgl-internal-network
+
+volumes:
+  postgres_data:
+
+networks:
+  sgl-internal-network:
+    driver: bridge

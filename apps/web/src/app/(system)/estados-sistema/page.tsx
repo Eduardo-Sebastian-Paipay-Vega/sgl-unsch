@@ -1,15 +1,19 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Button } from 'primereact/button';
+import { Card } from 'primereact/card';
+import { TabPanel, TabView } from 'primereact/tabview';
 import { Tag } from 'primereact/tag';
 import {
   BackgroundProcessingState,
   EmptyState,
   ErrorScreen,
+  OfflineIndicator,
   SkeletonScreen,
   SuccessState,
+  SystemStateLayout,
   emitForceUpdate,
   emitNetworkStatus,
   setGlobalBlockingLoader,
@@ -21,11 +25,13 @@ import {
 const ERROR_CODES: SystemErrorCode[] = [
   400, 401, 403, 404, 429, 500, 502, 503, 504
 ];
-const EMPTY_VARIANTS: EmptyStateVariant[] = [
-  'first-use',
-  'no-results',
-  'zero-inbox'
+
+const EMPTY_VARIANTS: Array<{ value: EmptyStateVariant; label: string }> = [
+  { value: 'first-use', label: 'Primer uso' },
+  { value: 'no-results', label: 'Sin resultados' },
+  { value: 'zero-inbox', label: 'Bandeja limpia' }
 ];
+
 const SKELETON_VARIANTS: SkeletonVariant[] = [
   'cards',
   'table',
@@ -34,12 +40,20 @@ const SKELETON_VARIANTS: SkeletonVariant[] = [
 ];
 
 export default function EstadosSistemaShowcasePage() {
+  const router = useRouter();
+  const [activeTab, setActiveTab] = useState(0);
+  const [selectedError, setSelectedError] = useState<SystemErrorCode>(500);
   const [selectedEmpty, setSelectedEmpty] =
     useState<EmptyStateVariant>('first-use');
   const [selectedSkeleton, setSelectedSkeleton] =
     useState<SkeletonVariant>('cards');
-  const [selectedError, setSelectedError] = useState<SystemErrorCode>(500);
-  const [bgProgress, setBgProgress] = useState<number | null>(null);
+  const [loaderPreviewMode, setLoaderPreviewMode] = useState<
+    'skeleton' | 'fullpage'
+  >('skeleton');
+  const [bgProgress, setBgProgress] = useState<number | null>(45);
+  const [offlineMode, setOfflineMode] = useState<'fullscreen' | 'cached'>(
+    'fullscreen'
+  );
 
   const triggerBlockingIndeterminate = () => {
     setGlobalBlockingLoader({
@@ -49,7 +63,7 @@ export default function EstadosSistemaShowcasePage() {
     });
     window.setTimeout(() => {
       setGlobalBlockingLoader({ active: false });
-    }, 2600);
+    }, 2400);
   };
 
   const triggerBlockingDeterminate = () => {
@@ -64,267 +78,342 @@ export default function EstadosSistemaShowcasePage() {
         message: 'Sincronizando lote patrimonial (progreso real)…',
         progress: 70
       });
-    }, 900);
+    }, 800);
     window.setTimeout(() => {
       setGlobalBlockingLoader({
         active: true,
         message: 'Sincronizando lote patrimonial (progreso real)…',
         progress: 100
       });
-    }, 1800);
+    }, 1600);
     window.setTimeout(() => {
       setGlobalBlockingLoader({ active: false });
-    }, 2400);
+    }, 2200);
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto space-y-10">
-        {/* Encabezado */}
-        <header className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-2">
-              <Tag value="MDES · M1 & M2" severity="success" rounded />
-              <Tag value="15 Estados del Sistema" severity="info" rounded />
+    <main className="min-h-screen bg-background py-8 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto space-y-6">
+        {/* CMP-001 CatalogHeader */}
+        <Card className="border border-border shadow-sm rounded-2xl">
+          <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <Tag value="SCR-050 · Auditoría Visual" severity="info" rounded />
+                <Tag value="15 Estados del Sistema" severity="secondary" rounded />
+              </div>
+              <h1 className="font-heading text-2xl sm:text-3xl font-bold text-foreground tracking-tight">
+                Catálogo de Pantallas de Estado y Error (SGL-UNSCH)
+              </h1>
+              <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl">
+                Vista interna de referencia para validar las 15 pantallas del
+                sistema, ilustraciones MDES SVG/CSS con tokens institucionales y
+                contratos RFC 9457. Uso restringido a auditoría técnica y QA (no
+                expuesta en navegación pública de producción).
+              </p>
             </div>
-            <h1 className="text-2xl font-bold text-brand-secondary">
-              Catálogo Interactivo de Pantallas de Estado y Error (SGL-UNSCH)
-            </h1>
-            <p className="text-sm text-slate-600 mt-1">
-              Validación en vivo de las 15 pantallas reactivas, animaciones SVG + CSS
-              con tokens institucionales (<code>--brand-*</code> → <code>--motion-*</code>)
-              y cableado HTTP / Error Boundaries.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Link href="/">
+
+            <div className="flex flex-wrap gap-2 shrink-0">
               <Button
                 type="button"
-                label="Ir al Inicio"
+                label="Ir al inicio"
                 severity="secondary"
                 outlined
-                size="small"
+                onClick={() => router.push('/')}
+                className="min-h-[44px] text-sm font-semibold"
               />
-            </Link>
-            <Link href="/activos">
               <Button
                 type="button"
                 label="Ir al Dashboard"
-                size="small"
-                className="bg-brand-primary border-brand-primary text-white"
+                onClick={() => router.push('/activos')}
+                className="min-h-[44px] bg-brand-primary border-brand-primary hover:bg-brand-primary-dark text-primary-foreground text-sm font-semibold"
               />
-            </Link>
-          </div>
-        </header>
-
-        {/* Controles globales: Full-page Loader, Offline Banner y Force Update */}
-        <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
-          <h2 className="text-lg font-bold text-slate-900">
-            1, 14 y 15 · Estados Globales Reactivos (Loader Bloqueante, Offline y Force Update)
-          </h2>
-          <p className="text-xs text-slate-600">
-            Montados globalmente en <code>app/layout.tsx</code> mediante{' '}
-            <code>&lt;SystemStateRuntime /&gt;</code>. Puedes dispararlos en tiempo real:
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Button
-              type="button"
-              label="Probar Loader Indeterminado (2.5s)"
-              size="small"
-              onClick={triggerBlockingIndeterminate}
-              className="bg-brand-primary border-brand-primary text-white text-xs"
-            />
-            <Button
-              type="button"
-              label="Probar Loader Progreso Real (25% → 100%)"
-              size="small"
-              severity="secondary"
-              outlined
-              onClick={triggerBlockingDeterminate}
-              className="text-xs"
-            />
-            <Button
-              type="button"
-              label="Simular Caída de Red (Banner Offline)"
-              size="small"
-              severity="warning"
-              outlined
-              onClick={() => emitNetworkStatus(true)}
-              className="text-xs"
-            />
-            <Button
-              type="button"
-              label="Restaurar Red (Online)"
-              size="small"
-              severity="success"
-              outlined
-              onClick={() => emitNetworkStatus(false)}
-              className="text-xs"
-            />
-            <Button
-              type="button"
-              label="Simular Force Update (v9.0.0)"
-              size="small"
-              severity="danger"
-              outlined
-              onClick={() => emitForceUpdate('9.0.0')}
-              className="text-xs"
-            />
-          </div>
-        </section>
-
-        {/* 2. Skeleton Screen */}
-        <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-bold text-slate-900">
-                2 · Skeleton Screen (4 variantes geométricas)
-              </h2>
-              <p className="text-xs text-slate-600">
-                Replica la geometría exacta de tarjetas, tablas, vistas de detalle y formularios.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {SKELETON_VARIANTS.map((v) => (
-                <Button
-                  key={v}
-                  type="button"
-                  label={v.toUpperCase()}
-                  size="small"
-                  severity={selectedSkeleton === v ? undefined : 'secondary'}
-                  outlined={selectedSkeleton !== v}
-                  onClick={() => setSelectedSkeleton(v)}
-                  className="text-xs"
-                />
-              ))}
             </div>
           </div>
-          <SkeletonScreen variant={selectedSkeleton} rows={3} />
-        </section>
+        </Card>
 
-        {/* 3. Empty States (3 subtipos obligatorios) */}
-        <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-bold text-slate-900">
-                3a, 3b y 3c · Empty States (3 subtipos obligatorios)
-              </h2>
-              <p className="text-xs text-slate-600">
-                Alterna entre Primer uso (<code>first-use</code>), Sin resultados (
-                <code>no-results</code>) y Bandeja limpia (<code>zero-inbox</code>).
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {EMPTY_VARIANTS.map((v) => (
-                <Button
-                  key={v}
-                  type="button"
-                  label={v}
-                  size="small"
-                  severity={selectedEmpty === v ? undefined : 'secondary'}
-                  outlined={selectedEmpty !== v}
-                  onClick={() => setSelectedEmpty(v)}
-                  className="text-xs"
-                />
-              ))}
-            </div>
-          </div>
-          <EmptyState
-            variant={selectedEmpty}
-            entityName="activos de laboratorio"
-            onAction={() => {}}
-            secondaryActionLabel="Ver documentación"
-            secondaryActionHref="/"
-          />
-        </section>
+        {/* CMP-002 StateCategoryTabs & CMP-003 LiveStatePreview */}
+        <section aria-label="Categorías de estados del sistema">
+          <TabView
+            activeIndex={activeTab}
+            onTabChange={(e) => setActiveTab(e.index)}
+            scrollable
+          >
+            {/* 1. Errores HTTP (400..504) */}
+            <TabPanel header="Errores HTTP (400–504)">
+              <div className="space-y-6 pt-2">
+                <div className="flex flex-wrap gap-2">
+                  {ERROR_CODES.map((code) => (
+                    <Button
+                      key={code}
+                      type="button"
+                      label={`HTTP ${code}`}
+                      size="small"
+                      severity={selectedError === code ? undefined : 'secondary'}
+                      outlined={selectedError !== code}
+                      onClick={() => setSelectedError(code)}
+                      className="min-h-[44px] text-xs font-semibold tabular-nums"
+                    />
+                  ))}
+                </div>
 
-        {/* 4 y 5. Success State & Background Processing */}
-        <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-            <h2 className="text-lg font-bold text-slate-900 mb-2">
-              4 · Confirmación / Éxito (Success State)
-            </h2>
-            <SuccessState
-              title="Traslado patrimonial registrado"
-              description="El acta de desplazamiento entre LA-18 y LA-30 fue firmada digitalmente."
-              receiptCode="ACTA-UNSCH-2026-0412"
-              summary={[
-                { label: 'Laboratorio origen', value: 'LA-18 (Sistemas)' },
-                { label: 'Laboratorio destino', value: 'LA-30 (Redes)' },
-                { label: 'Equipos verificados', value: '12 unidades operativas' }
-              ]}
-              primaryAction={{ label: 'Continuar al inventario', href: '/activos' }}
-              secondaryAction={{ label: 'Volver al inicio', href: '/' }}
-            />
-          </div>
-
-          <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-lg font-bold text-slate-900">
-                5 · Procesamiento en Segundo Plano
-              </h2>
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  label="Indeterminado"
-                  size="small"
-                  outlined={bgProgress !== null}
-                  onClick={() => setBgProgress(null)}
-                  className="text-xs"
-                />
-                <Button
-                  type="button"
-                  label="65% Real"
-                  size="small"
-                  outlined={bgProgress === null}
-                  onClick={() => setBgProgress(65)}
-                  className="text-xs"
-                />
+                <div className="bg-muted/50 border border-border rounded-2xl p-2 sm:p-4">
+                  <ErrorScreen
+                    code={selectedError}
+                    traceId={`REQ-UNSCH-2026-${selectedError}`}
+                    returnUrl="/activos"
+                    retryAfterSeconds={15}
+                    estimatedReturn="Hoy · 23:30 h"
+                    previewMode
+                    onRetry={
+                      selectedError === 502 || selectedError === 504
+                        ? undefined
+                        : () => {}
+                    }
+                  />
+                </div>
               </div>
-            </div>
-            <BackgroundProcessingState
-              jobName="Conciliación masiva de planilla SBN / MEF (2,450 bienes)"
-              progress={bgProgress}
-              continueHref="/activos"
-              queueHref="/incidencias"
-            />
-          </div>
-        </section>
+            </TabPanel>
 
-        {/* 6 al 13. Errores HTTP 4xx y 5xx */}
-        <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-bold text-slate-900">
-                6 al 13 · Pantallas de Error HTTP (400, 401, 403, 404, 429, 500, 502, 503, 504)
-              </h2>
-              <p className="text-xs text-slate-600">
-                Previsualiza cada código o abre su ruta física dedicada.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {ERROR_CODES.map((c) => (
-                <Button
-                  key={c}
-                  type="button"
-                  label={String(c)}
-                  size="small"
-                  severity={selectedError === c ? 'danger' : 'secondary'}
-                  outlined={selectedError !== c}
-                  onClick={() => setSelectedError(c)}
-                  className="text-xs"
-                />
-              ))}
-            </div>
-          </div>
+            {/* 2. Empty States */}
+            <TabPanel header="Estados Vacíos (3)">
+              <div className="space-y-6 pt-2">
+                <div className="flex flex-wrap gap-2">
+                  {EMPTY_VARIANTS.map((item) => (
+                    <Button
+                      key={item.value}
+                      type="button"
+                      label={item.label}
+                      size="small"
+                      severity={
+                        selectedEmpty === item.value ? undefined : 'secondary'
+                      }
+                      outlined={selectedEmpty !== item.value}
+                      onClick={() => setSelectedEmpty(item.value)}
+                      className="min-h-[44px] text-xs font-semibold"
+                    />
+                  ))}
+                </div>
 
-          <ErrorScreen
-            code={selectedError}
-            traceId="TRC-UNSCH-2026-9941"
-            returnUrl="/laboratorios"
-            retryAfterSeconds={15}
-            estimatedReturn="Hoy a las 18:00 hrs (UTC-5)"
-          />
+                <div className="bg-muted/50 border border-border rounded-2xl p-2 sm:p-4">
+                  <EmptyState
+                    variant={selectedEmpty}
+                    entityName="activos de laboratorio"
+                    onAction={() => {}}
+                    secondaryActionLabel="Ir al inicio"
+                    secondaryActionHref="/"
+                  />
+                </div>
+              </div>
+            </TabPanel>
+
+            {/* 3. Loaders & Skeletons */}
+            <TabPanel header="Carga y Skeletons">
+              <div className="space-y-6 pt-2">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      label="Skeleton Screen"
+                      size="small"
+                      severity={
+                        loaderPreviewMode === 'skeleton'
+                          ? undefined
+                          : 'secondary'
+                      }
+                      outlined={loaderPreviewMode !== 'skeleton'}
+                      onClick={() => setLoaderPreviewMode('skeleton')}
+                      className="min-h-[44px] text-xs font-semibold"
+                    />
+                    <Button
+                      type="button"
+                      label="Full-Page Loader"
+                      size="small"
+                      severity={
+                        loaderPreviewMode === 'fullpage'
+                          ? undefined
+                          : 'secondary'
+                      }
+                      outlined={loaderPreviewMode !== 'fullpage'}
+                      onClick={() => setLoaderPreviewMode('fullpage')}
+                      className="min-h-[44px] text-xs font-semibold"
+                    />
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      label="Disparar Loader Global (2.4s)"
+                      size="small"
+                      severity="secondary"
+                      outlined
+                      onClick={triggerBlockingIndeterminate}
+                      className="min-h-[44px] text-xs font-semibold"
+                    />
+                    <Button
+                      type="button"
+                      label="Disparar Progreso (25%→100%)"
+                      size="small"
+                      severity="secondary"
+                      outlined
+                      onClick={triggerBlockingDeterminate}
+                      className="min-h-[44px] text-xs font-semibold"
+                    />
+                  </div>
+                </div>
+
+                {loaderPreviewMode === 'skeleton' ? (
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap gap-2">
+                      {SKELETON_VARIANTS.map((v) => (
+                        <Button
+                          key={v}
+                          type="button"
+                          label={v.toUpperCase()}
+                          size="small"
+                          severity={
+                            selectedSkeleton === v ? undefined : 'secondary'
+                          }
+                          outlined={selectedSkeleton !== v}
+                          onClick={() => setSelectedSkeleton(v)}
+                          className="min-h-[44px] text-xs font-semibold"
+                        />
+                      ))}
+                    </div>
+                    <SkeletonScreen variant={selectedSkeleton} rows={4} />
+                  </div>
+                ) : (
+                  <div className="bg-muted/50 border border-border rounded-2xl p-4">
+                    <SystemStateLayout
+                      compact
+                      illustration="loader"
+                      badgeText="Cargando"
+                      badgeSeverity="info"
+                      title="Validando inventario institucional…"
+                      description="Vista previa en línea del indicador de carga. Usa los botones superiores para disparar el overlay bloqueante global."
+                    />
+                  </div>
+                )}
+              </div>
+            </TabPanel>
+
+            {/* 4. Éxito y Procesamiento en Segundo Plano */}
+            <TabPanel header="Éxito y Segundo Plano">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
+                <div className="bg-muted/50 border border-border rounded-2xl p-2 sm:p-4">
+                  <SuccessState
+                    title="Traslado patrimonial registrado"
+                    description="El acta de desplazamiento entre LA-18 y LA-30 fue firmada digitalmente."
+                    receiptCode="ACTA-UNSCH-2026-0412"
+                    primaryAction={{ label: 'Ver detalle', href: '/activos' }}
+                    secondaryAction={{ label: 'Ir al inicio', href: '/' }}
+                  />
+                </div>
+
+                <div className="bg-muted/50 border border-border rounded-2xl p-2 sm:p-4 space-y-4">
+                  <div className="flex flex-wrap gap-2 justify-center pt-2">
+                    <Button
+                      type="button"
+                      label="Progreso 45%"
+                      size="small"
+                      severity="secondary"
+                      outlined
+                      onClick={() => setBgProgress(45)}
+                      className="min-h-[44px] text-xs font-semibold"
+                    />
+                    <Button
+                      type="button"
+                      label="Progreso 90%"
+                      size="small"
+                      severity="secondary"
+                      outlined
+                      onClick={() => setBgProgress(90)}
+                      className="min-h-[44px] text-xs font-semibold"
+                    />
+                    <Button
+                      type="button"
+                      label="Indeterminado"
+                      size="small"
+                      severity="secondary"
+                      outlined
+                      onClick={() => setBgProgress(null)}
+                      className="min-h-[44px] text-xs font-semibold"
+                    />
+                  </div>
+
+                  <BackgroundProcessingState
+                    jobName="Reporte SUNEDU / ICACIT"
+                    estimatedNote="Compilando evidencias de mantenimiento y calibración en segundo plano."
+                    progress={bgProgress}
+                    onContinueWorking={() => {}}
+                  />
+                </div>
+              </div>
+            </TabPanel>
+
+            {/* 5. Offline & Force Update */}
+            <TabPanel header="Offline y Force Update">
+              <div className="space-y-6 pt-2">
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    label="Modo Sin Caché"
+                    size="small"
+                    severity={
+                      offlineMode === 'fullscreen' ? undefined : 'secondary'
+                    }
+                    outlined={offlineMode !== 'fullscreen'}
+                    onClick={() => setOfflineMode('fullscreen')}
+                    className="min-h-[44px] text-xs font-semibold"
+                  />
+                  <Button
+                    type="button"
+                    label="Modo Caché Lectura"
+                    size="small"
+                    severity={offlineMode === 'cached' ? undefined : 'secondary'}
+                    outlined={offlineMode !== 'cached'}
+                    onClick={() => setOfflineMode('cached')}
+                    className="min-h-[44px] text-xs font-semibold"
+                  />
+                  <Button
+                    type="button"
+                    label="Simular Banner Offline"
+                    size="small"
+                    severity="warning"
+                    outlined
+                    onClick={() => emitNetworkStatus(true)}
+                    className="min-h-[44px] text-xs font-semibold"
+                  />
+                  <Button
+                    type="button"
+                    label="Restaurar Red"
+                    size="small"
+                    severity="success"
+                    outlined
+                    onClick={() => emitNetworkStatus(false)}
+                    className="min-h-[44px] text-xs font-semibold"
+                  />
+                  <Button
+                    type="button"
+                    label="Simular Force Update (v9.0.0)"
+                    size="small"
+                    severity="danger"
+                    outlined
+                    onClick={() => emitForceUpdate('9.0.0')}
+                    className="min-h-[44px] text-xs font-semibold"
+                  />
+                </div>
+
+                <div className="bg-muted/50 border border-border rounded-2xl p-2 sm:p-4">
+                  <OfflineIndicator
+                    fullScreen
+                    forceVisible
+                    cachedMode={offlineMode === 'cached'}
+                  />
+                </div>
+              </div>
+            </TabPanel>
+          </TabView>
         </section>
       </div>
     </main>

@@ -5,18 +5,63 @@
 export interface ExecutiveDashboardMetricsDto {
   totalLaboratorios: number;
   totalPuestos: number;
-  totalActivosComputo: number;
+  totalActivos: number;
+  activosOperativos: number;
+  activosEnFalla: number;
+  activosEnMantenimiento: number;
   porcentajeOperatividadGlobal: number;
   ticketsAbiertos: number;
   ticketsCriticos: number;
   mantenimientosPendientesMes: number;
+  insumosBajoStock: number;
+}
+
+export interface AssetTimelineEventDto {
+  id: string;
+  entidad: string;
+  entidadId: string;
+  tipoEvento: string;
+  estadoPrevio?: string | null;
+  estadoNuevo?: string | null;
+  motivo?: string | null;
+  datos: Record<string, unknown>;
+  usuarioId?: string | null;
+  actorSistema?: string | null;
+  ocurridoEn: string;
+}
+
+export interface LabLayoutWorkstationDto {
+  id: string;
+  codigoPuesto: string;
+  etiqueta?: string | null;
+  coordenadaX2d: number;
+  coordenadaY2d: number;
+  condicion: string;
+  version: number;
+}
+
+export interface AccreditationDossierDto {
+  id: string;
+  escuelaId: string;
+  periodoAcademico: string;
+  estandar: 'SUNEDU' | 'ICACIT' | 'AMBOS';
+  resumenIndicadores: Record<string, unknown>;
+  hashIntegridad: string;
+  generadoPorId: string;
+  generadoEn: string;
+}
+
+export interface PublicPortalStatsDto {
+  totalLaboratorios: number;
+  totalActivos: number;
+  porcentajeOperatividad: number;
 }
 
 export interface ReliabilityMetricsDto {
   laboratorioId: string;
   nombreLaboratorio: string;
-  mtbfHoras: number; // Mean Time Between Failures
-  mttrHoras: number; // Mean Time To Repair
+  mtbfHoras: number;
+  mttrHoras: number;
   disponibilidadPorcentaje: number;
 }
 

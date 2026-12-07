@@ -88,13 +88,14 @@ export function StateIllustration({
     const el = rootRef.current;
     if (!el) return;
 
+    const resolvedTheme = visual?.theme ?? 'brand';
     const ctrl = new MotionController(el, {
       id: `sgl-unsch-state-${kind}`,
       initialState: getMdesState(kind),
       speed,
       pauseWhenHidden: true,
       reducedMotion: 'static',
-      visual
+      visual: { theme: resolvedTheme, ...visual }
     });
     ctrl.setProgress(
       typeof progress === 'number' && Number.isFinite(progress)
@@ -112,6 +113,7 @@ export function StateIllustration({
   return (
     <div
       ref={rootRef}
+      data-motion-theme={visual?.theme ?? 'brand'}
       className={`mdes ${getModifierClass(kind)} ${className}`.trim()}
       aria-hidden="true"
     >

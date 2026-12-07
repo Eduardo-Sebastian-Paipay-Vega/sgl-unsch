@@ -36,25 +36,34 @@ export function InstitutionProvider({
     }));
   };
 
-  // Inyección de variables CSS dinámicas al elemento raíz del DOM
+  // Inyección de variables CSS dinámicas solo cuando difieren del default UNSCH,
+  // para que :root y html.dark en globals.css gobiernen el modo claro/oscuro.
   useEffect(() => {
     const root = document.documentElement;
     const colors = config.colors;
+    const defaults = DEFAULT_INSTITUTION_CONFIG.colors;
 
-    root.style.setProperty('--brand-primary', colors.primary);
-    root.style.setProperty('--brand-primary-dark', colors.primaryDark);
-    root.style.setProperty('--brand-primary-light', colors.primaryLight);
+    const entries: Array<[string, string, string]> = [
+      ['--brand-primary', colors.primary, defaults.primary],
+      ['--brand-primary-dark', colors.primaryDark, defaults.primaryDark],
+      ['--brand-primary-light', colors.primaryLight, defaults.primaryLight],
+      ['--brand-secondary', colors.secondary, defaults.secondary],
+      ['--brand-secondary-dark', colors.secondaryDark, defaults.secondaryDark],
+      ['--brand-secondary-light', colors.secondaryLight, defaults.secondaryLight],
+      ['--brand-accent', colors.accent, defaults.accent],
+      ['--brand-status-operational', colors.statusOperational, defaults.statusOperational],
+      ['--brand-status-warning', colors.statusWarning, defaults.statusWarning],
+      ['--brand-status-danger', colors.statusDanger, defaults.statusDanger],
+      ['--brand-status-neutral', colors.statusNeutral, defaults.statusNeutral]
+    ];
 
-    root.style.setProperty('--brand-secondary', colors.secondary);
-    root.style.setProperty('--brand-secondary-dark', colors.secondaryDark);
-    root.style.setProperty('--brand-secondary-light', colors.secondaryLight);
-
-    root.style.setProperty('--brand-accent', colors.accent);
-
-    root.style.setProperty('--brand-status-operational', colors.statusOperational);
-    root.style.setProperty('--brand-status-warning', colors.statusWarning);
-    root.style.setProperty('--brand-status-danger', colors.statusDanger);
-    root.style.setProperty('--brand-status-neutral', colors.statusNeutral);
+    for (const [cssVar, value, defValue] of entries) {
+      if (value && value !== defValue) {
+        root.style.setProperty(cssVar, value);
+      } else {
+        root.style.removeProperty(cssVar);
+      }
+    }
   }, [config.colors]);
 
   const value = useMemo(() => ({ config, updateConfig }), [config]);

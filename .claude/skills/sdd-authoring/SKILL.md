@@ -13,7 +13,7 @@ description: >-
 Esta skill proporciona el procedimiento, los estándares y la plantilla canónica para redactar el **Documento de Diseño de Software (SDD)** de cualquier módulo de SGL-UNSCH (activos TI, soporte y mantenimiento, SST, analítica y gestión académica de laboratorios). Las reglas técnicas obligatorias están en [`.agents/rules/sdd_rules.md`](../../rules/sdd_rules.md).
 
 > [!WARNING]
-> No reutilizar contenido del sistema escolar «Guamán Poma de Ayala» (squads, matrícula, calificaciones, `tenant_id`, `frontend/`, `backend/`).
+> No reutilizar contenido del sistema escolar «Guamán Poma de Ayala» (squads, matrícula escolar, calificaciones CNEB, `frontend/`, `backend/`).
 
 ---
 
@@ -56,12 +56,12 @@ flowchart TD
 * Copiar de [`modelos-estado.md`](../../../docs/requirements/modelos-estado.md) los estados y transiciones que el módulo toca (activo en tres ejes, incidencia, traslado) y citar los invariantes `INV-…`. Un estado nuevo es una decisión pendiente, no un diseño.
 
 ### Paso 3: Componentes
-* Diagrama Mermaid con: página Next.js → servicio del módulo web → controlador NestJS → servicio de dominio → repositorio → PostgreSQL / Redis, más los transversales de `apps/api/src/common` (guard RBAC, interceptores, filtro de errores).
-* Arquitectura: monolito modular NestJS desplegado con Docker Compose en servidores OTIC. Sin microservicios, colas externas ni Kubernetes en el MVP (C-26).
+* Diagrama Mermaid con: página Next.js → servicio del módulo web → Cloudflare Edge (`EdgeGateway` / Domain Workers / Durable Objects / Queues / R2 / KV) y capa NestJS en transición *Strangler Fig* → repositorio → PostgreSQL 16 (Hyperdrive + RLS), más los transversales de `apps/api/src/common` (guard RBAC, filtros RFC 9457).
+* Arquitectura: **modular distribuida, serverless, event-driven y multi-tenant** sobre Cloudflare (`docs/architecture/cloud-evolution/ADR_CLOUD_EVOLUTION.md`), con transición progresiva desde el monolito modular NestJS.
 
 ### Paso 4: Modelo de datos
-* DDL como migración nueva en `database/migrations/NNN_*.sql`, aplicando [`sdd_rules.md`](../../rules/sdd_rules.md) §2: UUID con `uuid_generate_v4()`, nombres en español, `creado_en` / `actualizado_en`, `version`, `CHECK` de estados, `ON DELETE RESTRICT` en referencias auditables, sin `tenant_id`.
-* Partir de las tablas existentes de `001_initial_schema.sql` y señalar sus brechas (Plan Maestro §VIII.1).
+* DDL como migración nueva en `database/migrations/NNN_*.sql`, aplicando [`sdd_rules.md`](../../rules/sdd_rules.md) §2: UUID con `uuid_generate_v4()`, nombres en español, `creado_en` / `actualizado_en`, `version`, `CHECK` de estados, `ON DELETE RESTRICT` en referencias auditables, y `tenant_id` con políticas **Row-Level Security (RLS)** conforme a `006_multi_tenant_rls.sql`.
+* Partir de las tablas existentes de `001`–`006` y señalar sus brechas si aplica.
 
 ### Paso 5: Contratos de API
 * Endpoints bajo `/api/v1/<recurso>` con DTOs en `packages/contracts/src/<modulo>/`:
@@ -82,10 +82,10 @@ flowchart TD
 * Componentes PrimeReact bajo el protocolo `primereact-guardian`; estados de carga, vacío y error con `shared/system-states/`.
 
 ### Paso 7: Seguridad y requisitos no funcionales
-* Autorización por rol y ámbito (RF-002); el catálogo de roles sigue abierto (PM-01): usar los de las fichas y marcar la dependencia.
-* Auditoría en la misma transacción (RF-037); concurrencia (RF-039); idempotencia (RF-038).
+* Autorización por rol y ámbito (RF-002): usar el catálogo cerrado de **6 roles (`P-03 (b)`)**: `ADMIN`, `RESPONSABLE_FACULTAD`, `RESPONSABLE_LAB`, `TECNICO`, `DOCENTE`, `ESTUDIANTE` (`docs/requirements/matriz-rol-operacion.md`).
+* Auditoría en la misma transacción (RF-037) + `outbox_despacho`; concurrencia (`If-Match`, RF-039); idempotencia (`Idempotency-Key`, RF-038).
 * Datos personales según Ley 29733 y D.S. 016-2024-JUS.
-* Umbrales de rendimiento: tomarlos del catálogo de RNF cuando exista (WP-5). Mientras tanto, marcar cada umbral como `[PENDIENTE: umbral RNF - Arquitecto]`; no inventar cifras.
+* Umbrales de rendimiento: tomarlos directamente de [`docs/requirements/catalogo-rnf.md`](../../../docs/requirements/catalogo-rnf.md); no inventar cifras.
 
 ### Paso 8: Matriz de trazabilidad
 * Cada tabla, endpoint, componente y prueba mapea a su `RF-NNN`, `CU-…` y, cuando aplique, `RN-…` e `INV-…`.
@@ -104,7 +104,7 @@ flowchart TD
 1. ¿Cubre el 100 % de los RF del módulo dentro del alcance declarado (MVP o release)?
 2. ¿Usa solo estados de `modelos-estado.md` y roles de las fichas, con las dependencias de PM-01 marcadas?
 3. ¿Los diagramas Mermaid compilan?
-4. ¿El DDL es una migración nueva y cumple `sdd_rules.md` §2 (sin `tenant_id`)?
+4. ¿El DDL es una migración nueva y cumple `sdd_rules.md` §2 (incluyendo `tenant_id` + RLS cuando corresponda)?
 5. ¿Los contratos viven en `packages/contracts` y declaran roles y códigos de error?
 6. ¿La estructura de frontend sigue `apps/web/src/modules/<modulo>/`?
 7. ¿Los conflictos abiertos del módulo figuran como decisiones pendientes?

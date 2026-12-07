@@ -4,7 +4,7 @@
 **Aplicable a:** desarrolladores y agentes de IA que diseñen cualquier módulo M1–M6
 
 > [!WARNING]
-> Estas reglas sustituyen a las del sistema escolar «Guamán Poma de Ayala». No aplican `tenant_id`, squads, carpetas `frontend/` / `backend/` / `D - Base 1 - 01092026/`, ni reglas de calificaciones.
+> Estas reglas sustituyen a las del sistema escolar «Guamán Poma de Ayala». No aplican squads escolares, carpetas `frontend/` / `backend/` / `D - Base 1 - 01092026/`, ni reglas de calificaciones.
 
 ---
 
@@ -19,7 +19,7 @@
 
 ## 2. Reglas del modelo de datos (PostgreSQL 16)
 
-1. **Sin multi-tenant en el MVP:** no se agrega `tenant_id`. El aislamiento es por ámbito organizacional (facultad → escuela → laboratorio, RF-002).
+1. **Aislamiento multi-tenant con RLS:** toda entidad de negocio incluye `tenant_id` (por defecto la instancia UNSCH) protegido mediante políticas **Row-Level Security (RLS)** (`006_multi_tenant_rls.sql`, `set_config('app.tenant_id', ..., true)`) y aislamiento adicional por ámbito organizacional (facultad → escuela → laboratorio, RF-002).
 2. **Migraciones SQL versionadas** en `database/migrations/NNN_descripcion.sql` y semillas en `database/seeds/`. Nunca editar una migración ya aplicada en un entorno compartido; se corrige con una nueva.
 3. **Claves primarias:** `UUID PRIMARY KEY DEFAULT uuid_generate_v4()` (extensión `uuid-ossp`, como en `001_initial_schema.sql`). Los códigos legibles (código patrimonial, código de ticket) son columnas `UNIQUE` aparte y no cambian (RF-008, RF-009).
 4. **Nombres en español y snake_case**, coherentes con la migración 001: `creado_en` y `actualizado_en` (`TIMESTAMP WITH TIME ZONE`) en toda tabla mutable.
@@ -34,10 +34,10 @@
 
 1. **Prefijo y estilo:** `/api/v1`, recursos en plural y en inglés como en los controladores existentes (`assets`, `incidents`, `academic`, `analytics`). `GET` lee, `POST` crea o ejecuta una acción, `PATCH` actualiza; no hay borrado físico de entidades auditables.
 2. **DTOs** en `packages/contracts/src/<modulo>/`, validados con `class-validator` en la API.
-3. **Sobre de respuesta:** el vigente en `packages/contracts/src/common` y `TransformInterceptor` (`{ success, data }` en éxito; `{ success: false, error, … }` en error). Si el SDD propone RFC 7807, lo marca como dependiente de la decisión PM-03.
+3. **Sobre de respuesta:** errores en formato **RFC 9457 (`application/problem+json`)** y sobre estructurado de respuesta en `packages/contracts/src/common`.
 4. **Cabeceras:** `If-Match` con la `version` en toda mutación de una entidad versionada (RF-039); `Idempotency-Key` en operaciones sensibles (RF-038).
-5. **Códigos HTTP explícitos por endpoint:** `200`/`201`, `400` (validación), `401` (sin sesión), `403` (rol o ámbito, RF-002), `404`, `409`/`412` (conflicto de versión), `422` (regla de negocio o `ILLEGAL_STATE_TRANSITION`) y `500`.
-6. **Autorización:** cada endpoint declara los roles permitidos con `@Roles(...)`. Un endpoint sin roles declarados debe justificarse como público (por ejemplo, la ficha pública QR, RF-047).
+5. **Códigos HTTP explícitos por endpoint:** `200`/`201`/`202`, `400` (validación), `401` (sin sesión), `403` (rol o ámbito, RF-002), `404`, `409`/`412` (conflicto de versión), `413`/`415` (cargas R2), `422` (regla de negocio o `ILLEGAL_STATE_TRANSITION`), `429` (rate limit) y `500`.
+6. **Autorización:** cada endpoint declara los roles permitidos dentro del catálogo cerrado de **6 roles (`P-03 (b)`)** (`ADMIN`, `RESPONSABLE_FACULTAD`, `RESPONSABLE_LAB`, `TECNICO`, `DOCENTE`, `ESTUDIANTE`). Un endpoint sin roles declarados debe justificarse como público (ficha pública QR `RF-047`, reporte anónimo QR `P-02 (b)`, auto-registro JIT `POST /api/v1/auth/jit` o sondas `/health/*`).
 
 ---
 

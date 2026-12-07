@@ -1,10 +1,17 @@
 import { Module } from '@nestjs/common';
-import { IdentityController } from './identity.controller';
+import { AuthService } from './application/auth.service';
+import { OrganizationService } from './application/organization.service';
+import { UsersService } from './application/users.service';
 import { IdentityService } from './identity.service';
+import { KyselyIdentityRepository } from './infrastructure/kysely-identity.repository';
+import { AuthController } from './presentation/auth.controller';
+import { IntegracionController } from './presentation/integracion.controller';
+import { OrganizacionController } from './presentation/organizacion.controller';
+import { UsuariosController } from './presentation/usuarios.controller';
 
 @Module({
-  controllers: [IdentityController],
-  providers: [IdentityService],
-  exports: [IdentityService]
+  controllers: [AuthController, IntegracionController, OrganizacionController, UsuariosController],
+  providers: [KyselyIdentityRepository, AuthService, OrganizationService, UsersService, IdentityService],
+  exports: [IdentityService, AuthService]
 })
 export class IdentityModule {}

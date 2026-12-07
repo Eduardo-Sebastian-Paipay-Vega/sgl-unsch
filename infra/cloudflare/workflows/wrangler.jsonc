@@ -1,0 +1,39 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sgl-unsch-workflows",
+  "main": "src/bulk-asset-import.workflow.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "REPLACE_WITH_HYPERDRIVE_ID"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "EVIDENCE_R2",
+      "bucket_name": "sgl-unsch-evidencias"
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "DOMAIN_EVENTS_QUEUE",
+        "queue": "sgl-unsch-domain-events"
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "name": "sgl-bulk-asset-import",
+      "binding": "BULK_ASSET_IMPORT_WORKFLOW",
+      "class_name": "BulkAssetImportWorkflow"
+    },
+    {
+      "name": "sgl-accreditation-dossier",
+      "binding": "ACCREDITATION_DOSSIER_WORKFLOW",
+      "class_name": "AccreditationDossierWorkflow"
+    }
+  ]
+}

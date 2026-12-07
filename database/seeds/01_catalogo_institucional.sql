@@ -23,8 +23,8 @@ INSERT INTO facultades (codigo_oficial, nombre) VALUES
 ('FCS', 'Facultad de Ciencias de la Salud'),
 ('FCE', 'Facultad de Ciencias de la Educación'),
 ('FDCP', 'Facultad de Derecho y Ciencias Políticas'),
-('FCSociales', 'Facultad de Ciencias Sociales'),
+('FCSOCIALES', 'Facultad de Ciencias Sociales'),
 ('FCAG', 'Facultad de Ciencias Agrarias')
-ON CONFLICT (codigo_oficial) DO NOTHING;
+ON CONFLICT DO NOTHING;
 
 COMMIT;

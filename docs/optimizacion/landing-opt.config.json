@@ -1,0 +1,46 @@
+{
+  "project": "sgl-unsch",
+  "landingRoute": "/",
+  "publicRoutes": [
+    "/"
+  ],
+  "frontendStack": "Next.js 15 (React 19, TypeScript 5.7)",
+  "backendStack": "NestJS 10 (TypeScript 5.7, class-validator, Swagger)",
+  "preset": "balanced",
+  "updatedAt": "2026-11-30",
+  "seoSkillBridge": {
+    "skill": "/busqueda",
+    "seoConfigFile": "docs/seo/seo-config.json"
+  },
+  "businessGoals": {
+    "PRIMARY_CONVERSION_GOAL": "acceso-institucional",
+    "BASELINE_CONVERSION_RATE": null,
+    "note": "Línea base comercial no disponible hasta conectar analítica real (RULE-003)."
+  },
+  "budgets": {
+    "LCP_TARGET_MS": 2500,
+    "INP_TARGET_MS": 200,
+    "CLS_TARGET": 0.1,
+    "TTFB_TARGET_MS": 800,
+    "FCP_TARGET_MS": 1800,
+    "TBT_TARGET_MS": 200,
+    "INITIAL_TRANSFER_BUDGET_KB": 1000,
+    "INITIAL_JS_BUDGET_KB": 150,
+    "CSS_BUNDLE_BUDGET_KB": 75,
+    "HERO_IMAGE_BUDGET_KB": 150,
+    "INITIAL_REQUESTS_BUDGET": 35,
+    "DOM_NODE_BUDGET": 1500
+  },
+  "autonomy": {
+    "EXECUTION_MODE": "audit",
+    "AUTONOMY_LEVEL": "controlled",
+    "REQUIRE_BASELINE": true,
+    "REQUIRE_IMPLEMENTATION_APPROVAL": true,
+    "ALLOW_DEPENDENCY_CHANGES": false,
+    "ALLOW_ARCHITECTURE_CHANGES": false,
+    "ALLOW_DESIGN_CHANGES": false,
+    "ALLOW_BACKEND_CHANGES": false,
+    "ALLOW_DEPLOYMENT": false,
+    "REQUIRE_REGRESSION_TESTS": true
+  }
+}

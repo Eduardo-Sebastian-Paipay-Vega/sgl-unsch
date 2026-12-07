@@ -1,19 +1,18 @@
-import { Injectable, NotImplementedException } from '@nestjs/common';
-import { LoginRequestDto, AuthTokenResponseDto, UserProfileDto } from '@sgl-unsch/contracts';
+import { Injectable } from '@nestjs/common';
+import { KyselyIdentityRepository } from './infrastructure/kysely-identity.repository';
 
+/**
+ * Puerto público de M1 (IdentityService / OrganizationQueryPort) según boundaries.json.
+ */
 @Injectable()
 export class IdentityService {
-  async login(_credentials: LoginRequestDto): Promise<AuthTokenResponseDto> {
-    // Esqueleto arquitectónico para RF-001 (Autenticación @unsch.edu.pe)
-    throw new NotImplementedException(
-      'M1_IDENTITY: Implementación del flujo de autenticación pendiente de orquestación con LDAP/OAuth2 UNSCH'
-    );
+  constructor(private readonly repo: KyselyIdentityRepository) {}
+
+  async findLaboratoryById(id: string) {
+    return this.repo.findLabById(id);
   }
 
-  async findProfile(_userId: string): Promise<UserProfileDto> {
-    // Esqueleto arquitectónico para RF-003 (Gestión de Cuentas)
-    throw new NotImplementedException(
-      'M1_IDENTITY: Consulta de perfil institucional pendiente de conexión a base de datos'
-    );
+  async findUserById(id: string) {
+    return this.repo.findUserById(id);
   }
 }

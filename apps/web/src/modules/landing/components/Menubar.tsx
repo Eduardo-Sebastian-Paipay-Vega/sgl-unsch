@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { BatteryCharging, Headphones, LogIn, Server, SlidersHorizontal, Wifi, X } from 'lucide-react';
+import { ThemeToggle } from '@/shared/components/theme-toggle';
 import { NAV_LINKS } from '../content';
 import { cx } from './primitives';
 import s from '../landing.module.css';
@@ -70,6 +71,7 @@ export function Menubar({ brand }: { brand: string }) {
             <span className={s.time} suppressHydrationWarning>
               {time}
             </span>
+            <ThemeToggle variant="icon" className={s.themeToggleBtn} />
             <Link href="/login" className={s.getLink}>
               ingresar
             </Link>
@@ -99,6 +101,9 @@ export function Menubar({ brand }: { brand: string }) {
           <span className={cx(s.mccTile, s.mccPill)}>
             <Headphones size={18} aria-hidden="true" /> otic en línea
           </span>
+          <div className={cx(s.mccTile, s.mccWide)}>
+            <ThemeToggle variant="segmented" className="w-full" />
+          </div>
           <Link href="/login" className={cx(s.mccTile, s.mccPill, s.mccCta, s.mccWide)} onClick={close}>
             <LogIn size={16} aria-hidden="true" /> ingresar al sistema
           </Link>

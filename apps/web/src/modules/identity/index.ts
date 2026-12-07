@@ -4,5 +4,11 @@
 export const IDENTITY_FEATURE_CONFIG = {
   name: 'identity',
   title: 'Identidad y Gobierno Institucional',
-  status: 'ESTRUCTURA_DEFINIDA'
+  status: 'UI_READY_FRONTEND_FIRST'
 };
+
+export * from './adapters/identity.adapter';
+export * from './screens/LoginScreen';
+export * from './screens/LaboratoriosScreen';
+export * from './screens/OrganizacionScreen';
+export * from './screens/UsuariosScreen';

@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ApiClientError, apiFetch, ForbiddenError, NetworkOfflineError } from './client';
+import {
+  ApiClientError,
+  apiFetch,
+  apiFetchWithMeta,
+  ForbiddenError,
+  NetworkOfflineError,
+  RequestTimeoutError,
+  setCsrfToken
+} from './client';
 
 function mockFetch(response: Response | Error) {
   const fn = vi.fn(async () => {
@@ -72,5 +80,81 @@ describe('apiFetch', () => {
   it('sin red lanza NetworkOfflineError', async () => {
     mockFetch(new TypeError('Failed to fetch'));
     await expect(apiFetch('/x')).rejects.toBeInstanceOf(NetworkOfflineError);
+  });
+});
+
+describe('apiFetch · seguridad y concurrencia (P04-1)', () => {
+  afterEach(() => {
+    document.cookie = 'sgl_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+    setCsrfToken(null);
+  });
+
+  const ok = (data: unknown, headers: Record<string, string> = {}) =>
+    new Response(JSON.stringify({ success: true, data, timestamp: 't' }), { headers });
+
+  it('TEST-SEC-01: envía X-CSRF-Token desde la cookie sgl_csrf en métodos no seguros', async () => {
+    document.cookie = 'sgl_csrf=tok-123; path=/';
+    const fetchMock = mockFetch(ok(1));
+    await apiFetch('/activos', { method: 'POST', body: '{}' });
+    const headers = (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].headers as Headers;
+    expect(headers.get('X-CSRF-Token')).toBe('tok-123');
+  });
+
+  it('no envía X-CSRF-Token en GET', async () => {
+    document.cookie = 'sgl_csrf=tok-123; path=/';
+    const fetchMock = mockFetch(ok(1));
+    await apiFetch('/activos');
+    const headers = (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].headers as Headers;
+    expect(headers.get('X-CSRF-Token')).toBeNull();
+  });
+
+  it('usa el token del login como respaldo si no hay cookie legible', async () => {
+    setCsrfToken('mem-1');
+    const fetchMock = mockFetch(ok(1));
+    await apiFetch('/activos/1', { method: 'PATCH', body: '{}' });
+    const headers = (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].headers as Headers;
+    expect(headers.get('X-CSRF-Token')).toBe('mem-1');
+  });
+
+  it('genera X-Correlation-Id y formatea If-Match como ETag', async () => {
+    const fetchMock = mockFetch(ok(1));
+    await apiFetch('/activos/1', { method: 'PATCH', body: '{}', ifMatch: 3 });
+    const headers = (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].headers as Headers;
+    expect(headers.get('X-Correlation-Id')).toBeTruthy();
+    expect(headers.get('If-Match')).toBe('"3"');
+  });
+
+  it('no fuerza Content-Type con FormData', async () => {
+    const fetchMock = mockFetch(ok(1));
+    const form = new FormData();
+    form.append('archivo', new Blob(['a']), 'a.csv');
+    await apiFetch('/activos/importar/prevalidar', { method: 'POST', body: form });
+    const headers = (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].headers as Headers;
+    expect(headers.get('Content-Type')).toBeNull();
+  });
+
+  it('apiFetchWithMeta devuelve data, ETag y correlation id', async () => {
+    mockFetch(ok({ id: 'a' }, { ETag: '"7"', 'X-Correlation-Id': 'c-7' }));
+    const result = await apiFetchWithMeta<{ id: string }>('/activos/a');
+    expect(result).toMatchObject({ data: { id: 'a' }, etag: '"7"', correlationId: 'c-7', status: 200 });
+  });
+
+  it('acepta respuestas 204 sin cuerpo', async () => {
+    mockFetch(new Response(null, { status: 204 }));
+    const result = await apiFetch('/x', { method: 'DELETE' });
+    expect(result.data).toBeUndefined();
+  });
+
+  it('BE-003: corta la petición al vencer el timeout', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        (_url: string, init: RequestInit) =>
+          new Promise((_resolve, reject) => {
+            init.signal?.addEventListener('abort', () => reject(new DOMException('Abortado', 'AbortError')));
+          })
+      )
+    );
+    await expect(apiFetch('/lento', { timeoutMs: 20 })).rejects.toBeInstanceOf(RequestTimeoutError);
   });
 });

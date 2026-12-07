@@ -57,6 +57,14 @@ export default tseslint.config(
     files: ['apps/api/test/**/*.ts'],
     languageOptions: { globals: { ...globals.jest } }
   },
+  {
+    files: ['infra/cloudflare/**/*.ts'],
+    languageOptions: { globals: { ...globals.serviceworker, ...globals.browser } }
+  },
+  {
+    files: ['tests/load/**/*.js'],
+    languageOptions: { globals: { __ENV: 'readonly', open: 'readonly', console: 'readonly' } }
+  },
   // Web Next.js: reglas de Next (core web vitals) y hooks de React.
   ...compat.extends('next/core-web-vitals').map((config) => ({ ...config, files: ['apps/web/**/*.{ts,tsx,js,mjs}'] })),
   {

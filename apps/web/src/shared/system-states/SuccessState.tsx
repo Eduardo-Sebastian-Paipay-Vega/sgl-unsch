@@ -34,13 +34,13 @@ export function SuccessState({
       secondaryAction={secondaryAction}
     >
       {(receiptCode || (summary && summary.length > 0)) && (
-        <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-left space-y-2 text-xs">
+        <div className="bg-muted border border-border rounded-xl p-4 text-left space-y-2 text-xs">
           {receiptCode && (
-            <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
-              <span className="text-slate-500 font-medium">
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-border">
+              <span className="text-muted-foreground font-medium">
                 Código de comprobante
               </span>
-              <span className="font-mono font-bold text-slate-900">
+              <span className="font-mono font-bold text-foreground">
                 {receiptCode}
               </span>
             </div>
@@ -50,8 +50,8 @@ export function SuccessState({
               key={item.label}
               className="flex items-center justify-between gap-2"
             >
-              <span className="text-slate-500">{item.label}</span>
-              <span className="font-semibold text-slate-800 text-right">
+              <span className="text-muted-foreground">{item.label}</span>
+              <span className="font-semibold text-foreground text-right">
                 {item.value}
               </span>
             </div>

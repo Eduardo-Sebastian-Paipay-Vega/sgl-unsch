@@ -27,7 +27,12 @@ export const envSchema = z
     LOG_LEVEL: optional(z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])),
     THROTTLE_TTL_MS: z.coerce.number().int().positive().default(60_000),
     THROTTLE_LIMIT: z.coerce.number().int().positive().default(120),
-    APP_VERSION: z.string().default('1.0.0')
+    APP_VERSION: z.string().default('1.0.0'),
+    SESSION_DO_BASE_URL: optional(z.string().url()),
+    QUEUE_INGEST_URL: optional(z.string().url()),
+    EDGE_INTERNAL_SECRET: optional(z.string().min(16)),
+    R2_PUBLIC_EDGE_URL: optional(z.string().url()),
+    R2_SIGNING_SECRET: optional(z.string().min(16))
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;

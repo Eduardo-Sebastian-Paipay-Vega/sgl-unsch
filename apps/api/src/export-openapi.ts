@@ -19,7 +19,7 @@ async function exportOpenApi(): Promise<void> {
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, JSON.stringify(document, null, 2) + '\n');
   await app.close();
-  console.log(`OpenAPI escrito en ${target} (${Object.keys(document.paths).length} rutas)`);
+  process.stdout.write(`OpenAPI escrito en ${target} (${Object.keys(document.paths).length} rutas)\n`);
 }
 
 exportOpenApi().catch((error: unknown) => {

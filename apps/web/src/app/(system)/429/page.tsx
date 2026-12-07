@@ -14,7 +14,7 @@ export default async function RateLimitPage({
   const retryAfterSeconds = Number.isFinite(raw) && raw > 0 ? raw : 30;
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-slate-50">
+    <main className="min-h-screen flex items-center justify-center bg-background">
       <ErrorScreen code={429} retryAfterSeconds={retryAfterSeconds} />
     </main>
   );
