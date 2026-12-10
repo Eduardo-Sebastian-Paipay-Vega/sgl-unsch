@@ -166,6 +166,9 @@ try {
   if (process.env.CF_SKIP_API_CONTAINER === 'true' && !dryRun) {
     throw new Error('CF_SKIP_API_CONTAINER solo se permite en modo dry-run.');
   }
+  // `@sgl-unsch/contracts` se consume desde `dist/`: en un checkout limpio (CI) hay que
+  // compilarlo antes de empaquetar la web y la imagen de la API.
+  run(['--filter', '@sgl-unsch/contracts', 'run', 'build']);
   if (process.env.CF_SKIP_OPENNEXT_BUILD !== 'true') run(['--filter', '@sgl-unsch/web', 'run', 'build:cloudflare']);
   else skippedDryRunChecks.push('build/empaquetado OpenNext (web)');
   const deployArgs = dryRun ? ['exec', 'wrangler', 'deploy', '--dry-run'] : ['exec', 'wrangler', 'deploy'];
