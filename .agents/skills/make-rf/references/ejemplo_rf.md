@@ -1,5 +1,8 @@
 # Ejemplo resuelto: RF-42 en plantilla v2.0
 
+> [!WARNING]
+> **Ejemplo de formato, no de dominio.** Proviene del sistema escolar de referencia (calificaciones, Squad 3), no de SGL-UNSCH. Sirve para ver cómo se llena la plantilla y cómo se tratan contradicciones entre fuentes. Sus RF, reglas, rutas (`backend/…`, `Casos de uso/…`) y actores **no existen en este repositorio**: no copiar nada de su contenido a una ficha de SGL. Para un ejemplo real de SGL, leer `docs/fase de rfh/fichas_rf/RF-018.md` o `RF-042.md`. El linter y sus pruebas usan este archivo, por eso se conserva.
+
 Ejemplo de referencia construido el 2026-10-22 a partir de la ficha RF-42 v1, `CU-NOT-07`, `contratos_api.md` del Squad 3 y `backend/squad_3_calificaciones/src/domain.ts`. Muestra cómo tratar contradicciones reales entre fuentes: **no** es la ficha aprobada; para reescribir RF-42 hay que volver a leer las fuentes vigentes.
 
 Lo que el ejemplo enseña:

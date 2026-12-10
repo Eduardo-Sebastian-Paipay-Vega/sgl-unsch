@@ -1,0 +1,12 @@
+node_modules
+dist
+.next
+coverage
+pnpm-lock.yaml
+docs
+database
+.agents
+.claude
+.codex
+.cursor
+scr

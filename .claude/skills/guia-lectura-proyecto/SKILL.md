@@ -1,55 +1,56 @@
 ---
 name: guia-lectura-proyecto
 description: >-
-  Guía y ruta canónica de navegación y secuencia de lectura obligatoria para desarrolladores,
-  squads y agentes en el Sistema de Gestión Escolar Guamán Poma de Ayala - UNSCH.
+  Guía y ruta canónica de navegación y secuencia de lectura obligatoria para desarrolladores
+  y agentes en SGL-UNSCH, el Sistema de Gestión Integral de Laboratorios de la UNSCH
+  (activos TI, soporte, mantenimiento, SST y continuidad académica).
   Usar siempre que alguien se incorpore al proyecto, pregunte qué leer primero, cómo ubicarse,
   cuál es el orden de los documentos o cómo no perderse dentro de la arquitectura, requisitos y código.
 ---
 
 # Skill: Guía de Navegación y Secuencia de Lectura Obligatoria
 
-Esta skill define la **ruta de aprendizaje y orden de lectura secuencial** del repositorio del Sistema de Gestión Escolar — Planteles de Aplicación "Guamán Poma de Ayala" (UNSCH - SSU IS-480).
+Esta skill define la **ruta de lectura secuencial** del repositorio de SGL-UNSCH, el Sistema de Gestión Integral de Laboratorios de la UNSCH. La regla equivalente está en [`.agents/rules/orden_lectura_obligatorio.md`](../../rules/orden_lectura_obligatorio.md).
 
-Su objetivo es evitar la sobrecarga de información, garantizar que nadie comience a programar antes de entender los límites del proyecto y erradicar el *scope creep* (construir cosas que no corresponden).
+Su objetivo es que nadie programe antes de entender los límites del proyecto y evitar el *scope creep*.
 
----
-
-## 1. Cuándo Activar esta Skill
-
-Activa esta skill cuando:
-* Un desarrollador o agente nuevo pregunte: *"¿Por dónde empiezo?"*, *"¿Qué debo leer primero?"*, *"Estoy perdido en los documentos"* o *"¿Dónde está la arquitectura?"*.
-* Se necesite auditar si el equipo está siguiendo la secuencia lógica de desarrollo.
-* Se proponga una funcionalidad y se requiera verificar en qué documento está normada o si está prohibida (fuera de alcance).
+> [!WARNING]
+> Este repositorio **no** es el Sistema de Gestión Escolar «Guamán Poma de Ayala». Si algún documento menciona `frontend/`, `backend/`, `D - Base 1 - 01092026/`, squads, matrícula o calificaciones CNEB, está desactualizado.
 
 ---
 
-## 2. Mapa de Navegación Secuencial (El Orden Obligatorio)
+## 1. Cuándo activar esta skill
+
+* Un desarrollador o agente nuevo pregunta: *«¿Por dónde empiezo?»*, *«¿Qué debo leer primero?»* o *«¿Dónde está la arquitectura?»*.
+* Se necesita auditar si el equipo sigue la secuencia lógica de desarrollo.
+* Se propone una funcionalidad y hay que verificar en qué documento está normada o si está fuera de alcance.
+
+---
+
+## 2. Mapa de navegación secuencial
 
 ```mermaid
 flowchart TD
-    subgraph PASO_0 ["0. LÍMITES Y REGLAS (5 min)"]
-        A1["AGENTS.md<br>(Directivas y Squads)"] --> A2["limites_y_alcance_proyecto.md<br>(Qué se hace y qué NO)"]
+    subgraph PASO_0 ["0. LÍMITES Y REGLAS"]
+        A1["AGENTS.md<br>(módulos, GitFlow, directivas)"] --> A2["PLAN_MAESTRO.md §VI<br>(roles, estados, Out-of-Scope)"]
     end
 
-    subgraph PASO_1 ["1. NEGOCIO Y REQUISITOS (15 min)"]
-        B1["Fase 2/README.md<br>(Índice Maestro)"] --> B2["requisitos_funcionales.md<br>(89 RFs oficiales)"]
-        B2 --> B3["Casos de uso/README.md<br>(89 CUs de actores)"]
-        B3 --> B4["requisitos_no_funcionales.md<br>(20 RNFs de calidad)"]
+    subgraph PASO_1 ["1. REQUISITOS"]
+        B1["fichas_rf/RF-001..089<br>(89 RF v2.0 + CU)"] --> B2["modelos-estado.md<br>(prevalece sobre las fichas)"]
+        B2 --> B3["conciliacion-conflictos.md<br>(conflictos y preguntas abiertas)"]
     end
 
-    subgraph PASO_2 ["2. ARQUITECTURA Y TECNOLOGÍAS (15 min)"]
-        C1["stack_tecnologico_proyecto.md<br>(Next.js, Node, Postgres, Redis)"] --> C2["arquitectura_sistema.md<br>(Diagramas C4 y Reparto por Squad)"]
-        C2 --> C3["requisitos_funcionales_tecnicos.md<br>(APIs REST, SQL, Offline-First)"]
+    subgraph PASO_2 ["2. ARQUITECTURA Y PLAN"]
+        C1["docs/architecture/ + ADR-001<br>(monolito NestJS, Next.js, PrimeReact)"] --> C2["PLAN_IMPLEMENTACION_SGL-UNSCH.md<br>(fases, gates, MVP de 47 RF)"]
     end
 
-    subgraph PASO_3 ["3. DISEÑO DE DETALLE POR SQUAD (20 min)"]
-        D1[".agents/rules/sdd_rules.md<br>(Reglas canónicas SDD)"] --> D2["sdd_squad_[X].md<br>(SDD del Squad asignado)"]
+    subgraph PASO_3 ["3. DISEÑO DE DETALLE"]
+        D1[".agents/rules/sdd_rules.md"] --> D2["SDD del módulo M1–M6"]
     end
 
-    subgraph PASO_4 ["4. IMPLEMENTACIÓN EN NEXT.JS Y NODE.JS"]
-        E1["frontend/app/globals.css<br>(Tokens de diseño institucional)"] --> E2["frontend/modules/squads/squad_[X]_[modulo]/<br>(Código Feature-First)"]
-        E2 --> E3["npm run lint & npm run build<br>(0 errores)"]
+    subgraph PASO_4 ["4. CÓDIGO"]
+        E1["apps/web/src/modules/&lt;modulo&gt;<br>apps/api/src/modules/&lt;modulo&gt;"] --> E2["packages/contracts + database/"]
+        E2 --> E3["pnpm build + pnpm typecheck"]
     end
 
     PASO_0 --> PASO_1
@@ -60,31 +61,32 @@ flowchart TD
 
 ---
 
-## 3. Guía de Lectura Rápida: "¿Qué debo leer si quiero...?"
+## 3. Guía rápida: «¿Qué debo leer si quiero…?»
 
-| Si necesitas saber... | Documento obligatorio a consultar | Ubicación en el repositorio |
+| Si necesitas saber… | Documento | Ubicación |
 |---|---|---|
-| **¿Quién hace qué en mi equipo?** | [AGENTS.md](file:///d:/zapata%202026%20-%20II/school-management-system/AGENTS.md) | Raíz del proyecto |
-| **¿Qué funciones están prohibidas y dónde termina el proyecto?** | [limites_y_alcance_proyecto.md](file:///d:/zapata%202026%20-%20II/school-management-system/D%20-%20Base%201%20-%2001092026/Fase%202/limites_y_alcance_proyecto.md) | `D - Base 1 - 01092026/Fase 2/` |
-| **¿Cuáles son los 89 requerimientos del colegio?** | [requisitos_funcionales.md](file:///d:/zapata%202026%20-%20II/school-management-system/D%20-%20Base%201%20-%2001092026/Fase%202/Requisitos%20Funcionales/requisitos_funcionales.md) | `D - Base 1 - 01092026/Fase 2/Requisitos Funcionales/` |
-| **¿Cómo interactúan los profesores y alumnos?** | [Casos de uso/README.md](file:///d:/zapata%202026%20-%20II/school-management-system/D%20-%20Base%201%20-%2001092026/Fase%202/Casos%20de%20uso/README.md) | `D - Base 1 - 01092026/Fase 2/Casos de uso/` |
-| **¿Qué versiones de Next.js, Node, Postgres y Redis usamos?** | [stack_tecnologico_proyecto.md](file:///d:/zapata%202026%20-%20II/school-management-system/D%20-%20Base%201%20-%2001092026/Fase%202/stack_tecnologico_proyecto.md) | `D - Base 1 - 01092026/Fase 2/` |
-| **¿Cómo se conectan el Frontend, Backend, Redis y PostgreSQL?** | [arquitectura_sistema.md](file:///d:/zapata%202026%20-%20II/school-management-system/D%20-%20Base%201%20-%2001092026/Fase%202/Arquitectura/arquitectura_sistema.md) | `D - Base 1 - 01092026/Fase 2/Arquitectura/` |
-| **¿Cuáles son los endpoints JSON y estructuras de tablas SQL?** | [requisitos_funcionales_tecnicos.md](file:///d:/zapata%202026%20-%20II/school-management-system/D%20-%20Base%201%20-%2001092026/Fase%202/Requisitos%20Funcionales/requisitos_funcionales_tecnicos.md) | `D - Base 1 - 01092026/Fase 2/Requisitos Funcionales/` |
-| **¿Cómo redactar el Documento de Diseño de Software (SDD)?** | [.agents/rules/sdd_rules.md](file:///d:/zapata%202026%20-%20II/school-management-system/.agents/rules/sdd_rules.md) | `.agents/rules/` |
-| **¿Qué colores, fuentes y espaciados debo usar en el frontend?** | [frontend/app/globals.css](../../../frontend/app/globals.css) y [tailwind.config.ts](../../../frontend/tailwind.config.ts) | `lib/core/theme/` |
+| **¿Cuáles son los módulos y las reglas del repositorio?** | [AGENTS.md](../../../AGENTS.md) | Raíz |
+| **¿Qué está fuera de alcance? ¿Qué roles y estados existen?** | [PLAN_MAESTRO.md](../../../docs/plan/PLAN_MAESTRO.md) §VI | `docs/plan/` |
+| **¿Cuáles son los 89 requisitos y sus casos de uso?** | [fichas_rf/](../../../docs/fase%20de%20rfh/fichas_rf/) | `docs/fase de rfh/fichas_rf/` |
+| **¿Qué estados puede tener un activo, una incidencia o un traslado?** | [modelos-estado.md](../../../docs/requirements/modelos-estado.md) | `docs/requirements/` |
+| **¿Qué conflictos y preguntas siguen abiertos?** | [conciliacion-conflictos.md](../../../docs/requirements/conciliacion-conflictos.md) | `docs/requirements/` |
+| **¿Qué stack usamos y cómo se conectan las capas?** | [docs/architecture/](../../../docs/architecture/) y [ADR-001](../../../docs/architecture/adr/ADR-001-stack-visual-primereact-tailwind.md) | `docs/architecture/` |
+| **¿En qué fase estamos y qué entra en el MVP?** | [PLAN_IMPLEMENTACION_SGL-UNSCH.md](../../../docs/plan/PLAN_IMPLEMENTACION_SGL-UNSCH.md) | `docs/plan/` |
+| **¿Qué pantallas, endpoints y tablas existen ya?** | [PLAN_MAESTRO.md](../../../docs/plan/PLAN_MAESTRO.md) §V, §VII y §VIII | `docs/plan/` |
+| **¿Cómo redacto un SDD?** | [sdd_rules.md](../../rules/sdd_rules.md) y skill [`sdd-authoring`](../sdd-authoring/SKILL.md) | `.agents/` |
+| **¿Qué colores, fuentes y espaciados uso?** | [IDENTIDAD_VISUAL.md](../../../docs/design/IDENTIDAD_VISUAL.md), implementada en `apps/web/tailwind.config.ts` y `apps/web/src/app/globals.css` | `docs/design/`, `apps/web/` |
 
 ---
 
-## 4. Los 5 Errores Fatales que Provocan Desorientación
+## 4. Los 5 errores que provocan desorientación
 
-1. **Error 1: Programar antes de leer los 89 RFs.**  
-   *Consecuencia:* Crear pantallas bonitas que no cumplen con los criterios de aceptación del MINEDU ni del colegio.
-2. **Error 2: Inventar funcionalidades financieras o de pagos.**  
-   *Consecuencia:* Infringir el documento de límites. El sistema no maneja dinero, matrículas pagadas ni facturación SUNAT.
-3. **Error 3: Colocar pantallas fuera de `frontend/modules/squads/squad_[X]_[modulo]/`.**  
-   *Consecuencia:* Romper la arquitectura modular Feature-First y generar conflictos de merge en Git.
-4. **Error 4: Hardcodear colores o estilos en los componentes.**  
-   *Consecuencia:* Romper la identidad visual institucional (Verde botella, Azul UNSCH y escala CNEB oficial). Usar siempre `AppTheme`.
-5. **Error 5: Enviar código sin ejecutar `npm run lint` y `npm run build`.**  
-   *Consecuencia:* Bloquear la integración continua (`dev`) con warnings o tests rotos.
+1. **Programar antes de leer la ficha del RF.**  
+   *Consecuencia:* pantallas que no cumplen los criterios de aceptación (`CA`) ni las reglas (`RN`) de la ficha.
+2. **Usar la matriz `matriz-rf-arquitectura.md` v1.0 como fuente.**  
+   *Consecuencia:* implementar un RF con el nombre y la ruta de otro; desde RF-003 no coincide con las fichas.
+3. **Inventar roles o estados.**  
+   *Consecuencia:* romper la autorización y la máquina de estados. Solo valen los de `PLAN_MAESTRO.md` §VI y `modelos-estado.md`; el catálogo de roles sigue abierto (PM-01).
+4. **Hardcodear colores o estilos en los componentes.**  
+   *Consecuencia:* romper la identidad visual (borgoña `#4F000B`, marfil, dorado). Usar siempre los tokens y el tema PrimeReact `unsch-lara.css`.
+5. **Enviar código sin `pnpm build` y `pnpm typecheck`, o presentar el `lint` actual como evidencia.**  
+   *Consecuencia:* romper `dev`. Mientras F2-03 esté pendiente, `pnpm lint` es un `echo` y no valida nada.

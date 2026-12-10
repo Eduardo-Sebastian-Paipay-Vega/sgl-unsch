@@ -1,0 +1,226 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { Dropdown, type DropdownChangeEvent } from 'primereact/dropdown';
+import { InputText } from 'primereact/inputtext';
+import { Calendar } from 'primereact/calendar';
+import { Button } from 'primereact/button';
+import { RotateCcw, Search } from 'lucide-react';
+import type { AuditActionType } from '@/modules/integrity/adapters/integrity-audit.adapter';
+
+export interface AuditFiltersState {
+  entidad: string;
+  accion: AuditActionType | 'TODAS';
+  query: string;
+  dateRange: (Date | null)[] | null | undefined;
+}
+
+export interface AuditFilterToolbarProps {
+  filters: AuditFiltersState;
+  disabled?: boolean;
+  onFiltersChange: (next: AuditFiltersState) => void;
+  onClearFilters: () => void;
+}
+
+const ENTIDAD_OPTIONS: Array<{ label: string; value: string }> = [
+  { label: 'Todas las entidades', value: 'TODAS' },
+  { label: 'activos', value: 'activos' },
+  { label: 'tickets_incidencia', value: 'tickets_incidencia' },
+  { label: 'dossiers_acreditacion', value: 'dossiers_acreditacion' },
+  { label: 'sesiones', value: 'sesiones' },
+  { label: 'ambitos_usuario', value: 'ambitos_usuario' }
+];
+
+const ACCION_OPTIONS: Array<{ label: string; value: AuditActionType | 'TODAS' }> = [
+  { label: 'Todas las acciones', value: 'TODAS' },
+  { label: 'CREATE', value: 'CREATE' },
+  { label: 'UPDATE', value: 'UPDATE' },
+  { label: 'DELETE', value: 'DELETE' },
+  { label: 'LOGIN', value: 'LOGIN' },
+  { label: 'LOGOUT', value: 'LOGOUT' }
+];
+
+function validateDateRange(range: (Date | null)[] | null | undefined): string | null {
+  if (!range || range.length === 0) return null;
+  const [start, end] = range;
+  if (start && !end) {
+    return 'Selecciona la fecha de fin para completar el rango.';
+  }
+  if (start && end && start.getTime() > end.getTime()) {
+    return 'La fecha de inicio no puede ser posterior a la fecha de fin.';
+  }
+  return null;
+}
+
+/**
+ * CMP-002 — AuditFilterToolbar (SCR-031 /auditoria, RF-037).
+ * Filtros forenses por entidad, acción, actor/correlation_id (debounce 300ms)
+ * y rango de fechas con validación en onBlur y re-validación en onChange tras error.
+ */
+export function AuditFilterToolbar({
+  filters,
+  disabled = false,
+  onFiltersChange,
+  onClearFilters
+}: AuditFilterToolbarProps) {
+  const [searchDraft, setSearchDraft] = useState<string>(filters.query);
+  const [dateError, setDateError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSearchDraft(filters.query);
+  }, [filters.query]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (searchDraft !== filters.query) {
+        onFiltersChange({ ...filters, query: searchDraft });
+      }
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [searchDraft, filters, onFiltersChange]);
+
+  const handleEntidadChange = (e: DropdownChangeEvent) => {
+    onFiltersChange({ ...filters, entidad: String(e.value ?? 'TODAS') });
+  };
+
+  const handleAccionChange = (e: DropdownChangeEvent) => {
+    onFiltersChange({
+      ...filters,
+      accion: (e.value as AuditActionType | 'TODAS') ?? 'TODAS'
+    });
+  };
+
+  const handleDateRangeChange = (nextRange: (Date | null)[] | null | undefined) => {
+    if (dateError) {
+      setDateError(validateDateRange(nextRange));
+    } else if (nextRange && nextRange[0] && nextRange[1]) {
+      setDateError(validateDateRange(nextRange));
+    }
+    onFiltersChange({ ...filters, dateRange: nextRange });
+  };
+
+  const handleDateRangeBlur = () => {
+    setDateError(validateDateRange(filters.dateRange));
+  };
+
+  const handleClear = () => {
+    setSearchDraft('');
+    setDateError(null);
+    onClearFilters();
+  };
+
+  return (
+    <section
+      aria-label="Filtros de auditoría"
+      className="rounded-xl border border-border bg-card p-4 shadow-sm"
+    >
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-12">
+        <div className="xl:col-span-3 flex flex-col gap-1.5">
+          <label
+            htmlFor="audit-filter-entidad"
+            className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+          >
+            Entidad
+          </label>
+          <Dropdown
+            inputId="audit-filter-entidad"
+            value={filters.entidad}
+            options={ENTIDAD_OPTIONS}
+            onChange={handleEntidadChange}
+            disabled={disabled}
+            placeholder="Todas las entidades"
+            className="w-full min-h-[44px]"
+          />
+        </div>
+
+        <div className="xl:col-span-2 flex flex-col gap-1.5">
+          <label
+            htmlFor="audit-filter-accion"
+            className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+          >
+            Acción
+          </label>
+          <Dropdown
+            inputId="audit-filter-accion"
+            value={filters.accion}
+            options={ACCION_OPTIONS}
+            onChange={handleAccionChange}
+            disabled={disabled}
+            placeholder="Todas las acciones"
+            className="w-full min-h-[44px]"
+          />
+        </div>
+
+        <div className="xl:col-span-3 flex flex-col gap-1.5">
+          <label
+            htmlFor="audit-filter-query"
+            className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+          >
+            Actor, Entidad ID o Correlation ID
+          </label>
+          <div className="relative flex items-center">
+            <Search
+              className="pointer-events-none absolute left-3 w-4 h-4 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <InputText
+              id="audit-filter-query"
+              value={searchDraft}
+              onChange={(e) => setSearchDraft(e.target.value)}
+              disabled={disabled}
+              placeholder="Buscar actor, correo o corr-..."
+              className="w-full min-h-[44px] pl-9 text-base md:text-sm"
+            />
+          </div>
+        </div>
+
+        <div className="xl:col-span-3 flex flex-col gap-1.5">
+          <label
+            htmlFor="audit-filter-dates"
+            className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+          >
+            Rango de fechas
+          </label>
+          <Calendar
+            inputId="audit-filter-dates"
+            value={filters.dateRange}
+            onChange={(e) => handleDateRangeChange(e.value ?? null)}
+            onBlur={handleDateRangeBlur}
+            selectionMode="range"
+            readOnlyInput
+            showButtonBar
+            dateFormat="yy-mm-dd"
+            disabled={disabled}
+            placeholder="Inicio - Fin"
+            aria-invalid={dateError !== null}
+            aria-describedby={dateError ? 'audit-filter-dates-error' : undefined}
+            className="w-full"
+            inputClassName="w-full min-h-[44px] text-base md:text-sm"
+          />
+          {dateError && (
+            <small
+              id="audit-filter-dates-error"
+              role="alert"
+              className="text-xs font-medium text-destructive"
+            >
+              {dateError}
+            </small>
+          )}
+        </div>
+
+        <div className="xl:col-span-1 flex items-end">
+          <Button
+            type="button"
+            label="Limpiar"
+            severity="secondary"
+            outlined
+            icon={<RotateCcw className="w-4 h-4 mr-1.5" aria-hidden="true" />}
+            disabled={disabled}
+            onClick={handleClear}
+            className="w-full min-h-[44px]"
+          />
+        </div>
+      </div>
+    </section>
+  );
+}

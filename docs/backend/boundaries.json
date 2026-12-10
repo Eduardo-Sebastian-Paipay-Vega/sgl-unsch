@@ -1,0 +1,362 @@
+{
+  "version": "1.0",
+  "project": "sgl-unsch",
+  "updatedAt": "2026-11-30",
+  "forbidDirectDbInControllers": true,
+  "forbidCrossModuleInternals": [
+    "repositories",
+    "repository",
+    "domain",
+    "models",
+    "infrastructure"
+  ],
+  "requireHttpTimeout": true,
+  "forbidEmptyCatch": true,
+  "forbidStackLeak": true,
+  "canonicalRoles": [
+    "ADMIN",
+    "RESPONSABLE_FACULTAD",
+    "RESPONSABLE_LAB",
+    "TECNICO"
+  ],
+  "globalInfrastructure": [
+    "apps/api/src/common",
+    "apps/api/src/config",
+    "apps/api/src/infrastructure/database",
+    "apps/api/src/infrastructure/redis",
+    "apps/api/src/infrastructure/logging"
+  ],
+  "modules": {
+    "identity": {
+      "domainModule": "M1",
+      "path": "apps/api/src/modules/identity",
+      "rfs": [
+        "RF-001",
+        "RF-002",
+        "RF-003",
+        "RF-004",
+        "RF-005",
+        "RF-006",
+        "RF-051",
+        "RF-077"
+      ],
+      "ownedTablesConfirmed": [
+        "facultades",
+        "escuelas",
+        "laboratorios",
+        "usuarios",
+        "roles",
+        "usuario_roles",
+        "ambitos_usuario",
+        "laboratorio_responsables"
+      ],
+      "ownedTablesPlannedR2R3": [
+        "integracion_ingesta_academica"
+      ],
+      "publicExports": [
+        "IdentityService",
+        "AuthSessionService",
+        "OrganizationQueryPort"
+      ],
+      "allowedDependencies": [
+        "integrity"
+      ],
+      "forbiddenImports": [
+        "modules/assets/infrastructure",
+        "modules/assets/domain",
+        "modules/support/infrastructure",
+        "modules/support/domain",
+        "modules/analytics/infrastructure",
+        "modules/academic/infrastructure"
+      ]
+    },
+    "assets": {
+      "domainModule": "M2",
+      "path": "apps/api/src/modules/assets",
+      "rfs": [
+        "RF-007",
+        "RF-008",
+        "RF-009",
+        "RF-010",
+        "RF-011",
+        "RF-012",
+        "RF-013",
+        "RF-014",
+        "RF-015",
+        "RF-016",
+        "RF-017",
+        "RF-041",
+        "RF-042",
+        "RF-043",
+        "RF-046",
+        "RF-047",
+        "RF-048",
+        "RF-049",
+        "RF-053",
+        "RF-056",
+        "RF-057",
+        "RF-060",
+        "RF-064",
+        "RF-065",
+        "RF-066",
+        "RF-067",
+        "RF-069",
+        "RF-074",
+        "RF-078",
+        "RF-081",
+        "RF-086"
+      ],
+      "ownedTablesConfirmed": [
+        "activos",
+        "categorias_activo",
+        "tipos_laboratorio",
+        "esquemas_atributos",
+        "lotes_importacion",
+        "tokens_ingesta",
+        "telemetria_lecturas",
+        "conciliaciones_patrimoniales",
+        "insumos",
+        "insumo_lotes",
+        "kardex_movimientos"
+      ],
+      "ownedTablesPlannedR2R3": [
+        "catalogo_marcas",
+        "catalogo_modelos",
+        "traslados",
+        "traslados_detalle",
+        "bajas_patrimoniales",
+        "prestamos_activos",
+        "jornadas_conteo",
+        "detalle_conteo_activos",
+        "activo_componentes",
+        "activo_garantias",
+        "software_licencias",
+        "topologia_dependencias",
+        "gestion_ambiental_residuos",
+        "muestras_custodia"
+      ],
+      "publicExports": [
+        "AssetsService",
+        "AssetStatePort",
+        "KardexStockPort"
+      ],
+      "allowedDependencies": [
+        "identity",
+        "integrity"
+      ],
+      "forbiddenImports": [
+        "modules/identity/infrastructure",
+        "modules/support/infrastructure",
+        "modules/analytics/infrastructure",
+        "modules/academic/infrastructure"
+      ]
+    },
+    "support": {
+      "domainModule": "M3",
+      "path": "apps/api/src/modules/support",
+      "rfs": [
+        "RF-018",
+        "RF-019",
+        "RF-020",
+        "RF-021",
+        "RF-022",
+        "RF-023",
+        "RF-024",
+        "RF-025",
+        "RF-026",
+        "RF-027",
+        "RF-028",
+        "RF-029",
+        "RF-030",
+        "RF-044",
+        "RF-045",
+        "RF-050",
+        "RF-059",
+        "RF-061",
+        "RF-068",
+        "RF-073",
+        "RF-075",
+        "RF-080",
+        "RF-082",
+        "RF-084"
+      ],
+      "ownedTablesConfirmed": [
+        "tickets_incidencia",
+        "seq_ticket_incidencia",
+        "diagnosticos_incidencia",
+        "mantenimientos_correctivos",
+        "ordenes_mantenimiento_preventivo",
+        "hojas_seguridad_msds",
+        "verificaciones_epp_practica",
+        "dispositivos_emergencia_sst",
+        "inspecciones_dispositivos_sst",
+        "prestamos_kits_instrumental"
+      ],
+      "ownedTablesPlannedR2R3": [
+        "evidencias",
+        "notificaciones",
+        "instrumento_calibraciones",
+        "instrumentos_certificados_metrologicos",
+        "repuestos_kardex",
+        "mantenimiento_repuestos",
+        "conocimiento_articulos"
+      ],
+      "publicExports": [
+        "SupportService",
+        "MaintenanceStatusPort"
+      ],
+      "allowedDependencies": [
+        "identity",
+        "assets",
+        "integrity"
+      ],
+      "forbiddenImports": [
+        "modules/identity/infrastructure",
+        "modules/assets/infrastructure",
+        "modules/analytics/infrastructure",
+        "modules/academic/infrastructure"
+      ]
+    },
+    "analytics": {
+      "domainModule": "M4",
+      "path": "apps/api/src/modules/analytics",
+      "rfs": [
+        "RF-031",
+        "RF-032",
+        "RF-033",
+        "RF-034",
+        "RF-035",
+        "RF-036",
+        "RF-052",
+        "RF-058",
+        "RF-070",
+        "RF-071",
+        "RF-072",
+        "RF-087",
+        "RF-088",
+        "RF-089"
+      ],
+      "ownedTablesConfirmed": [
+        "dossiers_acreditacion"
+      ],
+      "ownedTablesPlannedR2R3": [
+        "encuestas_post_practica",
+        "analitica_tco_activos",
+        "analitica_riesgos_academicos",
+        "telemetria_anomalias_detectadas",
+        "iot_telemetria_ambiental",
+        "vm_rendimiento_lab"
+      ],
+      "publicExports": [
+        "AnalyticsService",
+        "LabLayoutService"
+      ],
+      "allowedDependencies": [
+        "identity",
+        "assets",
+        "support",
+        "academic",
+        "integrity"
+      ],
+      "forbiddenImports": [
+        "modules/identity/infrastructure",
+        "modules/assets/infrastructure",
+        "modules/support/infrastructure",
+        "modules/academic/infrastructure"
+      ]
+    },
+    "integrity": {
+      "domainModule": "M5",
+      "path": "apps/api/src/modules/integrity",
+      "rfs": [
+        "RF-037",
+        "RF-038",
+        "RF-039"
+      ],
+      "ownedTablesConfirmed": [
+        "auditoria_eventos",
+        "eventos_dominio",
+        "idempotencia_operaciones"
+      ],
+      "ownedTablesPlannedR2R3": [],
+      "publicExports": [
+        "IntegrityService",
+        "AuditWriterPort",
+        "IdempotencyPort"
+      ],
+      "allowedDependencies": [],
+      "forbiddenImports": [
+        "modules/identity/infrastructure",
+        "modules/assets/infrastructure",
+        "modules/support/infrastructure",
+        "modules/analytics/infrastructure",
+        "modules/academic/infrastructure"
+      ]
+    },
+    "health": {
+      "domainModule": "M5",
+      "path": "apps/api/src/modules/health",
+      "rfs": [
+        "RF-040"
+      ],
+      "ownedTablesConfirmed": [
+        "schema_migrations"
+      ],
+      "ownedTablesPlannedR2R3": [],
+      "publicExports": [
+        "HealthService"
+      ],
+      "allowedDependencies": [],
+      "forbiddenImports": [
+        "modules/identity/infrastructure",
+        "modules/assets/infrastructure",
+        "modules/support/infrastructure",
+        "modules/analytics/infrastructure",
+        "modules/academic/infrastructure"
+      ]
+    },
+    "academic": {
+      "domainModule": "M6",
+      "path": "apps/api/src/modules/academic",
+      "rfs": [
+        "RF-054",
+        "RF-055",
+        "RF-062",
+        "RF-063",
+        "RF-076",
+        "RF-079",
+        "RF-083",
+        "RF-085"
+      ],
+      "ownedTablesConfirmed": [
+        "puestos_trabajo",
+        "grupos_practica",
+        "matriculas_puesto_grupo",
+        "sesiones_practica"
+      ],
+      "ownedTablesPlannedR2R3": [
+        "reservas_laboratorio",
+        "auditorias_preparacion_laboratorio",
+        "academico_contingencias_reasignaciones",
+        "academico_open_lab_reservas",
+        "investigacion_corridas_experimentales"
+      ],
+      "publicExports": [
+        "AcademicService",
+        "WorkstationReadinessPort"
+      ],
+      "allowedDependencies": [
+        "identity",
+        "assets",
+        "support",
+        "integrity"
+      ],
+      "forbiddenImports": [
+        "modules/identity/infrastructure",
+        "modules/assets/infrastructure",
+        "modules/support/infrastructure",
+        "modules/analytics/infrastructure"
+      ]
+    }
+  }
+}

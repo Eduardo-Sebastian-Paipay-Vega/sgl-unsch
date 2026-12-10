@@ -1,13 +1,20 @@
-# SGL - UNSCH 🏛️
+# SGL Enterprise — Sistema de Gestión Integral de Laboratorios 🏛️
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=for-the-badge)](LICENSE)
+[![Next.js 15](https://img.shields.io/badge/Next.js-15.5-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
+[![React 19](https://img.shields.io/badge/React-19.0-61DAFB?style=for-the-badge&logo=react)](https://react.dev/)
+[![PrimeReact](https://img.shields.io/badge/PrimeReact-10.9-06B6D4?style=for-the-badge&logo=prime)](https://primereact.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
+[![NestJS](https://img.shields.io/badge/NestJS-10.4-E0234E?style=for-the-badge&logo=nestjs)](https://nestjs.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791?style=for-the-badge&logo=postgresql)](https://www.postgresql.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
+[![pnpm workspaces](https://img.shields.io/badge/pnpm-Workspaces-F69220?style=for-the-badge&logo=pnpm)](https://pnpm.io/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=for-the-badge)](CONTRIBUTING.md)
 [![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg?style=for-the-badge)](CODE_OF_CONDUCT.md)
-[![UNSCH](https://img.shields.io/badge/UNSCH-Ingenier%C3%ADa%20de%20Sistemas-red.svg?style=for-the-badge)](https://www.unsch.edu.pe)
-[![Status: En Desarrollo](https://img.shields.io/badge/Status-En%20Desarrollo-orange.svg?style=for-the-badge)](CHANGELOG.md)
 
-> **Sistema de Gestión (SGL)** de la **Universidad Nacional de San Cristóbal de Huamanga (UNSCH)**.
-> Plataforma de software diseñada para la digitalización, trazabilidad, optimización y administración eficiente de procesos institucionales, desarrollada bajo estándares de ingeniería de software de alta calidad.
+> **Plataforma Universitaria Enterprise para la Gestión de Activos TI, Instrumental Científico, Continuidad Operativa y Acreditación de Laboratorios.**  
+> Diseñada bajo arquitectura modular, configurable y comercializable para instalarse en distintas universidades sin duplicar código.  
+> **Instancia de Referencia Inicial:** Universidad Nacional de San Cristóbal de Huamanga (**UNSCH** — Ayacucho, Perú).
 
 ---
 
@@ -27,63 +34,127 @@
 
 ---
 
+## 📌 Enlaces Rápidos y Documentación Central
+
+* 📄 **[Ficha Detallada del Proyecto (ABOUT.md)](ABOUT.md)**: Visión comercial, propuesta de valor, metadatos y cumplimiento normativo.
+* 🏛️ **[ADR-001: Stack Visual PrimeReact + Tailwind CSS](docs/architecture/adr/ADR-001-stack-visual-primereact-tailwind.md)**: Decisión aprobada sobre el stack visual, exclusión de Ant Design y auditoría v10.9.9 vs v11.
+* 🏢 **[Preparación Comercial Multi-Universidad](docs/architecture/06-preparacion-comercial-multi-universidad.md)**: White-labeling, modelos de aislamiento (Single-Tenant vs SaaS RLS), exportación y auditoría WORM.
+* 📋 **[Matriz de Trazabilidad (89 Requisitos Funcionales)](docs/requirements/matriz-rf-arquitectura.md)**: Mapeo completo de `RF-001` al `RF-089` hacia módulos de arquitectura y contratos.
+* 📐 **[Blueprint de Arquitectura Institucional](SGL_UNSCH_BLUEPRINT_ARQUITECTURA.md)**: Especificación profunda de la jerarquía orgánica y reglas de negocio.
+
+---
+
 ## 📑 Tabla de Contenidos
 
 1. [Acerca del Proyecto](#-acerca-del-proyecto)
-2. [Ecosistema de Agentes de IA y Skills](#-ecosistema-de-agentes-de-ia-y-skills)
-3. [Arquitectura y Stack Tecnológico](#-arquitectura-y-stack-tecnológico)
-4. [Estructura del Repositorio](#-estructura-del-repositorio)
-5. [Requisitos Previos](#-requisitos-previos)
-6. [Instalación y Configuración](#-instalación-y-configuración)
-7. [Flujo de Trabajo y Ramas (Git Flow)](#-flujo-de-trabajo-y-ramas-git-flow)
-8. [Convenciones de Commits](#-convenciones-de-commits)
-9. [Documentación Oficial de la Comunidad](#-documentación-oficial-de-la-comunidad)
-10. [Seguridad](#-seguridad)
-11. [Equipo y Reconocimientos](#-equipo-y-reconocimientos)
-12. [Licencia](#-licencia)
+2. [Arquitectura y Stack Tecnológico (ADR-001)](#-arquitectura-y-stack-tecnológico-adr-001)
+3. [Personalización Institucional y White-Labeling](#-personalización-institucional-y-white-labeling)
+4. [Los 6 Módulos Troncales (89 Requisitos Funcionales)](#-los-6-módulos-troncales-89-requisitos-funcionales)
+5. [Estructura Física del Repositorio (Monorepo)](#-estructura-física-del-repositorio-monorepo)
+6. [Marco Normativo y Legal Peruano](#-marco-normativo-y-legal-peruano)
+7. [Requisitos Previos e Instalación Local](#-requisitos-previos-e-instalación-local)
+8. [Ecosistema de Agentes de IA y Skills](#-ecosistema-de-agentes-de-ia-y-skills)
+9. [Flujo de Trabajo y Ramas (Git Flow)](#-flujo-de-trabajo-y-ramas-git-flow)
+10. [Convenciones de Commits](#-convenciones-de-commits)
+11. [Gobernanza y Documentación Comunitaria](#-gobernanza-y-documentación-comunitaria)
+12. [Equipo y Reconocimientos](#-equipo-y-reconocimientos)
+13. [Licencia](#-licencia)
 
 ---
 
 ## 🌟 Acerca del Proyecto
 
-El **SGL - UNSCH** surge como una iniciativa estratégica orientada a modernizar y centralizar la gestión operativa, académica y administrativa en el ámbito universitario.
+**SGL Enterprise** es un sistema de gestión integral de nivel universitario que resuelve la fragmentación y falta de trazabilidad en los centros de cómputo, laboratorios de ciencias básicas, biotecnología, ingeniería y talleres especializados.
 
-### Objetivos Clave
-* **Digitalización Integral**: Reducción de trámites físicos y agilización de flujos de trabajo mediante interfaces accesibles y modernas.
-* **Seguridad y Control de Acceso**: Implementación de políticas de autenticación robustas, roles y permisos granulares (RBAC).
-* **Trazabilidad y Auditoría**: Registro inmutable de eventos, operaciones y logs para transparencia institucional.
-* **Arquitectura Escalable**: Estructura modular, mantenible y desacoplada preparada para la evolución continua.
-
----
-
-## 🤖 Ecosistema de Agentes de IA y Skills
-
-El repositorio incorpora un conjunto de directivas, reglas de gobernanza y habilidades modulares (*skills*) ubicadas en `.agents/` y `.claude/` para estandarizar el desarrollo asistido por IA:
-
-* **Directivas Principales:** Consulta [AGENTS.md](AGENTS.md), [GEMINI.md](GEMINI.md) (Google Antigravity) y [CODEX.md](CODEX.md) (OpenAI Codex / Copilot) para conocer las reglas de squad, límites de alcance y flujo de trabajo.
-* **Secuencia de Lectura Obligatoria:** [`.agents/rules/orden_lectura_obligatorio.md`](.agents/rules/orden_lectura_obligatorio.md).
-* **Skills Especializadas Integradas (25 habilidades):**
-  * 📋 **`make-rf`**: Generación y verificación de fichas de Requisitos Funcionales v2.0 (ISO/IEC/IEEE 29148:2018).
-  * 📊 **`project-audit-status`**: Auditoría cuantitativa de evidencia (0 a 1000) y mantenimiento de la salud del proyecto.
-  * 🛡️ **`primereact-guardian`**: Protocolo de calidad para interfaces con PrimeReact en Next.js.
-  * 🔒 **`security-ciberseguridad-appsec`**: Controles de ciberseguridad, OWASP Top 10, JWT HttpOnly y prevención SQLi/XSS.
-  * 📐 **`sdd-authoring`**: Redacción de documentos de diseño de software bajo la norma IEEE 1016.
-  * 🎨 **`director-de-arte` & `frontend-design`**: Diseño visual de autor, Bento Box, microinteracciones y tipografía editorial.
-  * ⚡ **`vercel-react-best-practices`**: 58 reglas de optimización de rendimiento en React y Next.js.
-  * 🧭 **`plan-mode` & `code-review`**: Planificación de sistemas complejos y revisión automatizada de PRs.
+### Objetivos Clave y Desafíos Resueltos
+* **Digitalización y Trazabilidad Patrimonial**: Conciliación física y lógica de bienes muebles (computadoras, servidores, instrumental de laboratorio) con código patrimonial único y QR dinámico según estándares MEF.
+* **Continuidad Operativa y Mesa de Ayuda**: Gestión de incidentes con OTIC, seguimiento de mantenimiento preventivo/correctivo y control de disponibilidad (*Lab Readiness*).
+* **Seguridad y Salud en el Trabajo (SST)**: Inspecciones periódicas de bioseguridad, hojas de datos de seguridad (MSDS), gestión de residuos peligrosos (RESPEL/RAEE) y protocolos de entrega de EPPs (Ley N.º 29783).
+* **Acreditación y Calidad Académica**: Generación automatizada de reportes e indicadores de aforo, tasa de uso de estaciones de trabajo y dossiers de evidencia para licenciamiento **SUNEDU** y acreditación **ICACIT / ABET**.
+* **Protección de Datos Personales**: Pista de auditoría inmutable tipo WORM y control de acceso estricto conforme a la **Ley N.º 29733** y su reglamento (**D.S. N.º 016-2024-JUS**).
 
 ---
 
-## 🛠️ Arquitectura y Stack Tecnológico
+## 🛠️ Arquitectura y Stack Tecnológico (ADR-001)
 
-El proyecto está concebido siguiendo principios de diseño limpio (**Clean Architecture**, monolito modular institucional y separación estricta de responsabilidades):
+El sistema adopta el estándar arquitectónico formalizado en **[ADR-001](docs/architecture/adr/ADR-001-stack-visual-primereact-tailwind.md)**:
 
-* **Frontend Web (`apps/web`)**: Next.js 15 (React 19, App Router, TypeScript 5.7+), Tailwind CSS y PrimeReact 10.9.9 (Lara Light modificado con paleta UNSCH: Verde Botella `#00482B`, Azul `#002855`, Dorado `#D4AF37`).
-* **Backend API (`apps/api`)**: NestJS (Node.js 22 LTS, TypeScript), monolito modular estructurado en 6 módulos de dominio (`identity`, `assets`, `support`, `academic`, `analytics`, `integrity`), Dynamic RBAC institucional y documentación OpenAPI 3.1 con Swagger en `/api/docs`.
-* **Contratos Compartidos (`packages/contracts`)**: DTOs, interfaces de respuesta, enumeraciones y esquemas de validación compartidos entre backend y frontend.
-* **Persistencia y Caché**: PostgreSQL 16 con claves UUID v4/v7, JSONB para fichas técnicas multidisciplinarias y registro inmutable de auditoría (Ley N.º 29733); Redis 7 para listas negras de tokens y colas en segundo plano.
-* **Gestor de Monorepo**: `pnpm` workspaces (`pnpm-workspace.yaml`).
-* **Contenedores y DevOps (`infra/docker`)**: Orquestación reproducible con Docker Compose v2 y pipelines de validación CI en GitHub Actions.
+```
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                        CAPA CLIENTE: Next.js 15 (App Router)                    │
+│   PrimeReact 10.9.9 (Lara Theme) + Tailwind CSS + Lucide React                  │
+│   Tokens dinámicos CSS (--brand-*) · Reusable Enterprise Design System          │
+└────────────────────────────────────────┬────────────────────────────────────────┘
+                                         │ Contratos Tipados (@sgl-unsch/contracts)
+┌────────────────────────────────────────▼────────────────────────────────────────┐
+│                        CAPA SERVIDOR: NestJS 10 (Node.js 22 LTS)                 │
+│   Monolito Modular · Dynamic RBAC · Swagger OpenAPI 3.1 en /api/docs            │
+│   6 Dominios: Identity, Assets, Support, Academic, Analytics, Integrity         │
+└────────────────────────────────────────┬────────────────────────────────────────┘
+                                         │
+                 ┌───────────────────────┴───────────────────────┐
+                 ▼                                               ▼
+┌─────────────────────────────────┐             ┌─────────────────────────────────┐
+│    PostgreSQL 16 (Relacional)   │             │         Redis 7 (Caché)         │
+│  UUID v4/v7 · JSONB Fichas TI   │             │   Revocación de tokens JWT      │
+│  Auditoría Inmutable Ley 29733  │             │   Colas asíncronas de eventos   │
+└─────────────────────────────────┘             └─────────────────────────────────┘
+```
+
+* **Frontend Web (`apps/web`)**: Next.js 15.5 (React 19, TypeScript estricto), Tailwind CSS para estilos utilitarios y PrimeReact 10.9.9 en styled mode con inyección dinámica de variables CSS. Iconografía estándar con Lucide React. **Sin Ant Design**.
+* **Backend API (`apps/api`)**: Monolito modular en NestJS 10 (Node.js 22 LTS, TypeScript estricto) estructurado en 6 módulos de dominio con Dynamic RBAC, interceptores de transformación y Swagger OpenAPI 3.1 en `/api/docs`.
+* **Contratos Compartidos (`packages/contracts`)**: Paquete TypeScript compartido que garantiza tipado estricto extremo a extremo (DTOs, enums, interfaces de respuesta y branding).
+* **Persistencia y Almacenamiento**: PostgreSQL 16 con claves primarias UUID, columnas JSONB para especificaciones técnicas multidisciplinarias y particionamiento lógico; Redis 7 para invalidación de sesiones y colas.
+* **Monorepo**: Orquestado eficientemente mediante `pnpm workspaces`.
+
+---
+
+## 🎨 Personalización Institucional y White-Labeling
+
+SGL está diseñado para **desplegarse en múltiples universidades sin crear versiones separadas del código**:
+
+1. **Configuración de Referencia Inicial (UNSCH):**
+   * **Verde Botella Institucional:** `#00482B`
+   * **Azul Institucional San Cristóbal:** `#002855`
+   * **Dorado Académico:** `#D4AF37`
+2. **Inyección Dinámica sin Recompilación:**
+   * La identidad visual se administra a través de `InstitutionProvider` (`apps/web/src/shared/providers/institution-provider.tsx`), el cual inyecta CSS custom properties (`--brand-primary`, `--brand-secondary`, `--brand-accent`, `--brand-header`) en tiempo de ejecución.
+   * Las clases de Tailwind CSS utilizan los tokens `bg-brand-primary`, `text-brand-accent`, `bg-brand-header`, permitiendo adaptar el sistema a cualquier otra universidad simplemente ajustando variables de entorno (`NEXT_PUBLIC_INSTITUTION_*`) o cargando la configuración desde un endpoint institucional.
+3. **Componentes Empresariales Reutilizables:**
+   * **`StatusBadge`**: Insignias semánticas con accesibilidad visual para estados patrimoniales y condiciones técnicas de equipos.
+   * **`EmptyState`**: Estados vacíos interactivos con iconografía contextual de Lucide React y acciones sugeridas.
+   * **`LoadingSkeleton`**: Animación de carga fluida basada en PrimeReact `Skeleton` para tablas y tarjetas.
+
+---
+
+## 📦 Los 6 Módulos Troncales (89 Requisitos Funcionales)
+
+El catálogo funcional de 89 Requisitos (`RF-001` al `RF-089`) se encuentra estructurado en 6 módulos de dominio:
+
+```
+┌────────────────────────────────────────────────────────────────────────────────────────┐
+│                        SGL — MAPA MODULAR ENTERPRISE (89 RF)                           │
+├──────────────────────────┬───────────────────────────┬─────────────────────────────────┤
+│ M1: Identidad y Gobierno │ M2: Activos e Instrumental│ M3: Mesa de Ayuda y SST         │
+│ (RF-001..006, 051, 077)  │ (RF-007..017, 041..043,   │ (RF-018..032, 044..045, 048,    │
+│ • Cuentas institucionales│  046..047, 049, 053, 057, │  050, 059, 061, 068, 071..073,  │
+│ • RBAC por Facultad/Lab  │  060, 064..067, 069, 078, │  075, 080, 082, 084)            │
+│ • Jerarquía orgánica     │  081, 086)                │ • Tickets de soporte técnico    │
+│ • Auditoría Ley 29733    │ • Inventario QR dinámico  │ • Mantenimiento preventivo/corr.│
+│                          │ • Conciliación MEF 0006   │ • Protocolos EPP (Ley 29783)    │
+│                          │ • Kardex y custodia       │ • Hojas MSDS y bioseguridad     │
+│                          │ • Residuos RESPEL / RAEE  │ • Préstamos de kits con firma   │
+├──────────────────────────┼───────────────────────────┼─────────────────────────────────┤
+│ M4: Analítica y Calidad  │ M5: Integridad del Núcleo │ M6: Prácticas Académicas        │
+│ (RF-033..036, 056, 070,  │ (RF-037..040, 052)        │ (RF-054..055, 058, 062..063,    │
+│  072, 074, 087..089)     │ • Auditoría inmutable WORM│  076, 079, 083, 085)            │
+│ • Dashboards de aforo    │ • Concurrencia optimista  │ • Matrícula por puesto en sala  │
+│ • Dossier ICACIT/SUNEDU  │ • Idempotencia (UUID)     │ • Asistencia y bitácora docente │
+│ • Costo de reemplazo TCO │ • Health check /health    │ • Lab Readiness de software     │
+│ • Telemetría ambiental   │ • Reglas motor AC-01..14  │ • Layout 2D en tiempo real      │
+│ • Matriz de riesgo lab   │                           │ • Open Lab y turnos de reserva  │
+└──────────────────────────┴───────────────────────────┴─────────────────────────────────┘
+```
 
 ---
 
@@ -92,9 +163,9 @@ El proyecto está concebido siguiendo principios de diseño limpio (**Clean Arch
 ```text
 sgl-unsch/
 ├── apps/
-│   ├── api/                     # Backend NestJS (Monolito Modular)
+│   ├── api/                     # Backend NestJS 10 (Monolito Modular)
 │   │   ├── src/
-│   │   │   ├── common/          # Guards Dynamic RBAC, filtros de error, interceptores
+│   │   │   ├── common/          # Dynamic RBAC guards, interceptores, filtros globales
 │   │   │   ├── modules/         # Los 6 módulos troncales (M1 a M6) y salud
 │   │   │   │   ├── health/      # Endpoint /api/v1/health (RF-040)
 │   │   │   │   ├── identity/    # M1: Usuarios, Roles, Facultades, Escuelas
@@ -103,50 +174,72 @@ sgl-unsch/
 │   │   │   │   ├── academic/    # M6: Puestos, Lab Readiness, Asistencia
 │   │   │   │   ├── analytics/   # M4: KPIs, TCO, Acreditación ICACIT
 │   │   │   │   └── integrity/   # M5: Auditoría Inmutable, Idempotencia
-│   │   │   ├── app.module.ts    # Composición de módulos del backend
-│   │   │   └── main.ts          # Bootstrap, Swagger OpenAPI y CORS
-│   │   ├── test/                # Pruebas estructurales y de integración
+│   │   │   ├── app.module.ts    # Composición de módulos
+│   │   │   └── main.ts          # Bootstrap, Swagger OpenAPI 3.1 y CORS
+│   │   ├── test/                # Pruebas estructurales e integración
 │   │   └── package.json
 │   └── web/                     # Frontend Next.js 15 (App Router)
 │       ├── src/
 │       │   ├── app/             # Rutas por característica y layouts institucionales
-│       │   ├── modules/         # Lógica cliente feature-based (M1 a M6)
-│       │   └── shared/api/      # Cliente HTTP unificado tipado
+│       │   │   ├── (auth)/login # Portal de acceso institucional
+│       │   │   ├── (dashboard)/ # Vistas operativas: activos, labs, tickets, analítica
+│       │   │   ├── globals.css  # CSS Variables dinámicas (--brand-*) y temas PrimeReact
+│       │   │   └── layout.tsx   # Envoltorio con PrimeProvider e InstitutionProvider
+│       │   ├── shared/
+│       │   │   ├── components/  # StatusBadge, EmptyState, LoadingSkeleton
+│       │   │   ├── config/      # institution.ts (Fallback UNSCH y lector de branding)
+│       │   │   └── providers/   # institution-provider.tsx, prime-provider.tsx
+│       │   └── modules/         # Vistas y componentes feature-based (M1 a M6)
+│       ├── tailwind.config.ts   # Mapeo a tokens brand-* y compatibilidad unsch-*
 │       └── package.json
 ├── packages/
-│   └── contracts/               # Contratos tipados, DTOs y enums compartidos
+│   └── contracts/               # Contratos compartidos (DTOs, branding, enums)
 ├── database/
 │   ├── migrations/              # DDL transaccional versionado (001_initial_schema.sql)
 │   └── seeds/                   # Catálogos maestros (facultades, escuelas, roles)
 ├── infra/
-│   └── docker/                  # Docker Compose v2 y Dockerfiles multi-stage
-├── docs/                        # Arquitectura (00 a 05), trazabilidad y requisitos
-│   ├── architecture/            # Documentos de diseño arquitectónico formal
-│   ├── requirements/            # Matriz de trazabilidad integral RF → Arquitectura
-│   ├── deployment/              # Guía de despliegue en servidores UNSCH
-│   └── fase de rfh/fichas_rf/   # Catálogo oficial de 89 fichas de requisitos
-├── scripts/                     # Scripts de verificación y migraciones de BD
-├── .github/workflows/           # CI Pipeline (Lint, Typecheck, Build, Test)
+│   └── docker/                  # Docker Compose v2 (PostgreSQL 16, Redis 7)
+├── docs/                        # Documentación técnica formal
+│   ├── architecture/            # Documentos arquitectónicos (00 a 06)
+│   │   ├── adr/                 # ADR-001 (Decisión oficial de stack visual)
+│   │   └── 06-preparacion-comercial-multi-universidad.md # Guía comercial y tenencia
+│   ├── requirements/            # Matriz integral de requisitos funcionales
+│   ├── deployment/              # Guía de despliegue en producción
+│   └── fase de rfh/fichas_rf/   # Catálogo completo de las 89 fichas de requisitos
+├── scripts/                     # Scripts de validación y migraciones
+├── ABOUT.md                     # Ficha comercial y metadatos de repositorio
+├── SGL_UNSCH_BLUEPRINT_ARQUITECTURA.md # Blueprint institucional v2.1
 ├── pnpm-workspace.yaml          # Configuración de espacios de trabajo
 ├── package.json                 # Scripts raíz del monorepo
 ├── tsconfig.base.json           # Configuración base estricta de TypeScript
-└── .env.example                 # Plantilla de variables de entorno seguras
+└── .env.example                 # Variables de entorno seguras de referencia
 ```
 
 ---
 
-## ⚙️ Requisitos Previos
+## ⚖️ Marco Normativo y Legal Peruano
 
-Antes de desplegar el entorno localmente, asegúrate de contar con:
+El diseño del sistema cumple estrictamente con el marco legal peruano vigente:
 
-* **Node.js**: `^20.0.0` o `^22.0.0` LTS (probado en Node.js v26)
-* **pnpm**: `^10.0.0` o `^11.0.0` (`corepack enable && corepack prepare pnpm@11.3.0 --activate`)
-* **Git**: `^2.30.0`
-* **Docker y Docker Compose v2**: *(Para PostgreSQL 16 y Redis 7).*
+| Norma / Estándar | Ámbito de Aplicación en SGL Enterprise |
+| :--- | :--- |
+| **Ley N.º 29733 y D.S. N.º 016-2024-JUS** | Protección de datos personales de estudiantes y docentes, consentimiento informado, bitácora de accesos inmutable y derecho ARCO. |
+| **Ley N.º 30220 (Ley Universitaria)** | Estándares de calidad de infraestructura y laboratorios para la enseñanza e investigación. |
+| **Directiva N.º 0006-2021-EF/54.01 (MEF)** | Gestión de bienes muebles patrimoniales: altas, bajas, traslados internos y conciliación física-contable. |
+| **Ley N.º 29783** | Seguridad y Salud en el Trabajo: inspección de botiquines, extintores, señalética, hojas MSDS y entrega de EPPs en talleres. |
+| **SUNEDU & ICACIT** | Recopilación de métricas cuantitativas de aforo, tasa de disponibilidad de computadoras y software con licencias vigentes. |
 
 ---
 
-## 🚀 Instalación y Comandos de Ejecución
+## ⚙️ Requisitos Previos e Instalación Local
+
+### Requisitos del Sistema
+* **Node.js**: `^20.0.0` o `^22.0.0` LTS (probado en Node.js v22/v26)
+* **pnpm**: `^10.0.0` o `^11.0.0` (recomendado: `pnpm@11.3.0`)
+* **Git**: `^2.30.0`
+* **Docker y Docker Compose v2**: Para instancias locales de PostgreSQL 16 y Redis 7.
+
+### Pasos de Instalación y Ejecución
 
 1. **Clonar el repositorio:**
    ```bash
@@ -164,12 +257,12 @@ Antes de desplegar el entorno localmente, asegúrate de contar con:
    pnpm install
    ```
 
-4. **Levantar base de datos y caché en contenedores:**
+4. **Levantar base de datos y caché con Docker:**
    ```bash
    pnpm docker:up
    ```
 
-5. **Verificar y aplicar migraciones:**
+5. **Aplicar migraciones de base de datos:**
    ```bash
    pnpm db:migrate
    ```
@@ -179,32 +272,46 @@ Antes de desplegar el entorno localmente, asegúrate de contar con:
    # Iniciar Frontend y Backend simultáneamente:
    pnpm dev
 
-   # O iniciar servicios de forma individual:
+   # O iniciar cada servicio por separado:
    pnpm dev:api   # API NestJS en http://localhost:3001/api/v1 (Swagger en /api/docs)
    pnpm dev:web   # Web Next.js en http://localhost:3000
    ```
 
-7. **Verificación de calidad y pruebas estructurales:**
+7. **Verificación de calidad y compilación:**
    ```bash
-   pnpm lint        # Verificación de linter
-   pnpm typecheck   # Chequeo estricto de tipos TypeScript
+   pnpm typecheck   # Chequeo estricto de tipos TypeScript (0 errores)
    pnpm build       # Compilación completa de contratos, API y Web
-   pnpm test        # Ejecución de pruebas estructurales
+   pnpm test        # Pruebas estructurales automatizadas
    ```
+
+---
+
+## 🤖 Ecosistema de Agentes de IA y Skills
+
+El repositorio incorpora gobernanza estricta para asistentes de Inteligencia Artificial (Google Antigravity, Claude Code y OpenAI Codex / Copilot):
+
+* **Directivas Principales:** Consulta [AGENTS.md](AGENTS.md), [GEMINI.md](GEMINI.md) y [CODEX.md](CODEX.md).
+* **Secuencia de Lectura Canónica:** [`.agents/rules/orden_lectura_obligatorio.md`](.agents/rules/orden_lectura_obligatorio.md).
+* **Skills Especializadas (25 habilidades modulares):**
+  * 📋 **`make-rf`**: Fichas técnicas de Requisitos Funcionales v2.0 (ISO 29148:2018).
+  * 📊 **`project-audit-status`**: Medición de avance y mantenimiento de `PROJECT-HEALTH`.
+  * 🛡️ **`primereact-guardian`**: Protocolo de auditoría para componentes PrimeReact en Next.js.
+  * 🔒 **`security-ciberseguridad-appsec`**: OWASP Top 10, JWT HttpOnly, validación Zod y sanitización.
+  * 📐 **`sdd-authoring`**: Especificaciones de diseño de software bajo la norma IEEE 1016.
+  * 🎨 **`director-de-arte` & `frontend-design`**: Interfaces profesionales con diseño de autor.
+  * ⚡ **`vercel-react-best-practices`**: Optimización de rendimiento para Next.js 15 y React 19.
 
 ---
 
 ## 🌿 Flujo de Trabajo y Ramas (Git Flow)
 
-Para mantener una base de código estable, seguimos una estrategia estricta de ramas:
+* `main`: Versión estable, blindada y lista para producción (*releases*).
+* `develop` / `dev`: Rama de integración continua donde convergen las funcionalidades validadas.
+* `feature/<nombre>`: Desarrollo de nuevas características.
+* `fix/<nombre>`: Corrección de incidentes o bugs reportados.
+* `hotfix/<nombre>`: Parches de emergencia directos para producción.
 
-* `main`: Código en producción, versión estable y etiquetada (*releases*).
-* `develop`: Rama de integración principal donde convergen las nuevas funcionalidades.
-* `feature/<nombre-feature>`: Ramas para desarrollo de nuevas características.
-* `bugfix/<nombre-fix>` o `fix/<nombre-fix>`: Ramas para corrección de incidencias.
-* `hotfix/<nombre-hotfix>`: Correcciones críticas directas hacia producción.
-
-> ⚠️ **Regla de Oro**: Ningún desarrollador debe realizar `git push` directo a `main` o `develop`. Todo cambio ingresa mediante **Pull Request** revisado y aprobado.
+> ⚠️ **Regla de Integración**: Todo cambio ingresa mediante **Pull Request** revisado, pasando limpiamente `pnpm typecheck`, `pnpm build` y `pnpm test`.
 
 ---
 
@@ -212,49 +319,42 @@ Para mantener una base de código estable, seguimos una estrategia estricta de r
 
 Seguimos el estándar **[Conventional Commits 1.0.0](https://www.conventionalcommits.org/es/v1.0.0/)**:
 
-Formato general: `<tipo>(<alcance opcional>): <descripción concisa>`
+Formato: `<tipo>(<alcance opcional>): <descripción concisa>`
 
 | Tipo | Propósito | Ejemplo |
 | :--- | :--- | :--- |
-| **`feat`** | Incorporación de una nueva funcionalidad | `feat(auth): agregar soporte para autenticación OAuth2` |
-| **`fix`** | Corrección de un error o bug | `fix(api): corregir validación de DNI en registro` |
-| **`docs`** | Modificaciones en la documentación | `docs(readme): actualizar guía de despliegue local` |
-| **`style`** | Formato, espacios, punto y coma (sin cambios en lógica) | `style(ui): normalizar espaciado en dashboard` |
-| **`refactor`**| Refactorización de código sin alterar comportamiento | `refactor(db): optimizar consultas a base de datos` |
-| **`test`** | Creación o actualización de pruebas | `test(auth): agregar pruebas unitarias para login` |
-| **`chore`** | Mantenimiento de dependencias, scripts o configs | `chore(deps): actualizar versión de librerías` |
+| **`feat`** | Incorporación de una nueva funcionalidad | `feat(ui): implement ADR-001 visual stack and white-label branding` |
+| **`fix`** | Corrección de un error o bug | `fix(api): fix optimistic concurrency check on asset transfer` |
+| **`docs`** | Modificaciones en la documentación | `docs(readme): update enterprise architecture and white-label guide` |
+| **`refactor`**| Modificación de código sin alterar comportamiento | `refactor(web): extract status-badge and empty-state components` |
+| **`test`** | Creación o actualización de pruebas | `test(api): add e2e test for health check endpoint` |
+| **`chore`** | Mantenimiento de dependencias o scripts | `chore(deps): update pnpm lockfile and workspace build approval` |
 
 ---
 
-## 🤝 Documentación Oficial de la Comunidad
+## 🤝 Gobernanza y Documentación Comunitaria
 
-El repositorio cuenta con todos los lineamientos de gobernanza y salud comunitaria de GitHub:
-
-* 📖 **[Guía de Contribución](CONTRIBUTING.md)**: Pasos detallados para colaborar, estándares y ciclo de vida de un PR.
-* 🛡️ **[Código de Conducta](CODE_OF_CONDUCT.md)**: Normas de convivencia ética y respeto mutuo basadas en Contributor Covenant 2.1.
-* 🔒 **[Política de Seguridad](SECURITY.md)**: Procedimiento seguro para reportar vulnerabilidades de manera confidencial.
-* 💬 **[Canales de Soporte](SUPPORT.md)**: Dónde y cómo solicitar asistencia o plantear dudas técnicas.
-* 📋 **[Registro de Cambios](CHANGELOG.md)**: Historial cronológico de versiones y novedades.
-
----
-
-## 🔒 Seguridad
-
-La seguridad de los datos de la comunidad universitaria es de máxima prioridad. Si detectas alguna vulnerabilidad, **no abras una incidencia pública**. Por favor consulta nuestra [Política de Seguridad](SECURITY.md) para el reporte responsable.
+* 📖 **[Acerca de SGL Enterprise (ABOUT.md)](ABOUT.md)**: Ficha técnica, visión y propuesta de valor comercial.
+* 🤝 **[Guía de Contribución (CONTRIBUTING.md)](CONTRIBUTING.md)**: Proceso para enviar colaboraciones y crear PRs.
+* 🛡️ **[Código de Conducta (CODE_OF_CONDUCT.md)](CODE_OF_CONDUCT.md)**: Normas éticas de convivencia (Contributor Covenant 2.1).
+* 🔒 **[Política de Seguridad (SECURITY.md)](SECURITY.md)**: Reporte confidencial y responsable de vulnerabilidades.
+* 💬 **[Canales de Soporte (SUPPORT.md)](SUPPORT.md)**: Canales de asistencia y preguntas frecuentes.
+* 📋 **[Registro de Cambios (CHANGELOG.md)](CHANGELOG.md)**: Historial cronológico de lanzamientos.
 
 ---
 
 ## 👥 Equipo y Reconocimientos
 
-* **Líder de Proyecto / Desarrollador Principal**:
-  * **Eduardo Sebastián Paipay Vega** - *Escuela Profesional de Ingeniería de Sistemas* - **UNSCH**
-  * Correo de contacto: [paipayvegabastian@gmail.com](mailto:paipayvegabastian@gmail.com)
-  * GitHub: [@Eduardo-Sebastian-Paipay-Vega](https://github.com/Eduardo-Sebastian-Paipay-Vega)(alias maricon)
+* **Líder de Proyecto y Arquitectura de Software**:
+  * **Eduardo Sebastián Paipay Vega** — *Escuela Profesional de Ingeniería de Sistemas*
+  * **Universidad Nacional de San Cristóbal de Huamanga (UNSCH)**
+  * Correo institucional / contacto: [paipayvegabastian@gmail.com](mailto:paipayvegabastian@gmail.com)
+  * Perfil de GitHub: [@Eduardo-Sebastian-Paipay-Vega](https://github.com/Eduardo-Sebastian-Paipay-Vega)
 
-Agradecemos a todos los estudiantes, docentes y colaboradores de la **Universidad Nacional de San Cristóbal de Huamanga** que contribuyen a la mejora continua de este ecosistema de software.
+Agradecemos a los docentes, personal de soporte de cómputo y estudiantes de la **UNSCH** por sus aportes y colaboración continua en la conceptualización de este sistema de nivel universitario.
 
 ---
 
 ## 📄 Licencia
 
-Este proyecto se encuentra bajo la Licencia **MIT**. Consulta el archivo [LICENSE](LICENSE) para conocer los términos completos.
+Este proyecto está licenciado bajo los términos de la Licencia **MIT**. Consulta el archivo [LICENSE](LICENSE) para mayor información.

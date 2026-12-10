@@ -1,0 +1,220 @@
+/* ==========================================================================
+   MDES — System State Screens Motion Styles (UNSCH Brand Mapped)
+   Solo transform y opacity en @keyframes. Cero hex fuera de tokens --motion-*.
+   ========================================================================== */
+
+.mdes {
+  --motion-primary: var(--brand-primary);
+  --motion-secondary: var(--brand-secondary);
+  --motion-accent: var(--brand-accent);
+  --motion-danger: var(--brand-status-danger);
+  --motion-warning: var(--brand-status-warning);
+  --motion-success: var(--brand-status-operational);
+  --motion-neutral: var(--brand-status-neutral);
+  --motion-surface: var(--accent-colors-ivory);
+  --motion-stroke: var(--brand-secondary-dark);
+
+  --motion-width: 148px;
+  --motion-aspect: 4 / 3;
+  --motion-scale: 1;
+  --motion-duration: 1800ms;
+  --motion-intensity: 0.7;
+
+  --motion-dur-fast: 200ms;
+  --motion-dur-base: 320ms;
+  --motion-dur-slow: 560ms;
+  --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-emphasized: cubic-bezier(0.3, 0, 0, 1.3);
+  --motion-ease-loop: cubic-bezier(0.45, 0, 0.55, 1);
+
+  display: inline-block;
+  position: relative;
+  width: var(--motion-width);
+  aspect-ratio: var(--motion-aspect);
+  color: var(--motion-primary);
+  line-height: 0;
+}
+
+.mdes[data-motion-theme="brand"] {
+  --motion-primary: var(--brand-primary);
+  --motion-secondary: var(--brand-secondary);
+  --motion-accent: var(--brand-accent);
+  --motion-danger: var(--brand-status-danger);
+  --motion-warning: var(--brand-status-warning);
+  --motion-success: var(--brand-status-operational);
+  --motion-neutral: var(--brand-status-neutral);
+  --motion-surface: var(--accent-colors-ivory);
+  --motion-stroke: var(--brand-secondary-dark);
+}
+
+.mdes[data-motion-theme="dark"],
+html.dark .mdes,
+html.dark .mdes[data-motion-theme="brand"] {
+  --motion-primary: var(--brand-primary-light);
+  --motion-secondary: #A1A1AA;
+  --motion-accent: var(--brand-accent);
+  --motion-danger: var(--brand-status-danger);
+  --motion-warning: var(--brand-status-warning);
+  --motion-success: var(--brand-status-operational);
+  --motion-neutral: hsl(var(--muted-foreground));
+  --motion-surface: #18181B;
+  --motion-stroke: #3F3F46;
+}
+
+.mdes > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: scale(var(--motion-scale));
+  transform-origin: center;
+}
+
+.mdes [data-part] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* M1: Spinner ring (Full-page Loader) */
+.mdes--loader [data-part="ring"] {
+  animation: mdes-spin 1100ms linear infinite;
+}
+
+/* M2: Floating gentle idle (Empty first-use, 404, Force Update) */
+.mdes--float [data-part="hero"] {
+  animation: mdes-float var(--motion-duration) var(--motion-ease-loop) infinite;
+}
+
+/* M2: Search sweep (Empty no-results) */
+.mdes--search [data-part="lens"] {
+  animation: mdes-sweep 2800ms var(--motion-ease-loop) infinite;
+}
+
+/* M2: Success pop once (Success & Zero Inbox) */
+.mdes--success [data-part="badge"] {
+  animation: mdes-pop var(--motion-dur-slow) var(--motion-ease-emphasized) 1 both;
+}
+
+/* M2: Background processing continuous orbit */
+.mdes--processing [data-part="orbit"] {
+  animation: mdes-spin 3600ms linear infinite;
+}
+
+/* M1/M2: Error one-shot shake (400, 401, 403, 500) - sin bucle ansioso */
+.mdes--error-once [data-part="hero"] {
+  animation: mdes-shake 380ms var(--motion-ease-standard) 1 both;
+}
+
+/* M2: Pulse slow (502/504, Offline) */
+.mdes--pulse [data-part="signal"] {
+  animation: mdes-pulse 2200ms var(--motion-ease-loop) infinite;
+}
+
+/* M2: Maintenance gears (503) */
+.mdes--gears [data-part="gear-main"] {
+  animation: mdes-spin 7000ms linear infinite;
+}
+
+.mdes--gears [data-part="gear-sub"] {
+  animation: mdes-spin-reverse 4600ms linear infinite;
+}
+
+/* M1: Cooldown ring (429) */
+.mdes--cooldown [data-part="hand"] {
+  animation: mdes-spin 4000ms linear infinite;
+}
+
+@keyframes mdes-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes mdes-spin-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes mdes-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes mdes-sweep {
+  0%,
+  100% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  50% {
+    transform: translate(5px, -3px) rotate(-6deg);
+  }
+}
+
+@keyframes mdes-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes mdes-shake {
+  0%,
+  100% {
+    transform: translateX(0px);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+}
+
+@keyframes mdes-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mdes,
+  .mdes *,
+  .mdes *::before,
+  .mdes *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.mdes[data-motion-reduced="static"],
+.mdes[data-motion-reduced="static"] *,
+.mdes[data-motion-reduced="static"] *::before,
+.mdes[data-motion-reduced="static"] *::after {
+  animation: none !important;
+  transition: none !important;
+}

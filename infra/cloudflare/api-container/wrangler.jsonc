@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../node_modules/wrangler/config-schema.json",
+  "name": "sgl-unsch-api-container-staging",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "containers": [{
+    "class_name": "ApiContainer",
+    "scheduling_policy": "durable_object",
+    "images": { "base": { "dockerfile": "../../docker/Dockerfile.api", "build_context": "../../.." } }
+  }],
+  "durable_objects": { "bindings": [{ "name": "API_CONTAINER", "class_name": "ApiContainer" }] },
+  "exports": { "ApiContainer": { "type": "durable-object", "storage": "sqlite" } },
+  "observability": { "enabled": true }
+}

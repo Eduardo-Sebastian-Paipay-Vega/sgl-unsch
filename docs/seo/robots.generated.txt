@@ -1,0 +1,37 @@
+# Generado automáticamente por /busqueda (seo-cli.mjs)
+User-agent: *
+Allow: /
+Disallow: /acreditacion/
+Disallow: /activos/
+Disallow: /admin/
+Disallow: /almacen-repuestos/
+Disallow: /analitica/
+Disallow: /api/
+Disallow: /api/private/
+Disallow: /auditoria/
+Disallow: /base-conocimientos/
+Disallow: /bitacora-investigacion/
+Disallow: /contratos-licencias/
+Disallow: /dashboard/
+Disallow: /incidencias/
+Disallow: /inicio/
+Disallow: /insumos/
+Disallow: /intranet/
+Disallow: /inventario-movil/
+Disallow: /laboratorios/
+Disallow: /login
+Disallow: /login/
+Disallow: /mantenimientos/
+Disallow: /metrologia/
+Disallow: /monitoreo-ambiental/
+Disallow: /open-lab/
+Disallow: /organizacion/
+Disallow: /practicas/
+Disallow: /prestamos-instrumental/
+Disallow: /qr/
+Disallow: /reportes/
+Disallow: /reservas/
+Disallow: /sst/
+Disallow: /usuarios/
+
+Sitemap: https://laboratorios.unsch.edu.pe/sitemap.xml

@@ -8,21 +8,29 @@
 
 ---
 
-## 1. Principios de Diseño Frontend
+## 1. Principios de Diseño Frontend (ADR-001)
 
-1. **Feature-Based Architecture (Orientada a Características):**
+1. **Stack Visual Aprobado (ADR-001):**
+   * **PrimeReact (v10.9.9):** Biblioteca principal para componentes interactivos de alta densidad, tablas de datos avanzadas (`DataTable`), diálogos modales y skeleton loaders.
+   * **Tailwind CSS (v3/v4):** Motor de diseño atómico para layouts, espaciado, tipografía y responsive design.
+   * **Lucide React:** Iconografía vectorial SVG accesible, semántica y ligera.
+   * **Regla Estricta:** No se instala Ant Design (`antd`) ni se mezclan librerías competidoras.
+2. **Feature-Based Architecture (Orientada a Características):**
    * El código específico de cada módulo de dominio reside en `apps/web/src/modules/[modulo]/`.
-   * Los archivos en `apps/web/src/app/` actúan exclusivamente como orquestadores de enrutamiento y layouts de Next.js, delegando la presentación y lógica a los componentes de módulo.
-2. **Identidad Visual y Tokens Institucionales de la UNSCH:**
-   * **Verde Botella UNSCH:** `#00482B` (Primario para encabezados, barras de navegación y botones de acción principal).
-   * **Azul Institucional UNSCH:** `#002855` (Secundario para tarjetas de métricas, estados activos e insignias).
-   * **Dorado Académico:** `#D4AF37` (Acento para reconocimientos, acreditaciones ICACIT/SUNEDU y alertas prioritarias).
-   * **Semáforo CNEB/Técnico:** Operativo (`#2E7D32`), Observado/Preventivo (`#ED6C02`), Crítico/Falla (`#D32F2F`).
-3. **Optimización y Cero FOUC:**
-   * Componentes de servidor (RSC) por defecto para datos institucionales estáticos y pre-renderizado.
-   * Directiva `'use client'` restringida exclusivamente a elementos interactivos (escáner QR de cámara, formularios con validación, planos interactivos 2D de laboratorios).
-4. **PWA y Soporte Móvil Responsivo:**
-   * Diseñado para operar en pantallas táctiles de tabletas de laboratorio y teléfonos inteligentes de estudiantes y técnicos durante revisiones en sala.
+   * Los archivos en `apps/web/src/app/` actúan exclusivamente como orquestadores de enrutamiento y layouts de Next.js, delegando la presentación a los módulos.
+3. **Personalización Institucional y Marca Blanca (White-label):**
+   * Se prohíbe quemar colores institucionales o nombres de universidades como constantes fijas en el código.
+   * Se canalizan a través de `InstitutionProvider` (`useInstitution()`) y variables CSS dinámicas:
+     * `--brand-primary`: Verde institucional predeterminado (`#00482B`).
+     * `--brand-secondary`: Azul institucional predeterminado (`#002855`).
+     * `--brand-accent`: Dorado académico predeterminado (`#D4AF37`).
+     * Semáforo técnico: Operativo (`#2E7D32`), Preventivo (`#ED6C02`), Crítico (`#D32F2F`), Neutro (`#757575`).
+   * La **UNSCH** es la configuración predeterminada inicial, fácilmente parametrizable para otras universidades mediante variables de entorno o API.
+4. **Convenciones de Diseño Empresarial:**
+   * **Tablas:** PrimeReact `DataTable` con paginación en servidor, filtros por columna y ordenamiento.
+   * **Formularios:** Campos con validación reactiva y feedback accesible.
+   * **Estados Estándar:** Componentes reutilizables para estados vacíos (`EmptyState`), carga (`LoadingSkeleton`), error (`ApiErrorResponse`) y badges de condición (`StatusBadge`).
+   * **Optimización y Cero FOUC:** Server Components (RSC) por defecto y `'use client'` restringido a componentes interactivos.
 
 ---
 

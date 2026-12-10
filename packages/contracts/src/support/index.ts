@@ -9,14 +9,24 @@ export enum IncidentPriority {
   CRITICA = 'CRITICA'
 }
 
+/** Máquina de estados finita única de incidencias (modelos-estado.md §2, 004_soporte_mantenimiento_sst.sql). */
 export enum IncidentStatus {
-  ABIERTO = 'ABIERTO',
-  ASIGNADO = 'ASIGNADO',
+  REGISTRADA = 'REGISTRADA',
+  ASIGNADA = 'ASIGNADA',
   EN_DIAGNOSTICO = 'EN_DIAGNOSTICO',
-  EN_MANTENIMIENTO = 'EN_MANTENIMIENTO',
-  RESUELTO = 'RESUELTO',
-  CERRADO = 'CERRADO',
-  RECHAZADO = 'RECHAZADO'
+  EN_ATENCION = 'EN_ATENCION',
+  RESUELTA = 'RESUELTA',
+  CERRADA = 'CERRADA',
+  CANCELADA = 'CANCELADA'
+}
+
+export enum FailureCategory {
+  HARDWARE = 'HARDWARE',
+  SOFTWARE = 'SOFTWARE',
+  RED = 'RED',
+  ELECTRICA = 'ELECTRICA',
+  INSTRUMENTAL = 'INSTRUMENTAL',
+  OTRA = 'OTRA'
 }
 
 export enum MaintenanceType {
@@ -27,59 +37,115 @@ export enum MaintenanceType {
 
 export enum MaintenanceOutcome {
   EXITOSO = 'EXITOSO',
-  FALLIDO = 'FALLIDO',
-  REQUIERE_REPUESTOS = 'REQUIERE_REPUESTOS'
+  FALLIDO = 'FALLIDO'
+}
+
+export enum PreventiveOrderStatus {
+  PROGRAMADO = 'PROGRAMADO',
+  EN_EJECUCION = 'EN_EJECUCION',
+  COMPLETADO = 'COMPLETADO',
+  CANCELADO = 'CANCELADO'
+}
+
+export enum SstDeviceType {
+  EXTINTOR = 'EXTINTOR',
+  DUCHA_EMERGENCIA = 'DUCHA_EMERGENCIA',
+  LAVAOJOS = 'LAVAOJOS',
+  BOTIQUIN = 'BOTIQUIN',
+  DETECTOR_HUMO = 'DETECTOR_HUMO',
+  ALARMA = 'ALARMA'
+}
+
+export enum SstDeviceStatus {
+  VIGENTE = 'VIGENTE',
+  OBSERVADO = 'OBSERVADO',
+  VENCIDO = 'VENCIDO'
+}
+
+export enum KitLoanStatus {
+  ABIERTO = 'ABIERTO',
+  DEVUELTO = 'DEVUELTO',
+  DEVUELTO_CON_OBSERVACION = 'DEVUELTO_CON_OBSERVACION'
 }
 
 export interface IncidentSummaryDto {
   id: string;
   codigoTicket: string;
   activoId: string;
-  codigoPatrimonial: string;
   laboratorioId: string;
-  nombreLaboratorio: string;
   tituloFalla: string;
   descripcion: string;
+  categoriaFalla: FailureCategory;
+  severidadReportada: IncidentPriority;
   prioridad: IncidentPriority;
   estado: IncidentStatus;
-  reportadoPorId: string;
-  nombreReportante: string;
-  tecnicoAsignadoId?: string;
-  nombreTecnico?: string;
+  afectaPracticaEnCurso: boolean;
+  reportadoPorId: string | null;
+  tecnicoAsignadoId?: string | null;
+  informanteExterno?: string | null;
+  version: number;
   fechaCreacion: string;
-  fechaResolucion?: string;
+  fechaResolucion?: string | null;
+  fechaCierre?: string | null;
 }
 
 export interface CreateIncidentDto {
   activoId: string;
   tituloFalla: string;
   descripcion: string;
-  prioridad?: IncidentPriority;
+  categoriaFalla?: FailureCategory;
+  severidadReportada?: IncidentPriority;
+  afectaPracticaEnCurso?: boolean;
   evidenciaFotograficaUrl?: string;
 }
 
 export interface RecordDiagnosticDto {
-  ticketId: string;
-  descripcionDiagnostico: string;
-  requiereCambioPiezas: boolean;
-  repuestosSugeridos?: string[];
-  tiempoEstimadoMinutos?: number;
+  causaRaiz: string;
+  accionPropuesta: string;
+  tiempoEstimadoMinutos: number;
+  requiereRepuestos?: boolean;
+  detalleRepuestos?: string;
 }
 
 export interface CorrectiveMaintenanceDto {
-  ticketId: string;
-  tipoMantenimiento: MaintenanceType;
-  resultado: MaintenanceOutcome;
+  incidenciaId: string;
   accionesRealizadas: string;
-  costoRepuestosSoles?: number;
+  resultado: MaintenanceOutcome;
+  duracionMinutos: number;
+  observaciones?: string;
+}
+
+export interface PreventiveOrderDto {
+  id: string;
+  activoId: string;
+  laboratorioId: string;
+  programadoPorId: string;
+  tecnicoAsignadoId?: string | null;
+  fechaProgramada: string;
+  estado: PreventiveOrderStatus;
+  resultado?: MaintenanceOutcome | null;
+  version: number;
 }
 
 export interface LoanKitDto {
   id: string;
-  estudianteId: string;
   laboratorioId: string;
-  descripcionKit: string;
-  fechaPrestamo: string;
-  fechaDevolucionEstimada: string;
-  firmaDigitalBase64: string;
+  responsableEntregaId: string;
+  receptorIdentificacion: string;
+  receptorNombre: string;
+  itemsChecklist: Record<string, unknown>[];
+  trazoAceptacionHash: string;
+  estado: KitLoanStatus;
+  entregadoEn: string;
+  devueltoEn?: string | null;
+  version: number;
+}
+
+/** Reporte anónimo y directo de avería vía QR público (P-02 aprobada el 06-dic-2026, RF-047 / RF-059). */
+export interface PublicQrIncidentReportDto {
+  codigoQr: string;
+  tituloFalla: string;
+  descripcion: string;
+  categoriaFalla?: FailureCategory;
+  turnstileToken?: string;
 }

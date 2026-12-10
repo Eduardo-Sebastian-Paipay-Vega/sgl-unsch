@@ -1,0 +1,4306 @@
+{
+  "project": "sgl-unsch",
+  "updatedAt": "2026-11-30",
+  "schema": {
+    "extractedAt": "2026-11-30T20:37:44.961Z",
+    "tablesCount": 37,
+    "relationsCount": 68,
+    "enumsCount": 0,
+    "tables": [
+      {
+        "name": "activos",
+        "comment": "",
+        "sourceFile": "database/migrations/001_initial_schema.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "codigo_patrimonial_unsch",
+            "type": "VARCHAR(50)",
+            "pk": false,
+            "unique": true,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "categoria",
+            "type": "VARCHAR(40)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "marca",
+            "type": "VARCHAR(80)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "modelo",
+            "type": "VARCHAR(80)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "numero_serie",
+            "type": "VARCHAR(100)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "condicion_tecnica",
+            "type": "VARCHAR(30)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "situacion_patrimonial",
+            "type": "VARCHAR(30)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "laboratorio_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "laboratorios.id",
+            "comment": ""
+          },
+          {
+            "name": "puesto_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": "puestos_trabajo.id",
+            "comment": ""
+          },
+          {
+            "name": "especificaciones_tecnicas",
+            "type": "JSONB",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "fecha_adquisicion",
+            "type": "DATE",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "version_registro",
+            "type": "INTEGER",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "creado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "actualizado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "CONSTRAINT",
+            "type": "fk_activos_lote",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": "lotes_importacion.id",
+            "comment": ""
+          },
+          {
+            "name": "responsable_custodio_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "usuarios.id",
+            "comment": ""
+          },
+          {
+            "name": "serie_normalizada",
+            "type": "VARCHAR(100)",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "idx_activos_lab",
+            "columns": [
+              "laboratorio_id"
+            ],
+            "unique": false,
+            "file": "database/migrations/001_initial_schema.sql"
+          },
+          {
+            "name": "idx_activos_condicion",
+            "columns": [
+              "condicion_tecnica"
+            ],
+            "unique": false,
+            "file": "database/migrations/001_initial_schema.sql"
+          },
+          {
+            "name": "idx_activos_specs",
+            "columns": [
+              "especificaciones_tecnicas"
+            ],
+            "unique": false,
+            "file": "database/migrations/001_initial_schema.sql"
+          },
+          {
+            "name": "uq_activos_token_qr",
+            "columns": [
+              "token_publico_qr"
+            ],
+            "unique": true,
+            "file": "database/migrations/003_activos.sql"
+          },
+          {
+            "name": "uq_activos_codigo_sbn",
+            "columns": [
+              "codigo_patrimonial_sbn"
+            ],
+            "unique": true,
+            "file": "database/migrations/003_activos.sql"
+          },
+          {
+            "name": "uq_activos_marca_serie",
+            "columns": [
+              "upper(btrim(marca"
+            ],
+            "unique": true,
+            "file": "database/migrations/003_activos.sql"
+          },
+          {
+            "name": "idx_activos_busqueda_codigo",
+            "columns": [
+              "lower(codigo_institucional"
+            ],
+            "unique": false,
+            "file": "database/migrations/003_activos.sql"
+          },
+          {
+            "name": "idx_activos_busqueda_marca_modelo",
+            "columns": [
+              "lower(marca"
+            ],
+            "unique": false,
+            "file": "database/migrations/003_activos.sql"
+          },
+          {
+            "name": "idx_activos_filtros",
+            "columns": [
+              "laboratorio_id"
+            ],
+            "unique": false,
+            "file": "database/migrations/003_activos.sql"
+          },
+          {
+            "name": "idx_activos_custodio",
+            "columns": [
+              "responsable_custodio_id"
+            ],
+            "unique": false,
+            "file": "database/migrations/003_activos.sql"
+          }
+        ]
+      },
+      {
+        "name": "ambitos_usuario",
+        "comment": "",
+        "sourceFile": "database/migrations/002_identidad_integridad.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "usuario_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "usuarios.id",
+            "comment": ""
+          },
+          {
+            "name": "facultad_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": "facultades.id",
+            "comment": ""
+          },
+          {
+            "name": "laboratorio_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": "laboratorios.id",
+            "comment": ""
+          },
+          {
+            "name": "asignado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "asignado_por_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": "usuarios.id",
+            "comment": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "uq_ambito_facultad",
+            "columns": [
+              "usuario_id"
+            ],
+            "unique": true,
+            "file": "database/migrations/002_identidad_integridad.sql"
+          },
+          {
+            "name": "uq_ambito_laboratorio",
+            "columns": [
+              "usuario_id"
+            ],
+            "unique": true,
+            "file": "database/migrations/002_identidad_integridad.sql"
+          },
+          {
+            "name": "idx_ambitos_laboratorio",
+            "columns": [
+              "laboratorio_id"
+            ],
+            "unique": false,
+            "file": "database/migrations/002_identidad_integridad.sql"
+          }
+        ]
+      },
+      {
+        "name": "auditoria_eventos",
+        "comment": "",
+        "sourceFile": "database/migrations/001_initial_schema.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "usuario_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": "usuarios.id",
+            "comment": ""
+          },
+          {
+            "name": "accion",
+            "type": "VARCHAR(50)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "entidad",
+            "type": "VARCHAR(50)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "entidad_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "detalles",
+            "type": "JSONB",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "direccion_ip",
+            "type": "VARCHAR(45)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "agente_usuario",
+            "type": "TEXT",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "fecha_evento",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "idx_auditoria_fecha",
+            "columns": [
+              "fecha_evento"
+            ],
+            "unique": false,
+            "file": "database/migrations/001_initial_schema.sql"
+          },
+          {
+            "name": "idx_auditoria_entidad",
+            "columns": [
+              "entidad"
+            ],
+            "unique": false,
+            "file": "database/migrations/001_initial_schema.sql"
+          },
+          {
+            "name": "idx_auditoria_usuario",
+            "columns": [
+              "usuario_id"
+            ],
+            "unique": false,
+            "file": "database/migrations/002_identidad_integridad.sql"
+          }
+        ]
+      },
+      {
+        "name": "categorias_activo",
+        "comment": "",
+        "sourceFile": "database/migrations/003_activos.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "codigo",
+            "type": "VARCHAR(30)",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "nombre",
+            "type": "VARCHAR(80)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "requiere_serie",
+            "type": "BOOLEAN",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "periodicidad_dias",
+            "type": "INTEGER",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "esta_activa",
+            "type": "BOOLEAN",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "creado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "actualizado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": []
+      },
+      {
+        "name": "conciliaciones_patrimoniales",
+        "comment": "",
+        "sourceFile": "database/migrations/003_activos.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "ejercicio_fiscal",
+            "type": "INTEGER",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "laboratorio_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": "laboratorios.id",
+            "comment": ""
+          },
+          {
+            "name": "estado",
+            "type": "VARCHAR(20)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "resultado",
+            "type": "JSONB",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "hash_acta",
+            "type": "CHAR(64)",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "creado_por_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "usuarios.id",
+            "comment": ""
+          },
+          {
+            "name": "creado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "suscrita_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "uq_conciliacion_suscrita",
+            "columns": [
+              "ejercicio_fiscal"
+            ],
+            "unique": true,
+            "file": "database/migrations/003_activos.sql"
+          }
+        ]
+      },
+      {
+        "name": "diagnosticos_incidencia",
+        "comment": "",
+        "sourceFile": "database/migrations/004_soporte_mantenimiento_sst.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "incidencia_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "tickets_incidencia.id",
+            "comment": ""
+          },
+          {
+            "name": "tecnico_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "usuarios.id",
+            "comment": ""
+          },
+          {
+            "name": "causa_raiz",
+            "type": "TEXT",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "accion_propuesta",
+            "type": "TEXT",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "tiempo_estimado_minutos",
+            "type": "INTEGER",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "requiere_repuestos",
+            "type": "BOOLEAN",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "detalle_repuestos",
+            "type": "TEXT",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "registrado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "idx_diagnosticos_incidencia",
+            "columns": [
+              "incidencia_id"
+            ],
+            "unique": false,
+            "file": "database/migrations/004_soporte_mantenimiento_sst.sql"
+          }
+        ]
+      },
+      {
+        "name": "dispositivos_emergencia_sst",
+        "comment": "",
+        "sourceFile": "database/migrations/004_soporte_mantenimiento_sst.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "laboratorio_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "laboratorios.id",
+            "comment": ""
+          },
+          {
+            "name": "codigo_dispositivo",
+            "type": "VARCHAR(40)",
+            "pk": false,
+            "unique": true,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "tipo_dispositivo",
+            "type": "VARCHAR(30)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "ubicacion_detalle",
+            "type": "VARCHAR(120)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "fecha_vencimiento_carga",
+            "type": "DATE",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "estado_operativo",
+            "type": "VARCHAR(20)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "version",
+            "type": "INTEGER",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "creado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "actualizado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": []
+      },
+      {
+        "name": "dossiers_acreditacion",
+        "comment": "",
+        "sourceFile": "database/migrations/005_academico_analitica.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "escuela_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "escuelas.id",
+            "comment": ""
+          },
+          {
+            "name": "periodo_academico",
+            "type": "VARCHAR(20)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "estandar",
+            "type": "VARCHAR(20)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "resumen_indicadores",
+            "type": "JSONB",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "hash_integridad",
+            "type": "CHAR(64)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "generado_por_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "usuarios.id",
+            "comment": ""
+          },
+          {
+            "name": "generado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "idx_dossiers_escuela_periodo",
+            "columns": [
+              "escuela_id"
+            ],
+            "unique": false,
+            "file": "database/migrations/005_academico_analitica.sql"
+          }
+        ]
+      },
+      {
+        "name": "escuelas",
+        "comment": "",
+        "sourceFile": "database/migrations/001_initial_schema.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "facultad_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "facultades.id",
+            "comment": ""
+          },
+          {
+            "name": "codigo_oficial",
+            "type": "VARCHAR(20)",
+            "pk": false,
+            "unique": true,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "nombre",
+            "type": "VARCHAR(150)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "esta_activa",
+            "type": "BOOLEAN",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "creado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "actualizado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "idx_escuelas_facultad",
+            "columns": [
+              "facultad_id"
+            ],
+            "unique": false,
+            "file": "database/migrations/002_identidad_integridad.sql"
+          }
+        ]
+      },
+      {
+        "name": "esquemas_atributos",
+        "comment": "",
+        "sourceFile": "database/migrations/003_activos.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "tipo_laboratorio",
+            "type": "VARCHAR(20)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "tipos_laboratorio.codigo",
+            "comment": ""
+          },
+          {
+            "name": "version_esquema",
+            "type": "INTEGER",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "esquema",
+            "type": "JSONB",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "creado_por_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "usuarios.id",
+            "comment": ""
+          },
+          {
+            "name": "creado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": []
+      },
+      {
+        "name": "eventos_dominio",
+        "comment": "",
+        "sourceFile": "database/migrations/002_identidad_integridad.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "entidad",
+            "type": "VARCHAR(30)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "entidad_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "tipo_evento",
+            "type": "VARCHAR(50)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "estado_previo",
+            "type": "VARCHAR(30)",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "estado_nuevo",
+            "type": "VARCHAR(30)",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "motivo",
+            "type": "TEXT",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "datos",
+            "type": "JSONB",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "usuario_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": "usuarios.id",
+            "comment": ""
+          },
+          {
+            "name": "actor_sistema",
+            "type": "VARCHAR(60)",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "ocurrido_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "idx_eventos_entidad",
+            "columns": [
+              "entidad"
+            ],
+            "unique": false,
+            "file": "database/migrations/002_identidad_integridad.sql"
+          }
+        ]
+      },
+      {
+        "name": "facultades",
+        "comment": "",
+        "sourceFile": "database/migrations/001_initial_schema.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "codigo_oficial",
+            "type": "VARCHAR(20)",
+            "pk": false,
+            "unique": true,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "nombre",
+            "type": "VARCHAR(150)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "esta_activa",
+            "type": "BOOLEAN",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "creado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "actualizado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": []
+      },
+      {
+        "name": "grupos_practica",
+        "comment": "",
+        "sourceFile": "database/migrations/005_academico_analitica.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "laboratorio_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "laboratorios.id",
+            "comment": ""
+          },
+          {
+            "name": "periodo_academico",
+            "type": "VARCHAR(20)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "codigo_asignatura",
+            "type": "VARCHAR(30)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "nombre_asignatura",
+            "type": "VARCHAR(150)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "grupo_codigo",
+            "type": "VARCHAR(20)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "docente_responsable_nombre",
+            "type": "VARCHAR(150)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "registrado_por_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "usuarios.id",
+            "comment": ""
+          },
+          {
+            "name": "version",
+            "type": "INTEGER",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "creado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "actualizado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": []
+      },
+      {
+        "name": "hojas_seguridad_msds",
+        "comment": "",
+        "sourceFile": "database/migrations/004_soporte_mantenimiento_sst.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "codigo_sustancia",
+            "type": "VARCHAR(40)",
+            "pk": false,
+            "unique": true,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "nombre_sustancia",
+            "type": "VARCHAR(150)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "pictogramas_sga",
+            "type": "JSONB",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "epp_obligatorio",
+            "type": "JSONB",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "instrucciones_emergencia",
+            "type": "TEXT",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "documento_url",
+            "type": "TEXT",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "vigente",
+            "type": "BOOLEAN",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "version",
+            "type": "INTEGER",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "creado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "actualizado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": []
+      },
+      {
+        "name": "idempotencia_operaciones",
+        "comment": "",
+        "sourceFile": "database/migrations/002_identidad_integridad.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "clave",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "usuario_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "usuarios.id",
+            "comment": ""
+          },
+          {
+            "name": "operacion",
+            "type": "VARCHAR(80)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "hash_peticion",
+            "type": "CHAR(64)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "estado",
+            "type": "VARCHAR(20)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "codigo_respuesta",
+            "type": "SMALLINT",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "cuerpo_respuesta",
+            "type": "JSONB",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "creado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "expira_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "idx_idempotencia_expira",
+            "columns": [
+              "expira_en"
+            ],
+            "unique": false,
+            "file": "database/migrations/002_identidad_integridad.sql"
+          }
+        ]
+      },
+      {
+        "name": "inspecciones_dispositivos_sst",
+        "comment": "",
+        "sourceFile": "database/migrations/004_soporte_mantenimiento_sst.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "dispositivo_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "dispositivos_emergencia_sst.id",
+            "comment": ""
+          },
+          {
+            "name": "inspector_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "usuarios.id",
+            "comment": ""
+          },
+          {
+            "name": "checklist_resultado",
+            "type": "JSONB",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "resultado",
+            "type": "VARCHAR(20)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "observaciones",
+            "type": "TEXT",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "inspeccionado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "idx_inspecciones_sst_dispositivo",
+            "columns": [
+              "dispositivo_id"
+            ],
+            "unique": false,
+            "file": "database/migrations/004_soporte_mantenimiento_sst.sql"
+          }
+        ]
+      },
+      {
+        "name": "insumo_lotes",
+        "comment": "",
+        "sourceFile": "database/migrations/003_activos.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "insumo_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "insumos.id",
+            "comment": ""
+          },
+          {
+            "name": "lote_codigo",
+            "type": "VARCHAR(40)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "fecha_vencimiento",
+            "type": "DATE",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "saldo",
+            "type": "NUMERIC(12, 3)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "version",
+            "type": "INTEGER",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "creado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "idx_lotes_peps",
+            "columns": [
+              "insumo_id"
+            ],
+            "unique": false,
+            "file": "database/migrations/003_activos.sql"
+          }
+        ]
+      },
+      {
+        "name": "insumos",
+        "comment": "",
+        "sourceFile": "database/migrations/003_activos.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "laboratorio_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "laboratorios.id",
+            "comment": ""
+          },
+          {
+            "name": "codigo",
+            "type": "VARCHAR(30)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "nombre",
+            "type": "VARCHAR(150)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "unidad_medida",
+            "type": "VARCHAR(20)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "stock_minimo",
+            "type": "NUMERIC(12, 3)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "version",
+            "type": "INTEGER",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "creado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "actualizado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": []
+      },
+      {
+        "name": "kardex_movimientos",
+        "comment": "",
+        "sourceFile": "database/migrations/003_activos.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "lote_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "insumo_lotes.id",
+            "comment": ""
+          },
+          {
+            "name": "tipo_movimiento",
+            "type": "VARCHAR(20)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "cantidad",
+            "type": "NUMERIC(12, 3)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "saldo_resultante",
+            "type": "NUMERIC(12, 3)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "referencia_sesion_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "motivo",
+            "type": "TEXT",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "usuario_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "usuarios.id",
+            "comment": ""
+          },
+          {
+            "name": "registrado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "CONSTRAINT",
+            "type": "fk_kardex_sesion",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": "sesiones_practica.id",
+            "comment": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "idx_kardex_lote",
+            "columns": [
+              "lote_id"
+            ],
+            "unique": false,
+            "file": "database/migrations/003_activos.sql"
+          }
+        ]
+      },
+      {
+        "name": "laboratorio_responsables",
+        "comment": "",
+        "sourceFile": "database/migrations/002_identidad_integridad.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "laboratorio_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "laboratorios.id",
+            "comment": ""
+          },
+          {
+            "name": "usuario_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "usuarios.id",
+            "comment": ""
+          },
+          {
+            "name": "documento_designacion",
+            "type": "VARCHAR(120)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "es_principal",
+            "type": "BOOLEAN",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "fecha_inicio",
+            "type": "DATE",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "fecha_fin",
+            "type": "DATE",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "creado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "uq_responsable_vigente",
+            "columns": [
+              "laboratorio_id"
+            ],
+            "unique": true,
+            "file": "database/migrations/002_identidad_integridad.sql"
+          },
+          {
+            "name": "uq_responsable_principal_vigente",
+            "columns": [
+              "laboratorio_id"
+            ],
+            "unique": true,
+            "file": "database/migrations/002_identidad_integridad.sql"
+          }
+        ]
+      },
+      {
+        "name": "laboratorios",
+        "comment": "",
+        "sourceFile": "database/migrations/001_initial_schema.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "escuela_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "escuelas.id",
+            "comment": ""
+          },
+          {
+            "name": "codigo_sala",
+            "type": "VARCHAR(30)",
+            "pk": false,
+            "unique": true,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "nombre_lab",
+            "type": "VARCHAR(150)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "pabellon",
+            "type": "VARCHAR(60)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "piso",
+            "type": "VARCHAR(20)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "capacidad_puestos",
+            "type": "INTEGER",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "es_multidisciplinario",
+            "type": "BOOLEAN",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "esta_activo",
+            "type": "BOOLEAN",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "creado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "tipo_ambiente",
+            "type": "VARCHAR(20)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "tipo_laboratorio",
+            "type": "VARCHAR(20)",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": "tipos_laboratorio.codigo",
+            "comment": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "idx_laboratorios_escuela",
+            "columns": [
+              "escuela_id"
+            ],
+            "unique": false,
+            "file": "database/migrations/002_identidad_integridad.sql"
+          }
+        ]
+      },
+      {
+        "name": "lotes_importacion",
+        "comment": "",
+        "sourceFile": "database/migrations/003_activos.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "hash_lote",
+            "type": "CHAR(64)",
+            "pk": false,
+            "unique": true,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "laboratorio_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "laboratorios.id",
+            "comment": ""
+          },
+          {
+            "name": "usuario_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "usuarios.id",
+            "comment": ""
+          },
+          {
+            "name": "nombre_archivo",
+            "type": "VARCHAR(200)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "total_filas",
+            "type": "INTEGER",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "filas_validadas",
+            "type": "JSONB",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "estado",
+            "type": "VARCHAR(20)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "expira_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "confirmado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "resultado",
+            "type": "JSONB",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "creado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": []
+      },
+      {
+        "name": "mantenimientos_correctivos",
+        "comment": "",
+        "sourceFile": "database/migrations/004_soporte_mantenimiento_sst.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "incidencia_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "tickets_incidencia.id",
+            "comment": ""
+          },
+          {
+            "name": "activo_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "activos.id",
+            "comment": ""
+          },
+          {
+            "name": "tecnico_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "usuarios.id",
+            "comment": ""
+          },
+          {
+            "name": "acciones_realizadas",
+            "type": "TEXT",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "resultado",
+            "type": "VARCHAR(20)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "observaciones",
+            "type": "TEXT",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "duracion_minutos",
+            "type": "INTEGER",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "ejecutado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "idx_mantenimientos_corr_incidencia",
+            "columns": [
+              "incidencia_id"
+            ],
+            "unique": false,
+            "file": "database/migrations/004_soporte_mantenimiento_sst.sql"
+          },
+          {
+            "name": "idx_mantenimientos_corr_activo",
+            "columns": [
+              "activo_id"
+            ],
+            "unique": false,
+            "file": "database/migrations/004_soporte_mantenimiento_sst.sql"
+          }
+        ]
+      },
+      {
+        "name": "matriculas_puesto_grupo",
+        "comment": "",
+        "sourceFile": "database/migrations/005_academico_analitica.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "grupo_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "grupos_practica.id",
+            "comment": ""
+          },
+          {
+            "name": "puesto_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "puestos_trabajo.id",
+            "comment": ""
+          },
+          {
+            "name": "codigo_estudiante",
+            "type": "VARCHAR(20)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "nombre_estudiante",
+            "type": "VARCHAR(150)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "asignado_por_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "usuarios.id",
+            "comment": ""
+          },
+          {
+            "name": "asignado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "idx_matriculas_grupo",
+            "columns": [
+              "grupo_id"
+            ],
+            "unique": false,
+            "file": "database/migrations/005_academico_analitica.sql"
+          }
+        ]
+      },
+      {
+        "name": "ordenes_mantenimiento_preventivo",
+        "comment": "",
+        "sourceFile": "database/migrations/004_soporte_mantenimiento_sst.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "activo_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "activos.id",
+            "comment": ""
+          },
+          {
+            "name": "laboratorio_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "laboratorios.id",
+            "comment": ""
+          },
+          {
+            "name": "programado_por_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "usuarios.id",
+            "comment": ""
+          },
+          {
+            "name": "tecnico_asignado_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": "usuarios.id",
+            "comment": ""
+          },
+          {
+            "name": "fecha_programada",
+            "type": "DATE",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "checklist_plantilla",
+            "type": "JSONB",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "estado",
+            "type": "VARCHAR(20)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "resultado",
+            "type": "VARCHAR(20)",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "checklist_ejecutado",
+            "type": "JSONB",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "observaciones",
+            "type": "TEXT",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "iniciado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "completado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "version",
+            "type": "INTEGER",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "creado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "actualizado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "idx_preventivos_activo_fecha",
+            "columns": [
+              "activo_id"
+            ],
+            "unique": false,
+            "file": "database/migrations/004_soporte_mantenimiento_sst.sql"
+          },
+          {
+            "name": "idx_preventivos_lab_estado",
+            "columns": [
+              "laboratorio_id"
+            ],
+            "unique": false,
+            "file": "database/migrations/004_soporte_mantenimiento_sst.sql"
+          }
+        ]
+      },
+      {
+        "name": "prestamos_kits_instrumental",
+        "comment": "",
+        "sourceFile": "database/migrations/004_soporte_mantenimiento_sst.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "laboratorio_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "laboratorios.id",
+            "comment": ""
+          },
+          {
+            "name": "responsable_entrega_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "usuarios.id",
+            "comment": ""
+          },
+          {
+            "name": "receptor_identificacion",
+            "type": "VARCHAR(120)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "receptor_nombre",
+            "type": "VARCHAR(150)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "items_checklist",
+            "type": "JSONB",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "trazo_aceptacion_hash",
+            "type": "CHAR(64)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "estado",
+            "type": "VARCHAR(20)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "entregado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "devuelto_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "observaciones_devolucion",
+            "type": "TEXT",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "version",
+            "type": "INTEGER",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "idx_prestamos_kits_lab",
+            "columns": [
+              "laboratorio_id"
+            ],
+            "unique": false,
+            "file": "database/migrations/004_soporte_mantenimiento_sst.sql"
+          }
+        ]
+      },
+      {
+        "name": "puestos_trabajo",
+        "comment": "",
+        "sourceFile": "database/migrations/001_initial_schema.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "laboratorio_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "laboratorios.id",
+            "comment": ""
+          },
+          {
+            "name": "codigo_puesto",
+            "type": "VARCHAR(20)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "coordenada_x_2d",
+            "type": "NUMERIC(6, 2)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "coordenada_y_2d",
+            "type": "NUMERIC(6, 2)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "condicion",
+            "type": "VARCHAR(30)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "creado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": []
+      },
+      {
+        "name": "roles",
+        "comment": "",
+        "sourceFile": "database/migrations/001_initial_schema.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "codigo_rol",
+            "type": "VARCHAR(50)",
+            "pk": false,
+            "unique": true,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "nombre",
+            "type": "VARCHAR(100)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "descripcion",
+            "type": "TEXT",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "CONSTRAINT",
+            "type": "ck_roles_catalogo",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": []
+      },
+      {
+        "name": "schema_migrations",
+        "comment": "",
+        "sourceFile": "database/migrations/001_initial_schema.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "version",
+            "type": "VARCHAR(64)",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "applied_at",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": []
+      },
+      {
+        "name": "sesiones_practica",
+        "comment": "",
+        "sourceFile": "database/migrations/005_academico_analitica.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "grupo_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "grupos_practica.id",
+            "comment": ""
+          },
+          {
+            "name": "laboratorio_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "laboratorios.id",
+            "comment": ""
+          },
+          {
+            "name": "tema_practica",
+            "type": "VARCHAR(200)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "guia_practica_codigo",
+            "type": "VARCHAR(60)",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "estado",
+            "type": "VARCHAR(20)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "asistencias_detalle",
+            "type": "JSONB",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "incidencias_observadas",
+            "type": "TEXT",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "abierta_por_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "usuarios.id",
+            "comment": ""
+          },
+          {
+            "name": "cerrada_por_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": "usuarios.id",
+            "comment": ""
+          },
+          {
+            "name": "abierta_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "cerrada_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "hash_bitacora",
+            "type": "CHAR(64)",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "version",
+            "type": "INTEGER",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "idx_sesiones_lab_fecha",
+            "columns": [
+              "laboratorio_id"
+            ],
+            "unique": false,
+            "file": "database/migrations/005_academico_analitica.sql"
+          }
+        ]
+      },
+      {
+        "name": "telemetria_lecturas",
+        "comment": "",
+        "sourceFile": "database/migrations/003_activos.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "activo_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": "activos.id",
+            "comment": ""
+          },
+          {
+            "name": "laboratorio_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "laboratorios.id",
+            "comment": ""
+          },
+          {
+            "name": "bios_serial",
+            "type": "VARCHAR(100)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "hardware_specs",
+            "type": "JSONB",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "red_specs",
+            "type": "JSONB",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "sistema_operativo",
+            "type": "VARCHAR(120)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "recibido_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "idx_telemetria_activo",
+            "columns": [
+              "activo_id"
+            ],
+            "unique": false,
+            "file": "database/migrations/003_activos.sql"
+          },
+          {
+            "name": "idx_telemetria_bios",
+            "columns": [
+              "bios_serial"
+            ],
+            "unique": false,
+            "file": "database/migrations/003_activos.sql"
+          }
+        ]
+      },
+      {
+        "name": "tickets_incidencia",
+        "comment": "",
+        "sourceFile": "database/migrations/001_initial_schema.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "codigo_ticket",
+            "type": "VARCHAR(30)",
+            "pk": false,
+            "unique": true,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "activo_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "activos.id",
+            "comment": ""
+          },
+          {
+            "name": "laboratorio_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "laboratorios.id",
+            "comment": ""
+          },
+          {
+            "name": "reportado_por_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "usuarios.id",
+            "comment": ""
+          },
+          {
+            "name": "tecnico_asignado_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": "usuarios.id",
+            "comment": ""
+          },
+          {
+            "name": "titulo_falla",
+            "type": "VARCHAR(200)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "descripcion",
+            "type": "TEXT",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "prioridad",
+            "type": "VARCHAR(20)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "estado",
+            "type": "VARCHAR(30)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "evidencia_fotografica_url",
+            "type": "TEXT",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "fecha_creacion",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "fecha_resolucion",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": [
+          {
+            "name": "idx_tickets_estado",
+            "columns": [
+              "estado"
+            ],
+            "unique": false,
+            "file": "database/migrations/001_initial_schema.sql"
+          },
+          {
+            "name": "idx_tickets_lab",
+            "columns": [
+              "laboratorio_id"
+            ],
+            "unique": false,
+            "file": "database/migrations/001_initial_schema.sql"
+          },
+          {
+            "name": "idx_tickets_activo_abiertos",
+            "columns": [
+              "activo_id"
+            ],
+            "unique": false,
+            "file": "database/migrations/004_soporte_mantenimiento_sst.sql"
+          },
+          {
+            "name": "idx_tickets_resueltas_cierre_tacito",
+            "columns": [
+              "fecha_resolucion"
+            ],
+            "unique": false,
+            "file": "database/migrations/004_soporte_mantenimiento_sst.sql"
+          }
+        ]
+      },
+      {
+        "name": "tipos_laboratorio",
+        "comment": "",
+        "sourceFile": "database/migrations/003_activos.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "codigo",
+            "type": "VARCHAR(20)",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "nombre",
+            "type": "VARCHAR(80)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "creado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": []
+      },
+      {
+        "name": "tokens_ingesta",
+        "comment": "",
+        "sourceFile": "database/migrations/003_activos.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "laboratorio_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "laboratorios.id",
+            "comment": ""
+          },
+          {
+            "name": "hash_token",
+            "type": "CHAR(64)",
+            "pk": false,
+            "unique": true,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "descripcion",
+            "type": "VARCHAR(120)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "creado_por_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "usuarios.id",
+            "comment": ""
+          },
+          {
+            "name": "creado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "revocado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": []
+      },
+      {
+        "name": "usuario_roles",
+        "comment": "",
+        "sourceFile": "database/migrations/001_initial_schema.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "usuario_id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": "usuarios.id",
+            "comment": ""
+          },
+          {
+            "name": "rol_id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": "roles.id",
+            "comment": ""
+          },
+          {
+            "name": "facultad_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": "facultades.id",
+            "comment": ""
+          },
+          {
+            "name": "laboratorio_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": "laboratorios.id",
+            "comment": ""
+          }
+        ],
+        "indexes": []
+      },
+      {
+        "name": "usuarios",
+        "comment": "",
+        "sourceFile": "database/migrations/001_initial_schema.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "email",
+            "type": "VARCHAR(120)",
+            "pk": false,
+            "unique": true,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "password_hash",
+            "type": "VARCHAR(255)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "nombre_completo",
+            "type": "VARCHAR(150)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "dni",
+            "type": "VARCHAR(15)",
+            "pk": false,
+            "unique": true,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "codigo_universitario",
+            "type": "VARCHAR(20)",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "esta_activo",
+            "type": "BOOLEAN",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "ultimo_acceso",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "creado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "actualizado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "estado_cuenta",
+            "type": "VARCHAR(20)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": []
+      },
+      {
+        "name": "verificaciones_epp_practica",
+        "comment": "",
+        "sourceFile": "database/migrations/004_soporte_mantenimiento_sst.sql",
+        "rlsEnabled": false,
+        "rlsPolicies": [],
+        "columns": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "pk": true,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "laboratorio_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "laboratorios.id",
+            "comment": ""
+          },
+          {
+            "name": "sesion_referencia",
+            "type": "VARCHAR(80)",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "responsable_id",
+            "type": "UUID",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": "usuarios.id",
+            "comment": ""
+          },
+          {
+            "name": "epp_exigido",
+            "type": "JSONB",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "conformidad_total",
+            "type": "BOOLEAN",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "observaciones",
+            "type": "TEXT",
+            "pk": false,
+            "unique": false,
+            "nullable": true,
+            "fk": null,
+            "comment": ""
+          },
+          {
+            "name": "registrado_en",
+            "type": "TIMESTAMP",
+            "pk": false,
+            "unique": false,
+            "nullable": false,
+            "fk": null,
+            "comment": ""
+          }
+        ],
+        "indexes": []
+      }
+    ],
+    "relations": [
+      {
+        "fromTable": "activos",
+        "fromColumn": "CONSTRAINT",
+        "toTable": "categorias_activo",
+        "toColumn": "codigo",
+        "file": "database/migrations/003_activos.sql"
+      },
+      {
+        "fromTable": "activos",
+        "fromColumn": "CONSTRAINT",
+        "toTable": "lotes_importacion",
+        "toColumn": "id",
+        "file": "database/migrations/003_activos.sql"
+      },
+      {
+        "fromTable": "activos",
+        "fromColumn": "laboratorio_id",
+        "toTable": "laboratorios",
+        "toColumn": "id",
+        "file": "database/migrations/001_initial_schema.sql"
+      },
+      {
+        "fromTable": "activos",
+        "fromColumn": "puesto_id",
+        "toTable": "puestos_trabajo",
+        "toColumn": "id",
+        "file": "database/migrations/001_initial_schema.sql"
+      },
+      {
+        "fromTable": "activos",
+        "fromColumn": "responsable_custodio_id",
+        "toTable": "usuarios",
+        "toColumn": "id",
+        "file": "database/migrations/003_activos.sql"
+      },
+      {
+        "fromTable": "ambitos_usuario",
+        "fromColumn": "asignado_por_id",
+        "toTable": "usuarios",
+        "toColumn": "id",
+        "file": "database/migrations/002_identidad_integridad.sql"
+      },
+      {
+        "fromTable": "ambitos_usuario",
+        "fromColumn": "facultad_id",
+        "toTable": "facultades",
+        "toColumn": "id",
+        "file": "database/migrations/002_identidad_integridad.sql"
+      },
+      {
+        "fromTable": "ambitos_usuario",
+        "fromColumn": "laboratorio_id",
+        "toTable": "laboratorios",
+        "toColumn": "id",
+        "file": "database/migrations/002_identidad_integridad.sql"
+      },
+      {
+        "fromTable": "ambitos_usuario",
+        "fromColumn": "usuario_id",
+        "toTable": "usuarios",
+        "toColumn": "id",
+        "file": "database/migrations/002_identidad_integridad.sql"
+      },
+      {
+        "fromTable": "auditoria_eventos",
+        "fromColumn": "usuario_id",
+        "toTable": "usuarios",
+        "toColumn": "id",
+        "file": "database/migrations/001_initial_schema.sql"
+      },
+      {
+        "fromTable": "conciliaciones_patrimoniales",
+        "fromColumn": "creado_por_id",
+        "toTable": "usuarios",
+        "toColumn": "id",
+        "file": "database/migrations/003_activos.sql"
+      },
+      {
+        "fromTable": "conciliaciones_patrimoniales",
+        "fromColumn": "laboratorio_id",
+        "toTable": "laboratorios",
+        "toColumn": "id",
+        "file": "database/migrations/003_activos.sql"
+      },
+      {
+        "fromTable": "diagnosticos_incidencia",
+        "fromColumn": "incidencia_id",
+        "toTable": "tickets_incidencia",
+        "toColumn": "id",
+        "file": "database/migrations/004_soporte_mantenimiento_sst.sql"
+      },
+      {
+        "fromTable": "diagnosticos_incidencia",
+        "fromColumn": "tecnico_id",
+        "toTable": "usuarios",
+        "toColumn": "id",
+        "file": "database/migrations/004_soporte_mantenimiento_sst.sql"
+      },
+      {
+        "fromTable": "dispositivos_emergencia_sst",
+        "fromColumn": "laboratorio_id",
+        "toTable": "laboratorios",
+        "toColumn": "id",
+        "file": "database/migrations/004_soporte_mantenimiento_sst.sql"
+      },
+      {
+        "fromTable": "dossiers_acreditacion",
+        "fromColumn": "escuela_id",
+        "toTable": "escuelas",
+        "toColumn": "id",
+        "file": "database/migrations/005_academico_analitica.sql"
+      },
+      {
+        "fromTable": "dossiers_acreditacion",
+        "fromColumn": "generado_por_id",
+        "toTable": "usuarios",
+        "toColumn": "id",
+        "file": "database/migrations/005_academico_analitica.sql"
+      },
+      {
+        "fromTable": "escuelas",
+        "fromColumn": "facultad_id",
+        "toTable": "facultades",
+        "toColumn": "id",
+        "file": "database/migrations/001_initial_schema.sql"
+      },
+      {
+        "fromTable": "esquemas_atributos",
+        "fromColumn": "creado_por_id",
+        "toTable": "usuarios",
+        "toColumn": "id",
+        "file": "database/migrations/003_activos.sql"
+      },
+      {
+        "fromTable": "esquemas_atributos",
+        "fromColumn": "tipo_laboratorio",
+        "toTable": "tipos_laboratorio",
+        "toColumn": "codigo",
+        "file": "database/migrations/003_activos.sql"
+      },
+      {
+        "fromTable": "eventos_dominio",
+        "fromColumn": "usuario_id",
+        "toTable": "usuarios",
+        "toColumn": "id",
+        "file": "database/migrations/002_identidad_integridad.sql"
+      },
+      {
+        "fromTable": "grupos_practica",
+        "fromColumn": "laboratorio_id",
+        "toTable": "laboratorios",
+        "toColumn": "id",
+        "file": "database/migrations/005_academico_analitica.sql"
+      },
+      {
+        "fromTable": "grupos_practica",
+        "fromColumn": "registrado_por_id",
+        "toTable": "usuarios",
+        "toColumn": "id",
+        "file": "database/migrations/005_academico_analitica.sql"
+      },
+      {
+        "fromTable": "idempotencia_operaciones",
+        "fromColumn": "usuario_id",
+        "toTable": "usuarios",
+        "toColumn": "id",
+        "file": "database/migrations/002_identidad_integridad.sql"
+      },
+      {
+        "fromTable": "inspecciones_dispositivos_sst",
+        "fromColumn": "dispositivo_id",
+        "toTable": "dispositivos_emergencia_sst",
+        "toColumn": "id",
+        "file": "database/migrations/004_soporte_mantenimiento_sst.sql"
+      },
+      {
+        "fromTable": "inspecciones_dispositivos_sst",
+        "fromColumn": "inspector_id",
+        "toTable": "usuarios",
+        "toColumn": "id",
+        "file": "database/migrations/004_soporte_mantenimiento_sst.sql"
+      },
+      {
+        "fromTable": "insumo_lotes",
+        "fromColumn": "insumo_id",
+        "toTable": "insumos",
+        "toColumn": "id",
+        "file": "database/migrations/003_activos.sql"
+      },
+      {
+        "fromTable": "insumos",
+        "fromColumn": "laboratorio_id",
+        "toTable": "laboratorios",
+        "toColumn": "id",
+        "file": "database/migrations/003_activos.sql"
+      },
+      {
+        "fromTable": "kardex_movimientos",
+        "fromColumn": "CONSTRAINT",
+        "toTable": "sesiones_practica",
+        "toColumn": "id",
+        "file": "database/migrations/005_academico_analitica.sql"
+      },
+      {
+        "fromTable": "kardex_movimientos",
+        "fromColumn": "lote_id",
+        "toTable": "insumo_lotes",
+        "toColumn": "id",
+        "file": "database/migrations/003_activos.sql"
+      },
+      {
+        "fromTable": "kardex_movimientos",
+        "fromColumn": "usuario_id",
+        "toTable": "usuarios",
+        "toColumn": "id",
+        "file": "database/migrations/003_activos.sql"
+      },
+      {
+        "fromTable": "laboratorio_responsables",
+        "fromColumn": "laboratorio_id",
+        "toTable": "laboratorios",
+        "toColumn": "id",
+        "file": "database/migrations/002_identidad_integridad.sql"
+      },
+      {
+        "fromTable": "laboratorio_responsables",
+        "fromColumn": "usuario_id",
+        "toTable": "usuarios",
+        "toColumn": "id",
+        "file": "database/migrations/002_identidad_integridad.sql"
+      },
+      {
+        "fromTable": "laboratorios",
+        "fromColumn": "escuela_id",
+        "toTable": "escuelas",
+        "toColumn": "id",
+        "file": "database/migrations/001_initial_schema.sql"
+      },
+      {
+        "fromTable": "laboratorios",
+        "fromColumn": "tipo_laboratorio",
+        "toTable": "tipos_laboratorio",
+        "toColumn": "codigo",
+        "file": "database/migrations/003_activos.sql"
+      },
+      {
+        "fromTable": "lotes_importacion",
+        "fromColumn": "laboratorio_id",
+        "toTable": "laboratorios",
+        "toColumn": "id",
+        "file": "database/migrations/003_activos.sql"
+      },
+      {
+        "fromTable": "lotes_importacion",
+        "fromColumn": "usuario_id",
+        "toTable": "usuarios",
+        "toColumn": "id",
+        "file": "database/migrations/003_activos.sql"
+      },
+      {
+        "fromTable": "mantenimientos_correctivos",
+        "fromColumn": "activo_id",
+        "toTable": "activos",
+        "toColumn": "id",
+        "file": "database/migrations/004_soporte_mantenimiento_sst.sql"
+      },
+      {
+        "fromTable": "mantenimientos_correctivos",
+        "fromColumn": "incidencia_id",
+        "toTable": "tickets_incidencia",
+        "toColumn": "id",
+        "file": "database/migrations/004_soporte_mantenimiento_sst.sql"
+      },
+      {
+        "fromTable": "mantenimientos_correctivos",
+        "fromColumn": "tecnico_id",
+        "toTable": "usuarios",
+        "toColumn": "id",
+        "file": "database/migrations/004_soporte_mantenimiento_sst.sql"
+      },
+      {
+        "fromTable": "matriculas_puesto_grupo",
+        "fromColumn": "asignado_por_id",
+        "toTable": "usuarios",
+        "toColumn": "id",
+        "file": "database/migrations/005_academico_analitica.sql"
+      },
+      {
+        "fromTable": "matriculas_puesto_grupo",
+        "fromColumn": "grupo_id",
+        "toTable": "grupos_practica",
+        "toColumn": "id",
+        "file": "database/migrations/005_academico_analitica.sql"
+      },
+      {
+        "fromTable": "matriculas_puesto_grupo",
+        "fromColumn": "puesto_id",
+        "toTable": "puestos_trabajo",
+        "toColumn": "id",
+        "file": "database/migrations/005_academico_analitica.sql"
+      },
+      {
+        "fromTable": "ordenes_mantenimiento_preventivo",
+        "fromColumn": "activo_id",
+        "toTable": "activos",
+        "toColumn": "id",
+        "file": "database/migrations/004_soporte_mantenimiento_sst.sql"
+      },
+      {
+        "fromTable": "ordenes_mantenimiento_preventivo",
+        "fromColumn": "laboratorio_id",
+        "toTable": "laboratorios",
+        "toColumn": "id",
+        "file": "database/migrations/004_soporte_mantenimiento_sst.sql"
+      },
+      {
+        "fromTable": "ordenes_mantenimiento_preventivo",
+        "fromColumn": "programado_por_id",
+        "toTable": "usuarios",
+        "toColumn": "id",
+        "file": "database/migrations/004_soporte_mantenimiento_sst.sql"
+      },
+      {
+        "fromTable": "ordenes_mantenimiento_preventivo",
+        "fromColumn": "tecnico_asignado_id",
+        "toTable": "usuarios",
+        "toColumn": "id",
+        "file": "database/migrations/004_soporte_mantenimiento_sst.sql"
+      },
+      {
+        "fromTable": "prestamos_kits_instrumental",
+        "fromColumn": "laboratorio_id",
+        "toTable": "laboratorios",
+        "toColumn": "id",
+        "file": "database/migrations/004_soporte_mantenimiento_sst.sql"
+      },
+      {
+        "fromTable": "prestamos_kits_instrumental",
+        "fromColumn": "responsable_entrega_id",
+        "toTable": "usuarios",
+        "toColumn": "id",
+        "file": "database/migrations/004_soporte_mantenimiento_sst.sql"
+      },
+      {
+        "fromTable": "puestos_trabajo",
+        "fromColumn": "laboratorio_id",
+        "toTable": "laboratorios",
+        "toColumn": "id",
+        "file": "database/migrations/001_initial_schema.sql"
+      },
+      {
+        "fromTable": "sesiones_practica",
+        "fromColumn": "abierta_por_id",
+        "toTable": "usuarios",
+        "toColumn": "id",
+        "file": "database/migrations/005_academico_analitica.sql"
+      },
+      {
+        "fromTable": "sesiones_practica",
+        "fromColumn": "cerrada_por_id",
+        "toTable": "usuarios",
+        "toColumn": "id",
+        "file": "database/migrations/005_academico_analitica.sql"
+      },
+      {
+        "fromTable": "sesiones_practica",
+        "fromColumn": "grupo_id",
+        "toTable": "grupos_practica",
+        "toColumn": "id",
+        "file": "database/migrations/005_academico_analitica.sql"
+      },
+      {
+        "fromTable": "sesiones_practica",
+        "fromColumn": "laboratorio_id",
+        "toTable": "laboratorios",
+        "toColumn": "id",
+        "file": "database/migrations/005_academico_analitica.sql"
+      },
+      {
+        "fromTable": "telemetria_lecturas",
+        "fromColumn": "activo_id",
+        "toTable": "activos",
+        "toColumn": "id",
+        "file": "database/migrations/003_activos.sql"
+      },
+      {
+        "fromTable": "telemetria_lecturas",
+        "fromColumn": "laboratorio_id",
+        "toTable": "laboratorios",
+        "toColumn": "id",
+        "file": "database/migrations/003_activos.sql"
+      },
+      {
+        "fromTable": "tickets_incidencia",
+        "fromColumn": "activo_id",
+        "toTable": "activos",
+        "toColumn": "id",
+        "file": "database/migrations/001_initial_schema.sql"
+      },
+      {
+        "fromTable": "tickets_incidencia",
+        "fromColumn": "laboratorio_id",
+        "toTable": "laboratorios",
+        "toColumn": "id",
+        "file": "database/migrations/001_initial_schema.sql"
+      },
+      {
+        "fromTable": "tickets_incidencia",
+        "fromColumn": "reportado_por_id",
+        "toTable": "usuarios",
+        "toColumn": "id",
+        "file": "database/migrations/001_initial_schema.sql"
+      },
+      {
+        "fromTable": "tickets_incidencia",
+        "fromColumn": "tecnico_asignado_id",
+        "toTable": "usuarios",
+        "toColumn": "id",
+        "file": "database/migrations/001_initial_schema.sql"
+      },
+      {
+        "fromTable": "tokens_ingesta",
+        "fromColumn": "creado_por_id",
+        "toTable": "usuarios",
+        "toColumn": "id",
+        "file": "database/migrations/003_activos.sql"
+      },
+      {
+        "fromTable": "tokens_ingesta",
+        "fromColumn": "laboratorio_id",
+        "toTable": "laboratorios",
+        "toColumn": "id",
+        "file": "database/migrations/003_activos.sql"
+      },
+      {
+        "fromTable": "usuario_roles",
+        "fromColumn": "facultad_id",
+        "toTable": "facultades",
+        "toColumn": "id",
+        "file": "database/migrations/001_initial_schema.sql"
+      },
+      {
+        "fromTable": "usuario_roles",
+        "fromColumn": "laboratorio_id",
+        "toTable": "laboratorios",
+        "toColumn": "id",
+        "file": "database/migrations/001_initial_schema.sql"
+      },
+      {
+        "fromTable": "usuario_roles",
+        "fromColumn": "rol_id",
+        "toTable": "roles",
+        "toColumn": "id",
+        "file": "database/migrations/001_initial_schema.sql"
+      },
+      {
+        "fromTable": "usuario_roles",
+        "fromColumn": "usuario_id",
+        "toTable": "usuarios",
+        "toColumn": "id",
+        "file": "database/migrations/001_initial_schema.sql"
+      },
+      {
+        "fromTable": "verificaciones_epp_practica",
+        "fromColumn": "laboratorio_id",
+        "toTable": "laboratorios",
+        "toColumn": "id",
+        "file": "database/migrations/004_soporte_mantenimiento_sst.sql"
+      },
+      {
+        "fromTable": "verificaciones_epp_practica",
+        "fromColumn": "responsable_id",
+        "toTable": "usuarios",
+        "toColumn": "id",
+        "file": "database/migrations/004_soporte_mantenimiento_sst.sql"
+      }
+    ],
+    "enums": {},
+    "destructiveOps": [
+      {
+        "op": "DROP COLUMN",
+        "target": "esta_activo",
+        "file": "database/migrations/002_identidad_integridad.sql"
+      },
+      {
+        "op": "DROP COLUMN",
+        "target": "facultad_id",
+        "file": "database/migrations/002_identidad_integridad.sql"
+      },
+      {
+        "op": "TRUNCATE",
+        "target": "ON",
+        "file": "database/migrations/002_identidad_integridad.sql"
+      }
+    ]
+  },
+  "history": [
+    {
+      "id": "DB-0001",
+      "date": "2026-11-30",
+      "reason": "Línea base inicial del esquema PostgreSQL 16 (migraciones 001..005, 37 tablas MVP)",
+      "ref": null,
+      "isDestructive": false,
+      "diff": {
+        "hasChanges": true,
+        "isDestructive": false,
+        "tablesAdded": [
+          "activos",
+          "ambitos_usuario",
+          "auditoria_eventos",
+          "categorias_activo",
+          "conciliaciones_patrimoniales",
+          "diagnosticos_incidencia",
+          "dispositivos_emergencia_sst",
+          "dossiers_acreditacion",
+          "escuelas",
+          "esquemas_atributos",
+          "eventos_dominio",
+          "facultades",
+          "grupos_practica",
+          "hojas_seguridad_msds",
+          "idempotencia_operaciones",
+          "inspecciones_dispositivos_sst",
+          "insumo_lotes",
+          "insumos",
+          "kardex_movimientos",
+          "laboratorio_responsables",
+          "laboratorios",
+          "lotes_importacion",
+          "mantenimientos_correctivos",
+          "matriculas_puesto_grupo",
+          "ordenes_mantenimiento_preventivo",
+          "prestamos_kits_instrumental",
+          "puestos_trabajo",
+          "roles",
+          "schema_migrations",
+          "sesiones_practica",
+          "telemetria_lecturas",
+          "tickets_incidencia",
+          "tipos_laboratorio",
+          "tokens_ingesta",
+          "usuario_roles",
+          "usuarios",
+          "verificaciones_epp_practica"
+        ],
+        "tablesRemoved": [],
+        "columnsAdded": [],
+        "columnsRemoved": [],
+        "columnsModified": [],
+        "relationsAdded": [
+          "activos.CONSTRAINT -> categorias_activo.codigo",
+          "activos.CONSTRAINT -> lotes_importacion.id",
+          "activos.laboratorio_id -> laboratorios.id",
+          "activos.puesto_id -> puestos_trabajo.id",
+          "activos.responsable_custodio_id -> usuarios.id",
+          "ambitos_usuario.asignado_por_id -> usuarios.id",
+          "ambitos_usuario.facultad_id -> facultades.id",
+          "ambitos_usuario.laboratorio_id -> laboratorios.id",
+          "ambitos_usuario.usuario_id -> usuarios.id",
+          "auditoria_eventos.usuario_id -> usuarios.id",
+          "conciliaciones_patrimoniales.creado_por_id -> usuarios.id",
+          "conciliaciones_patrimoniales.laboratorio_id -> laboratorios.id",
+          "diagnosticos_incidencia.incidencia_id -> tickets_incidencia.id",
+          "diagnosticos_incidencia.tecnico_id -> usuarios.id",
+          "dispositivos_emergencia_sst.laboratorio_id -> laboratorios.id",
+          "dossiers_acreditacion.escuela_id -> escuelas.id",
+          "dossiers_acreditacion.generado_por_id -> usuarios.id",
+          "escuelas.facultad_id -> facultades.id",
+          "esquemas_atributos.creado_por_id -> usuarios.id",
+          "esquemas_atributos.tipo_laboratorio -> tipos_laboratorio.codigo",
+          "eventos_dominio.usuario_id -> usuarios.id",
+          "grupos_practica.laboratorio_id -> laboratorios.id",
+          "grupos_practica.registrado_por_id -> usuarios.id",
+          "idempotencia_operaciones.usuario_id -> usuarios.id",
+          "inspecciones_dispositivos_sst.dispositivo_id -> dispositivos_emergencia_sst.id",
+          "inspecciones_dispositivos_sst.inspector_id -> usuarios.id",
+          "insumo_lotes.insumo_id -> insumos.id",
+          "insumos.laboratorio_id -> laboratorios.id",
+          "kardex_movimientos.CONSTRAINT -> sesiones_practica.id",
+          "kardex_movimientos.lote_id -> insumo_lotes.id",
+          "kardex_movimientos.usuario_id -> usuarios.id",
+          "laboratorio_responsables.laboratorio_id -> laboratorios.id",
+          "laboratorio_responsables.usuario_id -> usuarios.id",
+          "laboratorios.escuela_id -> escuelas.id",
+          "laboratorios.tipo_laboratorio -> tipos_laboratorio.codigo",
+          "lotes_importacion.laboratorio_id -> laboratorios.id",
+          "lotes_importacion.usuario_id -> usuarios.id",
+          "mantenimientos_correctivos.activo_id -> activos.id",
+          "mantenimientos_correctivos.incidencia_id -> tickets_incidencia.id",
+          "mantenimientos_correctivos.tecnico_id -> usuarios.id",
+          "matriculas_puesto_grupo.asignado_por_id -> usuarios.id",
+          "matriculas_puesto_grupo.grupo_id -> grupos_practica.id",
+          "matriculas_puesto_grupo.puesto_id -> puestos_trabajo.id",
+          "ordenes_mantenimiento_preventivo.activo_id -> activos.id",
+          "ordenes_mantenimiento_preventivo.laboratorio_id -> laboratorios.id",
+          "ordenes_mantenimiento_preventivo.programado_por_id -> usuarios.id",
+          "ordenes_mantenimiento_preventivo.tecnico_asignado_id -> usuarios.id",
+          "prestamos_kits_instrumental.laboratorio_id -> laboratorios.id",
+          "prestamos_kits_instrumental.responsable_entrega_id -> usuarios.id",
+          "puestos_trabajo.laboratorio_id -> laboratorios.id",
+          "sesiones_practica.abierta_por_id -> usuarios.id",
+          "sesiones_practica.cerrada_por_id -> usuarios.id",
+          "sesiones_practica.grupo_id -> grupos_practica.id",
+          "sesiones_practica.laboratorio_id -> laboratorios.id",
+          "telemetria_lecturas.activo_id -> activos.id",
+          "telemetria_lecturas.laboratorio_id -> laboratorios.id",
+          "tickets_incidencia.activo_id -> activos.id",
+          "tickets_incidencia.laboratorio_id -> laboratorios.id",
+          "tickets_incidencia.reportado_por_id -> usuarios.id",
+          "tickets_incidencia.tecnico_asignado_id -> usuarios.id",
+          "tokens_ingesta.creado_por_id -> usuarios.id",
+          "tokens_ingesta.laboratorio_id -> laboratorios.id",
+          "usuario_roles.facultad_id -> facultades.id",
+          "usuario_roles.laboratorio_id -> laboratorios.id",
+          "usuario_roles.rol_id -> roles.id",
+          "usuario_roles.usuario_id -> usuarios.id",
+          "verificaciones_epp_practica.laboratorio_id -> laboratorios.id",
+          "verificaciones_epp_practica.responsable_id -> usuarios.id"
+        ],
+        "relationsRemoved": []
+      }
+    }
+  ]
+}

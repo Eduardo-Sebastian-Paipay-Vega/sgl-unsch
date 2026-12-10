@@ -1,0 +1,8 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "SGL-UNSCH",
+  "url": "https://laboratorios.unsch.edu.pe/",
+  "description": "SGL-UNSCH - Sistema de Gestion Integral de Laboratorios (activos TI, instrumental, soporte, SST y continuidad academica) - UNSCH",
+  "logo": "https://laboratorios.unsch.edu.pe/logo.png"
+}

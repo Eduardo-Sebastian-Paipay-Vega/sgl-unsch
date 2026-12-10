@@ -1,0 +1,279 @@
+{
+  "version": "1.0.0",
+  "changes": [
+    {
+      "id": "CHG-0001",
+      "title": "Generación y cableado integral de las 15 pantallas de estado y error del sistema con animaciones MDES",
+      "date": "2026-11-22",
+      "type": "UI/UX",
+      "criticality": "C3",
+      "status": "VERIFIED",
+      "requester": "Equipo SGL-UNSCH",
+      "owner": "Frontend / UI-UX Engineering",
+      "approver": "Líder de Proyecto SGL-UNSCH",
+      "dimensions": [
+        "ux-ui",
+        "frontend",
+        "arquitectura",
+        "seguridad",
+        "accesibilidad"
+      ],
+      "modules": [
+        "shared/system-states",
+        "shared/api",
+        "app/(system)",
+        "app/(dashboard)",
+        "app/(auth)"
+      ],
+      "refs": [
+        "RF-001",
+        "RF-014",
+        "RF-041"
+      ],
+      "breakingChange": false,
+      "impactSummary": "Incorpora las 15 pantallas reactivas de estado y error del sistema con animaciones SVG+CSS MDES (M1/M2), rutas físicas Next.js App Router, Error Boundaries e interceptor HTTP centralizado en apiFetch.",
+      "rollbackPlan": "Revertir el directorio apps/web/src/shared/system-states/, las rutas apps/web/src/app/(system)/ y los cambios en layout.tsx, globals.css, next.config.ts y shared/api/client.ts sin impacto en BD ni backend.",
+      "evidences": [
+        "validate-config.mjs: apps/web/src/shared/system-states/motion/mdes.config.json (sgl-unsch-system-states · M2 · svg-css) OK",
+        "audit-motion.mjs: apps/web/src/shared/system-states/motion (0 errores, 0 avisos)",
+        "audit_primereact.py: PrimeReact 10.9.9 (0 errores, 0 avisos)",
+        "pnpm --filter @sgl-unsch/web run typecheck: 0 errores",
+        "pnpm --filter @sgl-unsch/web run build: Next.js 15.5.28 build exitoso"
+      ],
+      "git": {
+        "branch": "feature/CHG-0001-generacion-y-cableado-integral-de-las-15",
+        "commitPrefix": "feat(CHG-0001): ",
+        "pr": null
+      },
+      "docSync": true,
+      "repoSync": true
+    },
+    {
+      "id": "CHG-0002",
+      "title": "Rediseño del landing público con referencia Alike",
+      "date": "2026-12-10",
+      "type": "FEATURE",
+      "criticality": "C2",
+      "status": "PROPOSED",
+      "requester": "Equipo",
+      "owner": "Por asignar",
+      "approver": null,
+      "dimensions": [
+        "ux-ui",
+        "frontend"
+      ],
+      "modules": [
+        "landing"
+      ],
+      "refs": [
+        "SCR-001"
+      ],
+      "breakingChange": false,
+      "impactSummary": "",
+      "rollbackPlan": "",
+      "evidences": [],
+      "git": {
+        "branch": "feature/CHG-0002-rediseno-del-landing-publico-con-referen",
+        "commitPrefix": "feat(CHG-0002): ",
+        "pr": null
+      },
+      "docSync": false,
+      "repoSync": false
+    },
+    {
+      "id": "CHG-0003",
+      "title": "Preparar transición segura y staging Cloudflare",
+      "date": "2026-12-10",
+      "type": "ARCHITECTURE",
+      "criticality": "C4",
+      "status": "IN_TESTING",
+      "requester": "Líder de proyecto",
+      "owner": "Codex",
+      "approver": "Líder de proyecto",
+      "dimensions": [
+        "arquitectura",
+        "estructura",
+        "backend",
+        "api",
+        "seguridad",
+        "calidad",
+        "infraestructura",
+        "documentacion",
+        "operacion"
+      ],
+      "modules": [
+        "edge-gateway",
+        "identity",
+        "assets",
+        "support",
+        "analytics",
+        "academic",
+        "integrity",
+        "web",
+        "deployment"
+      ],
+      "refs": [
+        "ADR-002",
+        "ADR_CLOUD_EVOLUTION",
+        "SDD-M1-M5",
+        "SDD-M2",
+        "SDD-M3",
+        "SDD-M4-M6"
+      ],
+      "breakingChange": false,
+      "impactSummary": "Alineación documental y remediación por oleadas para staging Cloudflare con NestJS/Redis coexistentes; cambios reversibles y sin deploy producción.",
+      "rollbackPlan": "Revertir únicamente los archivos de CHG-0003 mediante diff revisado; mantener intactos CHG-0002 y los demás cambios locales. No cambiar DNS ni datos remotos.",
+      "evidences": [],
+      "git": {
+        "branch": "architecture/CHG-0003-preparar-transicion-segura-y-staging-clo",
+        "commitPrefix": "feat(CHG-0003): ",
+        "pr": null
+      },
+      "docSync": true,
+      "repoSync": false
+    },
+    {
+      "id": "CHG-0004",
+      "title": "Plataforma 100 % Cloudflare para staging: Postgres gestionado, web y API",
+      "date": "2026-12-10",
+      "type": "ARCHITECTURE",
+      "criticality": "C4",
+      "status": "APPROVED",
+      "requester": "Líder de proyecto",
+      "owner": "Claude Code",
+      "approver": "Líder de proyecto",
+      "dimensions": [
+        "arquitectura",
+        "infraestructura",
+        "backend",
+        "frontend",
+        "base-de-datos",
+        "seguridad",
+        "operacion",
+        "documentacion",
+        "costos"
+      ],
+      "modules": [
+        "deployment",
+        "web",
+        "api",
+        "edge-gateway",
+        "workflows",
+        "database"
+      ],
+      "refs": [
+        "ADR-002",
+        "ADR-004",
+        "ADR_CLOUD_EVOLUTION",
+        "CHG-0003"
+      ],
+      "breakingChange": false,
+      "impactSummary": "Sustituye el origen OTIC del staging por servicios Cloudflare: PlanetScale Postgres vía Hyperdrive, NestJS en Containers y Next.js en Workers con OpenNext. Sin cambios de esquema ni de contratos; Redis queda como decisión abierta D-CF-01.",
+      "rollbackPlan": "Volver al modelo híbrido de CHG-0003 (ORIGIN_API_URL/ORIGIN_WEB_URL hacia origen y Hyperdrive hacia base OTIC). Eliminar los recursos *-staging creados por CHG-0004 desde Wrangler o el panel tras confirmar que no contienen datos necesarios.",
+      "evidences": [],
+      "git": {
+        "branch": "architecture/CHG-0004-plataforma-100-cloudflare-para-staging-p",
+        "commitPrefix": "feat(CHG-0004): ",
+        "pr": null
+      },
+      "docSync": true,
+      "repoSync": false
+    },
+    {
+      "id": "CHG-0005",
+      "title": "Automatizar despliegues Cloudflare: dev staging y main paipay.org",
+      "date": "2026-12-10",
+      "type": "ARCHITECTURE",
+      "criticality": "C4",
+      "status": "IN_TESTING",
+      "requester": "Líder del proyecto",
+      "owner": "Codex",
+      "approver": "Líder de proyecto (instrucción explícita del 10-dic-2026)",
+      "dimensions": [
+        "arquitectura",
+        "infraestructura",
+        "seguridad",
+        "operacion",
+        "documentacion",
+        "costos"
+      ],
+      "modules": [
+        "deployment",
+        "web",
+        "api",
+        "edge-gateway",
+        "workers",
+        "workflows",
+        "database"
+      ],
+      "refs": [
+        "ADR-005",
+        "ADR-004",
+        "CHG-0004"
+      ],
+      "breakingChange": false,
+      "impactSummary": "GitHub Actions publica dev en staging.paipay.org y main en paipay.org después de CI exitoso, con Workers y bindings separados por entorno; la activación espera credenciales CI, recursos productivos y resolución D-CF-01.",
+      "rollbackPlan": "Deshabilitar deploy-cloudflare.yml o revertir CHG-0005; conservar DNS y recursos de Cloudflare y volver al procedimiento manual.",
+      "evidences": [
+        "node --check scripts/deploy-cloudflare.mjs: correcto",
+        "Prettier en workflows, script, ADR, runbook y CHG: correcto",
+        "wrangler deploy --dry-run en staging/production: gateway bootstrap/final, seis Workers de dominio y Workflows empaquetan con los bindings de cada entorno; no subió versiones; IDs simulados para Hyperdrive/KV",
+        "Cloudflare provisionó KV, R2 y Queue de producción; el ID de KV está en GitHub production.CF_CONFIG_KV_ID",
+        "Wrangler deployments list devuelve 10007 para identity, edge-gateway y web de staging: Workers inexistentes",
+        "OpenNext: next build generó 45/45 rutas; bundle falló en Windows por symlinks pnpm/styled-jsx; API Container no se pudo validar sin Docker",
+        "GitHub environments existen pero no tienen secrets; dominio paipay.org aún pending; no hay Hyperdrive/DB"
+      ],
+      "git": {
+        "branch": "architecture/CHG-0005-automatizar-despliegues-cloudflare-dev-s",
+        "commitPrefix": "feat(CHG-0005): ",
+        "pr": null
+      },
+      "docSync": true,
+      "repoSync": false
+    },
+    {
+      "id": "CHG-0006",
+      "title": "API externa temporal Render + Neon con sesiones Cloudflare Durable Objects",
+      "date": "2026-12-10",
+      "type": "ARCHITECTURE",
+      "criticality": "C4",
+      "status": "PROPOSED",
+      "requester": "Líder de proyecto",
+      "owner": "Codex",
+      "approver": "Autorización explícita en conversación previa",
+      "dimensions": [
+        "arquitectura",
+        "infraestructura",
+        "backend",
+        "base-de-datos",
+        "seguridad",
+        "operacion",
+        "documentacion",
+        "costos"
+      ],
+      "modules": [
+        "api",
+        "edge-gateway",
+        "deployment",
+        "database"
+      ],
+      "refs": [
+        "ADR-004",
+        "ADR-002",
+        "CHG-0003",
+        "CHG-0004"
+      ],
+      "breakingChange": false,
+      "impactSummary": "Entorno alternativo temporal para hospedar NestJS/Neon; el staging canónico permanece Cloudflare según ADR-004 y producción queda abierta en D-CF-03.",
+      "rollbackPlan": "Retirar workflow y configuración opcionales de Render/Neon; preservar recursos Cloudflare, ADR-004 y flujos existentes.",
+      "evidences": [],
+      "git": {
+        "branch": "architecture/CHG-0006-api-externa-temporal-render-neon-con-ses",
+        "commitPrefix": "feat(CHG-0006): ",
+        "pr": null
+      },
+      "docSync": false,
+      "repoSync": false
+    }
+  ]
+}

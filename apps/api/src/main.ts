@@ -1,77 +1,31 @@
-import { NestFactory, Reflector } from '@nestjs/core';
-import { ValidationPipe, Logger } from '@nestjs/common';
-import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import { NestFactory } from '@nestjs/core';
+import { SwaggerModule } from '@nestjs/swagger';
+import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module';
-import { HttpExceptionFilter } from './common/filters/http-exception.filter';
-import { TransformInterceptor } from './common/interceptors/transform.interceptor';
-import { AuditLogInterceptor } from './common/interceptors/audit-log.interceptor';
-import { DynamicRbacGuard } from './common/guards/dynamic-rbac.guard';
+import { buildOpenApiDocument, configureApp, DOCS_PATH } from './app.setup';
+import { loadEnvFile } from './config/load-env-file';
+import { parseConfig } from './config/env.schema';
 
-async function bootstrap() {
-  const logger = new Logger('SGL-UNSCH-Bootstrap');
-  const app = await NestFactory.create(AppModule);
+async function bootstrap(): Promise<void> {
+  loadEnvFile();
+  // Falla antes de crear la aplicación si el entorno es inválido (p. ej. JWT_SECRET corto en producción).
+  parseConfig(process.env);
 
-  // Prefijo global de versión de API
-  const globalPrefix = process.env.API_PREFIX || 'api/v1';
-  app.setGlobalPrefix(globalPrefix);
+  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  const config = configureApp(app);
 
-  // Configuración de CORS institucional
-  const allowedOrigins = process.env.CORS_ORIGIN
-    ? process.env.CORS_ORIGIN.split(',')
-    : ['http://localhost:3000', 'https://laboratorios.unsch.edu.pe'];
+  // Swagger UI solo fuera de producción; el contrato se publica como artefacto del CI.
+  const docsEnabled = config.NODE_ENV !== 'production';
+  if (docsEnabled) SwaggerModule.setup(DOCS_PATH, app, buildOpenApiDocument(app));
 
-  app.enableCors({
-    origin: allowedOrigins,
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key', 'If-Match']
-  });
-
-  // Tubería global de validación de DTOs
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-      transformOptions: { enableImplicitConversion: true }
-    })
-  );
-
-  // Filtros e Interceptores Globales
-  app.useGlobalFilters(new HttpExceptionFilter());
-  app.useGlobalInterceptors(
-    new TransformInterceptor(),
-    new AuditLogInterceptor()
-  );
-
-  // Guard de RBAC dinámico institucional
-  const reflector = app.get(Reflector);
-  app.useGlobalGuards(new DynamicRbacGuard(reflector));
-
-  // Documentación de Contratos con Swagger / OpenAPI 3.1
-  const config = new DocumentBuilder()
-    .setTitle('SGL-UNSCH — API Institucional de Gestión de Laboratorios')
-    .setDescription(
-      'Especificación OpenAPI de los 89 Requisitos Funcionales del Sistema de Gestión de Activos TI, Instrumental y Continuidad de Laboratorios de la UNSCH (IS-488).'
-    )
-    .setVersion('1.0.0')
-    .addBearerAuth()
-    .addTag('Integridad y Salud del Sistema')
-    .addTag('M1: Identidad y Gobierno UNSCH')
-    .addTag('M2: Activos y Patrimonio')
-    .addTag('M3: Mesa de Ayuda y SST')
-    .addTag('M4: Analítica y Calidad')
-    .addTag('M5: Integridad del Núcleo')
-    .addTag('M6: Prácticas Académicas UNSCH')
-    .build();
-
-  const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('api/docs', app, document);
-
-  const port = process.env.PORT || 3001;
-  await app.listen(port);
-  logger.log(`🚀 SGL-UNSCH API escuchando en http://localhost:${port}/${globalPrefix}`);
-  logger.log(`📖 Documentación Swagger OpenAPI disponible en http://localhost:${port}/api/docs`);
+  await app.listen(config.PORT);
+  const logger = app.get(Logger);
+  logger.log(`SGL-UNSCH API escuchando en http://localhost:${config.PORT}/${config.API_PREFIX}`, 'Bootstrap');
+  if (docsEnabled) logger.log(`Documentación OpenAPI en http://localhost:${config.PORT}/${DOCS_PATH}`, 'Bootstrap');
 }
 
-bootstrap();
+bootstrap().catch((error: unknown) => {
+  // El logger de la aplicación puede no existir todavía: se escribe a stderr y se sale.
+  console.error(error instanceof Error ? error.message : error);
+  process.exit(1);
+});

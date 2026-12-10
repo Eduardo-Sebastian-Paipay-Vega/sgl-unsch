@@ -1,0 +1,34 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "sgl-unsch-identity-worker-staging",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "vars": {
+    "DEFAULT_TENANT_ID": "00000000-0000-4000-8000-000000000001",
+    "ALLOWED_JIT_DOMAIN": "unsch.edu.pe"
+  },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "REPLACE_WITH_HYPERDRIVE_ID"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "CONFIG_KV",
+      "id": "9f53d7a5ac224c94b184d8ea2afc04f9"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "SESSION_DO",
+        "class_name": "SessionDO",
+        "script_name": "sgl-unsch-edge-gateway-staging"
+      }
+    ]
+  }
+}

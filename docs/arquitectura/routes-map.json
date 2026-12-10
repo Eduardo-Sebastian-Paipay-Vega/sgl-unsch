@@ -1,0 +1,5666 @@
+{
+  "project": "SGL-UNSCH — Sistema de Gestión Integral de Laboratorios (UNSCH)",
+  "updatedAt": "2026-12-06",
+  "conventions": {
+    "statuses": {
+      "IMPLEMENTED": "Existe en código y funciona según su propósito",
+      "STUB": "Existe en código pero es esqueleto (NotImplementedException en API o pantalla Frontend-First con adaptador local sin backend conectado)",
+      "SIMULATED": "Existe en código y responde con datos fijos",
+      "PLANNED": "Planificado desde fichas RF o PLAN_MAESTRO; sin código"
+    },
+    "releases": "MVP = Esencial, R2 = Deseable, R3 = Opcional (PLAN_IMPLEMENTACION §8)",
+    "roles": "Canónicos (fichas RF-002/RF-051): ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB, TECNICO. «publico» = sin sesión. «DIFERIDO:<RF>/<DP>» = depende de una decisión de Release 2. Matriz rol × operación: docs/requirements/matriz-rol-operacion.md (P-03, provisional). «token-de-maquina» = credencial de agente/sensor.",
+    "frontendPaths": "Español, kebab-case, plural para colecciones, [id] para recurso, pestañas con ?tab= (PLAN_MAESTRO §V.3)",
+    "apiPaths": "Prefijo /api/v1 (API_PREFIX); parámetros {id} estilo OpenAPI en lo planificado, :id en lo extraído del código"
+  },
+  "sources": {
+    "planMaestro": "docs/plan/PLAN_MAESTRO.md",
+    "fichasRf": "docs/fase de rfh/fichas_rf/ (89 fichas v2.0)",
+    "modelosEstado": "docs/requirements/modelos-estado.md",
+    "conciliacion": "docs/requirements/conciliacion-conflictos.md",
+    "planImplementacion": "docs/plan/PLAN_IMPLEMENTACION_SGL-UNSCH.md",
+    "adr": [
+      "docs/architecture/adr/ADR-001-stack-visual-primereact-tailwind.md",
+      "docs/architecture/adr/ADR-002-estilo-arquitectonico.md",
+      "docs/architecture/adr/ADR-003-persistencia-kysely-sql.md"
+    ],
+    "sdd": [
+      "docs/architecture/sdd/SDD-M1-M5-identity-integrity.md",
+      "docs/architecture/sdd/SDD-M2-assets.md",
+      "docs/architecture/sdd/SDD-M3-support.md",
+      "docs/architecture/sdd/SDD-M4-M6-analytics-academic.md"
+    ],
+    "landingScope": ".claude/landing-design/scope.json",
+    "code": [
+      "apps/web/src/app",
+      "apps/api/src",
+      "packages/contracts/src"
+    ],
+    "detectedRfsCount": 89,
+    "frontendScreensSpec": "docs/frontend/screens-spec.json",
+    "backendArchitecture": "docs/backend/BACKEND_ARCHITECTURE.md",
+    "backendRoutesIndex": "docs/backend/00_INDICE_RUTAS_BACKEND_RF_CU.md",
+    "migrations": "database/migrations/001..005 (37 tablas + 1 secuencia)"
+  },
+  "architecture": {
+    "frontends": [
+      {
+        "id": "FE_PUB",
+        "label": "Portal público: landing / y ficha QR /qr/[codigo]",
+        "stack": "Next.js 15 (apps/web)"
+      },
+      {
+        "id": "FE_APP",
+        "label": "Sistema interno RBAC (dashboard, M1–M6)",
+        "stack": "Next.js 15 + PrimeReact 10.9.9"
+      },
+      {
+        "id": "FE_SYS",
+        "label": "Pantallas de error y estado (system)",
+        "stack": "shared/system-states"
+      },
+      {
+        "id": "FE_MOB",
+        "label": "Inventario móvil offline-first (R2)",
+        "stack": "Next.js (terminal)"
+      },
+      {
+        "id": "CL_AGT",
+        "label": "Agente de telemetría por PC (RF-056)",
+        "stack": "Cliente máquina"
+      },
+      {
+        "id": "CL_IOT",
+        "label": "Sensores IoT ambientales (RF-089, R2)",
+        "stack": "Cliente máquina"
+      },
+      {
+        "id": "CL_SIS",
+        "label": "Sistemas institucionales (RF-077, R2)",
+        "stack": "Integración"
+      }
+    ],
+    "backends": [
+      {
+        "id": "PX",
+        "label": "Nginx TLS *.unsch.edu.pe (reverse proxy)",
+        "prefix": "/"
+      },
+      {
+        "id": "BE_API",
+        "label": "API REST NestJS 10, monolito modular /api/v1",
+        "prefix": "/api/v1",
+        "modules": [
+          "identity",
+          "assets",
+          "support",
+          "academic",
+          "analytics",
+          "integrity",
+          "health"
+        ]
+      },
+      {
+        "id": "BE_HLT",
+        "label": "Sondas /health/live y /health/ready",
+        "prefix": "/health"
+      },
+      {
+        "id": "BE_WS",
+        "label": "Gateway WebSocket /ws/v1 (R2)",
+        "prefix": "/ws/v1"
+      },
+      {
+        "id": "BE_WRK",
+        "label": "Workers: notificaciones (RF-044) y alertas (RF-028)",
+        "prefix": "—"
+      }
+    ],
+    "realtime": [
+      {
+        "path": "/ws/v1/laboratorios/{id}",
+        "status": "IMPLEMENTED",
+        "rf": [
+          "RF-036"
+        ]
+      }
+    ],
+    "datastores": [
+      {
+        "id": "DB_PG",
+        "label": "PostgreSQL 16 (SQL plano, database/migrations)"
+      },
+      {
+        "id": "DB_RD",
+        "label": "Redis 7: sesiones, revocación, rate limit, idempotencia (sin cliente aún)"
+      }
+    ],
+    "edges": [
+      "FE_PUB, FE_APP, FE_SYS, FE_MOB → PX → web:3000 / api:3001",
+      "CL_AGT, CL_IOT, CL_SIS → PX → BE_API (token de máquina)",
+      "BE_API → DB_PG, DB_RD; BE_API → BE_WS → FE_APP (eventos por laboratorio)",
+      "BE_WRK → DB_PG, DB_RD"
+    ],
+    "outOfScope": "Kubernetes, RabbitMQ y microservicios excluidos del MVP (C-26); sin nube pública (AGENTS.md §11.2)"
+  },
+  "frontendRoutes": [
+    {
+      "path": "/",
+      "group": "public",
+      "module": "portal-publico",
+      "file": "apps/web/src/app/page.tsx",
+      "rf": [],
+      "cu": [],
+      "roles": [
+        "publico"
+      ],
+      "purpose": "Landing pública UNSCH Labs (modules/landing) · MVP",
+      "release": "MVP",
+      "origin": "Código (scope.json publicRoutes)",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/qr/[codigo]",
+      "group": "public",
+      "module": "M2 assets",
+      "file": "apps/web/src/app/qr/[codigo]/page.tsx",
+      "rf": [
+        "RF-047",
+        "RF-059"
+      ],
+      "cu": [
+        "CU-ACT-47",
+        "CU-MNT-59"
+      ],
+      "roles": [
+        "publico"
+      ],
+      "purpose": "Ficha pública QR sin sesión + acceso al reporte guiado de fallas · CU-ACT-47, CU-MNT-59 · MVP · DTO de campos cerrados, 60 consultas/min por IP (RN-ACT-32..34)",
+      "release": "MVP",
+      "origin": "PLAN_MAESTRO §V.3",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/login",
+      "group": "auth",
+      "module": "M1 identity",
+      "file": "apps/web/src/app/(auth)/login/page.tsx",
+      "rf": [
+        "RF-001"
+      ],
+      "cu": [
+        "CU-AUT-01"
+      ],
+      "roles": [
+        "publico"
+      ],
+      "purpose": "Inicio de sesión institucional (cookie HttpOnly, bloqueo tras 5 intentos) · CU-AUT-01 · MVP · formulario sin envío (soporta ?returnUrl=)",
+      "release": "MVP",
+      "origin": "PLAN_MAESTRO §V.3",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/organizacion",
+      "group": "internal",
+      "module": "M1 identity",
+      "file": "apps/web/src/app/(dashboard)/organizacion/page.tsx",
+      "rf": [
+        "RF-003",
+        "RF-004",
+        "RF-005",
+        "RF-006"
+      ],
+      "cu": [
+        "CU-ORG-03",
+        "CU-ORG-04",
+        "CU-ORG-05",
+        "CU-ORG-06"
+      ],
+      "roles": [
+        "ADMIN"
+      ],
+      "purpose": "Estructura organizacional: pestañas Facultades, Escuelas, Laboratorios, Custodios · CU-ORG-03, CU-ORG-04, CU-ORG-05, CU-ORG-06 · MVP",
+      "release": "MVP",
+      "origin": "PLAN_MAESTRO §V.3",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/usuarios",
+      "group": "internal",
+      "module": "M1 identity",
+      "file": "apps/web/src/app/(dashboard)/usuarios/page.tsx",
+      "rf": [
+        "RF-051",
+        "RF-002"
+      ],
+      "cu": [
+        "CU-SEG-51",
+        "CU-AUT-02"
+      ],
+      "roles": [
+        "ADMIN"
+      ],
+      "purpose": "Usuarios, cuentas, roles y ámbitos · CU-SEG-51, CU-AUT-02 · MVP",
+      "release": "MVP",
+      "origin": "PLAN_MAESTRO §V.3",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/laboratorios",
+      "group": "internal",
+      "module": "M1 identity",
+      "file": "apps/web/src/app/(dashboard)/laboratorios/page.tsx",
+      "rf": [
+        "RF-005"
+      ],
+      "cu": [
+        "CU-ORG-05"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "purpose": "Directorio de laboratorios (acceso a mapa y estaciones) · CU-ORG-05 · MVP · solapa con /organizacion?tab=laboratorios",
+      "release": "MVP",
+      "origin": "Código (sin entrada en §V.3)",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/activos",
+      "group": "internal",
+      "module": "M2 assets",
+      "file": "apps/web/src/app/(dashboard)/activos/page.tsx",
+      "rf": [
+        "RF-016",
+        "RF-017"
+      ],
+      "cu": [
+        "CU-ACT-16",
+        "CU-ACT-17"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "purpose": "Inventario: búsqueda multicriterio y filtrado jerárquico · CU-ACT-16, CU-ACT-17 · MVP",
+      "release": "MVP",
+      "origin": "PLAN_MAESTRO §V.3",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/activos/nuevo",
+      "group": "internal",
+      "module": "M2 assets",
+      "file": "apps/web/src/app/(dashboard)/activos/nuevo/page.tsx",
+      "rf": [
+        "RF-007",
+        "RF-008",
+        "RF-009",
+        "RF-011",
+        "RF-012",
+        "RF-013",
+        "RF-060",
+        "RF-046"
+      ],
+      "cu": [
+        "CU-ACT-07",
+        "CU-ACT-08",
+        "CU-ACT-09",
+        "CU-ACT-11",
+        "CU-ACT-12",
+        "CU-ACT-13",
+        "CU-ACT-60",
+        "CU-ACT-46"
+      ],
+      "roles": [
+        "RESPONSABLE_LAB",
+        "ADMIN"
+      ],
+      "purpose": "Alta de activo (UUID, código institucional, categoría, ficha técnica, ubicación, tipificación) · CU-ACT-07, CU-ACT-08, CU-ACT-09, CU-ACT-11, CU-ACT-12, CU-ACT-13, CU-ACT-60, CU-ACT-46 · MVP",
+      "release": "MVP",
+      "origin": "PLAN_MAESTRO §V.3",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/activos/[id]",
+      "group": "internal",
+      "module": "M2 assets",
+      "file": "apps/web/src/app/(dashboard)/activos/[id]/page.tsx",
+      "rf": [
+        "RF-015",
+        "RF-014",
+        "RF-010",
+        "RF-031",
+        "RF-064",
+        "RF-057",
+        "RF-074"
+      ],
+      "cu": [
+        "CU-ACT-15",
+        "CU-ACT-14",
+        "CU-ACT-10",
+        "CU-ANL-31",
+        "CU-ACT-64",
+        "CU-ACT-57",
+        "CU-ACT-74"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "purpose": "Ficha del activo: pestañas Resumen, Estado (3 ejes), QR, Historial; R2/R3: Pasaporte, Componentes, Topología · CU-ACT-15, CU-ACT-14, CU-ACT-10, CU-ANL-31, CU-ACT-64, CU-ACT-57, CU-ACT-74 · MVP",
+      "release": "MVP",
+      "origin": "PLAN_MAESTRO §V.3",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/activos/[id]/editar",
+      "group": "internal",
+      "module": "M2 assets",
+      "file": "apps/web/src/app/(dashboard)/activos/[id]/editar/page.tsx",
+      "rf": [
+        "RF-009",
+        "RF-011",
+        "RF-012",
+        "RF-013",
+        "RF-039"
+      ],
+      "cu": [
+        "CU-ACT-09",
+        "CU-ACT-11",
+        "CU-ACT-12",
+        "CU-ACT-13",
+        "CU-SEG-39"
+      ],
+      "roles": [
+        "RESPONSABLE_LAB",
+        "ADMIN"
+      ],
+      "purpose": "Edición de activo con concurrencia optimista (If-Match) · CU-ACT-09, CU-ACT-11, CU-ACT-12, CU-ACT-13, CU-SEG-39 · MVP",
+      "release": "MVP",
+      "origin": "PLAN_MAESTRO §V.3",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/activos/importar",
+      "group": "internal",
+      "module": "M2 assets",
+      "file": "apps/web/src/app/(dashboard)/activos/importar/page.tsx",
+      "rf": [
+        "RF-041"
+      ],
+      "cu": [
+        "CU-ACT-41"
+      ],
+      "roles": [
+        "RESPONSABLE_LAB",
+        "ADMIN"
+      ],
+      "purpose": "Carga masiva: subir → prevalidar sin escritura → confirmar con hash · CU-ACT-41 · MVP",
+      "release": "MVP",
+      "origin": "PLAN_MAESTRO §V.3",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/activos/conciliacion",
+      "group": "internal",
+      "module": "M2 assets",
+      "file": "apps/web/src/app/(dashboard)/activos/conciliacion/page.tsx",
+      "rf": [
+        "RF-069",
+        "RF-049"
+      ],
+      "cu": [
+        "CU-INV-69",
+        "CU-INV-49"
+      ],
+      "roles": [
+        "ADMIN"
+      ],
+      "purpose": "Reconciliación patrimonial MEF; R2: conteo físico por laboratorio · CU-INV-69, CU-INV-49 · MVP · al habilitar RF-049 (R2) ampliar a RESPONSABLE_LAB",
+      "release": "MVP",
+      "origin": "PLAN_MAESTRO §V.3",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/activos/movimientos",
+      "group": "internal",
+      "module": "M2 assets",
+      "file": "apps/web/src/app/(dashboard)/activos/movimientos/page.tsx",
+      "rf": [
+        "RF-042",
+        "RF-043",
+        "RF-048"
+      ],
+      "cu": [
+        "CU-ACT-42",
+        "CU-ACT-43",
+        "CU-ACT-48"
+      ],
+      "roles": [
+        "RESPONSABLE_LAB",
+        "ADMIN"
+      ],
+      "purpose": "Traslados con transferencia de custodia, bajas en tres etapas, préstamos · CU-ACT-42, CU-ACT-43, CU-ACT-48 · R2",
+      "release": "R2",
+      "origin": "Propuesta routes-architect (PLAN_MAESTRO §IV, R2/R3)",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/contratos-licencias",
+      "group": "internal",
+      "module": "M2 assets",
+      "file": "apps/web/src/app/(dashboard)/contratos-licencias/page.tsx",
+      "rf": [
+        "RF-066",
+        "RF-067"
+      ],
+      "cu": [
+        "CU-ACT-66",
+        "CU-ACT-67"
+      ],
+      "roles": [
+        "ADMIN",
+        "TECNICO"
+      ],
+      "purpose": "Garantías, proveedores, contratos y licencias de software · CU-ACT-66, CU-ACT-67 · R2",
+      "release": "R2",
+      "origin": "Propuesta routes-architect (PLAN_MAESTRO §IV, R2/R3)",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/insumos",
+      "group": "internal",
+      "module": "M2 assets",
+      "file": "apps/web/src/app/(dashboard)/insumos/page.tsx",
+      "rf": [
+        "RF-078",
+        "RF-081",
+        "RF-086"
+      ],
+      "cu": [
+        "CU-ACT-78",
+        "CU-ACT-81",
+        "CU-ACT-86"
+      ],
+      "roles": [
+        "RESPONSABLE_LAB"
+      ],
+      "purpose": "Kardex de consumibles; R2: residuos RESPEL/RAEE y cadena de custodia de muestras · CU-ACT-78, CU-ACT-81, CU-ACT-86 · MVP · RF-086 lo ejecuta «Analista de Laboratorio» (rol no canónico)",
+      "release": "MVP",
+      "origin": "PLAN_MAESTRO §V.3",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/laboratorios/[id]/estaciones",
+      "group": "internal",
+      "module": "M2 assets",
+      "file": "apps/web/src/app/(dashboard)/laboratorios/[id]/estaciones/page.tsx",
+      "rf": [
+        "RF-056",
+        "RF-053"
+      ],
+      "cu": [
+        "CU-ACT-56",
+        "CU-ACT-53"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "purpose": "Estaciones de trabajo y telemetría por computadora · CU-ACT-56, CU-ACT-53 · MVP",
+      "release": "MVP",
+      "origin": "PLAN_MAESTRO §V.3",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/incidencias",
+      "group": "internal",
+      "module": "M3 support",
+      "file": "apps/web/src/app/(dashboard)/incidencias/page.tsx",
+      "rf": [
+        "RF-018",
+        "RF-019",
+        "RF-021",
+        "RF-022",
+        "RF-030"
+      ],
+      "cu": [
+        "CU-INC-18",
+        "CU-INC-19",
+        "CU-INC-21",
+        "CU-INC-22",
+        "CU-INC-30"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "purpose": "Bandeja de incidencias: registro, categorización, código, triaje y estados · CU-INC-18, CU-INC-19, CU-INC-21, CU-INC-22, CU-INC-30 · MVP · muestra «Todo al día» sin consultar la API",
+      "release": "MVP",
+      "origin": "PLAN_MAESTRO §V.3",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/incidencias/[id]",
+      "group": "internal",
+      "module": "M3 support",
+      "file": "apps/web/src/app/(dashboard)/incidencias/[id]/page.tsx",
+      "rf": [
+        "RF-023",
+        "RF-024",
+        "RF-025",
+        "RF-020",
+        "RF-029",
+        "RF-045"
+      ],
+      "cu": [
+        "CU-INC-23",
+        "CU-INC-24",
+        "CU-MAN-25",
+        "CU-EVI-20",
+        "CU-MNT-29",
+        "CU-MNT-45"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "purpose": "Detalle: asignar, diagnosticar, mantenimiento correctivo; R2/R3: evidencias, repuestos, conformidad · CU-INC-23, CU-INC-24, CU-MAN-25, CU-EVI-20, CU-MNT-29, CU-MNT-45 · MVP",
+      "release": "MVP",
+      "origin": "PLAN_MAESTRO §V.3",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/mantenimientos",
+      "group": "internal",
+      "module": "M3 support",
+      "file": "apps/web/src/app/(dashboard)/mantenimientos/page.tsx",
+      "rf": [
+        "RF-026",
+        "RF-050",
+        "RF-027",
+        "RF-028"
+      ],
+      "cu": [
+        "CU-MNT-26",
+        "CU-MAN-50",
+        "CU-MNT-27",
+        "CU-MNT-28"
+      ],
+      "roles": [
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "purpose": "Plan y calendario preventivo, ejecución; R2: próximo mantenimiento y alertas · CU-MNT-26, CU-MAN-50, CU-MNT-27, CU-MNT-28 · MVP",
+      "release": "MVP",
+      "origin": "PLAN_MAESTRO §V.3 (renombrada: /mantenimiento choca con la pantalla 503)",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/sst",
+      "group": "internal",
+      "module": "M3 support",
+      "file": "apps/web/src/app/(dashboard)/sst/page.tsx",
+      "rf": [
+        "RF-080",
+        "RF-082"
+      ],
+      "cu": [
+        "CU-SOP-80",
+        "CU-SOP-82"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "purpose": "Seguridad de laboratorio: MSDS, EPP e inspección de dispositivos de emergencia · CU-SOP-80, CU-SOP-82 · MVP",
+      "release": "MVP",
+      "origin": "PLAN_MAESTRO §V.3",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/prestamos-instrumental",
+      "group": "internal",
+      "module": "M3 support",
+      "file": "apps/web/src/app/(dashboard)/prestamos-instrumental/page.tsx",
+      "rf": [
+        "RF-084"
+      ],
+      "cu": [
+        "CU-SOP-84"
+      ],
+      "roles": [
+        "TECNICO",
+        "RESPONSABLE_LAB"
+      ],
+      "purpose": "Préstamo de kits de instrumental con checklist y firma táctil · CU-SOP-84 · MVP",
+      "release": "MVP",
+      "origin": "PLAN_MAESTRO §V.3",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/metrologia",
+      "group": "internal",
+      "module": "M3 support",
+      "file": "apps/web/src/app/(dashboard)/metrologia/page.tsx",
+      "rf": [
+        "RF-061",
+        "RF-075"
+      ],
+      "cu": [
+        "CU-MNT-61",
+        "CU-MNT-75"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "purpose": "Calibración y certificados metrológicos ISO/IEC 17025 · CU-MNT-61, CU-MNT-75 · R2 · actor «Responsable de Metrología» no canónico",
+      "release": "R2",
+      "origin": "Propuesta routes-architect (PLAN_MAESTRO §IV, R2/R3)",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/almacen-repuestos",
+      "group": "internal",
+      "module": "M3 support",
+      "file": "apps/web/src/app/(dashboard)/almacen-repuestos/page.tsx",
+      "rf": [
+        "RF-068"
+      ],
+      "cu": [
+        "CU-MNT-68"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "purpose": "Existencias, reservas y despacho de repuestos · CU-MNT-68 · R2 · actor «Encargado de Almacén» no canónico",
+      "release": "R2",
+      "origin": "Propuesta routes-architect (PLAN_MAESTRO §IV, R2/R3)",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/base-conocimientos",
+      "group": "internal",
+      "module": "M3 support",
+      "file": "apps/web/src/app/(dashboard)/base-conocimientos/page.tsx",
+      "rf": [
+        "RF-073"
+      ],
+      "cu": [
+        "CU-MNT-73"
+      ],
+      "roles": [
+        "ADMIN",
+        "TECNICO"
+      ],
+      "purpose": "Base de conocimientos y autoservicio de diagnóstico · CU-MNT-73 · R2 · docentes sin cuenta mientras P-03 siga abierta",
+      "release": "R2",
+      "origin": "Propuesta routes-architect (PLAN_MAESTRO §IV, R2/R3)",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/inicio",
+      "group": "internal",
+      "module": "M4 analytics",
+      "file": "apps/web/src/app/(dashboard)/inicio/page.tsx",
+      "rf": [
+        "RF-033",
+        "RF-036"
+      ],
+      "cu": [
+        "CU-ANL-33",
+        "CU-ANL-36"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "purpose": "Dashboard operativo por laboratorio; R2: tiempo real vía WebSocket · CU-ANL-33, CU-ANL-36 · MVP",
+      "release": "MVP",
+      "origin": "PLAN_MAESTRO §V.3",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/laboratorios/[id]/mapa",
+      "group": "internal",
+      "module": "M4 analytics",
+      "file": "apps/web/src/app/(dashboard)/laboratorios/[id]/mapa/page.tsx",
+      "rf": [
+        "RF-058"
+      ],
+      "cu": [
+        "CU-ANL-58"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "purpose": "Mapa 2D interactivo del laboratorio · CU-ANL-58 · MVP",
+      "release": "MVP",
+      "origin": "PLAN_MAESTRO §V.3",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/reportes",
+      "group": "internal",
+      "module": "M4 analytics",
+      "file": "apps/web/src/app/(dashboard)/reportes/page.tsx",
+      "rf": [
+        "RF-034",
+        "RF-035"
+      ],
+      "cu": [
+        "CU-ANL-34",
+        "CU-ANL-35"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "purpose": "Reportes estructurados y exportación CSV/XLSX · CU-ANL-34, CU-ANL-35 · R2",
+      "release": "R2",
+      "origin": "Propuesta routes-architect (PLAN_MAESTRO §IV, R2/R3)",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/analitica",
+      "group": "internal",
+      "module": "M4 analytics",
+      "file": "apps/web/src/app/(dashboard)/analitica/page.tsx",
+      "rf": [
+        "RF-070",
+        "RF-071",
+        "RF-032",
+        "RF-072"
+      ],
+      "cu": [
+        "CU-REP-70",
+        "CU-REP-71",
+        "CU-ANL-32",
+        "CU-REP-72"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "purpose": "Riesgo y economía: TCO, matriz de riesgos, fallas recurrentes, anomalías · CU-REP-70, CU-REP-71, CU-ANL-32, CU-REP-72 · R2 · actor «Director de Escuela» no canónico",
+      "release": "R2",
+      "origin": "Propuesta routes-architect (PLAN_MAESTRO §IV, R2/R3); página ya existente",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/acreditacion",
+      "group": "internal",
+      "module": "M4 analytics",
+      "file": "apps/web/src/app/(dashboard)/acreditacion/page.tsx",
+      "rf": [
+        "RF-087",
+        "RF-088"
+      ],
+      "cu": [
+        "CU-ANA-87",
+        "CU-ANA-88"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "purpose": "Dossier SUNEDU / ICACIT; R2: encuestas post-práctica · CU-ANA-87, CU-ANA-88 · MVP",
+      "release": "MVP",
+      "origin": "PLAN_MAESTRO §V.3",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/monitoreo-ambiental",
+      "group": "internal",
+      "module": "M4 analytics",
+      "file": "apps/web/src/app/(dashboard)/monitoreo-ambiental/page.tsx",
+      "rf": [
+        "RF-089"
+      ],
+      "cu": [
+        "CU-ANA-89"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "purpose": "Condiciones ambientales y sensores IoT · CU-ANA-89 · R2",
+      "release": "R2",
+      "origin": "Propuesta routes-architect (PLAN_MAESTRO §IV, R2/R3)",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/auditoria",
+      "group": "internal",
+      "module": "M5 integrity",
+      "file": "apps/web/src/app/(dashboard)/auditoria/page.tsx",
+      "rf": [
+        "RF-037"
+      ],
+      "cu": [
+        "CU-SEG-37"
+      ],
+      "roles": [
+        "ADMIN"
+      ],
+      "purpose": "Visor de pistas de auditoría inmutables · CU-SEG-37 · MVP",
+      "release": "MVP",
+      "origin": "PLAN_MAESTRO §V.3",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/auditoria/consistencia",
+      "group": "internal",
+      "module": "M4 analytics",
+      "file": "apps/web/src/app/(dashboard)/auditoria/consistencia/page.tsx",
+      "rf": [
+        "RF-052"
+      ],
+      "cu": [
+        "CU-AUD-52"
+      ],
+      "roles": [
+        "ADMIN"
+      ],
+      "purpose": "Auditoría automatizada de consistencia (solo lectura) · CU-AUD-52 · R2",
+      "release": "R2",
+      "origin": "Propuesta routes-architect (PLAN_MAESTRO §IV, R2/R3)",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/practicas",
+      "group": "internal",
+      "module": "M6 academic",
+      "file": "apps/web/src/app/(dashboard)/practicas/page.tsx",
+      "rf": [
+        "RF-054",
+        "RF-055",
+        "RF-079"
+      ],
+      "cu": [
+        "CU-ACA-54",
+        "CU-ACA-55",
+        "CU-ACA-79"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ],
+      "purpose": "Prácticas: pestañas Grupos y puestos, Asistencia, Despacho de insumos · CU-ACA-54, CU-ACA-55, CU-ACA-79 · MVP · actor Docente sin cuenta (PM-01/P-03)",
+      "release": "MVP",
+      "origin": "PLAN_MAESTRO §V.3",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/reservas",
+      "group": "internal",
+      "module": "M6 academic",
+      "file": "apps/web/src/app/(dashboard)/reservas/page.tsx",
+      "rf": [
+        "RF-062",
+        "RF-063",
+        "RF-076"
+      ],
+      "cu": [
+        "CU-ACA-62",
+        "CU-ACA-63",
+        "CU-ACA-76"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ],
+      "purpose": "Calendario y reservas, verificación previa, contingencias · CU-ACA-62, CU-ACA-63, CU-ACA-76 · R2",
+      "release": "R2",
+      "origin": "Propuesta routes-architect (PLAN_MAESTRO §IV, R2/R3)",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/open-lab",
+      "group": "internal",
+      "module": "M6 academic",
+      "file": "apps/web/src/app/(dashboard)/open-lab/page.tsx",
+      "rf": [
+        "RF-083"
+      ],
+      "cu": [
+        "CU-ACA-83"
+      ],
+      "roles": [
+        "DIFERIDO:RF-083/DP-02"
+      ],
+      "purpose": "Portal estudiante: estaciones libres y turnos Open Lab · CU-ACA-83 · R2",
+      "release": "R2",
+      "origin": "Propuesta routes-architect (PLAN_MAESTRO §IV, R2/R3)",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/bitacora-investigacion",
+      "group": "internal",
+      "module": "M6 academic",
+      "file": "apps/web/src/app/(dashboard)/bitacora-investigacion/page.tsx",
+      "rf": [
+        "RF-085"
+      ],
+      "cu": [
+        "CU-ACA-85"
+      ],
+      "roles": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ],
+      "purpose": "Bitácora de corridas en equipos de alta gama · CU-ACA-85 · R2",
+      "release": "R2",
+      "origin": "Propuesta routes-architect (PLAN_MAESTRO §IV, R2/R3)",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/inventario-movil",
+      "group": "terminal",
+      "module": "M2 assets",
+      "file": "apps/web/src/app/(terminal)/inventario-movil/page.tsx",
+      "rf": [
+        "RF-065"
+      ],
+      "cu": [
+        "CU-INV-65"
+      ],
+      "roles": [
+        "TECNICO",
+        "RESPONSABLE_LAB"
+      ],
+      "purpose": "Modo móvil offline-first para inventario y conciliación · CU-INV-65 · R2",
+      "release": "R2",
+      "origin": "Propuesta routes-architect (PLAN_MAESTRO §IV, R2/R3)",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/400",
+      "group": "system",
+      "module": "sistema-errores",
+      "file": "apps/web/src/app/(system)/400/page.tsx",
+      "rf": [],
+      "cu": [],
+      "roles": [
+        "publico"
+      ],
+      "purpose": "Solicitud inválida (ValidationPipe) · MVP",
+      "release": "MVP",
+      "origin": "Código (system-state-screens)",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/401",
+      "group": "system",
+      "module": "sistema-errores",
+      "file": "apps/web/src/app/(system)/401/page.tsx",
+      "rf": [],
+      "cu": [],
+      "roles": [
+        "publico"
+      ],
+      "purpose": "Sesión expirada / no autenticado (?returnUrl=) · MVP",
+      "release": "MVP",
+      "origin": "Código (system-state-screens)",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/403",
+      "group": "system",
+      "module": "sistema-errores",
+      "file": "apps/web/src/app/(system)/403/page.tsx",
+      "rf": [],
+      "cu": [],
+      "roles": [
+        "publico"
+      ],
+      "purpose": "Acceso restringido por RBAC o ámbito (no cierra sesión) · MVP",
+      "release": "MVP",
+      "origin": "Código (system-state-screens)",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/404",
+      "group": "system",
+      "module": "sistema-errores",
+      "file": "apps/web/src/app/not-found.tsx",
+      "rf": [],
+      "cu": [],
+      "roles": [
+        "publico"
+      ],
+      "purpose": "Recurso o ruta no encontrada · MVP · servida por el boundary not-found.tsx; no hay carpeta /404",
+      "release": "MVP",
+      "origin": "Código (system-state-screens)",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/429",
+      "group": "system",
+      "module": "sistema-errores",
+      "file": "apps/web/src/app/(system)/429/page.tsx",
+      "rf": [],
+      "cu": [],
+      "roles": [
+        "publico"
+      ],
+      "purpose": "Demasiadas solicitudes (?retryAfter=) · MVP",
+      "release": "MVP",
+      "origin": "Código (system-state-screens)",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/500",
+      "group": "system",
+      "module": "sistema-errores",
+      "file": "apps/web/next.config.ts",
+      "rf": [],
+      "cu": [],
+      "roles": [
+        "publico"
+      ],
+      "purpose": "Error interno con traceId · MVP · rewrite en next.config.ts hacia /error/500",
+      "release": "MVP",
+      "origin": "Código (rewrite /500 → /error/500)",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/error/500",
+      "group": "system",
+      "module": "sistema-errores",
+      "file": "apps/web/src/app/(system)/error/500/page.tsx",
+      "rf": [],
+      "cu": [],
+      "roles": [
+        "publico"
+      ],
+      "purpose": "Error interno con traceId · MVP",
+      "release": "MVP",
+      "origin": "Código (system-state-screens)",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/502",
+      "group": "system",
+      "module": "sistema-errores",
+      "file": "apps/web/src/app/(system)/502/page.tsx",
+      "rf": [],
+      "cu": [],
+      "roles": [
+        "publico"
+      ],
+      "purpose": "Puerta de enlace incorrecta (proxy) · MVP",
+      "release": "MVP",
+      "origin": "Código (system-state-screens)",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/503",
+      "group": "system",
+      "module": "sistema-errores",
+      "file": "apps/web/next.config.ts",
+      "rf": [],
+      "cu": [],
+      "roles": [
+        "publico"
+      ],
+      "purpose": "Servicio no disponible · MVP · rewrite en next.config.ts hacia /mantenimiento",
+      "release": "MVP",
+      "origin": "Código (rewrite /503 → /mantenimiento)",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/mantenimiento",
+      "group": "system",
+      "module": "sistema-errores",
+      "file": "apps/web/src/app/(system)/mantenimiento/page.tsx",
+      "rf": [],
+      "cu": [],
+      "roles": [
+        "publico"
+      ],
+      "purpose": "Mantenimiento programado / 503 · MVP",
+      "release": "MVP",
+      "origin": "Código (system-state-screens)",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/504",
+      "group": "system",
+      "module": "sistema-errores",
+      "file": "apps/web/src/app/(system)/504/page.tsx",
+      "rf": [],
+      "cu": [],
+      "roles": [
+        "publico"
+      ],
+      "purpose": "Tiempo de espera agotado · MVP",
+      "release": "MVP",
+      "origin": "Código (system-state-screens)",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/offline",
+      "group": "system",
+      "module": "sistema-errores",
+      "file": "apps/web/src/app/(system)/offline/page.tsx",
+      "rf": [],
+      "cu": [],
+      "roles": [
+        "publico"
+      ],
+      "purpose": "Sin conexión de red · MVP",
+      "release": "MVP",
+      "origin": "Código (system-state-screens)",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "path": "/estados-sistema",
+      "group": "system",
+      "module": "sistema-errores",
+      "file": "apps/web/src/app/(system)/estados-sistema/page.tsx",
+      "rf": [],
+      "cu": [],
+      "roles": [
+        "publico"
+      ],
+      "purpose": "Catálogo de demostración de pantallas de estado · MVP · restringir a desarrollo o ADMIN antes de producción",
+      "release": "MVP",
+      "origin": "Código (system-state-screens)",
+      "status": "IMPLEMENTED"
+    }
+  ],
+  "frontendBoundaries": [
+    {
+      "type": "error",
+      "file": "apps/web/src/app/error.tsx"
+    },
+    {
+      "type": "global-error",
+      "file": "apps/web/src/app/global-error.tsx"
+    },
+    {
+      "type": "loading",
+      "file": "apps/web/src/app/loading.tsx"
+    },
+    {
+      "type": "not-found",
+      "file": "apps/web/src/app/not-found.tsx"
+    },
+    {
+      "type": "error",
+      "file": "apps/web/src/app/(dashboard)/error.tsx"
+    },
+    {
+      "type": "loading",
+      "file": "apps/web/src/app/(dashboard)/loading.tsx"
+    }
+  ],
+  "backendEndpoints": [
+    {
+      "method": "GET",
+      "path": "/api/docs",
+      "service": "api (NestJS)",
+      "router": "swagger",
+      "file": "apps/api/src/main.ts",
+      "auth": "public",
+      "permissions": [],
+      "rf": [],
+      "cu": [],
+      "release": "—",
+      "origin": "Código (main.ts, no detectado por el extractor)",
+      "status": "IMPLEMENTED",
+      "notes": "Swagger UI solo fuera de producción (NODE_ENV ≠ production)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/health",
+      "service": "web (Next.js)",
+      "router": "web route handler",
+      "file": "apps/web/src/app/api/health/route.ts",
+      "auth": "public",
+      "permissions": [],
+      "rf": [
+        "RF-040"
+      ],
+      "cu": [
+        "CU-SEG-40"
+      ],
+      "release": "MVP",
+      "origin": "Código (route handler Next, no detectado por el extractor)",
+      "status": "IMPLEMENTED",
+      "notes": "Respuesta fija status ok; la usa OfflineIndicator para verificar conectividad"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/academic/attendance",
+      "service": "api (NestJS)",
+      "router": "academic",
+      "file": "apps/api/src/modules/academic/academic.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-055"
+      ],
+      "cu": [
+        "CU-ACA-55"
+      ],
+      "release": "MVP",
+      "origin": "Código (extraer --merge, normalizado)",
+      "status": "DEPRECATED",
+      "notes": "Roles según matriz rol × operación (P-03, provisional)",
+      "replacedBy": [
+        "POST /api/v1/academico/sesiones/abrir",
+        "POST /api/v1/academico/sesiones/cerrar"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/academic/labs/:labId/seats",
+      "service": "api (NestJS)",
+      "router": "academic",
+      "file": "apps/api/src/modules/academic/academic.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-054"
+      ],
+      "cu": [
+        "CU-ACA-54"
+      ],
+      "release": "MVP",
+      "origin": "Código (extraer --merge, normalizado)",
+      "status": "DEPRECATED",
+      "notes": "Swagger cita RF-058; las fichas no declaran este GET; Roles según matriz rol × operación (P-03, provisional)",
+      "replacedBy": "GET /api/v1/academico/laboratorios/{id}/puestos"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/academic/readiness/:sessionId",
+      "service": "api (NestJS)",
+      "router": "academic",
+      "file": "apps/api/src/modules/academic/academic.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-063"
+      ],
+      "cu": [
+        "CU-ACA-63"
+      ],
+      "release": "R2",
+      "origin": "Código (extraer --merge, normalizado)",
+      "status": "DEPRECATED",
+      "notes": "Swagger cita RF-062; Roles según matriz rol × operación (P-03, provisional)",
+      "replacedBy": [
+        "POST /api/v1/academico/sesiones/{id}/auditar-preparacion"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/academic/seats/assign",
+      "service": "api (NestJS)",
+      "router": "academic",
+      "file": "apps/api/src/modules/academic/academic.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-054"
+      ],
+      "cu": [
+        "CU-ACA-54"
+      ],
+      "release": "MVP",
+      "origin": "Código (extraer --merge, normalizado)",
+      "status": "DEPRECATED",
+      "notes": "Roles según matriz rol × operación (P-03, provisional)",
+      "replacedBy": [
+        "POST /api/v1/academico/grupos/{id}/matriculas"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/academico/contingencias/buscar-alternativas",
+      "service": "api (NestJS)",
+      "router": "academic",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-076"
+      ],
+      "cu": [
+        "CU-ACA-76"
+      ],
+      "release": "R3",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/academico/grupos",
+      "service": "api (NestJS)",
+      "router": "academic",
+      "file": "apps/api/src/modules/academic/presentation/academico.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-054"
+      ],
+      "cu": [
+        "CU-ACA-54"
+      ],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Listado de grupos de práctica por periodo y laboratorio"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/academico/grupos/{id}/matriculas",
+      "service": "api (NestJS)",
+      "router": "academic",
+      "file": "apps/api/src/modules/academic/presentation/academico.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-054"
+      ],
+      "cu": [
+        "CU-ACA-54"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/academico/laboratorios/{id}/puestos",
+      "service": "api (NestJS)",
+      "router": "academic",
+      "file": "apps/api/src/modules/academic/presentation/academico.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-054"
+      ],
+      "cu": [
+        "CU-ACA-54"
+      ],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Puestos y asignaciones por laboratorio (reemplaza GET /api/v1/academic/labs/:labId/seats)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/academico/reservas",
+      "service": "api (NestJS)",
+      "router": "academic",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-062"
+      ],
+      "cu": [
+        "CU-ACA-62"
+      ],
+      "release": "R2",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Calendario de reservas de laboratorios y equipos"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/academico/reservas",
+      "service": "api (NestJS)",
+      "router": "academic",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-062"
+      ],
+      "cu": [
+        "CU-ACA-62"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/academico/sesiones",
+      "service": "api (NestJS)",
+      "router": "academic",
+      "file": "apps/api/src/modules/academic/presentation/academico.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-055",
+        "RF-079"
+      ],
+      "cu": [
+        "CU-ACA-55",
+        "CU-ACA-79"
+      ],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Listado de sesiones de práctica y su estado"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/academico/sesiones/{id}/auditar-preparacion",
+      "service": "api (NestJS)",
+      "router": "academic",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-063"
+      ],
+      "cu": [
+        "CU-ACA-63"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/academico/sesiones/{id}/despacho-insumos",
+      "service": "api (NestJS)",
+      "router": "academic",
+      "file": "apps/api/src/modules/academic/presentation/academico.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-079"
+      ],
+      "cu": [
+        "CU-ACA-79"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/academico/sesiones/{id}/preparacion",
+      "service": "api (NestJS)",
+      "router": "academic",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-063"
+      ],
+      "cu": [
+        "CU-ACA-63"
+      ],
+      "release": "R2",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Verificación de disponibilidad previa a la sesión"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/academico/sesiones/abrir",
+      "service": "api (NestJS)",
+      "router": "academic",
+      "file": "apps/api/src/modules/academic/presentation/academico.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-055"
+      ],
+      "cu": [
+        "CU-ACA-55"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/academico/sesiones/cerrar",
+      "service": "api (NestJS)",
+      "router": "academic",
+      "file": "apps/api/src/modules/academic/presentation/academico.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-055"
+      ],
+      "cu": [
+        "CU-ACA-55"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "La ficha no incluye {id} de sesión; Roles según matriz rol × operación (P-03, provisional)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/activos",
+      "service": "api (NestJS)",
+      "router": "assets",
+      "file": "apps/api/src/modules/assets/presentation/activos.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-016",
+        "RF-017"
+      ],
+      "cu": [
+        "CU-ACT-16",
+        "CU-ACT-17"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Query: q, facultadId, escuelaId, laboratorioId, categoria, condicionTecnica. Permisos derivados (C-09 pendiente)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/activos",
+      "service": "api (NestJS)",
+      "router": "assets",
+      "file": "apps/api/src/modules/assets/presentation/activos.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "RESPONSABLE_LAB",
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-007",
+        "RF-009"
+      ],
+      "cu": [
+        "CU-ACT-07",
+        "CU-ACT-09"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "409 DUPLICATE_ASSET_CODE; Idempotency-Key (RF-038)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/activos/{id}",
+      "service": "api (NestJS)",
+      "router": "assets",
+      "file": "apps/api/src/modules/assets/presentation/activos.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-015",
+        "RF-008"
+      ],
+      "cu": [
+        "CU-ACT-15",
+        "CU-ACT-08"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "404 ASSET_NOT_FOUND; notas internas solo ADMIN/RESPONSABLE_LAB (RF-015 FA-01)"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/activos/{id}",
+      "service": "api (NestJS)",
+      "router": "assets",
+      "file": "apps/api/src/modules/assets/presentation/activos.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "RESPONSABLE_LAB",
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-009",
+        "RF-012",
+        "RF-039"
+      ],
+      "cu": [
+        "CU-ACT-09",
+        "CU-ACT-12",
+        "CU-SEG-39"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "If-Match / version (RF-039) → 409/412"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/activos/{id}/baja/autorizar",
+      "service": "api (NestJS)",
+      "router": "assets/bajas",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-043"
+      ],
+      "cu": [
+        "CU-ACT-43"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente; Roles por RN-ACT-64 (P-01/P-03, provisional)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/activos/{id}/baja/dictamen",
+      "service": "api (NestJS)",
+      "router": "assets/bajas",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-043"
+      ],
+      "cu": [
+        "CU-ACT-43"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente; Roles por RN-ACT-64 (P-01/P-03, provisional)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/activos/{id}/baja/solicitar",
+      "service": "api (NestJS)",
+      "router": "assets/bajas",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-043"
+      ],
+      "cu": [
+        "CU-ACT-43"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente; Roles por RN-ACT-64 (P-01/P-03, provisional)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/activos/{id}/componentes",
+      "service": "api (NestJS)",
+      "router": "assets",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-057"
+      ],
+      "cu": [
+        "CU-ACT-57"
+      ],
+      "release": "R2",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Componentes internos y periféricos del activo"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/activos/{id}/componentes",
+      "service": "api (NestJS)",
+      "router": "assets",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-057"
+      ],
+      "cu": [
+        "CU-ACT-57"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente; RESPONSABLE_FACULTAD solo consulta (mínimo privilegio, P-03)"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/activos/{id}/estado",
+      "service": "api (NestJS)",
+      "router": "assets",
+      "file": "apps/api/src/modules/assets/presentation/activos.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-014"
+      ],
+      "cu": [
+        "CU-ACT-14"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "422 ASSET_DECOMMISSIONED / ILLEGAL_STATE_TRANSITION (modelos-estado.md); RESPONSABLE_FACULTAD solo consulta (mínimo privilegio, P-03)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/activos/{id}/garantias",
+      "service": "api (NestJS)",
+      "router": "assets",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-066"
+      ],
+      "cu": [
+        "CU-ACT-66"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/activos/{id}/historial",
+      "service": "api (NestJS)",
+      "router": "analytics/historial",
+      "file": "apps/api/src/modules/analytics/presentation/analytics.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-031"
+      ],
+      "cu": [
+        "CU-ANL-31"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/activos/{id}/pasaporte-digital",
+      "service": "api (NestJS)",
+      "router": "assets",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-064"
+      ],
+      "cu": [
+        "CU-ACT-64"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/activos/{id}/qr",
+      "service": "api (NestJS)",
+      "router": "assets",
+      "file": "apps/api/src/modules/assets/presentation/activos.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-010"
+      ],
+      "cu": [
+        "CU-ACT-10"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/activos/{id}/ubicacion",
+      "service": "api (NestJS)",
+      "router": "assets",
+      "file": "apps/api/src/modules/assets/presentation/activos.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "RESPONSABLE_LAB",
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-013"
+      ],
+      "cu": [
+        "CU-ACT-13"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/activos/importar/confirmar",
+      "service": "api (NestJS)",
+      "router": "assets/importacion",
+      "file": "apps/api/src/modules/assets/presentation/activos.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "RESPONSABLE_LAB",
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-041"
+      ],
+      "cu": [
+        "CU-ACT-41"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/activos/importar/plantilla",
+      "service": "api (NestJS)",
+      "router": "assets/importacion",
+      "file": "apps/api/src/modules/assets/presentation/activos.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-041"
+      ],
+      "cu": [
+        "CU-ACT-41"
+      ],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Descarga de plantilla CSV/XLSX para carga masiva"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/activos/importar/prevalidar",
+      "service": "api (NestJS)",
+      "router": "assets/importacion",
+      "file": "apps/api/src/modules/assets/presentation/activos.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "RESPONSABLE_LAB",
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-041"
+      ],
+      "cu": [
+        "CU-ACT-41"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/activos/traslados/{id}/aprobar",
+      "service": "api (NestJS)",
+      "router": "assets/traslados",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-042"
+      ],
+      "cu": [
+        "CU-ACT-42"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Aprobación de Control Patrimonial registrada por ADMIN (INV-TRA-02); ruta relativa en la ficha"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/activos/traslados/{id}/cancelar",
+      "service": "api (NestJS)",
+      "router": "assets/traslados",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "RESPONSABLE_LAB",
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-042"
+      ],
+      "cu": [
+        "CU-ACT-42"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/activos/traslados/{id}/recibir",
+      "service": "api (NestJS)",
+      "router": "assets/traslados",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "RESPONSABLE_LAB",
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-042"
+      ],
+      "cu": [
+        "CU-ACT-42"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/activos/traslados/solicitar",
+      "service": "api (NestJS)",
+      "router": "assets/traslados",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "RESPONSABLE_LAB",
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-042"
+      ],
+      "cu": [
+        "CU-ACT-42"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/analitica/fallas-recurrentes",
+      "service": "api (NestJS)",
+      "router": "analytics",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-032"
+      ],
+      "cu": [
+        "CU-ANL-32"
+      ],
+      "release": "R3",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/analitica/riesgos/evaluar-impacto",
+      "service": "api (NestJS)",
+      "router": "analytics",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-071"
+      ],
+      "cu": [
+        "CU-REP-71"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/analitica/tco/{id}",
+      "service": "api (NestJS)",
+      "router": "analytics",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-070"
+      ],
+      "cu": [
+        "CU-REP-70"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/analytics/dashboard",
+      "service": "api (NestJS)",
+      "router": "analytics",
+      "file": "apps/api/src/modules/analytics/analytics.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-033"
+      ],
+      "cu": [
+        "CU-ANL-33"
+      ],
+      "release": "MVP",
+      "origin": "Código (extraer --merge, normalizado)",
+      "status": "DEPRECATED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente",
+      "replacedBy": [
+        "GET /api/v1/dashboard/resumen"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/analytics/icacit-dossier",
+      "service": "api (NestJS)",
+      "router": "analytics",
+      "file": "apps/api/src/modules/analytics/analytics.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-087"
+      ],
+      "cu": [
+        "CU-ANA-87"
+      ],
+      "release": "MVP",
+      "origin": "Código (extraer --merge, normalizado)",
+      "status": "DEPRECATED",
+      "notes": "Swagger cita RF-036; la ficha usa POST",
+      "replacedBy": [
+        "POST /api/v1/calidad/acreditacion/dossier"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/analytics/reliability",
+      "service": "api (NestJS)",
+      "router": "analytics",
+      "file": "apps/api/src/modules/analytics/analytics.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [],
+      "cu": [],
+      "release": "—",
+      "origin": "Código (extraer --merge, normalizado)",
+      "status": "DEPRECATED",
+      "notes": "MTBF/MTTR; Swagger cita RF-034; sin RF equivalente en las fichas (candidato a retirar o a RF-032) · Stub heredado v1.0 sin RF propio; reemplazado por GET /api/v1/dashboard/resumen.",
+      "replacedBy": "GET /api/v1/dashboard/resumen"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/analytics/tco/:labId",
+      "service": "api (NestJS)",
+      "router": "analytics",
+      "file": "apps/api/src/modules/analytics/analytics.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-070"
+      ],
+      "cu": [
+        "CU-REP-70"
+      ],
+      "release": "R2",
+      "origin": "Código (extraer --merge, normalizado)",
+      "status": "DEPRECATED",
+      "notes": "Swagger cita RF-035; Roles según matriz rol × operación (P-03, provisional)",
+      "replacedBy": [
+        "GET /api/v1/analitica/tco/{id}"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/assets",
+      "service": "api (NestJS)",
+      "router": "assets",
+      "file": "apps/api/src/modules/assets/assets.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-016",
+        "RF-017"
+      ],
+      "cu": [
+        "CU-ACT-16",
+        "CU-ACT-17"
+      ],
+      "release": "MVP",
+      "origin": "Código (extraer --merge, normalizado)",
+      "status": "DEPRECATED",
+      "notes": "Swagger cita RF-015",
+      "replacedBy": [
+        "GET /api/v1/activos"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/assets",
+      "service": "api (NestJS)",
+      "router": "assets",
+      "file": "apps/api/src/modules/assets/assets.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "RESPONSABLE_LAB",
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-007"
+      ],
+      "cu": [
+        "CU-ACT-07"
+      ],
+      "release": "MVP",
+      "origin": "Código (extraer --merge, normalizado)",
+      "status": "DEPRECATED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente",
+      "replacedBy": [
+        "POST /api/v1/activos"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/assets/:id",
+      "service": "api (NestJS)",
+      "router": "assets",
+      "file": "apps/api/src/modules/assets/assets.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-015",
+        "RF-008"
+      ],
+      "cu": [
+        "CU-ACT-15",
+        "CU-ACT-08"
+      ],
+      "release": "MVP",
+      "origin": "Código (extraer --merge, normalizado)",
+      "status": "DEPRECATED",
+      "notes": "Swagger cita RF-009",
+      "replacedBy": [
+        "GET /api/v1/activos/{id}"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/assets/public/qr/:qrCode",
+      "service": "api (NestJS)",
+      "router": "assets",
+      "file": "apps/api/src/modules/assets/assets.controller.ts",
+      "auth": "public",
+      "permissions": [],
+      "rf": [
+        "RF-047"
+      ],
+      "cu": [
+        "CU-ACT-47"
+      ],
+      "release": "MVP",
+      "origin": "Código (extraer --merge, normalizado)",
+      "status": "DEPRECATED",
+      "notes": "Swagger cita RF-011; sin rate limit",
+      "replacedBy": [
+        "GET /api/v1/public/activos/qr/{token}"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/assets/transfers",
+      "service": "api (NestJS)",
+      "router": "assets",
+      "file": "apps/api/src/modules/assets/assets.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "RESPONSABLE_LAB",
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-042"
+      ],
+      "cu": [
+        "CU-ACT-42"
+      ],
+      "release": "R2",
+      "origin": "Código (extraer --merge, normalizado)",
+      "status": "DEPRECATED",
+      "notes": "Swagger cita RF-013",
+      "replacedBy": [
+        "POST /api/v1/activos/traslados/solicitar"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auditoria/consistencia",
+      "service": "api (NestJS)",
+      "router": "analytics/consistencia",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-052"
+      ],
+      "cu": [
+        "CU-AUD-52"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auditoria/consistencia/ejecutar",
+      "service": "api (NestJS)",
+      "router": "analytics/consistencia",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-052"
+      ],
+      "cu": [
+        "CU-AUD-52"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/tenant",
+      "service": "api (NestJS)",
+      "router": "identity/auth",
+      "file": "apps/api/src/modules/identity/presentation/auth.controller.ts",
+      "auth": "public",
+      "permissions": [
+        "publico"
+      ],
+      "rf": [
+        "RF-001"
+      ],
+      "cu": [
+        "CU-AUT-01"
+      ],
+      "release": "MVP",
+      "origin": "Arquitectura multi-tenant jerárquica y subdominios por carrera",
+      "status": "IMPLEMENTED",
+      "notes": "Resolución pública del portal activo (UNSCH / Facultad / Carrera) vía subdominio o query ?subdominio"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "service": "api (NestJS)",
+      "router": "identity/auth",
+      "file": "apps/api/src/modules/identity/presentation/auth.controller.ts",
+      "auth": "public",
+      "permissions": [],
+      "rf": [
+        "RF-001"
+      ],
+      "cu": [
+        "CU-AUT-01"
+      ],
+      "release": "MVP",
+      "origin": "Código (extraer --merge, normalizado)",
+      "status": "IMPLEMENTED",
+      "notes": "Coincide con la ficha RF-001; NotImplementedException"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/jit",
+      "service": "api (NestJS)",
+      "router": "identity/auth",
+      "file": "apps/api/src/modules/identity/presentation/auth.controller.ts",
+      "auth": "public",
+      "permissions": [
+        "publico"
+      ],
+      "rf": [
+        "RF-001",
+        "RF-002"
+      ],
+      "cu": [
+        "CU-AUT-01",
+        "CU-AUT-02"
+      ],
+      "release": "MVP",
+      "origin": "Decisión P-03 (b) aprobada 2026-12-06",
+      "status": "IMPLEMENTED",
+      "notes": "Auto-registro automático (JIT) para DOCENTE y ESTUDIANTE con correo @unsch.edu.pe"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "service": "api (NestJS)",
+      "router": "identity/auth",
+      "file": "apps/api/src/modules/identity/presentation/auth.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO",
+        "DOCENTE",
+        "ESTUDIANTE"
+      ],
+      "rf": [
+        "RF-001"
+      ],
+      "cu": [
+        "CU-AUT-01"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Cierra la sesión activa (requiere cookie sgl_sid y X-CSRF-Token); cualquiera de los 6 roles (P-03)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "service": "api (NestJS)",
+      "router": "identity/auth",
+      "file": "apps/api/src/modules/identity/presentation/auth.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO",
+        "DOCENTE",
+        "ESTUDIANTE"
+      ],
+      "rf": [
+        "RF-001",
+        "RF-002"
+      ],
+      "cu": [
+        "CU-AUT-01",
+        "CU-AUT-02"
+      ],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Perfil de sesión activa, roles y ámbitos (cookie sgl_sid)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/profile/:id",
+      "service": "api (NestJS)",
+      "router": "identity/auth",
+      "file": "apps/api/src/modules/identity/identity.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-051"
+      ],
+      "cu": [
+        "CU-SEG-51"
+      ],
+      "release": "MVP",
+      "origin": "Código (extraer --merge, normalizado)",
+      "status": "DEPRECATED",
+      "notes": "Swagger cita RF-003; sin equivalente en fichas; :id arbitrario (riesgo IDOR)",
+      "replacedBy": [
+        "GET /api/v1/usuarios/{id} (no declarado en fichas)"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bajas",
+      "service": "api (NestJS)",
+      "router": "assets/bajas",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-043"
+      ],
+      "cu": [
+        "CU-ACT-43"
+      ],
+      "release": "R2",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Listado de expedientes de baja patrimonial"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/calidad/acreditacion/dossier",
+      "service": "api (NestJS)",
+      "router": "analytics/calidad",
+      "file": "apps/api/src/modules/analytics/presentation/analytics.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-087"
+      ],
+      "cu": [
+        "CU-ANA-87"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/calidad/acreditacion/dossiers",
+      "service": "api (NestJS)",
+      "router": "analytics/calidad",
+      "file": "apps/api/src/modules/analytics/presentation/analytics.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-087"
+      ],
+      "cu": [
+        "CU-ANA-87"
+      ],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Listado y verificación de dossiers SUNEDU / ICACIT generados"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/calidad/encuestas-post-practica",
+      "service": "api (NestJS)",
+      "router": "analytics/calidad",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-088"
+      ],
+      "cu": [
+        "CU-ANA-88"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Actor Docente y Delegado Estudiantil (sin cuenta, P-03); Roles según matriz rol × operación (P-03, provisional)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalogos/categorias",
+      "service": "api (NestJS)",
+      "router": "assets/catalogos",
+      "file": "apps/api/src/modules/assets/presentation/catalogos-config.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-011"
+      ],
+      "cu": [
+        "CU-ACT-11"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalogos/marcas",
+      "service": "api (NestJS)",
+      "router": "assets/catalogos",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-046"
+      ],
+      "cu": [
+        "CU-ACT-46"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalogos/modelos",
+      "service": "api (NestJS)",
+      "router": "assets/catalogos",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-046"
+      ],
+      "cu": [
+        "CU-ACT-46"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Citado en el disparador de RF-046, no en §6.3"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/configuracion/tipos-laboratorio",
+      "service": "api (NestJS)",
+      "router": "assets/configuracion",
+      "file": "apps/api/src/modules/assets/presentation/catalogos-config.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-060"
+      ],
+      "cu": [
+        "CU-ACT-60"
+      ],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Catálogo de tipos de laboratorio y esquemas de atributos JSON Schema"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/configuracion/tipos-laboratorio",
+      "service": "api (NestJS)",
+      "router": "assets/configuracion",
+      "file": "apps/api/src/modules/assets/presentation/catalogos-config.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-060"
+      ],
+      "cu": [
+        "CU-ACT-60"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/conocimiento/articulos",
+      "service": "api (NestJS)",
+      "router": "support/conocimiento",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-073"
+      ],
+      "cu": [
+        "CU-MNT-73"
+      ],
+      "release": "R2",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Consulta y búsqueda de artículos de base de conocimientos"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/conocimiento/articulos",
+      "service": "api (NestJS)",
+      "router": "support/conocimiento",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-073"
+      ],
+      "cu": [
+        "CU-MNT-73"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/dashboard/resumen",
+      "service": "api (NestJS)",
+      "router": "analytics/dashboard",
+      "file": "apps/api/src/modules/analytics/presentation/analytics.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-033"
+      ],
+      "cu": [
+        "CU-ANL-33"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/escuelas",
+      "service": "api (NestJS)",
+      "router": "identity/organizacion",
+      "file": "apps/api/src/modules/identity/presentation/organizacion.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-004"
+      ],
+      "cu": [
+        "CU-ORG-04"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/escuelas",
+      "service": "api (NestJS)",
+      "router": "identity/organizacion",
+      "file": "apps/api/src/modules/identity/presentation/organizacion.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-004"
+      ],
+      "cu": [
+        "CU-ORG-04"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/escuelas/{id}",
+      "service": "api (NestJS)",
+      "router": "identity/organizacion",
+      "file": "apps/api/src/modules/identity/presentation/organizacion.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-004",
+        "RF-039"
+      ],
+      "cu": [
+        "CU-ORG-04",
+        "CU-SEG-39"
+      ],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "If-Match / version (RF-039)"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/estaciones/{id}/componentes",
+      "service": "api (NestJS)",
+      "router": "assets/estaciones",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "RESPONSABLE_LAB",
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-053"
+      ],
+      "cu": [
+        "CU-ACT-53"
+      ],
+      "release": "R3",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/estaciones/{id}/telemetria",
+      "service": "api (NestJS)",
+      "router": "assets/telemetria",
+      "file": "apps/api/src/modules/assets/presentation/operaciones-activos.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-056"
+      ],
+      "cu": [
+        "CU-ACT-56"
+      ],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Lecturas recientes de telemetría de la estación"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/estudiantes/open-lab/disponibilidad",
+      "service": "api (NestJS)",
+      "router": "academic/open-lab",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ESTUDIANTE",
+        "DOCENTE",
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-083"
+      ],
+      "cu": [
+        "CU-ACA-83"
+      ],
+      "release": "R2",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Consulta de estaciones libres Open Lab (diferido por DP-02)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/estudiantes/open-lab/reservar",
+      "service": "api (NestJS)",
+      "router": "academic/open-lab",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ESTUDIANTE",
+        "DOCENTE",
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-083"
+      ],
+      "cu": [
+        "CU-ACA-83"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/evidencias",
+      "service": "api (NestJS)",
+      "router": "support/evidencias",
+      "file": "apps/api/src/modules/support/presentation/evidencias.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-020"
+      ],
+      "cu": [
+        "CU-EVI-20"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "URL firmada HMAC-SHA256 para subida directa a Cloudflare R2 (2 MB img / 15 MB PDF, RNF-SEG-04)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/evidencias/descarga",
+      "service": "api (NestJS)",
+      "router": "support/evidencias",
+      "file": "apps/api/src/modules/support/presentation/evidencias.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-020"
+      ],
+      "cu": [
+        "CU-EVI-20"
+      ],
+      "release": "R2",
+      "origin": "Fase 2 IMP-10",
+      "status": "IMPLEMENTED",
+      "notes": "URL firmada de descarga desde R2 con aislamiento estricto por tenant"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/exportacion/{recurso}",
+      "service": "api (NestJS)",
+      "router": "analytics/exportacion",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-035"
+      ],
+      "cu": [
+        "CU-ANL-35"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Registrar exportación en auditoría"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/facultades",
+      "service": "api (NestJS)",
+      "router": "identity/organizacion",
+      "file": "apps/api/src/modules/identity/presentation/organizacion.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-003"
+      ],
+      "cu": [
+        "CU-ORG-03"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/facultades",
+      "service": "api (NestJS)",
+      "router": "identity/organizacion",
+      "file": "apps/api/src/modules/identity/presentation/organizacion.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-003"
+      ],
+      "cu": [
+        "CU-ORG-03"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/facultades/{id}",
+      "service": "api (NestJS)",
+      "router": "identity/organizacion",
+      "file": "apps/api/src/modules/identity/presentation/organizacion.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-003",
+        "RF-039"
+      ],
+      "cu": [
+        "CU-ORG-03",
+        "CU-SEG-39"
+      ],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "If-Match / version (RF-039)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/garantias",
+      "service": "api (NestJS)",
+      "router": "assets/garantias",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-066"
+      ],
+      "cu": [
+        "CU-ACT-66"
+      ],
+      "release": "R2",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Listado de garantías, proveedores y contratos"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/gestion-ambiental/residuos",
+      "service": "api (NestJS)",
+      "router": "assets/ambiental",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-081"
+      ],
+      "cu": [
+        "CU-ACT-81"
+      ],
+      "release": "R2",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Registro de residuos peligrosos RESPEL y RAEE"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/gestion-ambiental/residuos/registro",
+      "service": "api (NestJS)",
+      "router": "assets/ambiental",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-081"
+      ],
+      "cu": [
+        "CU-ACT-81"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/health",
+      "service": "api (NestJS)",
+      "router": "health",
+      "file": "apps/api/src/modules/health/health.controller.ts",
+      "auth": "public",
+      "permissions": [],
+      "rf": [
+        "RF-040"
+      ],
+      "cu": [
+        "CU-SEG-40"
+      ],
+      "release": "MVP",
+      "origin": "Código (extraer --merge, normalizado)",
+      "status": "DEPRECATED",
+      "notes": "Resumen real del estado de PostgreSQL y Redis (siempre 200); las sondas son /health/live y /health/ready",
+      "replacedBy": [
+        "GET /health/live",
+        "GET /health/ready"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/incidencias",
+      "service": "api (NestJS)",
+      "router": "support/incidencias",
+      "file": "apps/api/src/modules/support/presentation/incidencias.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-018",
+        "RF-030"
+      ],
+      "cu": [
+        "CU-INC-18",
+        "CU-INC-30"
+      ],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Bandeja paginada con filtros por estado, prioridad y laboratorio (reemplaza GET /api/v1/incidents)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/incidencias",
+      "service": "api (NestJS)",
+      "router": "support/incidencias",
+      "file": "apps/api/src/modules/support/presentation/incidencias.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-018",
+        "RF-019",
+        "RF-021",
+        "RF-022"
+      ],
+      "cu": [
+        "CU-INC-18",
+        "CU-INC-19",
+        "CU-INC-21",
+        "CU-INC-22"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "422 ASSET_DECOMMISSIONED; código correlativo y triaje automático; Idempotency-Key; Roles por RN-INC-19 (P-01/P-03, provisional)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/incidencias/{id}",
+      "service": "api (NestJS)",
+      "router": "support/incidencias",
+      "file": "apps/api/src/modules/support/presentation/incidencias.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-018",
+        "RF-023",
+        "RF-024",
+        "RF-025",
+        "RF-030"
+      ],
+      "cu": [
+        "CU-INC-18",
+        "CU-INC-23",
+        "CU-INC-24",
+        "CU-MAN-25",
+        "CU-INC-30"
+      ],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Detalle completo de incidencia, diagnósticos y correctivos"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/incidencias/{id}/asignacion",
+      "service": "api (NestJS)",
+      "router": "support/incidencias",
+      "file": "apps/api/src/modules/support/presentation/incidencias.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "RESPONSABLE_LAB",
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-023"
+      ],
+      "cu": [
+        "CU-INC-23"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/incidencias/{id}/conformidad",
+      "service": "api (NestJS)",
+      "router": "support/incidencias",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-045"
+      ],
+      "cu": [
+        "CU-MNT-45"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/incidencias/{id}/diagnostico",
+      "service": "api (NestJS)",
+      "router": "support/incidencias",
+      "file": "apps/api/src/modules/support/presentation/incidencias.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-024"
+      ],
+      "cu": [
+        "CU-INC-24"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/incidencias/{id}/estado",
+      "service": "api (NestJS)",
+      "router": "support/incidencias",
+      "file": "apps/api/src/modules/support/presentation/incidencias.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-030"
+      ],
+      "cu": [
+        "CU-INC-30"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "422 ILLEGAL_STATE_TRANSITION; RESPONSABLE_FACULTAD solo consulta (mínimo privilegio, P-03)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/incidencias/reporte-guiado",
+      "service": "api (NestJS)",
+      "router": "support/publico",
+      "file": "apps/api/src/modules/support/presentation/incidencias.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-059"
+      ],
+      "cu": [
+        "CU-MNT-59"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Requiere sesión: sin escritura anónima (P-02, RN-ACT-65, RN-MNT-29; provisional)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/incidents",
+      "service": "api (NestJS)",
+      "router": "support/incidents",
+      "file": "apps/api/src/modules/support/support.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-018",
+        "RF-030"
+      ],
+      "cu": [
+        "CU-INC-18",
+        "CU-INC-30"
+      ],
+      "release": "MVP",
+      "origin": "Código (extraer --merge, normalizado)",
+      "status": "DEPRECATED",
+      "notes": "Swagger cita RF-025; las fichas no declaran el GET de la bandeja",
+      "replacedBy": "GET /api/v1/incidencias"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/incidents",
+      "service": "api (NestJS)",
+      "router": "support/incidents",
+      "file": "apps/api/src/modules/support/support.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-018"
+      ],
+      "cu": [
+        "CU-INC-18"
+      ],
+      "release": "MVP",
+      "origin": "Código (extraer --merge, normalizado)",
+      "status": "DEPRECATED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente",
+      "replacedBy": [
+        "POST /api/v1/incidencias"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/incidents/diagnostics",
+      "service": "api (NestJS)",
+      "router": "support/incidents",
+      "file": "apps/api/src/modules/support/support.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-024"
+      ],
+      "cu": [
+        "CU-INC-24"
+      ],
+      "release": "MVP",
+      "origin": "Código (extraer --merge, normalizado)",
+      "status": "DEPRECATED",
+      "notes": "Swagger cita RF-020; responde { success: true } si el servicio no lanza",
+      "replacedBy": [
+        "PATCH /api/v1/incidencias/{id}/diagnostico"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/incidents/loans/kits",
+      "service": "api (NestJS)",
+      "router": "support/incidents",
+      "file": "apps/api/src/modules/support/support.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "TECNICO",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-084"
+      ],
+      "cu": [
+        "CU-SOP-84"
+      ],
+      "release": "MVP",
+      "origin": "Código (extraer --merge, normalizado)",
+      "status": "DEPRECATED",
+      "notes": "Swagger cita RF-029; mal ubicado bajo incidents",
+      "replacedBy": [
+        "POST /api/v1/prestamos/kits/despacho-checklist"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/incidents/maintenance/corrective",
+      "service": "api (NestJS)",
+      "router": "support/incidents",
+      "file": "apps/api/src/modules/support/support.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-025"
+      ],
+      "cu": [
+        "CU-MAN-25"
+      ],
+      "release": "MVP",
+      "origin": "Código (extraer --merge, normalizado)",
+      "status": "DEPRECATED",
+      "notes": "Swagger cita RF-021; mal ubicado bajo incidents",
+      "replacedBy": [
+        "POST /api/v1/mantenimientos"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/instrumentos/{id}/calibraciones",
+      "service": "api (NestJS)",
+      "router": "support/metrologia",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-061"
+      ],
+      "cu": [
+        "CU-MNT-61"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/integracion/academica/sincronizar",
+      "service": "api (NestJS)",
+      "router": "identity/integracion",
+      "file": "",
+      "auth": "api-key",
+      "permissions": [
+        "token-de-maquina"
+      ],
+      "rf": [
+        "RF-077"
+      ],
+      "cu": [
+        "CU-INT-77"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Proceso automatizado institucional; mecanismo de credencial pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/integrity/audit-logs",
+      "service": "api (NestJS)",
+      "router": "integrity",
+      "file": "apps/api/src/modules/integrity/integrity.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-037"
+      ],
+      "cu": [
+        "CU-SEG-37"
+      ],
+      "release": "MVP",
+      "origin": "Código (extraer --merge, normalizado)",
+      "status": "IMPLEMENTED",
+      "notes": "Visor de auditoría; RF-037 no declara endpoint de lectura"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/integrity/audit-logs/{id}",
+      "service": "api (NestJS)",
+      "router": "integrity",
+      "file": "apps/api/src/modules/integrity/integrity.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-037"
+      ],
+      "cu": [
+        "CU-SEG-37"
+      ],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Detalle forense de un evento de auditoría inmutable"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventario/jornadas",
+      "service": "api (NestJS)",
+      "router": "assets/inventario",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-049"
+      ],
+      "cu": [
+        "CU-INV-49"
+      ],
+      "release": "R2",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Listado de jornadas de conteo físico por laboratorio"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/inventario/jornadas",
+      "service": "api (NestJS)",
+      "router": "assets/inventario",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "RESPONSABLE_LAB",
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-049"
+      ],
+      "cu": [
+        "CU-INV-49"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/inventario/jornadas/{id}/escanear",
+      "service": "api (NestJS)",
+      "router": "assets/inventario",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "RESPONSABLE_LAB",
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-049"
+      ],
+      "cu": [
+        "CU-INV-49"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventario/paquete-offline/{labId}",
+      "service": "api (NestJS)",
+      "router": "assets/inventario",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "TECNICO",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-065"
+      ],
+      "cu": [
+        "CU-INV-65"
+      ],
+      "release": "R2",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Descarga de snapshot offline de activos del laboratorio"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/inventario/sincronizar-lote-offline",
+      "service": "api (NestJS)",
+      "router": "assets/inventario",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "TECNICO",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-065"
+      ],
+      "cu": [
+        "CU-INV-65"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/investigacion/corridas-experimentales",
+      "service": "api (NestJS)",
+      "router": "academic/investigacion",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-085"
+      ],
+      "cu": [
+        "CU-ACA-85"
+      ],
+      "release": "R2",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Bitácora de corridas en equipos de alta gama"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/investigacion/corridas-experimentales",
+      "service": "api (NestJS)",
+      "router": "academic/investigacion",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-085"
+      ],
+      "cu": [
+        "CU-ACA-85"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/iot/telemetria-ambiental/alertas",
+      "service": "api (NestJS)",
+      "router": "analytics/iot",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-089"
+      ],
+      "cu": [
+        "CU-ANA-89"
+      ],
+      "release": "R2",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Alertas por umbral ambiental fuera de rango"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/iot/telemetria-ambiental/ingesta",
+      "service": "api (NestJS)",
+      "router": "analytics/iot",
+      "file": "",
+      "auth": "api-key",
+      "permissions": [
+        "token-de-maquina"
+      ],
+      "rf": [
+        "RF-089"
+      ],
+      "cu": [
+        "CU-ANA-89"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Sensor IoT"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/iot/telemetria-ambiental/lecturas/{labId}",
+      "service": "api (NestJS)",
+      "router": "analytics/iot",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-089"
+      ],
+      "cu": [
+        "CU-ANA-89"
+      ],
+      "release": "R2",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Lecturas históricas de sensores ambientales por laboratorio"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/laboratorios",
+      "service": "api (NestJS)",
+      "router": "identity/organizacion",
+      "file": "apps/api/src/modules/identity/presentation/organizacion.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-005"
+      ],
+      "cu": [
+        "CU-ORG-05"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/laboratorios",
+      "service": "api (NestJS)",
+      "router": "identity/organizacion",
+      "file": "apps/api/src/modules/identity/presentation/organizacion.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-005"
+      ],
+      "cu": [
+        "CU-ORG-05"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/laboratorios/{id}",
+      "service": "api (NestJS)",
+      "router": "identity/organizacion",
+      "file": "apps/api/src/modules/identity/presentation/organizacion.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-005"
+      ],
+      "cu": [
+        "CU-ORG-05"
+      ],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Detalle de laboratorio filtrado por ámbito"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/laboratorios/{id}",
+      "service": "api (NestJS)",
+      "router": "identity/organizacion",
+      "file": "apps/api/src/modules/identity/presentation/organizacion.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-005",
+        "RF-039"
+      ],
+      "cu": [
+        "CU-ORG-05",
+        "CU-SEG-39"
+      ],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "If-Match / version; código de sala inmutable (RN-ORG-05)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/laboratorios/{id}/estaciones",
+      "service": "api (NestJS)",
+      "router": "assets/estaciones",
+      "file": "apps/api/src/modules/assets/presentation/operaciones-activos.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-053",
+        "RF-056"
+      ],
+      "cu": [
+        "CU-ACT-53",
+        "CU-ACT-56"
+      ],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Estaciones de trabajo del laboratorio con estado de telemetría"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/laboratorios/{id}/estaciones",
+      "service": "api (NestJS)",
+      "router": "assets/estaciones",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "RESPONSABLE_LAB",
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-053"
+      ],
+      "cu": [
+        "CU-ACT-53"
+      ],
+      "release": "R3",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/laboratorios/{id}/layout",
+      "service": "api (NestJS)",
+      "router": "analytics/layout",
+      "file": "apps/api/src/modules/analytics/presentation/analytics.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-058"
+      ],
+      "cu": [
+        "CU-ANL-58"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/laboratorios/{id}/layout",
+      "service": "api (NestJS)",
+      "router": "analytics/layout",
+      "file": "apps/api/src/modules/analytics/presentation/analytics.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "RESPONSABLE_LAB",
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-058"
+      ],
+      "cu": [
+        "CU-ANL-58"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/laboratorios/{id}/responsables",
+      "service": "api (NestJS)",
+      "router": "identity/organizacion",
+      "file": "apps/api/src/modules/identity/presentation/organizacion.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-006"
+      ],
+      "cu": [
+        "CU-ORG-06"
+      ],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Historial y custodios vigentes del laboratorio"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/laboratorios/{id}/responsables",
+      "service": "api (NestJS)",
+      "router": "identity/organizacion",
+      "file": "apps/api/src/modules/identity/presentation/organizacion.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-006"
+      ],
+      "cu": [
+        "CU-ORG-06"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/laboratorios/{id}/responsables/{usuarioId}",
+      "service": "api (NestJS)",
+      "router": "identity/organizacion",
+      "file": "apps/api/src/modules/identity/presentation/organizacion.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-006"
+      ],
+      "cu": [
+        "CU-ORG-06"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/laboratorios/muestras/custodia",
+      "service": "api (NestJS)",
+      "router": "assets/muestras",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-086"
+      ],
+      "cu": [
+        "CU-ACT-86"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/mantenimiento/repuestos",
+      "service": "api (NestJS)",
+      "router": "support/repuestos",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-068"
+      ],
+      "cu": [
+        "CU-MNT-68"
+      ],
+      "release": "R2",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Existencias y reservas de repuestos"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/mantenimiento/repuestos/despacho",
+      "service": "api (NestJS)",
+      "router": "support/repuestos",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-068"
+      ],
+      "cu": [
+        "CU-MNT-68"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Prefijo en singular, distinto de /mantenimientos; Roles según matriz rol × operación (P-03, provisional)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/mantenimientos",
+      "service": "api (NestJS)",
+      "router": "support/mantenimientos",
+      "file": "apps/api/src/modules/support/presentation/mantenimientos.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-025"
+      ],
+      "cu": [
+        "CU-MAN-25"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/mantenimientos/{id}/repuestos",
+      "service": "api (NestJS)",
+      "router": "support/mantenimientos",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-029"
+      ],
+      "cu": [
+        "CU-MNT-29"
+      ],
+      "release": "R3",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/mantenimientos/alertas",
+      "service": "api (NestJS)",
+      "router": "support/mantenimientos",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-028"
+      ],
+      "cu": [
+        "CU-MNT-28"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/mantenimientos/preventivos",
+      "service": "api (NestJS)",
+      "router": "support/mantenimientos",
+      "file": "apps/api/src/modules/support/presentation/mantenimientos.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-026",
+        "RF-050",
+        "RF-027"
+      ],
+      "cu": [
+        "CU-MNT-26",
+        "CU-MAN-50",
+        "CU-MNT-27"
+      ],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Calendario y órdenes de mantenimiento preventivo"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/mantenimientos/preventivos/{id}/ejecutar",
+      "service": "api (NestJS)",
+      "router": "support/mantenimientos",
+      "file": "apps/api/src/modules/support/presentation/mantenimientos.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-050"
+      ],
+      "cu": [
+        "CU-MAN-50"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Técnico asignado o ADMIN (PRE-02); devuelve el activo a OPERATIVO (RN-MAN-07)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/mantenimientos/preventivos/{id}/iniciar",
+      "service": "api (NestJS)",
+      "router": "support/mantenimientos",
+      "file": "apps/api/src/modules/support/presentation/mantenimientos.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-050"
+      ],
+      "cu": [
+        "CU-MAN-50"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Técnico asignado o ADMIN; pone el activo en EN_MANTENIMIENTO (P-05, RN-MAN-07; provisional)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/mantenimientos/programacion",
+      "service": "api (NestJS)",
+      "router": "support/mantenimientos",
+      "file": "apps/api/src/modules/support/presentation/mantenimientos.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-026"
+      ],
+      "cu": [
+        "CU-MNT-26"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/materiales/insumos",
+      "service": "api (NestJS)",
+      "router": "assets/materiales",
+      "file": "apps/api/src/modules/assets/presentation/operaciones-activos.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-078"
+      ],
+      "cu": [
+        "CU-ACT-78"
+      ],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Catálogo y saldos PEPS de consumibles e insumos"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/materiales/kardex",
+      "service": "api (NestJS)",
+      "router": "assets/materiales",
+      "file": "apps/api/src/modules/assets/presentation/operaciones-activos.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-078"
+      ],
+      "cu": [
+        "CU-ACT-78"
+      ],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Movimientos históricos de kardex por laboratorio o lote"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/materiales/kardex/movimiento",
+      "service": "api (NestJS)",
+      "router": "assets/materiales",
+      "file": "apps/api/src/modules/assets/presentation/operaciones-activos.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-078"
+      ],
+      "cu": [
+        "CU-ACT-78"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/metrologia/calibraciones",
+      "service": "api (NestJS)",
+      "router": "support/metrologia",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-061",
+        "RF-075"
+      ],
+      "cu": [
+        "CU-MNT-61",
+        "CU-MNT-75"
+      ],
+      "release": "R2",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Listado de calibraciones y certificados ISO/IEC 17025"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/metrologia/certificados",
+      "service": "api (NestJS)",
+      "router": "support/metrologia",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-075"
+      ],
+      "cu": [
+        "CU-MNT-75"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/muestras/custodia",
+      "service": "api (NestJS)",
+      "router": "assets/muestras",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-086"
+      ],
+      "cu": [
+        "CU-ACT-86"
+      ],
+      "release": "R2",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Cadena de custodia de muestras de laboratorio"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/patrimonio/conciliacion-mef",
+      "service": "api (NestJS)",
+      "router": "assets/patrimonio",
+      "file": "apps/api/src/modules/assets/presentation/operaciones-activos.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-069"
+      ],
+      "cu": [
+        "CU-INV-69"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/patrimonio/conciliaciones",
+      "service": "api (NestJS)",
+      "router": "assets/patrimonio",
+      "file": "apps/api/src/modules/assets/presentation/operaciones-activos.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-069",
+        "RF-049"
+      ],
+      "cu": [
+        "CU-INV-69",
+        "CU-INV-49"
+      ],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Listado de conciliaciones patrimoniales MEF y discrepancias"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/prestamos",
+      "service": "api (NestJS)",
+      "router": "assets/prestamos",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-048"
+      ],
+      "cu": [
+        "CU-ACT-48"
+      ],
+      "release": "R3",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Listado de préstamos temporales de equipamiento"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/prestamos",
+      "service": "api (NestJS)",
+      "router": "assets/prestamos",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "RESPONSABLE_LAB",
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-048"
+      ],
+      "cu": [
+        "CU-ACT-48"
+      ],
+      "release": "R3",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/prestamos/{id}/devolucion",
+      "service": "api (NestJS)",
+      "router": "assets/prestamos",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "RESPONSABLE_LAB",
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-048"
+      ],
+      "cu": [
+        "CU-ACT-48"
+      ],
+      "release": "R3",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/prestamos/kits",
+      "service": "api (NestJS)",
+      "router": "support/prestamos-instrumental",
+      "file": "apps/api/src/modules/support/presentation/sst-kits.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-084"
+      ],
+      "cu": [
+        "CU-SOP-84"
+      ],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Listado de préstamos de kits de instrumental"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/prestamos/kits/{id}/devolucion",
+      "service": "api (NestJS)",
+      "router": "support/prestamos-instrumental",
+      "file": "apps/api/src/modules/support/presentation/sst-kits.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-084"
+      ],
+      "cu": [
+        "CU-SOP-84"
+      ],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Devolución y cierre de checklist del kit de instrumental (If-Match)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/prestamos/kits/despacho-checklist",
+      "service": "api (NestJS)",
+      "router": "support/prestamos-instrumental",
+      "file": "apps/api/src/modules/support/presentation/sst-kits.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "TECNICO",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-084"
+      ],
+      "cu": [
+        "CU-SOP-84"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/public/activos/qr/{token}",
+      "service": "api (NestJS)",
+      "router": "assets/publico",
+      "file": "apps/api/src/modules/assets/presentation/public-qr.controller.ts",
+      "auth": "public",
+      "permissions": [],
+      "rf": [
+        "RF-047"
+      ],
+      "cu": [
+        "CU-ACT-47"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "DTO cerrado sin IP, MAC, serie ni costos; 60 req/min por IP (RN-ACT-32..34)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/public/activos/qr/{token}/incidencias",
+      "service": "api (NestJS)",
+      "router": "support/publico",
+      "file": "apps/api/src/modules/support/presentation/public-qr-incidents.controller.ts",
+      "auth": "public",
+      "permissions": [
+        "publico"
+      ],
+      "rf": [
+        "RF-047",
+        "RF-059",
+        "RF-018"
+      ],
+      "cu": [
+        "CU-ACT-47",
+        "CU-MNT-59",
+        "CU-INC-18"
+      ],
+      "release": "MVP",
+      "origin": "Decisión P-02 (b) aprobada 2026-12-06",
+      "status": "IMPLEMENTED",
+      "notes": "Reporte anónimo y directo de avería vía QR público sin sesión ni técnico (10 req/min por IP)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/public/estadisticas",
+      "service": "api (NestJS)",
+      "router": "analytics/publico",
+      "file": "apps/api/src/modules/analytics/presentation/public-portal.controller.ts",
+      "auth": "public",
+      "permissions": [],
+      "rf": [],
+      "cu": [],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Indicadores agregados sin PII para landing pública /"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/public/laboratorios",
+      "service": "api (NestJS)",
+      "router": "analytics/publico",
+      "file": "apps/api/src/modules/analytics/presentation/public-portal.controller.ts",
+      "auth": "public",
+      "permissions": [],
+      "rf": [],
+      "cu": [],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Directorio público resumido de laboratorios UNSCH para landing /"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/reportes/{tipo}",
+      "service": "api (NestJS)",
+      "router": "analytics/reportes",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-034"
+      ],
+      "cu": [
+        "CU-ANL-34"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/software/licencias",
+      "service": "api (NestJS)",
+      "router": "assets/licencias",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-067"
+      ],
+      "cu": [
+        "CU-ACT-67"
+      ],
+      "release": "R2",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Listado de licencias de software y asignaciones"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/software/licencias/{id}/asignar",
+      "service": "api (NestJS)",
+      "router": "assets/licencias",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-067"
+      ],
+      "cu": [
+        "CU-ACT-67"
+      ],
+      "release": "R2",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sst/dispositivos-emergencia",
+      "service": "api (NestJS)",
+      "router": "support/sst",
+      "file": "apps/api/src/modules/support/presentation/sst-kits.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-082"
+      ],
+      "cu": [
+        "CU-SOP-82"
+      ],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Inventario e historial de inspecciones de dispositivos de emergencia"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sst/hojas-seguridad",
+      "service": "api (NestJS)",
+      "router": "support/sst",
+      "file": "apps/api/src/modules/support/presentation/sst-kits.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-080"
+      ],
+      "cu": [
+        "CU-SOP-80"
+      ],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Catálogo de hojas de seguridad MSDS"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sst/inspecciones-dispositivos",
+      "service": "api (NestJS)",
+      "router": "support/sst",
+      "file": "apps/api/src/modules/support/presentation/sst-kits.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-082"
+      ],
+      "cu": [
+        "CU-SOP-82"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente; RESPONSABLE_FACULTAD solo consulta (mínimo privilegio, P-03)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sst/verificaciones-epp",
+      "service": "api (NestJS)",
+      "router": "support/sst",
+      "file": "apps/api/src/modules/support/presentation/sst-kits.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-080"
+      ],
+      "cu": [
+        "CU-SOP-80"
+      ],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Bitácora de verificaciones de EPP por práctica"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sst/verificaciones-epp",
+      "service": "api (NestJS)",
+      "router": "support/sst",
+      "file": "apps/api/src/modules/support/presentation/sst-kits.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-080"
+      ],
+      "cu": [
+        "CU-SOP-80"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente; RESPONSABLE_FACULTAD solo consulta (mínimo privilegio, P-03)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/telemetria/analizar-anomalias",
+      "service": "api (NestJS)",
+      "router": "analytics/telemetria",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-072"
+      ],
+      "cu": [
+        "CU-REP-72"
+      ],
+      "release": "R3",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Roles según matriz rol × operación (P-03, provisional)"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/telemetria/ingesta",
+      "service": "api (NestJS)",
+      "router": "assets/telemetria",
+      "file": "apps/api/src/modules/assets/presentation/operaciones-activos.controller.ts",
+      "auth": "api-key",
+      "permissions": [
+        "token-de-maquina"
+      ],
+      "rf": [
+        "RF-056"
+      ],
+      "cu": [
+        "CU-ACT-56"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Token de máquina del agente cliente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/topologia/dependencias",
+      "service": "api (NestJS)",
+      "router": "assets/topologia",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-074"
+      ],
+      "cu": [
+        "CU-ACT-74"
+      ],
+      "release": "R3",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Grafo de dependencias topológicas entre activos"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/topologia/dependencias",
+      "service": "api (NestJS)",
+      "router": "assets/topologia",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ],
+      "rf": [
+        "RF-074"
+      ],
+      "cu": [
+        "CU-ACT-74"
+      ],
+      "release": "R3",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente; RESPONSABLE_FACULTAD solo consulta (mínimo privilegio, P-03)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/traslados",
+      "service": "api (NestJS)",
+      "router": "assets/traslados",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-042"
+      ],
+      "cu": [
+        "CU-ACT-42"
+      ],
+      "release": "R2",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Listado de solicitudes y actas de traslado"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/traslados/{id}/papeleta",
+      "service": "api (NestJS)",
+      "router": "assets/traslados",
+      "file": "",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ],
+      "rf": [
+        "RF-042"
+      ],
+      "cu": [
+        "CU-ACT-42"
+      ],
+      "release": "R2",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Papeleta de traslado en PDF (solo estado APLICADO)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/usuarios",
+      "service": "api (NestJS)",
+      "router": "identity/usuarios",
+      "file": "apps/api/src/modules/identity/presentation/usuarios.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-051",
+        "RF-002"
+      ],
+      "cu": [
+        "CU-SEG-51",
+        "CU-AUT-02"
+      ],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Listado paginado con filtros por rol y estado_cuenta"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/usuarios",
+      "service": "api (NestJS)",
+      "router": "identity/usuarios",
+      "file": "apps/api/src/modules/identity/presentation/usuarios.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-051"
+      ],
+      "cu": [
+        "CU-SEG-51"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/usuarios/{id}",
+      "service": "api (NestJS)",
+      "router": "identity/usuarios",
+      "file": "apps/api/src/modules/identity/presentation/usuarios.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-051",
+        "RF-002"
+      ],
+      "cu": [
+        "CU-SEG-51",
+        "CU-AUT-02"
+      ],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Detalle de usuario, roles y ámbitos (reemplaza GET /api/v1/auth/profile/:id)"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/usuarios/{id}",
+      "service": "api (NestJS)",
+      "router": "identity/usuarios",
+      "file": "apps/api/src/modules/identity/presentation/usuarios.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-051",
+        "RF-002",
+        "RF-039"
+      ],
+      "cu": [
+        "CU-SEG-51",
+        "CU-AUT-02",
+        "CU-SEG-39"
+      ],
+      "release": "MVP",
+      "origin": "Contratos SDD / Frontend-First (reapertura 2026-11-30)",
+      "status": "IMPLEMENTED",
+      "notes": "Edición de datos, roles y ámbitos con If-Match"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/usuarios/{id}/estado",
+      "service": "api (NestJS)",
+      "router": "identity/usuarios",
+      "file": "apps/api/src/modules/identity/presentation/usuarios.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [
+        "RF-051"
+      ],
+      "cu": [
+        "CU-SEG-51"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API)",
+      "status": "IMPLEMENTED",
+      "notes": "Permisos derivados de la pantalla (PM §V.3); matriz rol × operación C-09 pendiente"
+    },
+    {
+      "method": "GET",
+      "path": "/health/live",
+      "service": "api (NestJS)",
+      "router": "health",
+      "file": "apps/api/src/modules/health/health.controller.ts",
+      "auth": "public",
+      "permissions": [],
+      "rf": [
+        "RF-040"
+      ],
+      "cu": [
+        "CU-SEG-40"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API); implementado en F2",
+      "status": "IMPLEMENTED",
+      "notes": "Fuera de /api/v1 (exclude en setGlobalPrefix); 200 si el proceso responde"
+    },
+    {
+      "method": "GET",
+      "path": "/health/ready",
+      "service": "api (NestJS)",
+      "router": "health",
+      "file": "apps/api/src/modules/health/health.controller.ts",
+      "auth": "public",
+      "permissions": [],
+      "rf": [
+        "RF-040"
+      ],
+      "cu": [
+        "CU-SEG-40"
+      ],
+      "release": "MVP",
+      "origin": "Ficha RF v2.0 (§6.3 API); implementado en F2",
+      "status": "IMPLEMENTED",
+      "notes": "Fuera de /api/v1; 200 si PostgreSQL y Redis responden, 503 si no, si no están configurados o al apagarse"
+    }
+  ],
+  "websockets": [
+    {
+      "path": "/ws/v1/laboratorios/{id}",
+      "service": "Cloudflare Durable Object (LabRoomDO)",
+      "file": "infra/cloudflare/edge-gateway/src/durable-objects/lab-room-do.ts",
+      "authProtocol": "jwt en el handshake (cookie de sesión)",
+      "events": [
+        "Cambio de estado de activo",
+        "Incidencia creada",
+        "Alerta de mantenimiento"
+      ],
+      "rf": [
+        "RF-036"
+      ],
+      "cu": [
+        "CU-ANL-36"
+      ],
+      "release": "R2",
+      "status": "IMPLEMENTED",
+      "channel": "lab_{laboratorio_id} (una sala por laboratorio, RN-ANL-16)",
+      "closeCodes": {
+        "4401": "Token inválido o expirado (EX-01)",
+        "4403": "Laboratorio fuera de ámbito (EX-02)"
+      },
+      "consumers": [
+        "/inicio",
+        "/laboratorios/[id]/mapa"
+      ],
+      "notes": "Nombres de evento sin definir en la ficha (se fijan en el SDD de M4). Fallback SSE pendiente (DP-01). Sin @nestjs/websockets instalado. Latencia ≤ 1 s (RN-ANL-18)."
+    }
+  ],
+  "crossCutting": [
+    {
+      "rf": "RF-002",
+      "mechanism": "DynamicRbacGuard global + ámbito facultad/laboratorio (RN-SEG-07 → 403)",
+      "cu": "CU-AUT-02",
+      "release": "MVP"
+    },
+    {
+      "rf": "RF-027",
+      "mechanism": "Servicio interno de dominio (cálculo del próximo mantenimiento)",
+      "cu": "CU-MNT-27",
+      "release": "R2"
+    },
+    {
+      "rf": "RF-037",
+      "mechanism": "Evento en auditoria_eventos dentro de la transacción (C-17); visor en /auditoria",
+      "cu": "CU-SEG-37",
+      "release": "MVP"
+    },
+    {
+      "rf": "RF-038",
+      "mechanism": "Cabecera Idempotency-Key en POST sensibles (RN-SEG-17); almacenamiento durable pendiente (C-14)",
+      "cu": "CU-SEG-38",
+      "release": "R2"
+    },
+    {
+      "rf": "RF-039",
+      "mechanism": "Cabecera If-Match / columna version → 409/412",
+      "cu": "CU-SEG-39",
+      "release": "R2"
+    },
+    {
+      "rf": "RF-044",
+      "mechanism": "Worker de mensajería asíncrona (sin UI ni endpoint)",
+      "cu": "CU-MNT-44",
+      "release": "R2"
+    }
+  ],
+  "coverage": {
+    "totalRf": 89,
+    "withFrontendRoute": 85,
+    "withPlannedEndpoint": 83,
+    "uncovered": []
+  },
+  "systemErrorsAndLogs": {
+    "responseEnvelope": "Éxito: { success: true, data, timestamp } (TransformInterceptor). Error RFC 9457 (application/problem+json): { type, title, status, detail, instance, code, statusCode, message, path, correlationId, timestamp } (HttpExceptionFilter, decisión PM-03 resuelta en F2).",
+    "correlationHeader": "X-Correlation-Id gestionado por pino-http (correlation-id.ts), devuelto en respuesta, logs y Problem Details; apiFetch acepta x-correlation-id o x-request-id.",
+    "versionHeader": "apiFetch envía X-App-Version (admitida por CORS) y abre ForceUpdateGate si la respuesta trae X-Min-App-Version (expuesta por CORS). La API todavía no emite X-Min-App-Version.",
+    "piiLogSanitization": "AuditLogInterceptor eliminado en F2 (C-17); safeUrl elimina query strings (?q=) y enmascara tokens QR; pino redacta Authorization, Cookie, X-CSRF-Token, password y token. Ley 29733 y D.S. 016-2024-JUS.",
+    "auditTrail": "RF-037 implementado a nivel de esquema en auditoria_eventos (WORM mediante triggers fn_bloquear_mutacion() en 002_identidad_integridad.sql), separado de eventos_dominio (C-13). Escritura atómica dentro de db.transaction().execute(...) en F4.",
+    "statusMapping": {
+      "400": "ValidationPipe (whitelist, forbidNonWhitelisted) → pantalla /400",
+      "401": "Credenciales inválidas o sesión expirada (RF-001) → apiFetch redirige a /401?returnUrl=",
+      "403": "Rol o ámbito fuera de jurisdicción (RF-002, RN-SEG-07); nunca cierra sesión; /403 solo con redirectOnForbidden",
+      "404": "ASSET_NOT_FOUND, UNREGISTERED_ASSET… → not-found.tsx",
+      "409": "DUPLICATE_ASSET_CODE (RF-007); conflicto de versión (RF-039); Idempotency-Key con otro payload (RN-SEG-17)",
+      "412": "If-Match desfasado (RF-039)",
+      "413": "Carga masiva (RF-041) y evidencias (RF-020): límite pendiente",
+      "422": "ILLEGAL_STATE_TRANSITION, ASSET_DECOMMISSIONED, INVALID_ASSET_CATEGORY, ASSET_ALREADY_ASSIGNED_TO_STATION, ASSET_ALREADY_VERIFIED",
+      "429": "Bloqueo de 15 min tras 5 intentos (RF-001, RN-SEG-05); 60 req/min por IP en ficha QR (RF-047) → /429?retryAfter=; sin ThrottlerModule instalado",
+      "500": "Excepción no controlada → error.tsx / global-error.tsx / /error/500 con traceId; el filtro no expone stack al cliente",
+      "502": "Proxy Nginx sin upstream → /502",
+      "503": "/health/ready con PostgreSQL o Redis caído (RF-040) → apiFetch redirige a /mantenimiento",
+      "504": "Tiempo de espera del proxy → /504"
+    },
+    "requestHeaders": {
+      "Idempotency-Key": "RF-038; permitido por CORS",
+      "If-Match": "RF-039; permitido por CORS",
+      "X-App-Version": "Enviado por apiFetch; admitido por CORS",
+      "Authorization": "Permitido por CORS, pero la sesión es cookie HttpOnly SameSite=Strict (RF-001); credentials: include",
+      "X-Correlation-Id / X-Request-Id": "Admitidos por CORS; también expuestos en la respuesta (ninguno se genera todavía)"
+    },
+    "backendInterceptors": [
+      {
+        "name": "ValidationPipe",
+        "file": "apps/api/src/app.setup.ts",
+        "role": "Validación DTO global → 400 (Problem Details con errors[])"
+      },
+      {
+        "name": "ThrottlerGuard",
+        "file": "apps/api/src/app.module.ts",
+        "role": "Límite de peticiones por IP → 429 (las sondas lo omiten)"
+      },
+      {
+        "name": "DynamicRbacGuard",
+        "file": "apps/api/src/common/guards/dynamic-rbac.guard.ts",
+        "role": "Rol según la matriz rol × operación (4 roles, sin atajo ADMIN) y ámbito de laboratorio; rutas sin @Roles abiertas hasta F4"
+      },
+      {
+        "name": "TransformInterceptor",
+        "file": "apps/api/src/common/interceptors/transform.interceptor.ts",
+        "role": "Sobre de éxito ApiResponse (@SkipTransform lo omite)"
+      },
+      {
+        "name": "HttpExceptionFilter",
+        "file": "apps/api/src/common/filters/http-exception.filter.ts",
+        "role": "Problem Details RFC 9457 (application/problem+json); 5xx sin mensaje interno"
+      },
+      {
+        "name": "nestjs-pino (pino-http)",
+        "file": "apps/api/src/infrastructure/logging/logging.module.ts",
+        "role": "Logs JSON con correlation id; oculta credenciales"
+      },
+      {
+        "name": "helmet",
+        "file": "apps/api/src/app.setup.ts",
+        "role": "Cabeceras de seguridad y CSP"
+      }
+    ],
+    "frontendInterceptors": [
+      {
+        "name": "apiFetch",
+        "file": "apps/web/src/shared/api/client.ts",
+        "role": "401→/401, 403→ForbiddenError (/403 opcional), 429→/429, 503→/mantenimiento, red caída→NetworkOfflineError; sin importaciones todavía"
+      },
+      {
+        "name": "SystemStateRuntime + system-state-bus",
+        "file": "apps/web/src/shared/system-states/",
+        "role": "Offline, force update y cargador bloqueante globales"
+      },
+      {
+        "name": "OfflineIndicator",
+        "file": "apps/web/src/shared/system-states/OfflineIndicator.tsx",
+        "role": "navigator.onLine + sondeo de /api/health"
+      }
+    ],
+    "frontendBoundaries": [
+      {
+        "type": "error",
+        "file": "apps/web/src/app/error.tsx"
+      },
+      {
+        "type": "global-error",
+        "file": "apps/web/src/app/global-error.tsx"
+      },
+      {
+        "type": "loading",
+        "file": "apps/web/src/app/loading.tsx"
+      },
+      {
+        "type": "not-found",
+        "file": "apps/web/src/app/not-found.tsx"
+      },
+      {
+        "type": "error",
+        "file": "apps/web/src/app/(dashboard)/error.tsx"
+      },
+      {
+        "type": "loading",
+        "file": "apps/web/src/app/(dashboard)/loading.tsx"
+      }
+    ],
+    "websocketCloseCodes": {
+      "4401": "Sesión inválida o expirada",
+      "4403": "Canal fuera de ámbito"
+    },
+    "exposedResponseHeaders": [
+      "Retry-After",
+      "X-Min-App-Version",
+      "X-Correlation-Id",
+      "X-Request-Id",
+      "ETag"
+    ]
+  },
+  "findings": [
+    {
+      "code": "API-LANG-DRIFT",
+      "severity": "alta",
+      "detail": "[RESUELTO] Los 22 endpoints del código usan inglés (/assets, /incidents, /academic, /analytics, /integrity, /auth/profile) y las fichas fijan español (/activos, /incidencias, /academico, /analitica, /auditoria, /usuarios). Solo POST /api/v1/auth/login coincide. Por precedencia mandan las fichas: renombrar controladores antes de implementar servicios (cada endpoint de código lleva replacedBy).",
+      "evidence": "apps/api/src/modules/*/*.controller.ts; fichas §6.3",
+      "status": "RESOLVED"
+    },
+    {
+      "code": "RBAC-OPEN",
+      "severity": "alta",
+      "detail": "[RESUELTO] Ningún controlador usa @Roles y no hay estrategia JWT que llene request.user (RF-001, F4): DynamicRbacGuard deja pasar las rutas sin @Roles. Ya usa los 4 roles canónicos, sin atajo para ADMIN, y valida el ámbito de laboratorio. Al llegar la autenticación pasa a denegar por defecto (SDD M1/M5).",
+      "evidence": "apps/api/src/common/guards/dynamic-rbac.guard.ts",
+      "status": "RESOLVED"
+    },
+    {
+      "code": "RBAC-ROLES-PM-01",
+      "severity": "resuelta",
+      "detail": "RESUELTA (2026-11-24, F2): contracts (UserRole), seed y DynamicRbacGuard usan solo ADMIN, RESPONSABLE_FACULTAD, RESPONSABLE_LAB y TECNICO; la matriz rol × operación (docs/requirements/matriz-rol-operacion.md) fija los permisos (P-03, provisional).",
+      "evidence": "packages/contracts/src/identity/index.ts; database/seeds/01_catalogo_institucional.sql"
+    },
+    {
+      "code": "SWAGGER-RF-MISLABEL",
+      "severity": "media",
+      "detail": "[RESUELTO] Los @ApiOperation citan la numeración de la matriz v1.0: profile RF-003 (→RF-051), assets list RF-015 (→RF-016/017), assets/:id RF-009 (→RF-015), public/qr RF-011 (→RF-047), transfers RF-013 (→RF-042), incidents list RF-025 (→RF-018/030), diagnostics RF-020 (→RF-024), corrective RF-021 (→RF-025), loans/kits RF-029 (→RF-084), seats RF-058 (→RF-054), readiness RF-062 (→RF-063), tco RF-035 (→RF-070), icacit-dossier RF-036 (→RF-087), reliability RF-034 (sin equivalente).",
+      "evidence": "apps/api/src/modules/*/*.controller.ts",
+      "status": "RESOLVED"
+    },
+    {
+      "code": "CORS-HEADERS",
+      "severity": "resuelta",
+      "detail": "RESUELTA (2026-11-22): enableCors admite X-App-Version, X-Correlation-Id y X-Request-Id, y expone Retry-After, X-Min-App-Version, X-Correlation-Id, X-Request-Id y ETag. Antes el preflight rechazaba X-App-Version cuando la API estaba en otro origen y el cliente no podía leer esas cabeceras.",
+      "evidence": "apps/api/src/main.ts (enableCors)"
+    },
+    {
+      "code": "ERROR-ENVELOPE",
+      "severity": "resuelta",
+      "detail": "RESUELTA (2026-11-24, F2): PM-03 decidido por RFC 9457 (Problem Details, application/problem+json) con type, title, status, detail, instance y code; conserva statusCode, message, path y correlationId para apiFetch.",
+      "evidence": "apps/api/src/common/filters/http-exception.filter.ts; packages/contracts/src/common/index.ts"
+    },
+    {
+      "code": "CORRELATION-ID",
+      "severity": "resuelta",
+      "detail": "RESUELTA (2026-11-24, F2): pino-http asigna X-Correlation-Id (el del cliente si es seguro, o un UUID), lo devuelve en la respuesta y lo incluye en cada log y en el Problem Details.",
+      "evidence": "apps/api/src/common/http/correlation-id.ts"
+    },
+    {
+      "code": "PII-LOGS",
+      "severity": "resuelta",
+      "detail": "RESUELTA (2026-11-24, F2): se eliminó AuditLogInterceptor (la auditoría la escriben los servicios en la misma transacción, RN-SEG-20); los logs y errores usan safeUrl (sin query string y con el token QR oculto) y pino oculta Authorization, Cookie, X-CSRF-Token y campos password/token.",
+      "evidence": "apps/api/src/common/http/safe-url.ts; apps/api/src/infrastructure/logging/logging.module.ts"
+    },
+    {
+      "code": "HEALTH-PATH",
+      "severity": "resuelta",
+      "detail": "RESUELTA (2026-11-24, F2): GET /health/live y GET /health/ready fuera de /api/v1 (exclude en setGlobalPrefix) con 200/503 reales contra PostgreSQL y Redis; /api/v1/health resume el mismo estado. El /api/health de la web sigue siendo la sonda propia de Next.",
+      "evidence": "apps/api/src/modules/health/; apps/api/src/app.setup.ts"
+    },
+    {
+      "code": "FE-ROUTE-COLLISION",
+      "severity": "alta",
+      "detail": "PLAN_MAESTRO §V.3 propone /mantenimiento para el plan preventivo, pero /mantenimiento ya es la pantalla 503 a la que redirige apiFetch. Este mapa usa /mantenimientos (plural, convención de colecciones); actualizar §V.3.",
+      "evidence": "app/(system)/mantenimiento/page.tsx; PLAN_MAESTRO §V.3"
+    },
+    {
+      "code": "SYSTEM-ALIASES",
+      "severity": "resuelta",
+      "detail": "RESUELTA (2026-11-23): /404 la sirve not-found.tsx; /500 → /error/500 y /503 → /mantenimiento son rewrites de next.config.ts.",
+      "evidence": "apps/web/next.config.ts; apps/web/src/app/(system)/"
+    },
+    {
+      "code": "DEMO-ROUTE-EXPOSED",
+      "severity": "media",
+      "detail": "/estados-sistema (catálogo de demostración) es accesible sin sesión en todos los entornos.",
+      "evidence": "app/(system)/estados-sistema/page.tsx"
+    },
+    {
+      "code": "SWAGGER-PUBLIC",
+      "severity": "resuelta",
+      "detail": "RESUELTA (2026-11-24, F2): Swagger UI solo se monta fuera de producción; el contrato OpenAPI se exporta como artefacto del CI (pnpm --filter @sgl-unsch/api openapi:export).",
+      "evidence": "apps/api/src/main.ts; .github/workflows/ci.yml"
+    },
+    {
+      "code": "NO-FRONTEND-GUARD",
+      "severity": "alta",
+      "detail": "No existe middleware.ts: las rutas internas no verifican sesión ni rol, y el menú del layout (dashboard) no filtra por RBAC.",
+      "evidence": "apps/web/src/app/(dashboard)/layout.tsx"
+    },
+    {
+      "code": "SCOPE-JSON-DRIFT",
+      "severity": "media",
+      "detail": "scope.json solo lista / como público; /qr/[codigo] (pública, RF-047/059) no está en publicRoutes ni en excludedRoutes, y excludedRoutes no incluye las nuevas rutas internas (/inicio, /organizacion, /usuarios, /mantenimientos, /sst…). Decidir si la ficha QR la gobierna landing-design-guardian.",
+      "evidence": ".claude/landing-design/scope.json"
+    },
+    {
+      "code": "QR-PARAM-SEMANTICS",
+      "severity": "media",
+      "detail": "La pantalla propuesta es /qr/[codigo], pero la API pública usa {token} (tokenPublico, RF-047). Si el QR codifica el código patrimonial, el token no aporta protección; alinear el parámetro a token.",
+      "evidence": "PLAN_MAESTRO §V.3; RF-047"
+    },
+    {
+      "code": "LAB-SCREEN-OVERLAP",
+      "severity": "baja",
+      "detail": "/laboratorios (existente, en el menú) no está en §V.3 y solapa con la pestaña Laboratorios de /organizacion. Se conserva como directorio y padre de /laboratorios/[id]/mapa y /estaciones.",
+      "evidence": "app/(dashboard)/laboratorios/page.tsx"
+    },
+    {
+      "code": "ANALITICA-REASSIGNED",
+      "severity": "baja",
+      "detail": "/analitica (existente) no figura en §V.3; se asigna a la pantalla «Riesgo y economía» de M4 (R2) y los reportes van a /reportes.",
+      "evidence": "PLAN_MAESTRO §IV M4"
+    },
+    {
+      "code": "MISLEADING-EMPTY",
+      "severity": "resuelta",
+      "detail": "RESUELTA (Frontend-First): /incidencias monta la vista completa con adaptador local; pendiente de conectar a GET /api/v1/incidencias en F4.",
+      "evidence": "app/(dashboard)/incidencias/page.tsx"
+    },
+    {
+      "code": "READ-ENDPOINTS-MISSING",
+      "severity": "baja",
+      "detail": "CONTRATOS COMPLETADOS (2026-11-30): se incorporaron 52 endpoints GET/PATCH operativos en routes-map.json y en docs/backend/ para todas las pantallas M1-M6; pendientes de codificación en apps/api durante F4.",
+      "evidence": "docs/arquitectura/routes-map.json; docs/backend/00_INDICE_RUTAS_BACKEND_RF_CU.md"
+    },
+    {
+      "code": "LATENT-PARAM-SHADOWING",
+      "severity": "baja",
+      "detail": "Segmentos estáticos en la posición de {id}: /activos/importar|traslados frente a /activos/{id}/…, /mantenimientos/programacion|alertas|preventivos frente a /mantenimientos/{id}/…, /laboratorios/muestras/custodia frente a /laboratorios/{id}/…, /academico/sesiones/abrir|cerrar frente a /academico/sesiones/{id}/…. Declarar las rutas estáticas antes que las dinámicas en Nest y validar {id} con ParseUUIDPipe; mejor mover /laboratorios/muestras a /muestras.",
+      "evidence": "fichas RF-041, 042, 026, 028, 050, 086, 055, 063, 079"
+    },
+    {
+      "code": "API-NAMING-INCONSISTENT",
+      "severity": "baja",
+      "detail": "Prefijo singular /mantenimiento/repuestos (RF-068) frente a /mantenimientos; /dashboard y /public en inglés dentro de una API en español; /academico/sesiones/cerrar sin {id} (RF-055); rutas relativas en RF-042 y RF-043.",
+      "evidence": "fichas §6.3"
+    },
+    {
+      "code": "WS-UNDEFINED",
+      "severity": "media",
+      "detail": "RF-036 fija WSS /ws/v1/laboratorios/{id} y canal lab_{laboratorio_id} (Socket.IO por salas), dos modelos distintos (ruta por laboratorio frente a sala). No hay nombres de evento, gateway ni dependencia @nestjs/websockets; fallback SSE pendiente (DP-01).",
+      "evidence": "RF-036"
+    },
+    {
+      "code": "NO-RATE-LIMIT",
+      "severity": "resuelta",
+      "detail": "RESUELTA (2026-11-24, F2): ThrottlerGuard global (THROTTLE_LIMIT por THROTTLE_TTL_MS, por IP, en memoria del proceso). Los límites específicos de RF-001 (5 intentos) y RF-047 (60/min) se fijan con @Throttle en sus controladores (F4); con varias réplicas el almacén pasa a Redis.",
+      "evidence": "apps/api/src/app.module.ts"
+    },
+    {
+      "code": "MISSING-LOGOUT",
+      "severity": "media",
+      "detail": "[RESUELTO] RF-001 exige POST /api/v1/auth/logout con revocación en Redis; no existe en el código.",
+      "evidence": "identity.controller.ts",
+      "status": "RESOLVED"
+    },
+    {
+      "code": "FICHA-ORM-REFERENCE",
+      "severity": "baja",
+      "detail": "RF-037 cita «Interceptores automáticos de TypeORM / Prisma» como API, pero el proyecto no usa ORM (SQL plano).",
+      "evidence": "RF-037 §6.3; AGENTS.md §3"
+    },
+    {
+      "code": "SDD-MISSING",
+      "severity": "resuelta",
+      "detail": "RESUELTA (2026-11-25): redactados los 4 SDDs de la Fase F3 en docs/architecture/sdd/ (SDD-M1-M5-identity-integrity.md, SDD-M2-assets.md, SDD-M3-support.md, SDD-M4-M6-analytics-academic.md) junto con las migraciones SQL 002 a 005.",
+      "evidence": "docs/architecture/sdd/; database/migrations/002..005"
+    },
+    {
+      "code": "DOCS-FOLDER-SPLIT",
+      "severity": "baja",
+      "detail": "Este mapa vive en docs/arquitectura/ (pedido explícito) mientras la documentación de arquitectura está en docs/architecture/ (toolkit.config paths.docs_dir). Unificar la carpeta o enlazar desde docs/architecture/.",
+      "evidence": "toolkit.config.json"
+    },
+    {
+      "code": "EXTRACTOR-LIMITS",
+      "severity": "baja",
+      "detail": "autopilot rutas extraer no aplica setGlobalPrefix de Nest (emite /assets/ en vez de /api/v1/assets) y no detecta Swagger ni route handlers de Next. Las rutas se normalizaron a mano: un nuevo extraer --merge volverá a añadir las variantes crudas hasta que el CLI lo soporte.",
+      "evidence": "routes-cli.mjs scanBackendEndpoints"
+    },
+    {
+      "code": "MATRIZ-V1-OBSOLETA",
+      "severity": "baja",
+      "detail": "docs/requirements/matriz-rf-arquitectura.md v1.0 no se usó: sus nombres de RF no coinciden con las fichas desde RF-003.",
+      "evidence": "AGENTS.md §0"
+    },
+    {
+      "code": "ADAPTER-API-DRIFT",
+      "severity": "alta",
+      "detail": "Los 18 adaptadores Frontend-First en apps/web/src/modules/*/adapters/ mezclan rutas en inglés (/assets/*, /incidents/*, /academic/*, /analytics/*) y algunas variantes no registradas (/laboratorios/{id}/summary, /usuarios/{id}/reset-password) respecto a las rutas canónicas en español de routes-map.json.",
+      "evidence": "apps/web/src/modules/*/adapters/*.ts; docs/backend/00_INDICE_RUTAS_BACKEND_RF_CU.md"
+    },
+    {
+      "code": "ADAPTER-RULE-VIOLATION",
+      "severity": "alta",
+      "detail": "Tres rutas usadas en adaptadores FE violan reglas de negocio y quedan EXCLUIDAS del contrato backend: POST /api/v1/analytics/consistency/repair (viola RF-052 solo lectura), POST /api/v1/public/incidents/report (viola P-02/RF-059 que exige sesión activa en /incidencias/reporte-guiado) y POST /api/v1/assets/workstations/:id/command (sin RF).",
+      "evidence": "integrity-audit.adapter.ts; qr-public.adapter.ts; workstations-telemetry.adapter.ts"
+    },
+    {
+      "code": "BACKEND-SKELETON-DRIFT",
+      "severity": "alta",
+      "detail": "[RESUELTO] apps/api/src/modules/ conserva los 21 stubs en inglés con NotImplementedException mientras F3 (4 SDDs + migraciones 001..005) y las 47 pantallas FE ya existen. Plan de migración y capas documentado en docs/backend/modulos/m1..m6.md.",
+      "evidence": "apps/api/src/modules/*/*.controller.ts; docs/backend/modulos/",
+      "status": "RESOLVED"
+    }
+  ]
+}

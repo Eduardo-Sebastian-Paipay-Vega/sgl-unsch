@@ -1,30 +1,840 @@
-@tailwind base;
+/* ==============================================================================
+   Identidad visual canónica UNSCH — fuente de verdad: docs/design/IDENTIDAD_VISUAL.md
+   PrimeReact: tema Lara Claro + Oscuro adaptado (generado por scripts/build-prime-theme.mjs)
+   ============================================================================== */
+/* El orden de capas (tailwind-base < primereact) se declara en css-layers.css. */
+@import '../shared/prime/theme/unsch-lara.css';
+@import 'primereact/resources/primereact.min.css';
+@import '../shared/system-states/motion/mdes-system-states.css';
+
+@layer tailwind-base {
+  @tailwind base;
+}
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --font-inter: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --color-unsch-green: #00482B;
-  --color-unsch-blue: #002855;
-  --color-unsch-gold: #D4AF37;
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  color-scheme: light;
+
+  /* ---- Tipografía (§6.1) — --font-inter / --font-outfit los inyecta next/font en layout.tsx */
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: var(--font-outfit), var(--font-sans);
+
+  /* ---- 2.1 Marca (Modo Claro Canónico UNSCH) */
+  --primary-colors-primary-brand: #4F000B;
+  --primary-colors-secondary-brand: #FFFFFF;
+  --secondary-colors-primary-brand-dark: #3A0008;
+  --secondary-colors-primary-brand-light: #8F1025;
+  --secondary-colors-primary-brand-deep: #290006;
+  --brand-tint: rgba(79, 0, 11, 0.08);
+  --brand-tint-border: rgba(79, 0, 11, 0.22);
+  --secondary-colors-tan: #D6D3C4;
+
+  /* ---- 2.2 Grises */
+  --secondary-colors-gray-100: #F6F6F6;
+  --secondary-colors-gray-200: #EAEAEA;
+  --secondary-colors-gray-300: #D1D1D1;
+  --secondary-colors-gray-400: #A7A7A7;
+  --secondary-colors-gray-500: #707070;
+  --secondary-colors-gray-600: #626262;
+  --secondary-colors-gray-700: #535353;
+  --secondary-colors-gray-800: #3E3E3E;
+  --secondary-colors-gray-900: #202020;
+  --secondary-colors-black: #000000;
+
+  /* ---- 2.3 Acentos */
+  --accent-colors-ivory: #FAF7F3;
+  --accent-colors-cream: #D6D3C4;
+  --accent-colors-rouge: #95463B;
+  --accent-colors-gold: #AF8846;
+  --accent-colors-olive: #5B6236;
+  --accent-colors-green: #76987B;
+  --accent-colors-teal: #1B9D92;
+  --accent-colors-cobalt: #48597E;
+  --accent-colors-purple: #7F6078;
+
+  /* ---- 2.4 Enlaces */
+  --links-link: #4F001A;
+  --links-link-hover: #732F2F;
+  --links-link-on-dark: #FFFFFF;
+  --links-link-on-dark-hover: #E9E4DC;
+
+  /* ---- 2.5 Utilidades (estados) */
+  --utilities-success: #389F5A;
+  --utilities-error: #D04343;
+  --utilities-warning: #E5B229;
+  --utilities-info: #3A567B;
+
+  /* Tokens de Sidebar Marfil Cálido Institucional (docs/design/IDENTIDAD_VISUAL.md) */
+  --sidebar-ivory-bg: #FAF7F3;
+  --sidebar-ivory-border: #E8E2D8;
+  --sidebar-ivory-hover: #EFE9DF;
+  --sidebar-ivory-footer: #F3ECE1;
+  --sidebar-ivory-text: #2A2421;
+  --sidebar-ivory-muted: #6B625B;
+
+  /* ---- 16. Superficie pública (tokens del landing UNSCH Labs, alike.module.css).
+     Se usan en las rutas visibles sin sesión: /login, /qr/*, estados del sistema y 404. */
+  --public-paper: #FAF7F3;
+  --public-pattern: url('/brand/patron-andino-tile.webp?v=2');
+  --public-pattern-size: 2000px auto;
+  --public-ink: #181719;
+  --public-muted: #6D6B69;
+  --public-wine: #4F000B;
+  --public-wine-deep: #290006;
+  --public-granate: #7A1E30;
+  --public-cta: #A52C38;
+  --public-gold: #AF8846;
+  --public-gold-soft: #D5B66F;
+  --public-night: #1C1114;
+  --public-night-muted: #AE9FA3;
+  --public-panel: #F2F2ED;
+  --public-hairline: #E5E5E5;
+  --public-pill-bg: rgba(255, 255, 255, 0.94);
+  --public-radius-pill: 99px;
+  --public-radius-card: 26px;
+  --public-radius-button: 18px;
+  --public-radius-control: 12px;
+  --public-shadow: 0 18px 40px rgba(39, 0, 12, 0.12);
+
+  /* ---- Variables white-label (InstitutionProvider las sobrescribe solo si difieren).
+     Valores por defecto = identidad UNSCH. */
+  --brand-primary: var(--primary-colors-primary-brand);
+  --brand-primary-dark: var(--secondary-colors-primary-brand-dark);
+  --brand-primary-light: var(--secondary-colors-primary-brand-light);
+  --brand-secondary: var(--secondary-colors-primary-brand-dark);
+  --brand-secondary-dark: var(--secondary-colors-primary-brand-deep);
+  --brand-secondary-light: #7A1E30;
+  --brand-accent: var(--accent-colors-gold);
+  --brand-status-operational: var(--utilities-success);
+  --brand-status-warning: var(--utilities-warning);
+  --brand-status-danger: var(--utilities-error);
+  --brand-status-neutral: var(--secondary-colors-gray-500);
+
+  /* ---- Superficies adaptativas Light Mode */
+  --page-background: #FAF8F5;
+  --surface-canvas: #FAF8F5;
+  --surface-card: #FFFFFF;
+  --surface-control: #F4F1EC;
+  --surface-control-hover: #EAE5DD;
+  --surface-hairline: #E6E2DC;
+  --surface-hairline-subtle: #F0ECE6;
+  --selection-background: var(--secondary-colors-primary-brand-light);
+
+  /* ---- Tokens de gráficos SVG */
+  --chart-grid: #EAE5DD;
+  --chart-axis: #78716C;
+  --chart-hover: #F5F2EC;
+  --chart-series-primary: #4F000B;
+  --chart-series-secondary: #AF8846;
+  --chart-series-tertiary: #D6CEC2;
+
+  /* ---- 3. Tokens semánticos Light Mode (HSL; Tailwind los consume como hsl(var(--x))) */
+  --background: 36 33% 97%;
+  --foreground: 20 14% 12%;
+  --card: 0 0% 100%;
+  --card-foreground: 20 14% 12%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 20 14% 12%;
+  --primary: 352 100% 15%;
+  --primary-foreground: 34 41% 97%;
+  --secondary: 34 41% 97%;
+  --secondary-foreground: 352 100% 15%;
+  --muted: 34 22% 94%;
+  --muted-foreground: 24 8% 40%;
+  --accent: 34 30% 92%;
+  --accent-foreground: 352 100% 15%;
+  --destructive: 0 60% 50%;
+  --destructive-foreground: 0 0% 100%;
+  --gold: 38 43% 48%;
+  --gold-foreground: 0 0% 100%;
+  --border: 34 18% 88%;
+  --input: 34 15% 82%;
+  --ring: 352 100% 15%;
+  --radius: 0.75rem;
+
+  /* ---- 9. PrimeReact Light Mode */
+  --primary-color: var(--brand-primary);
+  --primary-color-text: #FFFFFF;
+  --prime-focus-ring: #E3C4C4;
+  --prime-highlight-bg: #F7EBEB;
+  --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  /* ---- 12. Movimiento */
+  --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --motion-ease-emphasized: cubic-bezier(0.3, 0, 0, 1.3);
+  --motion-ease-anticipate: cubic-bezier(0.6, -0.28, 0.74, 0.05);
+  --motion-ease-loop: cubic-bezier(0.45, 0, 0.55, 1);
+  --motion-dur-instant: 100ms;
+  --motion-dur-fast: 200ms;
+  --motion-dur-base: 320ms;
+  --motion-dur-slow: 560ms;
+}
+
+/* ==============================================================================
+   Modo Oscuro (html.dark) — Obsidian minimalista + Guinda UNSCH #8B1E28
+   ============================================================================== */
+html.dark {
+  color-scheme: dark;
+
+  --primary-colors-primary-brand: #8B1E28;
+  --primary-colors-secondary-brand: #FAFAFA;
+  --secondary-colors-primary-brand-dark: #6E161F;
+  --secondary-colors-primary-brand-light: #A82834;
+  --secondary-colors-primary-brand-deep: #4A0E14;
+  --brand-tint: rgba(139, 30, 40, 0.16);
+  --brand-tint-border: rgba(139, 30, 40, 0.35);
+
+  /* Escala de grises adaptada para mantener contraste AA en clases text-gray-* / border-gray-* */
+  --secondary-colors-gray-100: #18181B;
+  --secondary-colors-gray-200: #222226;
+  --secondary-colors-gray-300: #323238;
+  --secondary-colors-gray-400: #52525B;
+  --secondary-colors-gray-500: #A1A1AA;
+  --secondary-colors-gray-600: #A1A1AA;
+  --secondary-colors-gray-700: #D4D4D8;
+  --secondary-colors-gray-800: #E4E4E7;
+  --secondary-colors-gray-900: #FAFAFA;
+
+  --accent-colors-ivory: #18181B;
+  --accent-colors-gold: #C9A25E;
+
+  --links-link: #F08A93;
+  --links-link-hover: #F8B4BA;
+
+  --utilities-success: #34D399;
+  --utilities-error: #FB7185;
+  --utilities-warning: #FBBF24;
+  --utilities-info: #38BDF8;
+
+  --sidebar-ivory-bg: #111113;
+  --sidebar-ivory-border: #222226;
+  --sidebar-ivory-hover: #18181B;
+  --sidebar-ivory-footer: #141417;
+  --sidebar-ivory-text: #FAFAFA;
+  --sidebar-ivory-muted: #A1A1AA;
+
+  --page-background: #0A0A0B;
+  --surface-canvas: #0A0A0B;
+  --surface-card: #111113;
+  --surface-control: #18181B;
+  --surface-control-hover: #27272A;
+  --surface-hairline: #222226;
+  --surface-hairline-subtle: #1C1C20;
+
+  --chart-grid: #1F1F23;
+  --chart-axis: #71717A;
+  --chart-hover: #18181B;
+  --chart-series-primary: #F4F4F5;
+  --chart-series-secondary: #A1A1AA;
+  --chart-series-tertiary: #52525B;
+
+  --background: 240 5% 4%;
+  --foreground: 0 0% 98%;
+  --card: 240 6% 7%;
+  --card-foreground: 0 0% 98%;
+  --popover: 240 6% 10%;
+  --popover-foreground: 0 0% 98%;
+  --primary: 355 65% 33%;
+  --primary-foreground: 0 0% 98%;
+  --secondary: 240 5% 11%;
+  --secondary-foreground: 0 0% 98%;
+  --muted: 240 5% 11%;
+  --muted-foreground: 240 5% 65%;
+  --accent: 240 4% 16%;
+  --accent-foreground: 0 0% 98%;
+  --destructive: 0 65% 56%;
+  --destructive-foreground: 0 0% 100%;
+  --gold: 38 48% 58%;
+  --gold-foreground: 0 0% 10%;
+  --border: 240 6% 14%;
+  --input: 240 6% 14%;
+  --ring: 355 65% 42%;
+
+  --primary-color: var(--brand-primary);
+  --primary-color-text: #FAFAFA;
+  --prime-focus-ring: rgba(168, 40, 52, 0.35);
+  --prime-highlight-bg: rgba(139, 30, 40, 0.22);
+}
+
+/* Terminal de campo (SCR-037) mantiene alto contraste oscuro fijo */
+.terminal-fixed-dark {
+  color-scheme: dark;
+  --secondary-colors-gray-800: #18181B;
+  --secondary-colors-gray-900: #111113;
+  --secondary-colors-black: #000000;
+  --accent-colors-ivory: #FAF7F3;
 }
 
 body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-inter);
+  background-color: var(--page-background);
+  color: hsl(var(--foreground));
+  font-family: var(--font-sans);
   margin: 0;
   padding: 0;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Clases utilitarias institucionales */
-.bg-unsch-header {
-  background: linear-gradient(135deg, #00482B 0%, #002855 100%);
+::selection {
+  background-color: var(--selection-background);
+  color: #FFFFFF;
 }
 
-.border-unsch-gold {
-  border-color: #D4AF37;
+/* ---- 14. Foco global */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--secondary-colors-primary-brand-light);
+  outline-offset: 2px;
+}
+
+/* Clases utilitarias institucionales parametrizadas */
+.bg-brand-header {
+  background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-primary-dark) 55%, var(--brand-secondary-dark) 100%);
+}
+
+html.dark .bg-brand-header {
+  background: linear-gradient(135deg, #2B080D 0%, #160609 55%, #0A0A0B 100%);
+}
+
+/* §16 Superficie pública: fondo marfil con el patrón andino estático del landing. */
+.public-surface {
+  background: var(--public-paper) var(--public-pattern) 0 0 / var(--public-pattern-size) repeat;
+  color: var(--public-ink);
+}
+
+html.dark .public-surface {
+  background: #160609;
+  color: #F4ECEA;
+}
+
+/* Píldora blanca del encabezado del landing (logo + navegación). */
+.public-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: var(--public-pill-bg);
+  border: 3px solid #FFFFFF;
+  border-radius: var(--public-radius-pill);
+}
+
+/* En modo oscuro la píldora sigue siendo blanca: el logotipo es borgoña sobre blanco. */
+html.dark .public-pill {
+  color: var(--public-ink);
+}
+
+.public-pill img {
+  display: block;
+  width: 100px;
+  height: auto;
+}
+
+/* Password de PrimeReact a todo el ancho: el IconField interno (input + ojo) no crece solo
+   dentro del contenedor inline-flex de .p-password. */
+.p-password.w-full > .p-icon-field {
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+/* Tarjeta pública: radio y sombra cálidos del landing.
+   `.public-card.p-card` gana a la sobrescritura global de `.p-card` (§9). */
+.public-card,
+.public-card.p-card {
+  border-radius: var(--public-radius-card);
+  box-shadow: var(--public-shadow);
+}
+
+/* Anillo dorado solo en controles navegables. Los contenedores enfocados por programa
+   (`tabindex="-1"`: <main>, títulos de estado) no lo pintan: de lo contrario aparecía un
+   rectángulo dorado de ancho completo alrededor de las páginas de estado. */
+.public-surface :focus-visible:not([tabindex="-1"]) {
+  outline: 3px solid var(--public-gold);
+  outline-offset: 3px;
+}
+
+/* Pie institucional del PublicShell (sin fondo propio: hereda el patrón continuo). */
+.public-footer {
+  color: var(--public-muted);
+}
+
+html.dark .public-footer {
+  color: var(--public-night-muted);
+}
+
+.public-footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 6px;
+  font-weight: 600;
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.public-footer-link:hover {
+  color: var(--brand-primary);
+  text-decoration: underline;
+}
+
+html.dark .public-footer-link:hover {
+  color: #F4ECEA;
+}
+
+/* Halo circular de la ilustración en las páginas de estado (10 % del borgoña institucional).
+   `bg-brand-primary/10` no sirve: el color está definido como var() sin <alpha-value>. */
+.state-icon-halo {
+  background: color-mix(in srgb, var(--brand-primary) 10%, transparent);
+}
+
+html.dark .state-icon-halo {
+  background: color-mix(in srgb, #F07B86 14%, transparent);
+}
+
+/* La ilustración MDES (148 px por defecto) se reduce para caber en el halo de 112 px. */
+.state-icon-halo .mdes {
+  --motion-width: 84px;
+}
+
+.border-brand-accent {
+  border-color: var(--brand-accent);
+}
+
+.text-brand-primary {
+  color: var(--brand-primary);
+}
+
+html.dark .text-brand-primary {
+  color: #F07B86;
+}
+
+.text-brand-secondary {
+  color: var(--brand-secondary);
+}
+
+html.dark .text-brand-secondary {
+  color: #E4E4E7;
+}
+
+/* ---- §17 Barra de desplazamiento del sistema (reemplaza la nativa en toda la app).
+   Fina, sin flechas, pulgar borgoña translúcido sobre pista transparente. Chrome, Edge y Safari
+   usan los pseudo-elementos -webkit-; Firefox, las propiedades estándar.
+   `.no-scrollbar` y `.sidebar-nav` la siguen ocultando a propósito. */
+:root {
+  --scrollbar-size: 10px;
+  --scrollbar-thumb: rgba(79, 0, 11, 0.26);
+  --scrollbar-thumb-hover: rgba(79, 0, 11, 0.5);
+  --scrollbar-track: transparent;
+}
+
+html.dark {
+  --scrollbar-thumb: rgba(240, 123, 134, 0.26);
+  --scrollbar-thumb-hover: rgba(240, 123, 134, 0.5);
+}
+
+/* Firefox (sin ::-webkit-scrollbar): propiedades estándar. En Chrome/Edge/Safari NO se fijan,
+   porque `scrollbar-color` anula los pseudo-elementos -webkit- y vuelve a mostrar las flechas. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+
+  :where(body *):hover {
+    scrollbar-color: var(--scrollbar-thumb-hover) var(--scrollbar-track);
+  }
+}
+
+*::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+}
+
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
+  background: var(--scrollbar-track);
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  background-clip: padding-box;
+  border: 3px solid transparent;
+  border-radius: 99px;
+}
+
+/* El pulgar de un contenedor interno se intensifica al pasar el puntero sobre él. */
+:where(body *):hover::-webkit-scrollbar-thumb,
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+*::-webkit-scrollbar-button {
+  display: none;
+}
+
+/* Ocultar barra de desplazamiento sin perder funcionalidad de scroll */
+.sidebar-nav::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+.sidebar-nav,
+.no-scrollbar {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+/* Transiciones fluidas para sidebar dinámico y acordeones de subrutas */
+.sidebar-shell {
+  transition: width 200ms var(--motion-ease-standard), transform 200ms var(--motion-ease-standard);
+}
+
+.sidebar-submenu {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 180ms ease-out;
+}
+
+.sidebar-submenu[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+.sidebar-submenu > div {
+  overflow: hidden;
+}
+
+.sidebar-chevron {
+  transition: transform 150ms ease;
+}
+
+.sidebar-chevron[data-open="true"] {
+  transform: rotate(90deg);
+}
+
+.bg-brand-primary {
+  background-color: var(--brand-primary);
+}
+
+.bg-brand-secondary {
+  background-color: var(--brand-secondary);
+}
+
+.bg-sidebar-ivory {
+  background-color: var(--sidebar-ivory-bg);
+}
+
+.border-sidebar-ivory {
+  border-color: var(--sidebar-ivory-border);
+}
+
+.text-sidebar-ivory-text {
+  color: var(--sidebar-ivory-text);
+}
+
+.text-sidebar-ivory-muted {
+  color: var(--sidebar-ivory-muted);
+}
+
+/* ---- 12. Animaciones utilitarias */
+.fade-in {
+  animation: fade-in 200ms cubic-bezier(0.215, 0.61, 0.355, 1) both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0.6;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-hover-lift {
+    transition: transform 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .card-hover-lift:hover {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in,
+  .card-hover-lift,
+  .sidebar-shell,
+  .sidebar-submenu,
+  .sidebar-chevron {
+    animation: none;
+    transition: none !important;
+  }
+  .card-hover-lift:hover {
+    transform: none;
+  }
+}
+
+/* ---- Estandarización Light Mode Pill Badges & Superficies PrimeReact ---- */
+.p-card {
+  background-color: var(--surface-card);
+  color: hsl(var(--card-foreground));
+  border: 1px solid var(--surface-hairline);
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgba(20, 12, 8, 0.04);
+}
+
+.p-datatable .p-datatable-thead > tr > th {
+  background-color: var(--surface-control);
+  color: hsl(var(--muted-foreground));
+  border-color: var(--surface-hairline);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.p-datatable .p-datatable-tbody > tr {
+  background-color: var(--surface-card);
+  color: hsl(var(--foreground));
+}
+
+.p-datatable .p-datatable-tbody > tr > td {
+  border-color: var(--surface-hairline-subtle);
+}
+
+.p-datatable .p-datatable-tbody > tr:hover {
+  background-color: var(--surface-control);
+}
+
+.p-paginator {
+  background-color: var(--surface-card);
+  color: hsl(var(--muted-foreground));
+  border-color: var(--surface-hairline);
+}
+
+.p-paginator .p-paginator-pages .p-paginator-page.p-highlight {
+  background-color: var(--brand-primary);
+  color: #FFFFFF;
+  font-weight: 600;
+  border-radius: 9999px;
+}
+
+.p-tag {
+  border-radius: 9999px;
+  font-weight: 600;
+  border: 1px solid #E2DDD5;
+  background-color: #F4F1EC;
+  color: #3F3A36;
+  padding: 0.2rem 0.625rem;
+}
+
+.p-tag.p-tag-success {
+  background-color: rgba(16, 185, 129, 0.12);
+  color: #047857;
+  border-color: rgba(16, 185, 129, 0.28);
+}
+
+.p-tag.p-tag-warning {
+  background-color: rgba(245, 158, 11, 0.14);
+  color: #B45309;
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+.p-tag.p-tag-danger {
+  background-color: rgba(244, 63, 94, 0.12);
+  color: #BE123C;
+  border-color: rgba(244, 63, 94, 0.28);
+}
+
+.p-tag.p-tag-info {
+  background-color: rgba(14, 165, 233, 0.12);
+  color: #0369A1;
+  border-color: rgba(14, 165, 233, 0.28);
+}
+
+.p-tag.p-tag-secondary {
+  background-color: #F1EDE7;
+  color: #44403C;
+  border-color: #DDD6CC;
+}
+
+.p-badge {
+  border-radius: 9999px;
+  font-weight: 600;
+}
+
+.p-badge.p-badge-success {
+  background-color: rgba(16, 185, 129, 0.12);
+  color: #047857;
+  border: 1px solid rgba(16, 185, 129, 0.28);
+}
+
+.p-badge.p-badge-warning {
+  background-color: rgba(245, 158, 11, 0.14);
+  color: #B45309;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.p-badge.p-badge-danger {
+  background-color: rgba(244, 63, 94, 0.12);
+  color: #BE123C;
+  border: 1px solid rgba(244, 63, 94, 0.28);
+}
+
+.p-badge.p-badge-info {
+  background-color: rgba(14, 165, 233, 0.12);
+  color: #0369A1;
+  border: 1px solid rgba(14, 165, 233, 0.28);
+}
+
+/* ---- Estandarización Dark Mode Pill Badges & Superficies PrimeReact ---- */
+html.dark .p-card {
+  background-color: #111113;
+  color: #FAFAFA;
+  border: 1px solid #222226;
+  box-shadow: none;
+}
+
+html.dark .p-datatable .p-datatable-thead > tr > th {
+  background-color: #111113;
+  color: #A1A1AA;
+  border-color: #222226;
+}
+
+html.dark .p-datatable .p-datatable-tbody > tr {
+  background-color: #111113;
+  color: #FAFAFA;
+}
+
+html.dark .p-datatable .p-datatable-tbody > tr > td {
+  border-color: #1C1C20;
+}
+
+html.dark .p-datatable .p-datatable-tbody > tr:hover {
+  background-color: #18181B;
+}
+
+html.dark .p-inputtext,
+html.dark .p-dropdown,
+html.dark .p-multiselect,
+html.dark .p-calendar .p-inputtext {
+  background-color: #18181B;
+  color: #FAFAFA;
+  border-color: #222226;
+}
+
+html.dark .p-dropdown-panel,
+html.dark .p-multiselect-panel,
+html.dark .p-dialog,
+html.dark .p-overlaypanel {
+  background-color: #18181B;
+  color: #FAFAFA;
+  border: 1px solid #27272A;
+}
+
+html.dark .p-dialog .p-dialog-header,
+html.dark .p-dialog .p-dialog-content,
+html.dark .p-dialog .p-dialog-footer {
+  background-color: #111113;
+  color: #FAFAFA;
+  border-color: #222226;
+}
+
+html.dark .p-paginator {
+  background-color: #111113;
+  color: #A1A1AA;
+  border-color: #222226;
+}
+
+html.dark .p-paginator .p-paginator-pages .p-paginator-page.p-highlight {
+  background-color: var(--brand-primary);
+  color: #FAFAFA;
+}
+
+html.dark .p-tag {
+  border: 1px solid #27272A;
+  background-color: #18181B;
+  color: #D4D4D8;
+}
+
+html.dark .p-tag.p-tag-success {
+  background-color: rgba(16, 185, 129, 0.1);
+  color: #34D399;
+  border-color: rgba(16, 185, 129, 0.2);
+}
+
+html.dark .p-tag.p-tag-warning {
+  background-color: rgba(245, 158, 11, 0.1);
+  color: #FBBF24;
+  border-color: rgba(245, 158, 11, 0.2);
+}
+
+html.dark .p-tag.p-tag-danger {
+  background-color: rgba(244, 63, 94, 0.1);
+  color: #FB7185;
+  border-color: rgba(244, 63, 94, 0.2);
+}
+
+html.dark .p-tag.p-tag-info {
+  background-color: rgba(56, 189, 248, 0.1);
+  color: #38BDF8;
+  border-color: rgba(56, 189, 248, 0.2);
+}
+
+html.dark .p-tag.p-tag-secondary {
+  background-color: #27272A;
+  color: #D4D4D8;
+  border-color: #3F3F46;
+}
+
+html.dark .p-badge.p-badge-success {
+  background-color: rgba(16, 185, 129, 0.1);
+  color: #34D399;
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+html.dark .p-badge.p-badge-warning {
+  background-color: rgba(245, 158, 11, 0.1);
+  color: #FBBF24;
+  border: 1px solid rgba(245, 158, 11, 0.2);
+}
+
+html.dark .p-badge.p-badge-danger {
+  background-color: rgba(244, 63, 94, 0.1);
+  color: #FB7185;
+  border: 1px solid rgba(244, 63, 94, 0.2);
+}
+
+html.dark .p-badge.p-badge-info {
+  background-color: rgba(56, 189, 248, 0.1);
+  color: #38BDF8;
+  border: 1px solid rgba(56, 189, 248, 0.2);
+}
+
+/* ---- Normalización transversal de TabView (RFC-UI-001) ---- */
+.p-tabview .p-tabview-nav {
+  background-color: transparent;
+  border-color: var(--surface-hairline);
+}
+
+.p-tabview .p-tabview-nav li .p-tabview-nav-link {
+  background-color: transparent;
+}
+
+.p-tabview .p-tabview-panels {
+  background-color: transparent;
+  color: hsl(var(--foreground));
+  padding: 1rem 0 0 0;
+}
+
+html.dark .p-tabview .p-tabview-nav {
+  background-color: transparent;
+  border-color: #222226;
+}
+
+html.dark .p-tabview .p-tabview-panels {
+  background-color: transparent;
+  color: #FAFAFA;
 }

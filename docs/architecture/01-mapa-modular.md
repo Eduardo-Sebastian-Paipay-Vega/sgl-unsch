@@ -1,8 +1,8 @@
-# SGL-UNSCH — Mapa Modular de Dominio (Monolito Modular)
+# SGL-UNSCH — Mapa Modular de Dominio (Serverless Multi-Tenant)
 
 **Identificador:** SGL-UNSCH-MOD-2026-001  
-**Versión:** 1.0.0  
-**Fecha:** 25 de octubre de 2026  
+**Versión:** 2.0.0  
+**Fecha:** 6 de diciembre de 2026  
 **Sistema:** Sistema de Gestión de Activos TI, Instrumental y Continuidad de Laboratorios de la UNSCH (IS-488)  
 **Institución:** Universidad Nacional de San Cristóbal de Huamanga (UNSCH) — Ayacucho, Perú  
 
@@ -10,16 +10,16 @@
 
 ## 1. Inventario Canónico de Módulos (M1 a M6)
 
-El sistema SGL-UNSCH agrupa los **89 Requisitos Funcionales (`RF-001` al `RF-089`)** en **6 módulos troncales de dominio**, diseñados para operar como un **Monolito Modular** en NestJS / Next.js:
+El sistema SGL-UNSCH agrupa los **89 Requisitos Funcionales (`RF-001` al `RF-089`)** en **6 módulos troncales de dominio**, diseñados bajo una arquitectura **Modular Distribuida, Serverless, Event-Driven y Multi-Tenant** sobre Cloudflare Workers (con transición progresiva *Strangler Fig* desde NestJS; ver [`ADR_CLOUD_EVOLUTION.md`](cloud-evolution/ADR_CLOUD_EVOLUTION.md)):
 
-| ID | Nombre Canónico | Responsabilidad Principal | RFs Asociados | Estado de Definición |
+| ID | Nombre Canónico | Responsabilidad Principal | RFs Asociados | SDD, Pantallas y Migración (Fase F3) |
 |---|---|---|---|---|
-| **M1** | **`identity`** (Identidad y Gobierno UNSCH) | Autenticación institucional `@unsch.edu.pe`, RBAC dinámico jerárquico por facultad y laboratorio, trazabilidad y auditoría de accesos Ley N.º 29733. | RF-001 al RF-006, RF-051, RF-077 (8 RFs) | Completo y formalizado |
-| **M2** | **`assets`** (Activos y Patrimonio) | Inventario físico, códigos QR institucionales, catálogo de hardware/instrumental, traslados inter-laboratorio, bajas según Directiva MEF N.º 0006-2021, Kardex de reactivos y residuos peligrosos (RESPEL/RAEE). | RF-007 al RF-017, RF-041 al RF-043, RF-046, RF-047, RF-049, RF-053, RF-057, RF-060, RF-064 al RF-067, RF-069, RF-078, RF-081, RF-086 (27 RFs) | Completo y formalizado |
-| **M3** | **`support`** (Mesa de Ayuda y SST) | Mesa de ayuda técnica OTIC, tickets de fallas, órdenes de mantenimiento correctivo y preventivo, protocolos de bioseguridad y EPP (Ley N.º 29783), hojas de seguridad MSDS, préstamos de kits de instrumental con firma digital. | RF-018 al RF-032, RF-044, RF-045, RF-048, RF-050, RF-059, RF-061, RF-068, RF-071 al RF-073, RF-075, RF-080, RF-082, RF-084 (26 RFs) | Completo y formalizado |
-| **M4** | **`analytics`** (Analítica y Calidad) | Dashboards ejecutivos para Decanatura/OTIC, cálculo de costo total de propiedad (TCO) y reposición, dossier de evidencias de laboratorio para acreditación ICACIT/SUNEDU, telemetría ambiental IoT en salas de cómputo, matriz de riesgo de laboratorio. | RF-033 al RF-036, RF-056, RF-070, RF-072, RF-074, RF-087 al RF-089 (10 RFs) | Completo y formalizado |
-| **M5** | **`integrity`** (Integridad del Núcleo) | Registro inmutable de auditoría forense (`auditoria_eventos`), control de concurrencia optimista, idempotencia transaccional (`Idempotency-Key`), verificación de salud en vivo (liveness/readiness) y motor de validación de reglas críticas (AC-01 al AC-14). | RF-037 al RF-040, RF-052 (5 RFs) | Completo y formalizado |
-| **M6** | **`academic`** (Prácticas Académicas) | Asignación de puestos de trabajo por alumno, asistencia y bitácora docente de prácticas, motor de *Lab Readiness* (verificación de operatividad previa a la clase), visor 2D del layout de la sala en tiempo real, gestión de Open Lab e investigación VRIP/FIDE. | RF-054, RF-055, RF-058, RF-062, RF-063, RF-076, RF-079, RF-083, RF-085 (13 RFs) | Completo y formalizado |
+| **M1** | **`identity`** (Identidad, Seguridad y Estructura Organizacional) | Autenticación institucional `@unsch.edu.pe` (incluyendo auto-registro JIT `P-03 (b)`), RBAC dinámico jerárquico por facultad y laboratorio (**6 roles canónicos**), aislamiento multi-tenant (`tenants` + RLS) y trazabilidad Ley N.º 29733. | RF-001 al RF-006, RF-051, RF-077 (8 RFs) | [`SDD-M1-M5-identity-integrity.md`](sdd/SDD-M1-M5-identity-integrity.md) · [Pantallas M1](ESPECIFICACION_PANTALLAS_SGL_UNSCH.md#sección-2-m1--identidad-seguridad-y-estructura-organizacional) · [`002_identidad_integridad.sql`](../../database/migrations/002_identidad_integridad.sql) + [`006_multi_tenant_rls.sql`](../../database/migrations/006_multi_tenant_rls.sql) |
+| **M2** | **`assets`** (Inventario y Activos TI) | Inventario físico (3 ejes de estado), códigos QR institucionales, catálogo de hardware/instrumental, carga masiva atómica, telemetría por PC, conciliación MEF y Kardex PEPS de insumos. | RF-007 al RF-017, RF-041 al RF-043, RF-046..049, RF-053, RF-056, RF-057, RF-060, RF-064..067, RF-069, RF-074, RF-078, RF-081, RF-086 (31 RFs) | [`SDD-M2-assets.md`](sdd/SDD-M2-assets.md) · [Pantallas M2](ESPECIFICACION_PANTALLAS_SGL_UNSCH.md#sección-3-m2--inventario-y-activos-ti) · [`003_activos.sql`](../../database/migrations/003_activos.sql) |
+| **M3** | **`support`** (Soporte, Mantenimiento, Metrología y SST) | Mesa de ayuda técnica OTIC (máquina de estados única), órdenes de mantenimiento correctivo y preventivo, reporte guiado QR, protocolos SST/MSDS/EPP y préstamos de kits de instrumental. | RF-018 al RF-030, RF-044, RF-045, RF-050, RF-059, RF-061, RF-068, RF-073, RF-075, RF-080, RF-082, RF-084 (24 RFs) | [`SDD-M3-support.md`](sdd/SDD-M3-support.md) · [Pantallas M3](ESPECIFICACION_PANTALLAS_SGL_UNSCH.md#sección-4-m3--soporte-mantenimiento-metrología-y-sst) · [`004_soporte_mantenimiento_sst.sql`](../../database/migrations/004_soporte_mantenimiento_sst.sql) |
+| **M4** | **`analytics`** (Analítica, Reportes y Calidad) | Dashboard operativo por laboratorio, timeline de dominio del activo, mapa 2D interactivo, dossier de evidencias SUNEDU/ICACIT, TCO, riesgos y monitoreo ambiental IoT. | RF-031 al RF-036, RF-052, RF-058, RF-070 al RF-072, RF-087 al RF-089 (14 RFs) | [`SDD-M4-M6-analytics-academic.md`](sdd/SDD-M4-M6-analytics-academic.md) · [Pantallas M4](ESPECIFICACION_PANTALLAS_SGL_UNSCH.md#sección-5-m4--analítica-reportes-y-calidad) · [`005_academico_analitica.sql`](../../database/migrations/005_academico_analitica.sql) |
+| **M5** | **`integrity`** (Seguridad, Integridad y Observabilidad) | Registro inmutable de auditoría forense (`auditoria_eventos`), historial de dominio (`eventos_dominio`), Transactional Outbox (`outbox_despacho`), concurrencia optimista (`version`), idempotencia durable y sondas `/health/live` y `/health/ready`. | RF-037 al RF-040 (4 RFs) | [`SDD-M1-M5-identity-integrity.md`](sdd/SDD-M1-M5-identity-integrity.md) · [Pantallas M5](ESPECIFICACION_PANTALLAS_SGL_UNSCH.md#sección-6-m5--seguridad-integridad-y-observabilidad) · [`002_identidad_integridad.sql`](../../database/migrations/002_identidad_integridad.sql) + [`006_multi_tenant_rls.sql`](../../database/migrations/006_multi_tenant_rls.sql) |
+| **M6** | **`academic`** (Gestión Académica de Laboratorios) | Grupos y asignación de puestos de trabajo, asistencia y bitácora inmutable de sesiones de práctica, despacho de insumos PEPS por sesión, reservas, Open Lab e investigación. | RF-054, RF-055, RF-062, RF-063, RF-076, RF-079, RF-083, RF-085 (8 RFs) | [`SDD-M4-M6-analytics-academic.md`](sdd/SDD-M4-M6-analytics-academic.md) · [Pantallas M6](ESPECIFICACION_PANTALLAS_SGL_UNSCH.md#sección-7-m6--gestión-académica-de-laboratorios) · [`005_academico_analitica.sql`](../../database/migrations/005_academico_analitica.sql) |
 
 ---
 
@@ -71,8 +71,8 @@ El sistema SGL-UNSCH agrupa los **89 Requisitos Funcionales (`RF-001` al `RF-089
 ┌─────────────────┬─────────────────────────────────────────────────────────────┐
 │ Módulo          │ Tablas Exclusivas en PostgreSQL 16                         │
 ├─────────────────┼─────────────────────────────────────────────────────────────┤
-│ M1: identity    │ facultades, escuelas, laboratorios, usuarios, roles,        │
-│                 │ permisos, usuario_roles, sesiones_usuario                  │
+│ M1: identity    │ tenants, facultades, escuelas, laboratorios, usuarios,    │
+│                 │ roles, usuario_roles, ambitos_usuario (sesiones SessionDO)│
 ├─────────────────┼─────────────────────────────────────────────────────────────┤
 │ M2: assets      │ activos, activos_especificaciones, licencias_software,      │
 │                 │ traslados_activos, actas_baja, kardex_reactivos,            │
@@ -83,7 +83,8 @@ El sistema SGL-UNSCH agrupa los **89 Requisitos Funcionales (`RF-001` al `RF-089
 ├─────────────────┼─────────────────────────────────────────────────────────────┤
 │ M4: analytics   │ telemetria_iot_sala, kpi_snapshots, matrices_riesgo_lab     │
 ├─────────────────┼─────────────────────────────────────────────────────────────┤
-│ M5: integrity   │ auditoria_eventos, registros_idempotencia, health_metrics   │
+│ M5: integrity   │ auditoria_eventos, eventos_dominio, outbox_despacho,      │
+│                 │ idempotencia_operaciones                                  │
 ├─────────────────┼─────────────────────────────────────────────────────────────┤
 │ M6: academic    │ puestos_trabajo, sesiones_laboratorio, matricula_puestos,   │
 │                 │ asistencias_sesion, layout_2d_config, turnos_open_lab       │

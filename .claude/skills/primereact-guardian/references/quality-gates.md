@@ -4,10 +4,10 @@ Ejecutar en este orden y registrar el resultado literal de cada una.
 
 | # | Compuerta | Comando / acción | Aprobado si |
 | --- | --- | --- | --- |
-| Q1 | Diff releído | `git diff -- frontend/` (y archivos nuevos con `git status`) | Cada hunk se explica por un Rn; nada fuera de alcance (lógica, servicios, backend, textos) |
-| Q2 | Auditor de imports | `py -I .claude/skills/primereact-guardian/scripts/audit_primereact.py frontend` (o `python3 -I …`) | Sin `ERROR`; cada `AVISO` justificado |
-| Q3 | Lint | `npm run lint` en `frontend/` | 0 errores |
-| Q4 | Build/typecheck | `npm run build` en `frontend/` | Compila sin errores TS |
+| Q1 | Diff releído | `git diff -- apps/web/` (y archivos nuevos con `git status`) | Cada hunk se explica por un Rn; nada fuera de alcance (lógica, servicios, backend, textos) |
+| Q2 | Auditor de imports | `py -I .claude/skills/primereact-guardian/scripts/audit_primereact.py apps/web` (o `python3 -I …`) | Sin `ERROR`; cada `AVISO` justificado |
+| Q3 | Lint | `pnpm --filter @sgl-unsch/web lint` | 0 errores (mientras sea un `echo`, informarlo como no verificado) |
+| Q4 | Build/typecheck | `pnpm --filter @sgl-unsch/web build` y `pnpm --filter @sgl-unsch/web typecheck` | Compila sin errores TS |
 | Q5 | Requisitos | Recorrer la matriz G0 | Cada Rn tiene evidencia concreta (archivo:línea o captura) |
 | Q6 | Visual | Navegador del entorno: abrir la ruta afectada a ~360, ~768 y ~1280 px | Sin desbordes, solapes ni texto ilegible; estados vacíos/carga/error revisados cuando sea posible |
 | Q7 | Teclado/foco | Tab, Enter, Esc y flechas en los controles tocados | Foco visible y orden lógico |

@@ -1,67 +1,103 @@
-import Link from 'next/link';
+'use client';
 
+import React, { useState } from 'react';
+import { Menu } from 'lucide-react';
+import { useInstitution } from '@/shared/providers/institution-provider';
+import { SessionProvider, useSession } from '@/shared/providers/session-provider';
+import { AppSidebar } from '@/shared/components/sidebar';
+import { InstitutionEmblem } from '@/shared/components/institution-emblem';
+import { ThemeToggle } from '@/shared/components/theme-toggle';
+import { SkeletonScreen } from '@/shared/system-states';
+
+/**
+ * Layout del área autenticada. El rol activo sale de la sesión real (`GET /auth/me`, PD-R02):
+ * ya no existe selector de rol ni rol por defecto en el cliente.
+ */
 export default function DashboardLayout({
   children
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
-      {/* Barra de Navegación Institucional UNSCH */}
-      <header className="bg-[#00482B] text-white shadow-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
-          <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 rounded-full bg-[#D4AF37] flex items-center justify-center text-[#002855] font-black text-xs">
-              UNSCH
-            </div>
-            <div>
-              <Link href="/" className="font-bold text-lg tracking-tight hover:text-emerald-200">
-                SGL-UNSCH
-              </Link>
-              <span className="hidden sm:inline-block ml-2 text-xs text-emerald-200">
-                | Gestión de Laboratorios
-              </span>
-            </div>
+    <SessionProvider>
+      <DashboardShell>{children}</DashboardShell>
+    </SessionProvider>
+  );
+}
+
+function DashboardShell({ children }: { children: React.ReactNode }) {
+  const { config } = useInstitution();
+  const { status, session, error, refresh, logout } = useSession();
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
+
+  if (status !== 'authenticated' || !session) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background text-foreground px-4">
+        {status === 'error' ? (
+          <div role="alert" className="max-w-md text-center space-y-3">
+            <p className="text-sm text-foreground">{error ?? 'No se pudo verificar la sesión.'}</p>
+            <button
+              type="button"
+              onClick={() => void refresh()}
+              className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors text-sm"
+            >
+              Reintentar
+            </button>
           </div>
+        ) : (
+          <div className="w-full max-w-[1440px]" aria-busy="true">
+            <SkeletonScreen />
+          </div>
+        )}
+      </div>
+    );
+  }
 
-          <nav className="flex space-x-2 sm:space-x-4 text-xs font-medium">
-            <Link
-              href="/laboratorios"
-              className="px-3 py-1.5 rounded-md hover:bg-emerald-900 transition"
+  return (
+    <div className="min-h-screen flex bg-background text-foreground">
+      {/* Sidebar Izquierdo acoplado (260px expandido / 68px colapsado + Drawer móvil) */}
+      <AppSidebar
+        currentRole={session.rol}
+        userName={session.usuario.nombreCompleto}
+        onLogout={() => void logout()}
+        isMobileOpen={isMobileNavOpen}
+        onMobileClose={() => setIsMobileNavOpen(false)}
+      />
+
+      {/* Área Principal de Contenido */}
+      <div className="flex-1 min-w-0 flex flex-col min-h-screen">
+        {/* Barra mínima solo en móvil (<768px) para abrir el drawer */}
+        <div className="md:hidden h-14 px-4 flex items-center justify-between bg-card border-b border-border sticky top-0 z-20">
+          <button
+            type="button"
+            onClick={() => setIsMobileNavOpen(true)}
+            className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+            aria-label="Abrir menú de navegación"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+          <div className="flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="w-7 h-8 flex items-center justify-center text-[9px] font-bold text-foreground shrink-0"
             >
-              Laboratorios
-            </Link>
-            <Link
-              href="/activos"
-              className="px-3 py-1.5 rounded-md hover:bg-emerald-900 transition"
-            >
-              Activos
-            </Link>
-            <Link
-              href="/incidencias"
-              className="px-3 py-1.5 rounded-md hover:bg-emerald-900 transition"
-            >
-              Incidencias
-            </Link>
-            <Link
-              href="/analitica"
-              className="px-3 py-1.5 rounded-md hover:bg-emerald-900 transition"
-            >
-              Analítica
-            </Link>
-          </nav>
+              <InstitutionEmblem />
+            </span>
+            <span className="text-sm font-semibold text-foreground">SGL {config.code}</span>
+          </div>
+          <ThemeToggle variant="icon" />
         </div>
-      </header>
 
-      {/* Contenido Principal */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
-        {children}
-      </main>
+        {/* Vista Principal */}
+        <main className="flex-1 px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 pb-8 lg:pb-10 max-w-[1440px] w-full mx-auto">
+          {children}
+        </main>
 
-      {/* Pie de Página Institucional */}
-      <footer className="bg-slate-900 text-slate-400 py-4 text-center text-xs">
-        Universidad Nacional de San Cristóbal de Huamanga · Oficina de TI y Comunicaciones (OTIC)
-      </footer>
+        {/* Footer Minimalista */}
+        <footer className="min-h-16 border-t border-border px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-center text-center text-xs text-muted-foreground bg-background shrink-0">
+          <p>{config.footerText}</p>
+        </footer>
+      </div>
     </div>
   );
 }

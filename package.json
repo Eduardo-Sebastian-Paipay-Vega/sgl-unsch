@@ -9,14 +9,22 @@
     "dev:api": "pnpm --filter @sgl-unsch/api run dev",
     "dev:web": "pnpm --filter @sgl-unsch/web run dev",
     "build": "pnpm --filter @sgl-unsch/contracts run build && pnpm --filter @sgl-unsch/api run build && pnpm --filter @sgl-unsch/web run build",
-    "lint": "pnpm --recursive run lint",
-    "typecheck": "pnpm --recursive run typecheck",
+    "lint": "pnpm --recursive run lint && eslint infra/cloudflare",
+    "typecheck": "pnpm --filter @sgl-unsch/contracts run build && pnpm --recursive run typecheck && tsc -p infra/cloudflare/tsconfig.json --noEmit",
     "test": "pnpm --recursive run test",
+    "test:cloudflare": "node scripts/test-cloudflare-phase2.mjs && node scripts/test-cloudflare-phase3.mjs && node scripts/test-cloudflare-phase4.mjs",
     "clean": "pnpm --recursive exec rm -rf dist .next node_modules",
-    "docker:up": "docker compose -f infra/docker/docker-compose.yml up -d",
-    "docker:down": "docker compose -f infra/docker/docker-compose.yml down",
-    "docker:logs": "docker compose -f infra/docker/docker-compose.yml logs -f",
-    "db:migrate": "node scripts/run-migrations.mjs"
+    "docker:up": "docker compose --env-file .env -f infra/docker/docker-compose.yml up -d",
+    "docker:down": "docker compose --env-file .env -f infra/docker/docker-compose.yml down",
+    "docker:logs": "docker compose --env-file .env -f infra/docker/docker-compose.yml logs -f",
+    "db:migrate": "node scripts/run-migrations.mjs",
+    "db:migrate:check": "node scripts/run-migrations.mjs --check",
+    "db:seed": "node scripts/seed-dev-demo.mjs",
+    "tenant:provision": "node scripts/provision-career-tenant.mjs",
+    "check:requirements": "node scripts/requirements/check-matriz.mjs && node scripts/requirements/build-matriz-roles.mjs",
+    "qa:f5": "node scripts/run-live-qa-f5.mjs",
+    "format": "prettier --write \"apps/*/src/**/*.{ts,tsx}\" \"packages/*/src/**/*.ts\"",
+    "test:cov": "pnpm --filter @sgl-unsch/api run test:cov"
   },
   "keywords": [
     "unsch",
@@ -29,5 +37,20 @@
     "postgresql"
   ],
   "author": "UNSCH - IS-488",
-  "license": "UNLICENSED"
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261207.1",
+    "@eslint/eslintrc": "^3.3.7",
+    "@eslint/js": "^9.39.5",
+    "@types/pg": "^8.23.1",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.29",
+    "eslint-config-prettier": "^9.1.2",
+    "globals": "^15.15.0",
+    "pg": "^8.23.1",
+    "prettier": "^3.10.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.73.0",
+    "wrangler": "^4.172.1"
+  }
 }

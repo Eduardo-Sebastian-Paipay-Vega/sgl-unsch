@@ -1,120 +1,129 @@
 # SGL-UNSCH — Arquitectura Backend Institucional
 
 **Identificador:** SGL-UNSCH-BE-2026-001  
-**Versión:** 1.0.0  
-**Fecha:** 25 de octubre de 2026  
-**Sistema:** Sistema de Gestión de Activos TI, Instrumental y Continuidad de Laboratorios de la UNSCH (IS-488)  
-**Tecnología Base:** NestJS 10.4+ (Node.js 20/24 LTS, TypeScript 5.7+), Express, PostgreSQL 16, Redis 7, OpenAPI 3.1.  
+**Versión:** 2.0.0  
+**Fecha:** 30 de noviembre de 2026  
+**Sistema:** Sistema de Gestión Integral de Laboratorios de la UNSCH (`sgl-unsch`, IS-488)  
+**Tecnología Base:** NestJS `10.4.x` (Node.js 20/24 LTS, TypeScript `5.7.x`, Express), Kysely `0.28.x` + `pg` `8.x` sobre PostgreSQL 16 (sin ORM de modelos, [`ADR-003`](adr/ADR-003-persistencia-kysely-sql.md)), Redis 7 (`ioredis` `5.x`), OpenAPI 3.1.
 
 ---
 
-## 1. Principios de Diseño Backend
+## 1. Principios de Diseño Backend (F2 + F3 Vigentes)
 
-1. **Monolito Modular con Inyección de Dependencias:**
-   * La aplicación se estructura como un único proceso Node.js dividido en módulos funcionales de dominio (`identity`, `assets`, `support`, `academic`, `analytics`, `integrity`).
-   * Cada módulo encapsula sus controladores, servicios de aplicación y repositorios.
-2. **Separación Estricta de Capas (Clean Architecture):**
-   * **Presentación (Controllers / DTOs):** Exposición de endpoints REST bajo `/api/v1/*`, validación de payloads con decoradores `class-validator` y documentación OpenAPI con `@nestjs/swagger`.
-   * **Aplicación (Use Cases / Services):** Orquestación de flujos de negocio sin acoplamiento a HTTP ni a frameworks de persistencia.
-   * **Dominio (Entities / Value Objects / Ports):** Definición de reglas e invariantes del negocio (AC-01 a AC-14).
-   * **Infraestructura (Persistence / Adapters):** Implementación de repositorios de PostgreSQL, caché de Redis y clientes de correo/mensajería.
-3. **Control de Acceso Basado en Roles y Ámbito (Dynamic RBAC):**
-   * Guard global `DynamicRbacGuard` que valida no solo el rol del usuario (`ADMIN_GENERAL_OTIC`, `DECANO_FACULTAD`, `DOCENTE_UNSCH`, etc.), sino su ámbito territorial (facultad asignada, laboratorio bajo custodia o puesto específico).
-4. **Idempotencia y Trazabilidad Transaccional:**
-   * Interceptor `IdempotencyInterceptor` que captura cabeceras `Idempotency-Key` en mutaciones POST/PATCH/DELETE para evitar duplicidades por reintentos de red.
-   * Interceptor de auditoría `AuditLogInterceptor` que registra de manera inmutable quién, cuándo, desde qué IP y qué entidad fue mutada conforme a la Ley N.º 29733.
+1. **Monolito Modular con Inyección de Dependencias ([`ADR-002`](adr/ADR-002-estilo-arquitectonico.md)):**
+   * La aplicación se ejecuta como un único proceso Node.js dividido en los módulos de dominio `identity` (M1), `assets` (M2), `support` (M3), `analytics` (M4), `integrity` + `health` (M5) y `academic` (M6).
+   * Ningún módulo importa `infrastructure/` ni `domain/` internos de otro módulo; la comunicación inter-módulo ocurre únicamente vía servicios públicos exportados o eventos internos (`@nestjs/event-emitter`).
+2. **Persistencia Explícita sin ORM ([`ADR-003`](adr/ADR-003-persistencia-kysely-sql.md)):**
+   * El esquema vive en migraciones SQL versionadas (`database/migrations/001..005`) y semillas (`database/seeds/`), ejecutadas mediante `scripts/run-migrations.mjs`.
+   * `DatabaseService` expone un único `Pool` de PostgreSQL 16 tipado con Kysely (`apps/api/src/infrastructure/database/`). Todas las consultas son parametrizadas.
+3. **Separación Estricta de Capas (Clean Architecture / `BACKEND_ARCHITECTURE.md`):**
+   * **`presentation/` (Controllers / DTOs):** Exposición de endpoints REST bajo `/api/v1/*` (excepto `/health/live` y `/health/ready` fuera de prefijo), validación de payloads con `class-validator` / `zod` y DTOs desde `@sgl-unsch/contracts`, decoradores `@Roles()`, `@Public()`, `@Throttle()` y `@ApiOperation()`. Prohibido SQL/Kysely directo en controladores.
+   * **`application/` (Use Cases / Services):** Orquestación de casos de uso (`CU-*`), apertura de transacciones ACID (`db.transaction().execute(...)`), verificación de idempotencia (`RF-038`) y escritura transaccional obligatoria en `auditoria_eventos` (`RF-037`, `RN-SEG-20`).
+   * **`domain/` (Entities / Policies / State Machines):** Invariantes puras (`INV-ACT-01..07`, `INV-INC-01..05`, `INV-TRA-01..07`) y máquinas de estado de [`modelos-estado.md`](../requirements/modelos-estado.md) sin acoplamiento a HTTP ni SQL.
+   * **`infrastructure/` (Repositories / Adapters):** Repositorios Kysely con locking optimista (`WHERE id = $1 AND version = $2` para `If-Match`) y locking pesimista (`SELECT ... FOR UPDATE` en saldos PEPS de `insumo_lotes`), además de adaptadores Redis y clientes externos con `timeout` explícito.
+4. **Control de Acceso Basado en Roles y Ámbito (`DynamicRbacGuard`, `P-03`):**
+   * Catálogo cerrado de **4 roles** en el MVP: `ADMIN`, `RESPONSABLE_FACULTAD`, `RESPONSABLE_LAB` y `TECNICO`. Docentes y estudiantes no tienen cuenta en el MVP.
+   * La autorización verifica rol contra [`matriz-rol-operacion.md`](../requirements/matriz-rol-operacion.md) y ámbito territorial en `ambitos_usuario` (facultad o laboratorio).
+   * Autenticación por cookie `sgl_sid` (`HttpOnly; Secure; SameSite=Strict`) revocable en Redis (`sess:{sid}`) y protección CSRF con `X-CSRF-Token`.
+5. **Idempotencia, Concurrencia y Auditoría WORM:**
+   * **Idempotencia (`RF-038`):** Híbrida (`idempotencia_operaciones` en PostgreSQL 24 h para importación masiva `RF-041`, traslados `RF-042` y bajas `RF-043`; Redis `idempotency:*` para el resto).
+   * **Concurrencia optimista (`RF-039`):** Cabecera `If-Match` / columna `version` → `409 Conflict` / `412 Precondition Failed`.
+   * **Auditoría inmutable (`RF-037`, `C-17`):** Se escribe dentro de la misma transacción en `auditoria_eventos` (protegida por triggers `fn_bloquear_mutacion()`), separada del historial de negocio en `eventos_dominio` (`C-13`). *Nota:* el antiguo `AuditLogInterceptor` fue eliminado en F2.
 
 ---
 
 ## 2. Organización Estructural de Directorios (`apps/api`)
 
-```
-apps/api/
-├── src/
-│   ├── bootstrap/               # Inicialización del servidor, swagger y configuraciones
-│   ├── common/                  # Infraestructura transversal
-│   │   ├── decorators/          # @Roles(), @CurrentScope(), @Idempotent()
-│   │   ├── filters/             # AllExceptionsFilter, HttpExceptionFilter
-│   │   ├── guards/              # JwtAuthGuard, DynamicRbacGuard
-│   │   ├── interceptors/        # AuditLogInterceptor, TransformInterceptor, IdempotencyInterceptor
-│   │   └── pipes/               # ZodValidationPipe, ParseUuidPipe
-│   ├── config/                  # Validación de variables de entorno con Joi / Zod
-│   ├── database/                # Conexión a PostgreSQL 16 y DataSource de migraciones
-│   ├── modules/                 # Los 6 módulos troncales de dominio
-│   │   ├── identity/            # M1: Usuarios, Roles, Facultades, Escuelas
-│   │   │   ├── presentation/    # AuthController, UserController, RolesController
-│   │   │   ├── application/     # LoginUseCase, CreateUserUseCase
-│   │   │   ├── domain/          # UserEntity, RoleScopeValueObject, IUserRepository
-│   │   │   ├── infrastructure/  # PostgresUserRepository, JwtTokenAdapter
-│   │   │   └── identity.module.ts
-│   │   ├── assets/              # M2: Inventario, Hardware, Software, QR, Bajas
-│   │   │   ├── presentation/    # AssetsController, QrController, TransfersController
-│   │   │   ├── application/     # RegisterAssetUseCase, TransferAssetUseCase
-│   │   │   ├── domain/          # AssetEntity, AssetConditionEnum, IAssetRepository
-│   │   │   ├── infrastructure/  # PostgresAssetRepository, QrCodeGeneratorAdapter
-│   │   │   └── assets.module.ts
-│   │   ├── support/             # M3: Incidencias, Mantenimiento, SST, Préstamos
-│   │   │   ├── presentation/    # IncidentsController, MaintenanceController, SstController
-│   │   │   ├── application/     # CreateTicketUseCase, RecordDiagnosticUseCase
-│   │   │   ├── domain/          # IncidentTicketEntity, MaintenanceOrderEntity
-│   │   │   ├── infrastructure/  # PostgresIncidentRepository, SstProtocolAdapter
-│   │   │   └── support.module.ts
-│   │   ├── academic/            # M6: Puestos de Trabajo, Sesiones, Asistencia
-│   │   │   ├── presentation/    # AcademicController, SeatsController, ReadinessController
-│   │   │   ├── application/     # VerifyLabReadinessUseCase, AssignSeatUseCase
-│   │   │   ├── domain/          # WorkstationEntity, LabSessionEntity
-│   │   │   ├── infrastructure/  # PostgresAcademicRepository, Layout2dAdapter
-│   │   │   └── academic.module.ts
-│   │   ├── analytics/           # M4: KPIs, TCO, Acreditación ICACIT, Telemetría IoT
-│   │   │   ├── presentation/    # AnalyticsController, QualityDossierController
-│   │   │   ├── application/     # CalculateTcoUseCase, GenerateIcacitReportUseCase
-│   │   │   ├── domain/          # MetricSnapshotEntity, IAnalyticsRepository
-│   │   │   ├── infrastructure/  # PostgresAnalyticsRepository, TelemetryIngestionAdapter
-│   │   │   └── analytics.module.ts
-│   │   ├── integrity/           # M5: Auditoría Inmutable, Health Checks, Idempotencia
-│   │   │   ├── presentation/    # HealthController, AuditQueryController
-│   │   │   ├── application/     # RecordAuditLogUseCase, CheckSystemHealthUseCase
-│   │   │   ├── domain/          # AuditLogEntry, SystemHealthStatus
-│   │   │   ├── infrastructure/  # PostgresAuditLogRepository, RedisIdempotencyStore
-│   │   │   └── integrity.module.ts
-│   ├── app.module.ts            # Módulo raíz que compone e inyecta los 6 módulos
-│   └── main.ts                  # Punto de entrada de la aplicación
-├── test/                        # Pruebas e2e e integración de módulos
-├── tsconfig.json
-├── nest-cli.json
-└── package.json
+### 2.1. Estructura real actual (F2) vs. capas objetivo por módulo (F4)
+```text
+apps/api/src/
+├── common/
+│   ├── filters/http-exception.filter.ts       # RFC 9457 (Problem Details) + correlationId
+│   ├── guards/dynamic-rbac.guard.ts           # 4 roles canónicos + ámbito de laboratorio
+│   ├── http/correlation-id.ts                 # X-Correlation-Id
+│   ├── http/safe-url.ts                       # Sanitización PII en URLs y tokens QR
+│   └── interceptors/transform.interceptor.ts  # Sobre { success: true, data, timestamp }
+├── config/
+│   ├── config.module.ts
+│   ├── env.schema.ts                          # Validación Zod de variables de entorno
+│   └── load-env-file.ts
+├── infrastructure/
+│   ├── database/                              # DatabaseModule, DatabaseService (Kysely + pg), database.types.ts
+│   ├── logging/logging.module.ts              # pino-http con redacción de secretos/PII
+│   └── redis/                                 # RedisModule, RedisService (ioredis)
+├── modules/
+│   ├── identity/                              # M1: Auth, Usuarios, Roles, Ámbitos, Organización
+│   ├── assets/                                # M2: Activos TI, QR, Importación, Telemetría, Kardex
+│   ├── support/                               # M3: Incidencias, Mantenimiento, SST, Kits
+│   ├── analytics/                             # M4: Dashboard, Mapa 2D, Reportes, Acreditación, IoT
+│   ├── integrity/                             # M5: Auditoría WORM, Idempotencia, Concurrencia
+│   ├── health/                                # M5: Sondas /health/live, /health/ready, /api/v1/health
+│   └── academic/                              # M6: Puestos, Grupos, Sesiones, Reservas, Open Lab
+│       # Capas objetivo en F4 dentro de cada módulo:
+│       # ├── presentation/                      # Controllers + Swagger + @Roles()
+│       # ├── application/                       # Use cases transaccionales + auditoría
+│       # ├── domain/                            # Entidades, FSM, invariantes puras
+│       # ├── infrastructure/                    # Repositorios Kysely + adaptadores
+│       # └── <modulo>.module.ts
+├── app.module.ts
+├── app.setup.ts
+├── export-openapi.ts
+└── main.ts
 ```
 
 ---
 
-## 3. Manejo de Errores y Códigos HTTP Estandarizados
+## 3. Manejo de Errores y Contrato HTTP (RFC 9457)
 
-Todo error emitido por la API se formatea mediante `HttpExceptionFilter` siguiendo el contrato `ApiErrorResponse` (`packages/contracts`):
+Conforme a la decisión `PM-03` resuelta en F2, `HttpExceptionFilter` emite `application/problem+json` siguiendo **RFC 9457** (conservando `statusCode`, `message`, `path` y `correlationId` para compatibilidad con `apiFetch`):
 
 ```json
 {
+  "type": "https://sgl.unsch.edu.pe/errors/ASSET_NOT_FOUND",
+  "title": "Recurso no encontrado",
+  "status": 404,
+  "detail": "El activo solicitado no fue encontrado en el ámbito autorizado",
+  "instance": "/api/v1/activos/9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+  "code": "ASSET_NOT_FOUND",
   "statusCode": 404,
-  "timestamp": "2026-10-25T18:00:00.000Z",
-  "path": "/api/v1/assets/9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
-  "error": "AssetNotFoundException",
-  "message": "El activo con código patrimonial especificado no fue encontrado en el laboratorio LA-18",
-  "correlationId": "req-18a7-9f4c"
+  "message": "El activo solicitado no fue encontrado en el ámbito autorizado",
+  "path": "/api/v1/activos/9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d",
+  "correlationId": "req-18a7-9f4c",
+  "timestamp": "2026-11-30T18:00:00.000Z"
 }
 ```
 
-* **400 Bad Request:** Payload malformado o violación de reglas de validación de campos.
-* **401 Unauthorized:** Token JWT ausente, expirado o con firma institucional inválida.
-* **403 Forbidden:** El usuario no cuenta con el rol o ámbito requerido (ejemplo: un docente intentando dar de baja un activo).
-* **404 Not Found:** Recurso no existe o no pertenece al laboratorio del ámbito consultado.
-* **409 Conflict:** Violación de concurrencia optimista (`ETag` desactualizado) o activo ya reservado en ese intervalo.
-* **422 Unprocessable Entity:** Violación de invariante de negocio (ejemplo: intentar marcar como `OPERATIVO` un activo cuyo mantenimiento fue `FALLIDO` - CR-02).
-* **500 Internal Server Error:** Excepción no controlada (con stack trace oculto en producción).
+* **400 Bad Request:** Payload malformado o violación de reglas de validación de DTO.
+* **401 Unauthorized:** Cookie `sgl_sid` ausente, expirada o revocada en Redis.
+* **403 Forbidden:** Rol no autorizado en `matriz-rol-operacion.md` o recurso fuera del ámbito en `ambitos_usuario` (registra `ACCESS_DENIED`).
+* **404 Not Found:** Recurso inexistente o inaccesible dentro del ámbito del usuario.
+* **409 Conflict / 412 Precondition Failed:** Duplicado (`DUPLICATE_ASSET_CODE`) o desfase de versión optimista (`If-Match`, `RF-039`).
+* **410 Gone:** Lote de prevalidación de importación expirado (`> 15 min`, `RF-041`).
+* **422 Unprocessable Entity:** Violación de invariante de dominio o máquina de estados (`ILLEGAL_STATE_TRANSITION`, `ASSET_DECOMMISSIONED`, `INSUFFICIENT_LOT_BALANCE`).
+* **429 Too Many Requests:** Bloqueo por límite de peticiones (`ThrottlerGuard` / fuerza bruta `RF-001` / QR `RF-047`), incluye `Retry-After`.
+* **500 / 503:** Error interno (`correlationId` para trazabilidad sin exponer `stack`) o dependencia crítica caída (`/health/ready`).
 
 ---
 
-## 4. Guía para Incorporar un Nuevo Endpoint en el Backend
+## 4. Mapa de Contratos Vivos del Backend
 
-1. **Definir DTOs:** Crear el Request DTO y Response DTO en `packages/contracts` con tipado estricto.
-2. **Definir Caso de Uso:** Implementar el servicio en `modules/[modulo]/application/[caso-de-uso].ts`.
-3. **Exponer en Controlador:** Agregar el método con decoradores `@Post()`, `@Get()`, `@Roles()`, `@ApiOperation()`, `@ApiResponse()`.
-4. **Verificar Compilación:** Ejecutar `pnpm --filter @sgl-unsch/api build` y corroborar en Swagger (`http://localhost:3001/api/docs`).
+| Artefacto | Propósito | Enlace |
+|---|---|---|
+| **Mapa Único de Rutas** | Fuente de verdad de rutas FE, endpoints REST, WS y hallazgos | [`docs/arquitectura/routes-map.json`](../arquitectura/routes-map.json) |
+| **Catálogo de Rutas** | Vista Markdown generada con diagrama Mermaid | [`docs/arquitectura/CATALOGO_RUTAS.md`](../arquitectura/CATALOGO_RUTAS.md) |
+| **Arquitectura Interna y Fronteras** | Capas obligatorias, 8 pilares y `boundaries.json` | [`docs/backend/BACKEND_ARCHITECTURE.md`](../backend/BACKEND_ARCHITECTURE.md) |
+| **Índice Maestro RF / CU / Backend** | Trazabilidad completa de los 89 RFs y 89 CUs a endpoints y tablas | [`docs/backend/00_INDICE_RUTAS_BACKEND_RF_CU.md`](../backend/00_INDICE_RUTAS_BACKEND_RF_CU.md) |
+| **Blueprints por Módulo (M1–M6)** | Diseño por capas, tablas, invariantes y brechas de cada módulo | [`docs/backend/modulos/`](../backend/modulos/) |
+| **SDDs de Fase F3** | Diseño detallado IEEE 1016 de M1–M6 | [`docs/architecture/sdd/`](sdd/) |
+| **Matriz Rol × Operación** | Permisos canónicos generados desde `routes-map.json` | [`docs/requirements/matriz-rol-operacion.md`](../requirements/matriz-rol-operacion.md) |
+
+---
+
+## 5. Guía para Implementar un Caso de Uso en Fase F4
+
+1. **Verificar Contrato y SDD:** Consultar el RF/CU en [`00_INDICE_RUTAS_BACKEND_RF_CU.md`](../backend/00_INDICE_RUTAS_BACKEND_RF_CU.md), el blueprint del módulo en [`docs/backend/modulos/`](../backend/modulos/) y su SDD en [`docs/architecture/sdd/`](sdd/).
+2. **Definir DTOs Compartidos:** Declarar Request/Response DTOs y enums en `packages/contracts/src/<modulo>/`.
+3. **Implementar Dominio e Infraestructura:** Codificar entidades/invariantes puras en `domain/` y repositorios Kysely parametrizados en `infrastructure/` (usando `WHERE id = $1 AND version = $2` cuando aplique `If-Match`).
+4. **Implementar Caso de Uso (`application/`):** Ejecutar la mutación dentro de `db.transaction().execute(...)` escribiendo en `auditoria_eventos` (`RF-037`) y `eventos_dominio`.
+5. **Exponer en Controlador (`presentation/`):** Usar rutas canónicas en español de `routes-map.json` (declarando rutas estáticas antes que `:id` con `ParseUUIDPipe`), `@Roles()` según `matriz-rol-operacion.md` y `@ApiOperation()`.
+6. **Verificar:** Ejecutar `node .claude/skills/routes-architect/scripts/routes-cli.mjs audit --strict`, `autopilot backend auditar --dir apps/api --strict`, `pnpm --filter @sgl-unsch/api test`, `pnpm --filter @sgl-unsch/api build` y `pnpm --filter @sgl-unsch/api openapi:export`.

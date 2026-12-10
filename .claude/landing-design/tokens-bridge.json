@@ -1,0 +1,29 @@
+{
+  "sourceOfTruth": "docs\\diseno\\design-tokens.json",
+  "generatedCss": "docs\\diseno\\design-tokens.generated.css",
+  "updatedAt": "2026-11-30",
+  "landingOverrides": {
+    "containerSelector": ".landing-page",
+    "primary": "#5E0000",
+    "accent": "#A3201F",
+    "portalPrimaryLegacy": "#7A1E30",
+    "publicRoutes": [
+      "/"
+    ],
+    "referenceRoute": "/",
+    "loadedFonts": [
+      "Inter",
+      "Geist Mono"
+    ]
+  },
+  "typography": {
+    "sans": "Inter, system-ui, sans-serif",
+    "heading": "Outfit, Inter, system-ui, sans-serif",
+    "mono": "Geist Mono, ui-monospace, monospace"
+  },
+  "focus": {
+    "outlineWidth": "3px",
+    "outlineOffset": "3px",
+    "outlineColor": "#8F1025"
+  }
+}

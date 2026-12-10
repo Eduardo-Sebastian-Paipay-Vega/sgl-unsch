@@ -1,0 +1,46 @@
+{
+  "id": "sgl-unsch-system-states",
+  "name": "SGL-UNSCH System State Illustrations",
+  "description": "Conjunto de ilustraciones SVG + CSS para las 15 pantallas de estado y error del sistema SGL-UNSCH con tokens institucionales.",
+  "version": "1.0.0",
+  "category": "feedback",
+  "pattern": "system-state-suite",
+  "complexity": "M2",
+  "renderer": "svg-css",
+  "canvas": {
+    "width": 160,
+    "height": 120,
+    "viewBox": "0 0 160 120"
+  },
+  "visual": {
+    "primaryColor": "var(--brand-primary)",
+    "secondaryColor": "var(--brand-secondary)",
+    "accentColor": "var(--brand-accent)",
+    "dangerColor": "var(--brand-status-danger)",
+    "surfaceColor": "var(--accent-colors-ivory)",
+    "strokeColor": "var(--brand-secondary-dark)",
+    "strokeWidth": 2,
+    "scale": 1,
+    "theme": "brand"
+  },
+  "motion": {
+    "duration": 1800,
+    "speed": 1,
+    "delay": 0,
+    "easing": "loop",
+    "loop": true,
+    "intensity": 0.7
+  },
+  "behavior": {
+    "trigger": "state",
+    "initialState": "idle",
+    "states": ["idle", "processing", "success", "error", "paused"],
+    "progressMode": "indeterminate",
+    "reducedMotion": "static",
+    "pauseWhenHidden": true
+  },
+  "accessibility": {
+    "decorative": true,
+    "ariaLabel": "Ilustración de estado del sistema"
+  }
+}

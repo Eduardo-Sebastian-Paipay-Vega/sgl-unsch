@@ -2,9 +2,9 @@
 
 ## Detectar lo instalado
 
-1. Versión exacta: `frontend/node_modules/primereact/package.json` → `version`. El rango de `frontend/package.json` (`^10.9.9`) no basta; confirmar también en `frontend/package-lock.json`.
-2. Modo: **styled** si se importa un tema CSS (aquí `unsch-lara.css` en `app/layout.tsx`); **unstyled** si el provider usa `unstyled: true` con `pt`. Este repo es styled.
-3. Provider: `PrimeReactProvider` de `primereact/api` en `modules/shared/prime/PrimeProvider.tsx`. Opciones globales (locale, ripple, zIndex, pt) se cambian solo con permiso.
+1. Versión exacta: `apps/web/node_modules/primereact/package.json` → `version`. El rango de `apps/web/package.json` no basta; confirmar también en `pnpm-lock.yaml` (raíz del monorepo).
+2. Modo: **styled** si se importa un tema CSS (aquí `unsch-lara.css`, cargado desde `apps/web/src/app/layout.tsx`); **unstyled** si el provider usa `unstyled: true` con `pt`. Este repo es styled.
+3. Provider: `PrimeReactProvider` de `primereact/api`, envuelto en `apps/web/src/shared/providers/prime-provider.tsx`. Opciones globales (locale, ripple, zIndex, pt) se cambian solo con permiso.
 
 ## Contrato PrimeReact 10 (el instalado)
 
@@ -28,7 +28,7 @@
 | Textarea | `InputTextarea` (`primereact/inputtextarea`) | `Textarea` |
 | Chips libres | `Chips` | `InputChips`/`AutoComplete multiple` |
 
-Ante cualquier duda, `ls frontend/node_modules/primereact/` es la verdad.
+Ante cualquier duda, `ls apps/web/node_modules/primereact/` es la verdad.
 
 ## PrimeReact 11 (solo para reconocerlo, no para usarlo)
 

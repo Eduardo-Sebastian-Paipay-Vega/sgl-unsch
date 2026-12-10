@@ -1,65 +1,78 @@
-import {
-  ExceptionFilter,
-  Catch,
-  ArgumentsHost,
-  HttpException,
-  HttpStatus,
-  Logger
-} from '@nestjs/common';
-import { Request, Response } from 'express';
-import { ApiErrorResponse } from '@sgl-unsch/contracts';
+import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
+import type { Request, Response } from 'express';
+import { STATUS_CODES } from 'node:http';
+import type { ProblemDetails } from '@sgl-unsch/contracts';
+import { correlationIdOf } from '../http/correlation-id';
+import { safeUrl } from '../http/safe-url';
 
+/**
+ * Convierte toda excepción en Problem Details (RFC 9457) con `application/problem+json`.
+ * Los errores 5xx no exponen el mensaje interno: se registran con su traza y el cliente
+ * recibe un texto genérico y el identificador de correlación para reportarlo.
+ *
+ * Una excepción puede fijar `code` (código de negocio de la ficha RF, por ejemplo
+ * `ROLE_NOT_ALLOWED_FOR_STAGE`) y `type` en su cuerpo: `new ConflictException({ code, message })`.
+ */
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger(HttpExceptionFilter.name);
 
-  catch(exception: unknown, host: ArgumentsHost) {
+  catch(exception: unknown, host: ArgumentsHost): void {
     const ctx = host.switchToHttp();
     const response = ctx.getResponse<Response>();
     const request = ctx.getRequest<Request>();
+    const problem = toProblemDetails(exception, safeUrl(request.originalUrl ?? request.url), correlationIdOf(request));
 
-    const status =
-      exception instanceof HttpException
-        ? exception.getStatus()
-        : HttpStatus.INTERNAL_SERVER_ERROR;
-
-    const exceptionResponse =
-      exception instanceof HttpException ? exception.getResponse() : null;
-
-    let message: string | string[] = 'Error interno del servidor';
-    let errorName = 'InternalServerError';
-
-    if (typeof exceptionResponse === 'object' && exceptionResponse !== null) {
-      const resObj = exceptionResponse as Record<string, unknown>;
-      message = (resObj.message as string | string[]) || message;
-      errorName = (resObj.error as string) || errorName;
-    } else if (typeof exceptionResponse === 'string') {
-      message = exceptionResponse;
-    } else if (exception instanceof Error) {
-      message = exception.message;
-      errorName = exception.name;
-    }
-
-    const errorPayload: ApiErrorResponse = {
-      statusCode: status,
-      timestamp: new Date().toISOString(),
-      path: request.url,
-      error: errorName,
-      message,
-      correlationId: (request.headers['x-correlation-id'] as string) || undefined
-    };
-
-    if (status >= 500) {
+    if (problem.status >= 500) {
       this.logger.error(
-        `[${request.method}] ${request.url} - ${status} - ${JSON.stringify(message)}`,
-        exception instanceof Error ? exception.stack : undefined
-      );
-    } else {
-      this.logger.warn(
-        `[${request.method}] ${request.url} - ${status} - ${JSON.stringify(message)}`
+        `${request.method} ${problem.instance} → ${problem.status} [${problem.correlationId ?? 'sin-id'}]`,
+        exception instanceof Error ? exception.stack : String(exception)
       );
     }
 
-    response.status(status).json(errorPayload);
+    response.status(problem.status).type('application/problem+json').json(problem);
   }
+}
+
+export function toProblemDetails(exception: unknown, instance: string, correlationId?: string): ProblemDetails {
+  const status = exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
+  const title = STATUS_CODES[status] ?? 'Error';
+  const body = exception instanceof HttpException ? exception.getResponse() : undefined;
+
+  let detail = status >= 500 ? 'Error interno del servidor' : title;
+  let errors: string[] | undefined;
+  let code: string | undefined;
+  let type = 'about:blank';
+
+  if (typeof body === 'string') {
+    detail = body;
+  } else if (body && typeof body === 'object') {
+    const fields = body as Record<string, unknown>;
+    if (Array.isArray(fields.message)) {
+      errors = fields.message.map(String);
+      detail = 'La petición contiene datos inválidos';
+    } else if (typeof fields.message === 'string') {
+      detail = fields.message;
+    }
+    if (typeof fields.code === 'string') code = fields.code;
+    if (typeof fields.type === 'string') type = fields.type;
+  }
+
+  // Un 5xx inesperado nunca filtra el mensaje interno al cliente.
+  if (status >= 500 && !(exception instanceof HttpException)) detail = 'Error interno del servidor';
+
+  return {
+    type,
+    title,
+    status,
+    detail,
+    instance,
+    ...(code ? { code } : {}),
+    ...(errors ? { errors } : {}),
+    statusCode: status,
+    message: errors ?? detail,
+    path: instance,
+    timestamp: new Date().toISOString(),
+    ...(correlationId ? { correlationId } : {})
+  };
 }

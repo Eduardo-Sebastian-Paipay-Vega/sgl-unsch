@@ -2,11 +2,15 @@
  * Contratos y tipos para M6: Prácticas Académicas de Laboratorio UNSCH
  */
 
+/** Condición física del puesto (005_academico_analitica.sql `ck_puestos_condicion`). */
 export enum WorkstationCondition {
-  DISPONIBLE = 'DISPONIBLE',
-  OCUPADO = 'OCUPADO',
-  EN_FALLA = 'EN_FALLA',
-  RESERVADO = 'RESERVADO'
+  HABILITADO = 'HABILITADO',
+  INHABILITADO = 'INHABILITADO'
+}
+
+export enum PracticeSessionStatus {
+  ABIERTA = 'ABIERTA',
+  CERRADA = 'CERRADA'
 }
 
 export enum LabReadinessStatus {
@@ -19,23 +23,38 @@ export interface WorkstationDto {
   id: string;
   laboratorioId: string;
   codigoPuesto: string;
+  etiqueta?: string | null;
   coordenadaX: number;
   coordenadaY: number;
   condicion: WorkstationCondition;
-  activoAsignadoId?: string;
-  codigoPatrimonialActivo?: string;
+  version: number;
+  activoAsignadoId?: string | null;
+  codigoInstitucionalActivo?: string | null;
+}
+
+export interface PracticeGroupDto {
+  id: string;
+  laboratorioId: string;
+  periodoAcademico: string;
+  codigoAsignatura: string;
+  nombreAsignatura: string;
+  grupoCodigo: string;
+  docenteResponsableNombre: string;
+  version: number;
 }
 
 export interface LabSessionDto {
   id: string;
+  grupoId: string;
   laboratorioId: string;
-  nombreLaboratorio: string;
-  docenteId: string;
-  nombreDocente: string;
-  asignaturaNombre: string;
-  semestreAcademico: string;
-  fechaInicio: string;
-  fechaFin: string;
+  temaPractica: string;
+  guiaPracticaCodigo?: string | null;
+  estado: PracticeSessionStatus;
+  asistenciasDetalle: Record<string, unknown>[];
+  hashBitacora?: string | null;
+  abiertaEn: string;
+  cerradaEn?: string | null;
+  version: number;
 }
 
 export interface LabReadinessResultDto {
@@ -51,15 +70,14 @@ export interface LabReadinessResultDto {
 }
 
 export interface SeatAllocationDto {
-  sessionId: string;
-  estudianteId: string;
   puestoId: string;
+  codigoEstudiante: string;
+  nombreEstudiante: string;
 }
 
 export interface LabAttendanceRecordDto {
-  sessionId: string;
-  estudianteId: string;
-  puestoId: string;
-  horaMarcacion: string;
-  cumpleEpp: boolean;
+  sesionId: string;
+  codigoEstudiante: string;
+  presente: boolean;
+  observacion?: string;
 }

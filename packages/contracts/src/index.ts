@@ -8,3 +8,4 @@ export * from './assets/index.js';
 export * from './support/index.js';
 export * from './academic/index.js';
 export * from './analytics/index.js';
+export * from './release-ops/index.js';
