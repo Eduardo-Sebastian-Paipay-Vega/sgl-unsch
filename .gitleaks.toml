@@ -15,6 +15,10 @@ regexes = [
   '''super_secret_jwt_key_unsch_is488_dev_only_change_in_prod''',
   '''secret_jwt_key_32_chars_min_length_unsch''',
   '''your_api_key_here''',
+  # Valores ficticios de las pruebas de firma R2 (Fase 2) y la lectura del binding en el Worker.
+  '''test-r2-signing-secret-2026-min32''',
+  '''secret-test-r2-unsch-2026-min32''',
+  '''env\.R2_SIGNING_SECRET''',
 ]
 paths = [
   '''pnpm-lock\.yaml''',
