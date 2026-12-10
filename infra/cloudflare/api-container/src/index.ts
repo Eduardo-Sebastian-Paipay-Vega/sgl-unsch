@@ -3,7 +3,7 @@ import { DurableObject } from 'cloudflare:workers';
 interface Env {
   API_CONTAINER: DurableObjectNamespace<ApiContainer>;
   DATABASE_URL: string;
-  REDIS_URL: string;
+  REDIS_URL?: string;
   JWT_SECRET: string;
   CORS_ORIGIN: string;
   SESSION_DO_BASE_URL?: string;
@@ -19,7 +19,9 @@ export class ApiContainer extends DurableObject<Env> {
   private starting?: Promise<void>;
 
   async fetch(request: Request): Promise<Response> {
-    this.starting ??= this.startContainer().finally(() => { this.starting = undefined; });
+    this.starting ??= this.startContainer().finally(() => {
+      this.starting = undefined;
+    });
     await this.starting;
     const url = new URL(request.url);
     url.protocol = 'http:';
@@ -34,11 +36,26 @@ export class ApiContainer extends DurableObject<Env> {
     if (!container) throw new Error('API container binding unavailable');
     if (!container.running) {
       const { DATABASE_URL, REDIS_URL, JWT_SECRET, CORS_ORIGIN } = this.env;
-      if (!DATABASE_URL || !REDIS_URL || !JWT_SECRET || !CORS_ORIGIN) {
+      if (!DATABASE_URL || !JWT_SECRET || !CORS_ORIGIN) {
         throw new Error('API container configuration incomplete');
       }
-      const env: Record<string, string> = { NODE_ENV: 'production', PORT: '3001', DATABASE_URL, REDIS_URL, JWT_SECRET, CORS_ORIGIN };
-      for (const key of ['SESSION_DO_BASE_URL', 'EDGE_INTERNAL_SECRET', 'R2_PUBLIC_EDGE_URL', 'R2_SIGNING_SECRET', 'QUEUE_INGEST_URL', 'TURNSTILE_SECRET', 'TURNSTILE_HOSTNAMES'] as const) {
+      const env: Record<string, string> = {
+        NODE_ENV: 'production',
+        PORT: '3001',
+        DATABASE_URL,
+        JWT_SECRET,
+        CORS_ORIGIN
+      };
+      if (REDIS_URL) env.REDIS_URL = REDIS_URL;
+      for (const key of [
+        'SESSION_DO_BASE_URL',
+        'EDGE_INTERNAL_SECRET',
+        'R2_PUBLIC_EDGE_URL',
+        'R2_SIGNING_SECRET',
+        'QUEUE_INGEST_URL',
+        'TURNSTILE_SECRET',
+        'TURNSTILE_HOSTNAMES'
+      ] as const) {
         const value = this.env[key];
         if (value) env[key] = value;
       }
@@ -51,7 +68,9 @@ export class ApiContainer extends DurableObject<Env> {
         const response = await port.fetch('http://container/health/live', { signal: AbortSignal.timeout(1000) });
         await response.body?.cancel();
         if (response.ok) return;
-      } catch { /* el proceso todavía está arrancando */ }
+      } catch {
+        /* el proceso todavía está arrancando */
+      }
       await scheduler.wait(200);
     }
     throw new Error('API container startup timed out');

@@ -6,6 +6,9 @@ Memoria técnica, funcional y de diseño del proyecto. Todo cambio `C2–C4` deb
 
 ## [Unreleased]
 
+### Architecture
+- **`CHG-0006` (C4, en curso):** separa una topología temporal de API NestJS en Render + PostgreSQL Neon, con sesión y bloqueo de login en Cloudflare Durable Objects vía Gateway. El workflow configura el fallback externo mediante `CF_ORIGIN_API_URL`. ADR-004 sigue definiendo staging Cloudflare; producción permanece abierta en D-CF-03. Se documenta el bloqueo del deploy completo y los requisitos de un futuro modo `web-only`. **Actualización 10-dic-2026:** el líder decide usar Neon también en producción (`paipay.org`) en lugar de PlanetScale; `env.schema.ts` rechaza el endpoint `-pooler` de Neon para no romper el aislamiento RLS por sesión.
+
 ### Added
 - **Directorio público del landing rediseñado (`UI/UX`):** `PublicLabDirectorySection` adopta el lenguaje visual del landing (`directory.module.css`: panel de 60 px, etiqueta en píldora, bento de indicadores, filtros en píldora, tarjetas con barra de ocupación). Se retira la barra tipo dashboard, los códigos internos (RN-ACT-*) del texto público y el simulador de estados en producción. Carga de datos, debounce, validación y los 5 estados sin cambios.
 - **Escudo UNSCH en negro (`UI/UX`):** `InstitutionEmblem` pasa a usar el escudo en trazo negro (`emblema-unsch-negro`) sin círculo ni recuadro borgoña, invertido a blanco en modo oscuro; `tone="light"` para fondos borgoña. Aplicado en `/login`, la barra superior móvil del dashboard, la ficha QR y el directorio público del landing.

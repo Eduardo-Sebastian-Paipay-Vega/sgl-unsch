@@ -26,6 +26,23 @@ describe('parseConfig', () => {
     }
   });
 
+  it('con sesiones en Durable Objects, REDIS_URL es opcional en producción', () => {
+    const config = parseConfig({
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgresql://u:p@db:5432/sgl',
+      JWT_SECRET: SECRET,
+      SESSION_DO_BASE_URL: 'https://edge.example.org',
+      EDGE_INTERNAL_SECRET: 'secreto-interno-de-prueba'
+    });
+    expect(config.REDIS_URL).toBeUndefined();
+  });
+
+  it('sin Durable Objects, sigue exigiendo REDIS_URL en producción', () => {
+    expect(() =>
+      parseConfig({ NODE_ENV: 'production', DATABASE_URL: 'postgresql://u:p@db:5432/sgl', JWT_SECRET: SECRET })
+    ).toThrow(/REDIS_URL/);
+  });
+
   it('acepta producción completa', () => {
     const config = parseConfig({
       NODE_ENV: 'production',
@@ -44,5 +61,13 @@ describe('parseConfig', () => {
   it('rechaza URLs con esquema incorrecto', () => {
     expect(() => parseConfig({ DATABASE_URL: 'mysql://x' })).toThrow(/DATABASE_URL/);
     expect(() => parseConfig({ REDIS_URL: 'http://x' })).toThrow(/REDIS_URL/);
+  });
+
+  it('rechaza el endpoint pooled de Neon sin mostrar la URL y acepta el directo', () => {
+    const pooled = 'postgresql://usuario-demo@ep-demo-123-pooler.us-east-2.aws.neon.tech/sgl?sslmode=require';
+    expect(() => parseConfig({ DATABASE_URL: pooled })).toThrow(/DATABASE_URL: no debe usar el endpoint pooled/);
+    expect(() => parseConfig({ DATABASE_URL: pooled })).not.toThrow(/usuario-demo/);
+    const direct = 'postgresql://usuario-demo@ep-demo-123.us-east-2.aws.neon.tech/sgl?sslmode=require';
+    expect(parseConfig({ DATABASE_URL: direct }).DATABASE_URL).toBe(direct);
   });
 });

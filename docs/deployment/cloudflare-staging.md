@@ -11,7 +11,7 @@ Navegador → OpenNext Worker → Edge Gateway → API NestJS Container
                                      R2 · Queue · Workflows
 ```
 
-El Worker web envía páginas dinámicas y `/_next/*` a `ORIGIN_WEB_URL`; la API Gateway usa `ORIGIN_API_URL`. El Worker no autentica por sí mismo las sesiones: el origen Next.js sigue ejecutando el middleware real.
+El Worker web OpenNext sirve Next.js en Cloudflare y conecta las rutas API al Edge Gateway; la API Gateway usa `ORIGIN_API_URL` como fallback a NestJS. En staging Cloudflare, el backend canónico es Container por Service Binding; el fallback HTTP permite un origen externo temporal como Render (CHG-0006). El Worker no autentica por sí mismo las sesiones: el middleware de Next.js sigue ejecutando el control de navegación.
 
 ## Recursos de staging provisionados (2026-12-10)
 
@@ -26,15 +26,17 @@ Creados con Wrangler en la cuenta Cloudflare del líder del proyecto, solo para 
 
 El `wrangler deploy --dry-run` de las nueve configuraciones pasa con estos IDs. **Ningún Worker está desplegado.**
 
-### Base de datos y Hyperdrive (CHG-0004: todo en Cloudflare)
+### Base de datos Neon y Hyperdrive (CHG-0006)
 
-Por [ADR-004](../architecture/adr/ADR-004-plataforma-cloudflare.md) la base de staging es **PlanetScale Postgres creado desde el panel de Cloudflare** (Storage & Databases → crear base PlanetScale Postgres), facturado en la cuenta Cloudflare. Pasos:
+Por [ADR-004](../architecture/adr/ADR-004-plataforma-cloudflare.md) y CHG-0006 la base de staging y de producción es **Neon PostgreSQL** (una rama o proyecto por entorno). PlanetScale queda retirado; su Hyperdrive `sgl-unsch-db-production` se conserva hasta que el líder autorice borrarlo.
 
-1. **Líder (panel, con cargo):** crear la base `sgl-unsch-staging` en la región disponible más cercana a Perú y el plan más pequeño. Crear un rol de **migración** (propietario del esquema) y un rol de **aplicación** sin superusuario ni `BYPASSRLS`.
-2. **Líder (local, sin versionar):** poner la URL del rol de migración en `.env.staging` como `DATABASE_URL=...` (el archivo no se sube a Git).
-3. **Agente:** `node --env-file=.env.staging scripts/run-migrations.mjs --check` y luego sin `--check`; verificar extensiones `uuid-ossp`/`pgcrypto` y RLS forzado. Cargar solo la semilla base sintética.
-4. **Líder:** crear Hyperdrive con la cadena del rol de aplicación (o enlazarlo desde el panel de la base) con el nombre `sgl-unsch-db-staging`.
-5. **Agente:** reemplazar `REPLACE_WITH_HYPERDRIVE_ID` en las ocho configuraciones y repetir el dry-run.
+**Regla obligatoria:** usar siempre el endpoint **directo** de Neon (host `ep-xxxx.<región>.aws.neon.tech`), **nunca** el `-pooler`. La API fija `app.tenant_id` con `set_config(..., false)` a nivel de sesión; un pooler en modo transacción compartiría esa sesión entre peticiones de distintos tenants. `env.schema.ts` rechaza un `DATABASE_URL` con `-pooler`. Hyperdrive ya agrupa conexiones, por lo que también debe apuntar al endpoint directo. Incluir `?sslmode=require`.
+
+1. **Líder (panel Neon):** en el proyecto, crear un rol de **aplicación** sin `BYPASSRLS` (los roles de Neon no son superusuario) y usar el rol propietario solo para migraciones. Desactivar *scale to zero* en producción o aceptar el arranque en frío (la API usa `connectionTimeoutMillis: 2000`).
+2. **Líder (local, sin versionar):** poner la URL directa del rol propietario en `.env.production` (o `.env.staging`) como `DATABASE_URL=...`.
+3. **Migraciones:** `node --env-file=.env.production scripts/run-migrations.mjs --check` y luego sin `--check`; comprobar `uuid-ossp`/`pgcrypto` y `FORCE ROW LEVEL SECURITY`. No cargar la semilla de demostración en producción.
+4. **Líder (terminal propia):** `pnpm exec wrangler hyperdrive create sgl-unsch-db-production-neon --connection-string="<URL directa del rol de aplicación>"` y cargar el secret de la API con `gh secret set APP_DATABASE_URL --env production` (pide el valor sin dejarlo en el historial).
+5. **Agente:** actualizar la variable `CF_HYPERDRIVE_ID` del environment con el ID nuevo y repetir el dry-run.
 
 ### Hyperdrive con una base externa (alternativa de reversión a CHG-0003)
 
@@ -93,17 +95,26 @@ Los environments `staging` y `production` ya están creados en GitHub. Añadir e
 
 - **Secrets:** `CLOUDFLARE_API_TOKEN`, `APP_DATABASE_URL`, `APP_REDIS_URL`, `APP_JWT_SECRET`, `EDGE_INTERNAL_SECRET`, `R2_SIGNING_SECRET`, `TURNSTILE_SECRET`.
 - **Turnstile del login (RF-001):** variables `TURNSTILE_SITE_KEY` (clave pública del widget; se inyecta como `NEXT_PUBLIC_TURNSTILE_SITE_KEY` al construir OpenNext) y `TURNSTILE_HOSTNAMES` (`staging.paipay.org` en staging, `paipay.org` en production; admite `*.paipay.org` para subdominios de carrera). El widget se crea en Cloudflare → Turnstile en modo *Managed* con los dominios `staging.paipay.org`, `paipay.org`, `localhost` y `127.0.0.1`. El API valida en Siteverify `success`, la acción `login` y el hostname antes de revisar credenciales; sin estos valores el despliegue se detiene en el preflight y, si faltaran en ejecución, el login responde 503.
-- **Variables:** `CF_WEB_HOSTNAME` (`staging.paipay.org` en staging, `paipay.org` en production; sin `https://`), `CLOUDFLARE_ACCOUNT_ID` (hoy ya existe a nivel de repositorio), `CF_HYPERDRIVE_ID` y, opcional, `APP_CORS_ORIGIN` (por defecto `https://<CF_WEB_HOSTNAME>`).
+- **Variables:** `CF_WEB_HOSTNAME` (`staging.paipay.org` en staging, `paipay.org` en production; sin `https://`), `CF_API_HOSTNAME` (hostname separado del Gateway, p. ej. `api.paipay.org`, necesario si Render usará SessionDO), `CF_ORIGIN_API_URL` (opcional, URL HTTPS del API externo, p. ej. Render), `CLOUDFLARE_ACCOUNT_ID` (hoy ya existe a nivel de repositorio), `CF_HYPERDRIVE_ID` y, opcional, `APP_CORS_ORIGIN` (por defecto `https://<CF_WEB_HOSTNAME>`).
 - En `production`, además: `CF_CONFIG_KV_ID`.
+- Si se usa DO desde API externa, añadir `APP_SESSION_DO_BASE_URL=https://<CF_API_HOSTNAME>` como variable y el mismo `EDGE_INTERNAL_SECRET` al API y al Gateway.
 
 El token debe pertenecer a la cuenta correcta y tener permisos de escritura para Workers/Containers y acceso a los bindings existentes que administra Wrangler. No pegar el token en el repositorio, issues ni chat; cargarlo directamente como secret del environment. La variable `CF_HYPERDRIVE_ID` de staging es la configuración Hyperdrive de staging; la de producción debe apuntar a otra base. `CF_CONFIG_KV_ID` también debe ser el namespace de producción.
 
 ### Recursos pendientes de aprovisionar
 
-- Staging: completar PlanetScale Postgres y Hyperdrive, resolver el sustituto o disponibilidad de Redis y cargar secretos. El KV, bucket R2 y Queue listados arriba ya existen; no se ha confirmado un Hyperdrive operativo.
+- Staging: completar la rama Neon de staging y su Hyperdrive, resolver el sustituto o disponibilidad de Redis y cargar secretos. El KV, bucket R2 y Queue listados arriba ya existen; no se ha confirmado un Hyperdrive operativo.
 - Producción: ya están creados el KV independiente `sgl-unsch-config-production`, bucket `sgl-unsch-evidencias-production` y Queue `sgl-unsch-domain-events-production`; Wrangler crea Analytics Engine `sgl_unsch_edge_metrics_production` al primer write. Falta la base Postgres y Hyperdrive. La cuenta debe activar la zona `paipay.org` para que Wrangler adjunte los Custom Domains `staging.paipay.org` y `paipay.org` al Worker OpenNext.
 - Aplicar migraciones y semilla sintética en staging. Producción requiere autorización y datos iniciales propios; nunca ejecutar la semilla de demostración sobre datos reales.
 - `APP_REDIS_URL` es requerido por NestJS en Containers. Resolver D-CF-01 antes de que la API pueda iniciar en Cloudflare.
+
+**API externa opcional (CHG-0006):** el workflow acepta `CF_ORIGIN_API_URL` como variable no secreta del GitHub Environment y la escribe como `ORIGIN_API_URL` en la configuración generada del Gateway. No reemplaza el binding Container en staging ni es un cambio de topología canónica. Para Render + SessionDO hace falta también un Custom Domain público separado para Gateway (`CF_API_HOSTNAME`, por ejemplo `api.paipay.org`); el dominio web no enruta `/internal/session-do/*` al Gateway y este tiene `workers_dev:false`. Configurar en Render `SESSION_DO_BASE_URL=https://<CF_API_HOSTNAME>` y `EDGE_INTERNAL_SECRET` igual al secreto del Gateway; para Neon, cargar `DATABASE_URL` directamente en Render. Nunca copiar connection strings o secretos a este archivo.
+
+### Publicación parcial del sitio
+
+No existe actualmente un modo `web-only` en `scripts/deploy-cloudflare.mjs`: la secuencia incluye Container API, Gateway bootstrap, Workers de dominio, Workflows, Gateway final y OpenNext; el job de CI solo llega al deploy después de CI, seguridad y migraciones. Además, OpenNext usa un Service Binding a `sgl-unsch-edge-gateway-<entorno>`, y el Gateway necesita su propio despliegue para responder API/health y alojar SessionDO. La zona/dominio no bloquea por sí sola un Worker: el historial de configuración recoge `paipay.org` como `pending` y después `active`; el último estado registrado (10-dic-2026) dice activa. Debe confirmarse en Cloudflare porque es un estado remoto mutable.
+
+Se puede publicar una web parcial, pero requiere un workflow/modo separado: construir y verificar el bundle OpenNext en Linux compatible; publicar el Gateway y SessionDO con fallback API apuntando al servicio externo o devolviendo errores explícitos; publicar OpenNext con el binding al Gateway y el Custom Domain. Para SessionDO el Gateway requiere su propio Custom Domain (`CF_API_HOSTNAME`) porque el binding al Worker web no expone su ruta interna y `workers_dev` está desactivado. Con Neon/Render no se requiere Hyperdrive para la API NestJS, aunque los Workers de dominio que consulten la base mediante Hyperdrive no estarán funcionales hasta provisionarlo. La portada y rutas estáticas pueden servirse antes; login, SSR y funciones dinámicas requieren web desplegada, Gateway, Render, Neon migrada y los secretos enlazados. No usar `CF_SKIP_API_CONTAINER`/`CF_SKIP_OPENNEXT_BUILD` fuera del modo `CF_DEPLOY_DRY_RUN`; el script los rechaza deliberadamente para deploy real.
 
 El preflight detiene la publicación si faltan secretos, Hyperdrive u otros identificadores obligatorios. Tras configurar GitHub Environments, un push a `dev` iniciará staging y un merge autorizado a `main` iniciará producción. No se afirma que el entorno esté desplegado hasta probar URL, API, sesión, acceso a datos y rutas.
 
@@ -118,11 +129,11 @@ El preflight detiene la publicación si faltan secretos, Hyperdrive u otros iden
 
 1. **Dominio:** verificar los datos de contacto en Namecheap para levantar la suspensión de `paipay.org`; añadir `paipay.org` como zona en Cloudflare (plan Free) y cambiar en Namecheap los nameservers por los dos que asigne Cloudflare; esperar a que la zona quede `active`. (Si el dominio correcto fuera `pagpa.org`, basta con fijar `CF_WEB_HOSTNAME` en consecuencia: el repo no tiene el dominio cableado.)
 2. **Token:** crear en Cloudflare un API Token de cuenta con *Workers Scripts: Edit*, *Workers KV Storage: Edit*, *Workers R2 Storage: Edit*, *Queues: Edit*, *Hyperdrive: Edit*, *Containers: Edit*, *Workers Routes / Zone: Edit* y *DNS: Edit* sobre la zona, y *Account Analytics: Read*; cargarlo como secret `CLOUDFLARE_API_TOKEN` en ambos environments de GitHub.
-3. **Datos:** crear PlanetScale Postgres + Hyperdrive de staging (sección anterior) y resolver Redis (D-CF-01).
+3. **Datos:** preparar Neon + Hyperdrive (sección «Base de datos Neon y Hyperdrive») y resolver Redis o SessionDO (D-CF-01).
 4. **GitHub Environments:** cargar los secrets y variables listados arriba (incluida `CF_WEB_HOSTNAME`). Recomendado: en `production`, regla *Required reviewers* y *Deployment branches: main*; en `staging`, *Deployment branches: dev*.
 5. **Producción:** ya existen KV, R2 y Queue; falta base y Hyperdrive de producción y cargar `CF_HYPERDRIVE_ID` en `production`. `CF_CONFIG_KV_ID` ya está configurada.
 6. **Primer despliegue:** con todo lo anterior, el commit de esta configuración en `dev` (push aprobado) dispara staging. Producción solo tras un merge autorizado `dev → main`.
 
 ### Decisión 2026-12-10: solo producción por ahora
 
-Por costo, el líder decidió publicar únicamente producción en `paipay.org` (merge `dev → main`). El environment `staging` queda sin `CLOUDFLARE_API_TOKEN`, de modo que el job de staging se omite con aviso. Zona `paipay.org` **activa** en Cloudflare. Ya existen en producción: KV `sgl-unsch-config-production`, R2 `sgl-unsch-evidencias-production`, Queue `sgl-unsch-domain-events-production`, y en el environment `production` los secrets `APP_JWT_SECRET`, `EDGE_INTERNAL_SECRET`, `R2_SIGNING_SECRET` (generados aleatoriamente) y `TURNSTILE_SECRET`. Pendiente del líder: base PlanetScale Postgres + Hyperdrive (`APP_DATABASE_URL`, `CF_HYPERDRIVE_ID`), Redis (`APP_REDIS_URL`) y `CLOUDFLARE_API_TOKEN` (la sesión OAuth de Wrangler/cf no puede crear tokens).
+Por costo, el líder decidió publicar únicamente producción en `paipay.org` (merge `dev → main`). El environment `staging` queda sin `CLOUDFLARE_API_TOKEN`, de modo que el job de staging se omite con aviso. Zona `paipay.org` **activa** en Cloudflare. Ya existen en producción: KV `sgl-unsch-config-production`, R2 `sgl-unsch-evidencias-production`, Queue `sgl-unsch-domain-events-production`, y en el environment `production` los secrets `APP_JWT_SECRET`, `EDGE_INTERNAL_SECRET`, `R2_SIGNING_SECRET` (generados aleatoriamente) y `TURNSTILE_SECRET`. Ya cargados después: `CLOUDFLARE_API_TOKEN`, `APP_REDIS_URL`, `APP_DATABASE_URL` y `CF_HYPERDRIVE_ID`, pero los dos últimos apuntan a PlanetScale. **Actualización 10-dic-2026:** el líder decidió pasar a Neon; hay que reemplazar ambos valores por los de Neon (sección «Base de datos Neon y Hyperdrive») antes del merge `dev → main`. Además, `paipay.org` está hoy enlazado como Custom Domain a otro Worker (`paipay`); el despliegue de OpenNext lo reasignaría, por lo que el líder debe decidir antes qué hacer con ese Worker.

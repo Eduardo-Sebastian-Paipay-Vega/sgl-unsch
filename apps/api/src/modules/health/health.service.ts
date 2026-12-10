@@ -10,7 +10,8 @@ import { RedisService } from '../../infrastructure/redis/redis.service';
  * - Liveness: el proceso responde; no consulta dependencias para que un fallo de la base
  *   no provoque reinicios en cadena.
  * - Readiness: PostgreSQL y Redis responden de verdad. Si alguno falla, no está
- *   configurado o la API se está apagando, no está lista.
+ *   configurado o la API se está apagando, no está lista. Excepción: con las sesiones en
+ *   Cloudflare Durable Objects, Redis es solo caché opcional y `not_configured` no degrada.
  */
 @Injectable()
 export class HealthService implements BeforeApplicationShutdown {
@@ -35,7 +36,7 @@ export class HealthService implements BeforeApplicationShutdown {
     const [database, redis] = await Promise.all([this.database.ping(), this.redis.ping()]);
     const status = this.shuttingDown
       ? 'shutting_down'
-      : database === 'up' && redis === 'up'
+      : database === 'up' && (redis === 'up' || (redis === 'not_configured' && this.sessionsOnDurableObjects()))
         ? 'ok'
         : 'degraded';
     return {
@@ -45,6 +46,10 @@ export class HealthService implements BeforeApplicationShutdown {
       version: this.config.APP_VERSION,
       services: { database, redis }
     };
+  }
+
+  private sessionsOnDurableObjects(): boolean {
+    return Boolean(this.config.SESSION_DO_BASE_URL && this.config.EDGE_INTERNAL_SECRET);
   }
 
   private uptime(): number {

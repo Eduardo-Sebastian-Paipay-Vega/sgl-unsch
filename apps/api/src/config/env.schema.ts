@@ -8,9 +8,11 @@ const optional = <T extends z.ZodType>(schema: T) =>
  * Variables de entorno de la API. Se validan al arrancar: una configuración inválida
  * detiene el proceso con un mensaje que nombra la variable, nunca su valor.
  *
- * DATABASE_URL, REDIS_URL y JWT_SECRET son obligatorias en producción. En desarrollo y en
- * pruebas son opcionales para que la API arranque sin PostgreSQL ni Redis; entonces
- * `/health/ready` responde 503 con la dependencia marcada `not_configured`.
+ * DATABASE_URL y JWT_SECRET son obligatorias en producción. REDIS_URL también, salvo que las
+ * sesiones vivan en Cloudflare Durable Objects (`SESSION_DO_BASE_URL` + `EDGE_INTERNAL_SECRET`):
+ * entonces Redis es opcional y solo actúa como caché. En desarrollo y en pruebas todas son
+ * opcionales para que la API arranque sin PostgreSQL ni Redis; entonces `/health/ready`
+ * responde 503 con la dependencia marcada `not_configured`.
  */
 export const envSchema = z
   .object({
@@ -21,7 +23,17 @@ export const envSchema = z
       .default('api/v1')
       .transform((value) => value.replace(/^\/+|\/+$/g, '')),
     CORS_ORIGIN: optional(z.string()),
-    DATABASE_URL: optional(z.string().regex(/^postgres(ql)?:\/\//, 'debe empezar por postgresql://')),
+    // El aislamiento RLS fija `app.tenant_id` con set_config a nivel de sesión (TenantAwareDriver).
+    // Un pooler en modo transacción (Neon `-pooler`, PgBouncer) reparte la sesión entre clientes y
+    // filtraría el tenant de una petición a otra: la API exige el endpoint directo de Neon.
+    DATABASE_URL: optional(
+      z
+        .string()
+        .regex(/^postgres(ql)?:\/\//, 'debe empezar por postgresql://')
+        .refine((value) => !/@[^/?#]*-pooler\./i.test(value), {
+          message: 'no debe usar el endpoint pooled de Neon (-pooler): usar el host directo por el aislamiento RLS'
+        })
+    ),
     REDIS_URL: optional(z.string().regex(/^rediss?:\/\//, 'debe empezar por redis://')),
     JWT_SECRET: optional(z.string().min(32, 'debe tener al menos 32 caracteres')),
     LOG_LEVEL: optional(z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])),
@@ -38,7 +50,11 @@ export const envSchema = z
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;
-    for (const key of ['DATABASE_URL', 'REDIS_URL', 'JWT_SECRET'] as const) {
+    const sessionsOnDurableObjects = Boolean(env.SESSION_DO_BASE_URL && env.EDGE_INTERNAL_SECRET);
+    const required = sessionsOnDurableObjects
+      ? (['DATABASE_URL', 'JWT_SECRET'] as const)
+      : (['DATABASE_URL', 'REDIS_URL', 'JWT_SECRET'] as const);
+    for (const key of required) {
       if (!env[key]) {
         ctx.addIssue({ code: 'custom', path: [key], message: 'es obligatoria en producción' });
       }

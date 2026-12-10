@@ -16,6 +16,15 @@ const webHostname = (process.env.CF_WEB_HOSTNAME ?? '').trim().toLowerCase();
 if (!/^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(webHostname)) {
   throw new Error('CF_WEB_HOSTNAME debe ser un hostname válido sin esquema ni ruta (p. ej. staging.paipay.org).');
 }
+const apiHostname = (process.env.CF_API_HOSTNAME ?? '').trim().toLowerCase();
+if (apiHostname && !/^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(apiHostname)) {
+  throw new Error('CF_API_HOSTNAME debe ser un hostname válido sin esquema ni ruta (p. ej. api.paipay.org).');
+}
+if (!dryRun && process.env.APP_SESSION_DO_BASE_URL && !apiHostname) {
+  throw new Error(
+    'CF_API_HOSTNAME es obligatorio al publicar API_SESSION_DO_BASE_URL para exponer el Gateway a SessionDO.'
+  );
+}
 // Valores derivables del hostname si el environment no los fija explícitamente.
 process.env.APP_CORS_ORIGIN ||= `https://${webHostname}`;
 process.env.TURNSTILE_HOSTNAMES ||= webHostname;
@@ -28,7 +37,6 @@ if (!dryRun) {
     'CLOUDFLARE_API_TOKEN',
     'CLOUDFLARE_ACCOUNT_ID',
     'APP_DATABASE_URL',
-    'APP_REDIS_URL',
     'APP_JWT_SECRET',
     'APP_CORS_ORIGIN',
     'EDGE_INTERNAL_SECRET',
@@ -41,6 +49,9 @@ if (!dryRun) {
   process.env.TURNSTILE_SECRET ||= 'dry-run-only';
   process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ||= '1x00000000000000000000AA';
 }
+// Redis es opcional cuando las sesiones viven en Durable Objects (APP_SESSION_DO_BASE_URL):
+// la API solo lo usaría como caché. Sin Durable Objects, sigue siendo obligatorio.
+if (!dryRun && !process.env.APP_SESSION_DO_BASE_URL) required.push('APP_REDIS_URL');
 const missing = required.filter((key) => !process.env[key]);
 if (missing.length) throw new Error(`Faltan variables/secretos del entorno ${environment}: ${missing.join(', ')}`);
 
@@ -59,6 +70,7 @@ const configs = [
 ];
 
 const generated = [];
+const skippedDryRunChecks = [];
 function run(args, cwd = root) {
   const result = spawnSync('pnpm', args, {
     cwd,
@@ -82,6 +94,16 @@ function workerExists(name) {
   // para no publicar un Gateway bootstrap sobre un entorno ya en servicio.
   if (output.includes('10007')) return false;
   throw new Error(`No se pudo comprobar si existe ${name}:\n${output}`);
+}
+
+function uploadSecrets(config, relativePath, values) {
+  const secretsFile = path.join(root, relativePath);
+  fs.writeFileSync(secretsFile, JSON.stringify(values), { mode: 0o600 });
+  try {
+    run(['exec', 'wrangler', 'secret', 'bulk', relativePath, '--config', config]);
+  } finally {
+    fs.rmSync(secretsFile, { force: true });
+  }
 }
 
 try {
@@ -124,6 +146,13 @@ try {
       config.routes = [{ pattern: webHostname, custom_domain: true }];
     }
 
+    if (relative === 'infra/cloudflare/edge-gateway/wrangler.jsonc') {
+      if (apiHostname) config.routes = [{ pattern: apiHostname, custom_domain: true }];
+      if (process.env.CF_ORIGIN_API_URL) {
+        config.vars = { ...config.vars, ORIGIN_API_URL: process.env.CF_ORIGIN_API_URL };
+      }
+    }
+
     const output = source.replace(/\.jsonc$/, '.ci.generated.jsonc');
     fs.writeFileSync(output, `${JSON.stringify(config, null, 2)}\n`, { mode: 0o600 });
     // Keep Wrangler arguments relative; absolute Windows paths contain spaces and break
@@ -138,6 +167,7 @@ try {
     throw new Error('CF_SKIP_API_CONTAINER solo se permite en modo dry-run.');
   }
   if (process.env.CF_SKIP_OPENNEXT_BUILD !== 'true') run(['--filter', '@sgl-unsch/web', 'run', 'build:cloudflare']);
+  else skippedDryRunChecks.push('build/empaquetado OpenNext (web)');
   const deployArgs = dryRun ? ['exec', 'wrangler', 'deploy', '--dry-run'] : ['exec', 'wrangler', 'deploy'];
 
   // Orden de publicación. Hay una dependencia circular: el Gateway enlaza por Service Binding
@@ -149,6 +179,21 @@ try {
   const webConfig = rest[7];
 
   if (process.env.CF_SKIP_API_CONTAINER !== 'true') run([...deployArgs, '--config', apiConfig]);
+  else skippedDryRunChecks.push('paquete API Container (requiere Docker)');
+  if (!dryRun) {
+    uploadSecrets(apiConfig, 'infra/cloudflare/api-container/.ci-secrets.json', {
+      DATABASE_URL: process.env.APP_DATABASE_URL,
+      // Las claves con valor undefined no se serializan: Redis y SessionDO son opcionales.
+      REDIS_URL: process.env.APP_REDIS_URL || undefined,
+      SESSION_DO_BASE_URL: process.env.APP_SESSION_DO_BASE_URL || undefined,
+      JWT_SECRET: process.env.APP_JWT_SECRET,
+      CORS_ORIGIN: process.env.APP_CORS_ORIGIN,
+      EDGE_INTERNAL_SECRET: process.env.EDGE_INTERNAL_SECRET,
+      R2_SIGNING_SECRET: process.env.R2_SIGNING_SECRET,
+      TURNSTILE_SECRET: process.env.TURNSTILE_SECRET,
+      TURNSTILE_HOSTNAMES: process.env.TURNSTILE_HOSTNAMES
+    });
+  }
 
   const identityWorker = `sgl-unsch-identity-worker-${suffix}`;
   if (dryRun || !workerExists(identityWorker)) {
@@ -161,58 +206,29 @@ try {
     run([...deployArgs, '--config', bootstrapConfig]);
   }
 
-  for (const config of domainAndWorkflowConfigs) run([...deployArgs, '--config', config]);
+  for (const config of domainAndWorkflowConfigs) {
+    run([...deployArgs, '--config', config]);
+    if (!dryRun && config === generated[7]) {
+      uploadSecrets(config, 'infra/cloudflare/workers/integrity/.ci-secrets.json', {
+        EDGE_INTERNAL_SECRET: process.env.EDGE_INTERNAL_SECRET
+      });
+    }
+  }
   run([...deployArgs, '--config', gatewayConfig]);
+  if (!dryRun) {
+    uploadSecrets(gatewayConfig, 'infra/cloudflare/edge-gateway/.ci-secrets.json', {
+      EDGE_INTERNAL_SECRET: process.env.EDGE_INTERNAL_SECRET,
+      R2_SIGNING_SECRET: process.env.R2_SIGNING_SECRET
+    });
+  }
   if (process.env.CF_SKIP_OPENNEXT_BUILD !== 'true') run([...deployArgs, '--config', webConfig]);
 
-  if (!dryRun) {
-    const secrets = JSON.stringify({
-      DATABASE_URL: process.env.APP_DATABASE_URL,
-      REDIS_URL: process.env.APP_REDIS_URL,
-      JWT_SECRET: process.env.APP_JWT_SECRET,
-      CORS_ORIGIN: process.env.APP_CORS_ORIGIN,
-      EDGE_INTERNAL_SECRET: process.env.EDGE_INTERNAL_SECRET,
-      R2_SIGNING_SECRET: process.env.R2_SIGNING_SECRET,
-      TURNSTILE_SECRET: process.env.TURNSTILE_SECRET,
-      TURNSTILE_HOSTNAMES: process.env.TURNSTILE_HOSTNAMES
-    });
-    const secretsFile = path.join(root, 'infra/cloudflare/api-container/.ci-secrets.json');
-    fs.writeFileSync(secretsFile, secrets, { mode: 0o600 });
-    try {
-      run(['exec', 'wrangler', 'secret', 'bulk', secretsFile, '--config', generated[0]]);
-    } finally {
-      fs.rmSync(secretsFile, { force: true });
-    }
-
-    const edgeSecretsFile = path.join(root, 'infra/cloudflare/edge-gateway/.ci-secrets.json');
-    fs.writeFileSync(
-      edgeSecretsFile,
-      JSON.stringify({
-        EDGE_INTERNAL_SECRET: process.env.EDGE_INTERNAL_SECRET,
-        R2_SIGNING_SECRET: process.env.R2_SIGNING_SECRET
-      }),
-      { mode: 0o600 }
-    );
-    try {
-      run(['exec', 'wrangler', 'secret', 'bulk', edgeSecretsFile, '--config', generated[1]]);
-    } finally {
-      fs.rmSync(edgeSecretsFile, { force: true });
-    }
-
-    const integritySecretsFile = path.join(root, 'infra/cloudflare/workers/integrity/.ci-secrets.json');
-    fs.writeFileSync(integritySecretsFile, JSON.stringify({ EDGE_INTERNAL_SECRET: process.env.EDGE_INTERNAL_SECRET }), {
-      mode: 0o600
-    });
-    try {
-      run(['exec', 'wrangler', 'secret', 'bulk', integritySecretsFile, '--config', generated[7]]);
-    } finally {
-      fs.rmSync(integritySecretsFile, { force: true });
-    }
-  } else {
-    console.log(`Dry-run ${environment} empaquetado correctamente; no se hizo deploy ni se cargaron secretos.`);
+  if (dryRun) {
+    const detail = skippedDryRunChecks.length ? `; omitido: ${skippedDryRunChecks.join(', ')}` : '';
+    console.log(`Dry-run ${environment} completado sin publicar ni cargar secretos${detail}.`);
   }
 } finally {
   for (const file of generated) fs.rmSync(file, { force: true });
 }
 
-console.log(`Despliegue Cloudflare ${environment} completado.`);
+if (!dryRun) console.log(`Despliegue Cloudflare ${environment} completado.`);

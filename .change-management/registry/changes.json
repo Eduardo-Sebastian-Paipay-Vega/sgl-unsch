@@ -185,7 +185,7 @@
       "date": "2026-12-10",
       "type": "ARCHITECTURE",
       "criticality": "C4",
-      "status": "IN_PROGRESS",
+      "status": "IN_TESTING",
       "requester": "Líder del proyecto",
       "owner": "Codex",
       "approver": "Líder de proyecto (instrucción explícita del 10-dic-2026)",
@@ -214,10 +214,62 @@
       "breakingChange": false,
       "impactSummary": "GitHub Actions publica dev en staging.paipay.org y main en paipay.org después de CI exitoso, con Workers y bindings separados por entorno; la activación espera credenciales CI, recursos productivos y resolución D-CF-01.",
       "rollbackPlan": "Deshabilitar deploy-cloudflare.yml o revertir CHG-0005; conservar DNS y recursos de Cloudflare y volver al procedimiento manual.",
-      "evidences": [],
+      "evidences": [
+        "node --check scripts/deploy-cloudflare.mjs: correcto",
+        "Prettier en workflows, script, ADR, runbook y CHG: correcto",
+        "wrangler deploy --dry-run en staging/production: gateway bootstrap/final, seis Workers de dominio y Workflows empaquetan con los bindings de cada entorno; no subió versiones; IDs simulados para Hyperdrive/KV",
+        "Cloudflare provisionó KV, R2 y Queue de producción; el ID de KV está en GitHub production.CF_CONFIG_KV_ID",
+        "Wrangler deployments list devuelve 10007 para identity, edge-gateway y web de staging: Workers inexistentes",
+        "OpenNext: next build generó 45/45 rutas; bundle falló en Windows por symlinks pnpm/styled-jsx; API Container no se pudo validar sin Docker",
+        "GitHub environments existen pero no tienen secrets; dominio paipay.org aún pending; no hay Hyperdrive/DB"
+      ],
       "git": {
         "branch": "architecture/CHG-0005-automatizar-despliegues-cloudflare-dev-s",
         "commitPrefix": "feat(CHG-0005): ",
+        "pr": null
+      },
+      "docSync": true,
+      "repoSync": false
+    },
+    {
+      "id": "CHG-0006",
+      "title": "API externa temporal Render + Neon con sesiones Cloudflare Durable Objects",
+      "date": "2026-12-10",
+      "type": "ARCHITECTURE",
+      "criticality": "C4",
+      "status": "PROPOSED",
+      "requester": "Líder de proyecto",
+      "owner": "Codex",
+      "approver": "Autorización explícita en conversación previa",
+      "dimensions": [
+        "arquitectura",
+        "infraestructura",
+        "backend",
+        "base-de-datos",
+        "seguridad",
+        "operacion",
+        "documentacion",
+        "costos"
+      ],
+      "modules": [
+        "api",
+        "edge-gateway",
+        "deployment",
+        "database"
+      ],
+      "refs": [
+        "ADR-004",
+        "ADR-002",
+        "CHG-0003",
+        "CHG-0004"
+      ],
+      "breakingChange": false,
+      "impactSummary": "Entorno alternativo temporal para hospedar NestJS/Neon; el staging canónico permanece Cloudflare según ADR-004 y producción queda abierta en D-CF-03.",
+      "rollbackPlan": "Retirar workflow y configuración opcionales de Render/Neon; preservar recursos Cloudflare, ADR-004 y flujos existentes.",
+      "evidences": [],
+      "git": {
+        "branch": "architecture/CHG-0006-api-externa-temporal-render-neon-con-ses",
+        "commitPrefix": "feat(CHG-0006): ",
         "pr": null
       },
       "docSync": false,
