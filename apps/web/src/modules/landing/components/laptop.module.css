@@ -1,0 +1,236 @@
+/* Laptop de presentación (LaptopShowcase): genérica, sin marcas, con la paleta del landing. */
+.stage {
+  --lid: -78deg;
+  --lift: 0;
+  max-width: 980px;
+  margin: 0 auto 72px;
+  padding: 0 24px;
+  perspective: 1800px;
+}
+
+.laptop {
+  position: relative;
+  width: min(100%, 860px);
+  margin: 0 auto;
+  transform: translateY(calc((1 - var(--lift)) * 40px)) scale(calc(0.94 + var(--lift) * 0.06));
+  transition: transform 0.2s linear;
+}
+
+.lid {
+  position: relative;
+  transform-origin: 50% 100%;
+  transform: rotateX(var(--lid));
+  transition: transform 0.2s linear;
+  will-change: transform;
+}
+
+.bezel {
+  position: relative;
+  padding: 2.4% 2.4% 3%;
+  border-radius: 22px 22px 6px 6px;
+  background: linear-gradient(180deg, #1d1819 0%, #0f0b0c 100%);
+  box-shadow:
+    inset 0 0 0 1.5px #4a4243,
+    0 0 0 1px #c9b9a6,
+    0 30px 60px -20px rgba(39, 0, 12, 0.45);
+}
+
+.camera {
+  position: absolute;
+  top: 0.9%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #4b5563 0, #0b0809 60%);
+}
+
+.screen {
+  position: relative;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #faf8f5;
+}
+
+/* Reflejo diagonal del cristal. */
+.screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 30%, transparent 46%);
+}
+
+.browserBar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 30px;
+  padding: 0 12px;
+  background: #f3efe9;
+  border-bottom: 1px solid #e5ded4;
+}
+
+.dots {
+  display: flex;
+  gap: 6px;
+}
+
+.dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #d9cfc2;
+}
+
+.dots i:first-child {
+  background: #af8846;
+}
+
+.url {
+  flex: 1;
+  max-width: 320px;
+  margin: 0 auto;
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: #fff;
+  color: #6d6b69;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.viewport {
+  position: relative;
+  aspect-ratio: 16 / 10;
+}
+
+.shot {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 0.7s ease, transform 4.6s ease-out;
+}
+
+.shotActive {
+  opacity: 1;
+  transform: scale(1);
+  z-index: 1;
+}
+
+.shotImage {
+  object-fit: cover;
+  object-position: left top;
+}
+
+/* Base: cubierta del teclado vista de frente, con la muesca para abrir la tapa. */
+.base {
+  position: relative;
+  width: 112%;
+  height: 16px;
+  margin-left: -6%;
+  border-radius: 2px 2px 16px 16px;
+  background: linear-gradient(180deg, #e9e2d8 0%, #cfc4b6 55%, #a89a89 100%);
+  box-shadow: inset 0 1px 0 #fff, 0 2px 0 #8d7f70;
+}
+
+.notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 14%;
+  height: 6px;
+  translate: -50% 0;
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(180deg, #b5a897, #cfc4b6);
+}
+
+.floorShadow {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  bottom: -26px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(39, 0, 12, 0.28) 0%, transparent 70%);
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+.tabs {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 46px;
+}
+
+.tab {
+  position: relative;
+  overflow: hidden;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid #e5ded4;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #6d6b69;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s, background-color 0.2s, border-color 0.2s;
+}
+
+.tab:hover {
+  color: #181719;
+}
+
+.tabActive {
+  border-color: #4f000b;
+  background: #4f000b;
+  color: #faf7f3;
+}
+
+.tabActive:hover {
+  color: #faf7f3;
+}
+
+.progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 0;
+  background: #af8846;
+}
+
+.tabActive .progress {
+  animation-name: laptop-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes laptop-progress {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+@media (max-width: 768px) {
+  .stage { margin-bottom: 52px; padding: 0 16px; }
+  .bezel { border-radius: 14px 14px 4px 4px; }
+  .browserBar { height: 24px; }
+  .url { font-size: 10px; }
+  .base { height: 11px; }
+  .tabs { margin-top: 36px; }
+  .tab { padding: 0 14px; font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .laptop, .lid, .shot { transition: none; }
+}

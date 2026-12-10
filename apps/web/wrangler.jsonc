@@ -1,0 +1,13 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "sgl-unsch-web-opennext-staging",
+  "main": "cloudflare-worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [
+    { "binding": "WORKER_SELF_REFERENCE", "service": "sgl-unsch-web-opennext-staging" },
+    { "binding": "API_GATEWAY", "service": "sgl-unsch-edge-gateway-staging" }
+  ],
+  "observability": { "enabled": true }
+}

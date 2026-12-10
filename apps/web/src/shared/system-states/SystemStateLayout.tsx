@@ -52,8 +52,8 @@ function ActionButton({
       outlined={action.outlined ?? !isPrimary}
       className={
         isPrimary && !action.severity
-          ? 'min-h-[44px] bg-brand-primary border-brand-primary hover:bg-brand-primary-dark text-primary-foreground text-sm font-semibold px-4 py-2.5 rounded-lg'
-          : 'min-h-[44px] text-sm font-semibold px-4 py-2.5 rounded-lg'
+          ? 'h-11 bg-brand-primary border-brand-primary hover:bg-brand-primary-dark text-primary-foreground text-sm font-semibold px-4 rounded-public-control'
+          : 'h-11 text-sm font-semibold px-4 rounded-public-control'
       }
     />
   );
@@ -138,26 +138,27 @@ export function SystemStateLayout({
   children,
   compact = false
 }: SystemStateLayoutProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
 
+  // El foco programático va al título (anuncia la página a lectores de pantalla) y no a un
+  // contenedor de ancho completo, que pintaba un marco dorado con :focus-visible.
   useEffect(() => {
-    if (autoFocus && containerRef.current) {
-      containerRef.current.focus();
+    if (autoFocus && titleRef.current) {
+      titleRef.current.focus({ preventScroll: true });
     }
   }, [autoFocus]);
 
   return (
     <section
-      ref={containerRef}
-      tabIndex={autoFocus ? -1 : undefined}
       role={role}
       aria-live={ariaLive}
-      className={`w-full flex items-center justify-center px-4 ${
-        compact ? 'py-8' : 'min-h-[65vh] py-12'
-      } outline-none`}
+      className={`w-full flex items-center justify-center ${compact ? 'py-8' : 'py-2'}`}
     >
-      <div className="w-full max-w-lg bg-card border border-border text-foreground rounded-2xl shadow-sm p-6 sm:p-8 text-center flex flex-col items-center">
-        <div className="mb-4">
+      <div className="public-card w-full max-w-lg bg-card border border-public-hairline text-foreground p-6 sm:p-8 text-center flex flex-col items-center">
+        <div
+          className="state-icon-halo mb-4 grid size-28 shrink-0 place-items-center rounded-full"
+          aria-hidden="true"
+        >
           <StateIllustration kind={illustration} />
         </div>
 
@@ -167,11 +168,15 @@ export function SystemStateLayout({
           </div>
         )}
 
-        <h1 className="font-heading text-xl sm:text-2xl font-bold text-foreground tracking-tight">
+        <h1
+          ref={titleRef}
+          tabIndex={autoFocus ? -1 : undefined}
+          className="font-heading text-xl sm:text-2xl font-bold text-foreground tracking-tight text-balance outline-none"
+        >
           {title}
         </h1>
 
-        <p className="mt-2 text-sm text-muted-foreground leading-relaxed max-w-md">
+        <p className="mt-2 text-sm text-muted-foreground leading-relaxed max-w-sm mx-auto text-pretty">
           {description}
         </p>
 

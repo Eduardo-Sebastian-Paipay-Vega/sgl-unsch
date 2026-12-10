@@ -7,7 +7,7 @@ import {
   problemJson,
   type SessionDoNamespaceLike
 } from '../../../shared/http-kernel';
-import { withHyperdriveTenantTx, type HyperdriveBinding, type SqlPoolLike } from '../../../shared/hyperdrive-db';
+import { resolveHyperdrivePool, withHyperdriveTenantTx, type HyperdriveBinding, type SqlPoolLike } from '../../../shared/hyperdrive-db';
 import { getOrLoadCatalog, invalidateCatalog, type KvNamespaceLike } from '../../../shared/kv-catalog-cache';
 
 export interface IdentityWorkerEnv {
@@ -52,20 +52,9 @@ export default {
     try {
       // 1. Auto-registro JIT @unsch.edu.pe (P-03)
       if (request.method === 'POST' && url.pathname === '/api/v1/auth/jit') {
-        const body = (await request.json().catch(() => null)) as {
-          email?: string;
-          nombreCompleto?: string;
-          rolSolicitado?: UserRole;
-        } | null;
-        const email = body?.email?.trim().toLowerCase() ?? '';
-        const domain = (env.ALLOWED_JIT_DOMAIN ?? 'unsch.edu.pe').toLowerCase();
-        if (!email.endsWith(`@${domain}`)) {
-          throw new DomainWorkerError(403, 'JIT_DOMAIN_NOT_ALLOWED', `Solo se admite correo @${domain}`);
-        }
-        if (body?.rolSolicitado !== UserRole.DOCENTE && body?.rolSolicitado !== UserRole.ESTUDIANTE) {
-          throw new DomainWorkerError(400, 'INVALID_JIT_ROLE', 'Solo se permite auto-registro DOCENTE o ESTUDIANTE');
-        }
-        return okJson({ email, rol: body.rolSolicitado, provisioned: true, verificationRequired: true });
+        return problemJson(404, 'NOT_IMPLEMENTED_HERE', 'JIT se atiende en NestJS durante la transición', url.pathname, correlationId, {
+          'X-Strangler-Unhandled': '1'
+        });
       }
 
       // 2. Perfil y cierre de sesión (6 roles)
@@ -100,9 +89,10 @@ export default {
             UserRole.ESTUDIANTE
           ]
         });
+        const pool = resolveHyperdrivePool(env.HYPERDRIVE, env.POOL);
+        if (!pool) throw new DomainWorkerError(503, 'DATABASE_NOT_CONFIGURED', 'Hyperdrive no configurado');
         const result = await getOrLoadCatalog(env.CONFIG_KV, actor.tenantId, 'laboratorios', async () => {
-          if (!env.POOL) return [];
-          return withHyperdriveTenantTx(env.POOL, actor.tenantId, async (client) => {
+          return withHyperdriveTenantTx(pool, actor.tenantId, async (client) => {
             const rows = await client.query(
               'SELECT id, escuela_id, codigo_sala, nombre_lab, pabellon, tipo_ambiente, capacidad_puestos, esta_activo FROM laboratorios ORDER BY codigo_sala ASC'
             );
@@ -129,11 +119,10 @@ export default {
         const tipo = body.tipoAmbiente ?? EnvironmentType.LABORATORIO;
         const capacidad = resolveEffectiveLabCapacity(tipo, Number(body.capacidadPuestos ?? 0));
 
-        if (!env.POOL) {
-          return okJson({ codigoSala: body.codigoSala.trim().toUpperCase(), tipoAmbiente: tipo, capacidadPuestos: capacidad }, 201);
-        }
+        const pool = resolveHyperdrivePool(env.HYPERDRIVE, env.POOL);
+        if (!pool) throw new DomainWorkerError(503, 'DATABASE_NOT_CONFIGURED', 'Hyperdrive no configurado');
 
-        const created = await withHyperdriveTenantTx(env.POOL, actor.tenantId, async (client) => {
+        const created = await withHyperdriveTenantTx(pool, actor.tenantId, async (client) => {
           const ins = await client.query(
             `INSERT INTO laboratorios (tenant_id, escuela_id, codigo_sala, nombre_lab, pabellon, tipo_ambiente, capacidad_puestos)
              VALUES ($1, $2, $3, $4, $5, $6, $7)

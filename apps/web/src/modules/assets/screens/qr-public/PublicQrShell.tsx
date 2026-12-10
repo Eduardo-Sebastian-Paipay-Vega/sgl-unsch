@@ -7,20 +7,21 @@
  */
 import React from 'react';
 import { useInstitution } from '@/shared/providers/institution-provider';
+import { InstitutionEmblem } from '@/shared/components/institution-emblem';
 import { ThemeToggle } from '@/shared/components/theme-toggle';
 
 export function PublicQrShell({ children }: { children: React.ReactNode }) {
   const { config } = useInstitution();
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-hidden bg-background text-foreground">
-      <header className="bg-primary text-primary-foreground">
+    <div className="public-surface flex min-h-screen flex-col overflow-x-hidden">
+      <header className="bg-public-wine text-white">
         <div className="mx-auto flex w-full max-w-[640px] items-center gap-4 px-4 py-4">
           <span
             aria-hidden="true"
-            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-brand border border-primary-foreground/30 font-heading text-sm font-bold tracking-wide"
+            className="inline-flex h-12 w-10 shrink-0 items-center justify-center font-heading text-sm font-bold tracking-wide"
           >
-            {config.acronym}
+            <InstitutionEmblem tone="light" />
           </span>
           <div className="min-w-0 flex-1">
             <p className="truncate font-heading text-base font-semibold leading-tight">{config.name}</p>
@@ -34,12 +35,12 @@ export function PublicQrShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
 
-      <footer className="border-t border-border bg-muted">
-        <div className="mx-auto w-full max-w-[640px] px-4 py-4 text-sm text-muted-foreground">
+      <footer className="bg-public-night text-white">
+        <div className="mx-auto w-full max-w-[640px] px-4 py-5 text-sm text-public-night-muted">
           <p>{config.footerText}</p>
           <p className="mt-2">
             Soporte:{' '}
-            <a className="font-medium text-link underline hover:text-link-hover" href={`mailto:${config.contactEmail}`}>
+            <a className="font-medium text-public-gold-soft underline hover:text-white" href={`mailto:${config.contactEmail}`}>
               {config.contactEmail}
             </a>
           </p>

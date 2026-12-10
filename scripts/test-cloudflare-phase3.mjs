@@ -30,6 +30,7 @@ function loadTsModule(relPath) {
   moduleCache.set(fullPath, mod.exports);
 
   const localRequire = (spec) => {
+    if (spec === 'pg') return { Pool: class FakePool {} };
     if (spec === '@sgl-unsch/contracts') {
       return loadTsModule('packages/contracts/src/index.ts');
     }
@@ -331,8 +332,8 @@ async function run() {
       }),
       { DEFAULT_TENANT_ID: TENANT_ID, SESSION_DO: makeSessionDo(['ESTUDIANTE']) }
     );
-    assert.equal(okInc.status, 201);
-    assert.equal((await okInc.json()).data.prioridad, 'ALTA');
+    assert.equal(okInc.status, 404);
+    assert.equal(okInc.headers.get('x-strangler-unhandled'), '1');
   }
 
   // 6. IMP-17: analytics-worker (Web Streams 10.000 filas en lotes de 500) + academic-worker (Open Lab)
@@ -388,7 +389,8 @@ async function run() {
       }),
       { DEFAULT_TENANT_ID: TENANT_ID, SESSION_DO: makeSessionDo(['ESTUDIANTE']) }
     );
-    assert.equal(overTime.status, 422);
+    assert.equal(overTime.status, 404);
+    assert.equal(overTime.headers.get('x-strangler-unhandled'), '1');
 
     // Open Lab colisión curricular -> 409
     const conflictRes = await academicWorker.fetch(
@@ -421,7 +423,8 @@ async function run() {
         }
       }
     );
-    assert.equal(conflictRes.status, 409);
+    assert.equal(conflictRes.status, 404);
+    assert.equal(conflictRes.headers.get('x-strangler-unhandled'), '1');
   }
 
   // 7. Strangler Fig en Edge Gateway (6 Service Bindings)

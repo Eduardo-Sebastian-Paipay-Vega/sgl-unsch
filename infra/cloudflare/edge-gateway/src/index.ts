@@ -12,13 +12,16 @@ interface DoNamespaceLike {
 }
 
 interface FetcherLike {
-  fetch(req: Request): Promise<Response>;
+  fetch<CfHostMetadata = unknown, Cf = CfProperties<CfHostMetadata>>(
+    req: Request<CfHostMetadata, Cf>
+  ): Promise<Response>;
 }
 
 export interface Env {
   DEFAULT_TENANT_ID: string;
   ALLOWED_JIT_DOMAIN: string;
   ORIGIN_API_URL?: string;
+  ORIGIN_API_SERVICE?: FetcherLike;
   EDGE_INTERNAL_SECRET?: string;
   R2_SIGNING_SECRET?: string;
   SESSION_DO: DoNamespaceLike;
@@ -171,7 +174,7 @@ function isAuthorizedInternal(request: Request, env: Env): boolean {
   return Boolean(expected && provided && expected === provided);
 }
 
-async function forwardToOrigin(targetUrl: string, req: Request): Promise<Response> {
+async function forwardToOrigin<CfHostMetadata, Cf>(targetUrl: string, req: Request<CfHostMetadata, Cf>): Promise<Response> {
   const method = req.method.toUpperCase();
   const hasBody = method !== 'GET' && method !== 'HEAD';
   const body = hasBody ? await req.arrayBuffer() : undefined;
@@ -248,10 +251,14 @@ const worker = {
     // 4b. Strangler Fig: delega a Workers de dominio vía Service Bindings si están conectados (IMP-14..17)
     const domainSvc = resolveDomainService(url.pathname, request.method.toUpperCase(), env);
     if (domainSvc) {
-      const fallbackClone = env.ORIGIN_API_URL ? request.clone() : null;
+      const fallbackClone = env.ORIGIN_API_URL || env.ORIGIN_API_SERVICE ? request.clone() : null;
       const workerRes = await domainSvc.fetch(request);
-      if (workerRes.status === 404 && workerRes.headers.get('x-strangler-unhandled') === '1' && fallbackClone && env.ORIGIN_API_URL) {
-        return forwardToOrigin(`${env.ORIGIN_API_URL}${url.pathname}${url.search}`, fallbackClone);
+      if (workerRes.status === 404 && workerRes.headers.get('x-strangler-unhandled') === '1' && fallbackClone) {
+        if (env.ORIGIN_API_SERVICE) return env.ORIGIN_API_SERVICE.fetch(fallbackClone);
+        if (env.ORIGIN_API_URL) return forwardToOrigin(`${env.ORIGIN_API_URL}${url.pathname}${url.search}`, fallbackClone);
+      }
+      if (workerRes.status === 404 && workerRes.headers.get('x-strangler-unhandled') === '1') {
+        return Response.json({ success: false, code: 'ORIGIN_API_NOT_CONFIGURED', error: 'La ruta requiere el origen NestJS, que no está configurado' }, { status: 503 });
       }
       return workerRes;
     }
@@ -262,7 +269,7 @@ const worker = {
       ((url.pathname.startsWith('/api/v1/public/activos/qr/') && url.pathname.endsWith('/incidencias')) ||
         (url.pathname.startsWith('/api/v1/public/qr/') && url.pathname.endsWith('/incidencias')))
     ) {
-      const body = (await request.json().catch(() => null)) as {
+      const body = (await request.clone().json().catch(() => null)) as {
         tituloFalla?: string;
         descripcion?: string;
       } | null;
@@ -272,25 +279,16 @@ const worker = {
           { status: 400 }
         );
       }
+      if (env.ORIGIN_API_SERVICE) return env.ORIGIN_API_SERVICE.fetch(request);
       if (env.ORIGIN_API_URL) {
-        return fetch(new Request(`${env.ORIGIN_API_URL}${url.pathname}`, request));
+        return forwardToOrigin(`${env.ORIGIN_API_URL}${url.pathname}${url.search}`, request);
       }
-      return Response.json(
-        {
-          success: true,
-          data: {
-            accepted: true,
-            mode: 'anonymous-qr-edge',
-            estado: 'REGISTRADA'
-          }
-        },
-        { status: 202 }
-      );
+      return Response.json({ success: false, code: 'ORIGIN_API_NOT_CONFIGURED', error: 'El reporte requiere una API configurada' }, { status: 503 });
     }
 
     // 6. Auto-registro automático (JIT) para docentes y estudiantes @unsch.edu.pe (P-03)
     if (request.method === 'POST' && url.pathname === '/api/v1/auth/jit') {
-      const body = (await request.json().catch(() => null)) as {
+      const body = (await request.clone().json().catch(() => null)) as {
         email?: string;
         rolSolicitado?: string;
       } | null;
@@ -308,13 +306,11 @@ const worker = {
           { status: 400 }
         );
       }
+      if (env.ORIGIN_API_SERVICE) return env.ORIGIN_API_SERVICE.fetch(request);
       if (env.ORIGIN_API_URL) {
-        return fetch(new Request(`${env.ORIGIN_API_URL}${url.pathname}`, request));
+        return forwardToOrigin(`${env.ORIGIN_API_URL}${url.pathname}${url.search}`, request);
       }
-      return Response.json({
-        success: true,
-        data: { email, rol: body.rolSolicitado, provisioning: 'jit-pending-verification' }
-      });
+      return Response.json({ success: false, code: 'ORIGIN_API_NOT_CONFIGURED', error: 'El registro JIT requiere el origen NestJS' }, { status: 503 });
     }
 
     // 7. WebSocket en vivo por laboratorio: ruta canónica `/ws/v1/laboratorios/{id}` (IMP-11, RF-036)
@@ -352,11 +348,12 @@ const worker = {
     }
 
     // 8. Proxy transparente al origen NestJS durante la transición de Fase 1–3
+    if (env.ORIGIN_API_SERVICE) return env.ORIGIN_API_SERVICE.fetch(request);
     if (env.ORIGIN_API_URL) {
       return forwardToOrigin(`${env.ORIGIN_API_URL}${url.pathname}${url.search}`, request);
     }
 
-    return Response.json({ success: false, error: 'Ruta no enrutada en Edge Gateway' }, { status: 404 });
+    return Response.json({ success: false, code: 'ORIGIN_API_NOT_CONFIGURED', error: 'El origen NestJS no está configurado' }, { status: 503 });
     });
   },
 

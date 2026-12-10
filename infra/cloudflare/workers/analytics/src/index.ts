@@ -7,7 +7,7 @@ import {
   problemJson,
   type SessionDoNamespaceLike
 } from '../../../shared/http-kernel';
-import { withHyperdriveTenantTx, type HyperdriveBinding, type SqlPoolLike } from '../../../shared/hyperdrive-db';
+import { resolveHyperdrivePool, withHyperdriveTenantTx, type HyperdriveBinding, type SqlPoolLike } from '../../../shared/hyperdrive-db';
 import { getOrLoadCatalog, type KvNamespaceLike } from '../../../shared/kv-catalog-cache';
 
 export interface AnalyticsWorkerEnv {
@@ -30,6 +30,7 @@ export default {
   async fetch(request: Request, env: AnalyticsWorkerEnv): Promise<Response> {
     const url = new URL(request.url);
     const correlationId = request.headers.get('x-correlation-id') ?? crypto.randomUUID();
+    const pool = resolveHyperdrivePool(env.HYPERDRIVE, env.POOL);
 
     try {
       // 1. Dashboard operativo cacheado en KV (RF-033, TTL <= 60s)
@@ -37,9 +38,10 @@ export default {
         const actor = await authorizeRequest(request, env, {
           roles: [UserRole.ADMIN, UserRole.RESPONSABLE_FACULTAD, UserRole.RESPONSABLE_LAB, UserRole.TECNICO]
         });
+        const pool = resolveHyperdrivePool(env.HYPERDRIVE, env.POOL);
+        if (!pool) throw new DomainWorkerError(503, 'DATABASE_NOT_CONFIGURED', 'Hyperdrive no configurado');
         const res = await getOrLoadCatalog(env.CONFIG_KV, actor.tenantId, 'analytics_dashboard', async () => {
-          if (!env.POOL) return { totalActivos: 0, incidenciasAbiertas: 0 };
-          return withHyperdriveTenantTx(env.POOL, actor.tenantId, async (client) => {
+          return withHyperdriveTenantTx(pool, actor.tenantId, async (client) => {
             const a = await client.query<{ total: string }>('SELECT COUNT(*)::text AS total FROM activos');
             const inc = await client.query<{ total: string }>(
               "SELECT COUNT(*)::text AS total FROM tickets_incidencia WHERE estado NOT IN ('CERRADA', 'CANCELADA')"
@@ -63,11 +65,11 @@ export default {
         if (!ALLOWED_RESOURCES.has(recurso)) {
           throw new DomainWorkerError(400, 'INVALID_EXPORT_RESOURCE', `Recurso no exportable: ${recurso}`);
         }
-        if (!env.POOL) {
+        if (!pool) {
           throw new DomainWorkerError(503, 'DATABASE_NOT_CONFIGURED', 'Hyperdrive/Pool no configurado');
         }
 
-        const pool = env.POOL;
+
         const encoder = new TextEncoder();
         let offset = 0;
         let sentHeader = false;
@@ -131,12 +133,12 @@ export default {
         const actor = await authorizeRequest(request, env, {
           roles: [UserRole.ADMIN, UserRole.RESPONSABLE_FACULTAD, UserRole.RESPONSABLE_LAB, UserRole.TECNICO]
         });
-        if (!env.POOL) throw new DomainWorkerError(503, 'DATABASE_NOT_CONFIGURED', 'Hyperdrive/Pool no configurado');
+        if (!pool) throw new DomainWorkerError(503, 'DATABASE_NOT_CONFIGURED', 'Hyperdrive/Pool no configurado');
         const sql =
           url.pathname === '/api/v1/auditoria/consistencia'
             ? 'SELECT * FROM auditorias_consistencia ORDER BY ejecutado_en DESC LIMIT 20'
             : 'SELECT * FROM lecturas_iot_ambiental WHERE alerta_umbral = true ORDER BY capturado_en DESC LIMIT 50';
-        const rows = await withHyperdriveTenantTx(env.POOL, actor.tenantId, (c) => c.query(sql).then((r) => r.rows));
+        const rows = await withHyperdriveTenantTx(pool, actor.tenantId, (c) => c.query(sql).then((r) => r.rows));
         return okJson(rows);
       }
 

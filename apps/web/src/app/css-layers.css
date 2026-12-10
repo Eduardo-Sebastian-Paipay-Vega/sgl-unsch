@@ -1,0 +1,5 @@
+/* Orden de capas CSS. Debe cargarse ANTES que globals.css (ver layout.tsx y global-error.tsx).
+   El preflight de Tailwind (`tailwind-base`) queda por debajo del tema PrimeReact
+   (`@layer primereact`); si no, `button { background-color: transparent }` deja sin fondo
+   a todos los .p-button. Las utilidades de Tailwind siguen sin capa y ganan a ambas. */
+@layer tailwind-base, primereact;

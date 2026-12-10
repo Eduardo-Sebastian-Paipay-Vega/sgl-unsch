@@ -2,11 +2,9 @@
 
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { PrimeIcon, primeIcon } from '@/shared/components/prime-icon';
-import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Card } from 'primereact/card';
 import { InputText } from 'primereact/inputtext';
-import { FloatLabel } from 'primereact/floatlabel';
 import { Password } from 'primereact/password';
 import { Checkbox, type CheckboxChangeEvent } from 'primereact/checkbox';
 import { Button } from 'primereact/button';
@@ -14,11 +12,12 @@ import { Message } from 'primereact/message';
 import { Toast } from 'primereact/toast';
 import { Skeleton } from 'primereact/skeleton';
 import { useInstitution } from '@/shared/providers/institution-provider';
-import { ThemeToggle } from '@/shared/components/theme-toggle';
+import { InstitutionEmblem } from '@/shared/components/institution-emblem';
 import {
   identityAdapter,
   IdentityAdapterError
 } from '@/modules/identity/adapters/identity.adapter';
+import { TurnstileWidget } from '@/shared/components/turnstile/TurnstileWidget';
 
 /**
  * SCR-003 (`/login`) — Inicio de Sesión Institucional (RF-001, CU-AUT-01).
@@ -32,6 +31,14 @@ function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const toastRef = useRef<Toast>(null);
+  const simulationRef = useRef<HTMLDetailsElement>(null);
+  // Cloudflare Turnstile (acción `login`): obligatorio en producción o cuando hay clave pública.
+  // El token es de un solo uso; tras cada envío se remonta el widget (turnstileNonce) para pedir otro.
+  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+  const turnstileRequired = process.env.NODE_ENV === 'production' || Boolean(siteKey);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileNonce, setTurnstileNonce] = useState(0);
+  const clearTurnstileToken = useCallback(() => setTurnstileToken(''), []);
 
   const rawReturnUrl = searchParams.get('returnUrl');
   const safeReturnUrl =
@@ -101,7 +108,10 @@ function LoginContent() {
     }
   };
 
+  // Un campo vacío no muestra "obligatorio" al perder el foco (evita recibir al usuario con una
+  // alerta por el autofocus); esa validación se dispara al enviar el formulario.
   const handleEmailBlur = () => {
+    if (!email.trim() && !emailError) return;
     setEmailTouched(true);
     setEmailError(validateEmail(email));
   };
@@ -115,12 +125,13 @@ function LoginContent() {
   };
 
   const handlePasswordBlur = () => {
+    if (!password && !passwordError) return;
     setPasswordTouched(true);
     setPasswordError(validatePassword(password));
   };
 
   const ejecutarAutenticacion = async (simulateStatus?: 200 | 401 | 403 | 429 | 500) => {
-    if (isSubmitting || lockCountdown > 0) return;
+    if (isSubmitting || lockCountdown > 0 || (turnstileRequired && !turnstileToken)) return;
 
     const eErr = validateEmail(email);
     const pErr = validatePassword(password);
@@ -144,6 +155,7 @@ function LoginContent() {
         {
           email: normalizedEmail,
           password,
+          turnstileToken: turnstileToken || undefined,
           remember_me: rememberMe
         },
         {
@@ -217,6 +229,10 @@ function LoginContent() {
         });
       }
     } finally {
+      if (turnstileRequired) {
+        setTurnstileToken('');
+        setTurnstileNonce((n) => n + 1);
+      }
       setIsSubmitting(false);
     }
   };
@@ -228,33 +244,31 @@ function LoginContent() {
 
   const isLocked = lockCountdown > 0;
 
+  // Simulador Frontend-First: solo en desarrollo, o en staging si QA lo activa con
+  // NEXT_PUBLIC_AUTH_SIMULATION=true. Nunca forma parte del flujo del operador en producción.
+  const showSimulation =
+    process.env.NODE_ENV !== 'production';
+
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 bg-brand-header relative">
-      <ThemeToggle variant="icon" tone="on-brand" className="fixed top-4 right-4 z-20" />
+    // El cabezal, el fondo y el pie los pone el PublicShell del grupo (auth): aquí solo la tarjeta.
+    <div className="flex w-full flex-col items-center">
       <Toast ref={toastRef} position="top-right" />
 
       {/* CMP-001: AuthCard (Tarjeta centrada max-w-[440px], 92vw en móvil, superficie marfil y borde dorado) */}
       <Card
-        className="w-[92vw] max-w-[440px] rounded-2xl shadow-elevated border border-brand-accent/40 bg-soft text-foreground"
+        className="public-card w-[92vw] max-w-[440px] border border-public-hairline bg-card text-foreground"
         pt={{
-          body: { className: 'p-6 sm:p-8' },
-          content: { className: 'p-0 space-y-6' }
+          body: { className: 'p-6 sm:px-8 sm:py-7' },
+          content: { className: 'p-0 space-y-5' }
         }}
       >
-        {/* Encabezado institucional con escudo / sigla y único <h1> */}
-        <header className="text-center space-y-2">
-          <div
-            className="w-12 h-12 mx-auto rounded-full bg-brand-primary text-primary-foreground border-2 border-brand-accent flex items-center justify-center font-bold text-sm shadow-sm"
-            aria-hidden="true"
-          >
-            {config.acronym}
+        {/* Encabezado institucional: un solo <h1> y el nombre completo debajo */}
+        <header className="text-center space-y-1.5">
+          <div className="h-16 w-14 mx-auto mb-2 flex items-center justify-center font-bold text-sm text-foreground" aria-hidden="true">
+            <InstitutionEmblem />
           </div>
-          <h1 className="font-heading text-2xl font-bold text-brand-primary m-0">
-            Iniciar Sesión — SGL UNSCH
-          </h1>
-          <p className="text-xs text-muted-foreground m-0">
-            {config.systemName} · Acceso exclusivo para operadores autorizados
-          </p>
+          <h1 className="font-heading text-2xl font-bold text-brand-primary m-0">Iniciar sesión</h1>
+          <p className="text-sm text-muted-foreground m-0">{config.systemName}</p>
         </header>
 
         {/* Aviso de redirección interna segura (?returnUrl=) */}
@@ -280,7 +294,7 @@ function LoginContent() {
             <Skeleton width="100%" height="2.75rem" borderRadius="12px" />
           </div>
         ) : (
-          <form onSubmit={handleSubmit} noValidate className="space-y-6">
+          <form onSubmit={handleSubmit} noValidate className="space-y-5">
             {/* CMP-006: FeedbackAlert (Message inline persistente) */}
             {inlineFeedback && (
               <div role="alert" aria-live="assertive" className="space-y-2">
@@ -310,76 +324,63 @@ function LoginContent() {
               </div>
             )}
 
-            {/* CMP-002: IdentifierInput (InputText + FloatLabel) */}
-            <div className="pt-1">
-              <FloatLabel>
-                <InputText
-                  id="email"
-                  type="email"
-                  autoComplete="username"
-                  autoFocus
-                  value={email}
-                  onChange={handleEmailChange}
-                  onBlur={handleEmailBlur}
-                  disabled={isSubmitting || isLocked}
-                  invalid={Boolean(emailError)}
-                  aria-invalid={Boolean(emailError)}
-                  aria-describedby={emailError ? 'email-error' : 'email-help'}
-                  className="w-full min-h-[44px] text-base"
-                />
-                <label htmlFor="email">Correo institucional (@unsch.edu.pe)</label>
-              </FloatLabel>
-              {emailError ? (
-                <small
-                  id="email-error"
-                  role="alert"
-                  className="block mt-1.5 text-xs text-utility-error font-medium"
-                >
+            {/* CMP-002: IdentifierInput (label visible + InputText; el placeholder es solo un ejemplo) */}
+            <div className="space-y-1.5">
+              <label htmlFor="email" className="block text-sm font-semibold text-foreground">
+                Correo institucional
+              </label>
+              <InputText
+                id="email"
+                type="email"
+                autoComplete="username"
+                autoFocus
+                placeholder="usuario@unsch.edu.pe"
+                value={email}
+                onChange={handleEmailChange}
+                onBlur={handleEmailBlur}
+                disabled={isSubmitting || isLocked}
+                invalid={Boolean(emailError)}
+                aria-invalid={Boolean(emailError)}
+                aria-describedby={emailError ? 'email-error' : undefined}
+                className="w-full h-11 text-base rounded-public-control"
+              />
+              {emailError && (
+                <small id="email-error" role="alert" className="block text-xs text-utility-error font-medium">
                   {emailError}
-                </small>
-              ) : (
-                <small id="email-help" className="block mt-1 text-xs text-muted-foreground">
-                  Ejemplo: admin.otic@unsch.edu.pe (se normaliza a minúsculas).
                 </small>
               )}
             </div>
 
-            {/* CMP-003: PasswordField (Password con toggleMask y feedback={false}) */}
-            <div className="pt-1">
-              <FloatLabel>
-                <Password
-                  inputId="password"
-                  value={password}
-                  onChange={handlePasswordChange}
-                  onBlur={handlePasswordBlur}
-                  toggleMask
-                  feedback={false}
-                  autoComplete="current-password"
-                  disabled={isSubmitting || isLocked}
-                  invalid={Boolean(passwordError)}
-                  aria-invalid={Boolean(passwordError)}
-                  aria-describedby={passwordError ? 'password-error' : undefined}
-                  className="w-full"
-                  inputClassName="w-full min-h-[44px] text-base"
-                  pt={{
-                    root: { className: 'w-full' }
-                  }}
-                />
-                <label htmlFor="password">Contraseña</label>
-              </FloatLabel>
+            {/* CMP-003: PasswordField (Password con toggleMask; el IconField interno ocupa todo el ancho) */}
+            <div className="space-y-1.5">
+              <label htmlFor="password" className="block text-sm font-semibold text-foreground">
+                Contraseña
+              </label>
+              <Password
+                inputId="password"
+                value={password}
+                onChange={handlePasswordChange}
+                onBlur={handlePasswordBlur}
+                toggleMask
+                feedback={false}
+                autoComplete="current-password"
+                disabled={isSubmitting || isLocked}
+                invalid={Boolean(passwordError)}
+                aria-invalid={Boolean(passwordError)}
+                aria-describedby={passwordError ? 'password-error' : undefined}
+                className="w-full"
+                inputClassName="w-full h-11 text-base rounded-public-control"
+                pt={{ root: { className: 'w-full' } }}
+              />
               {passwordError && (
-                <small
-                  id="password-error"
-                  role="alert"
-                  className="block mt-1.5 text-xs text-utility-error font-medium"
-                >
+                <small id="password-error" role="alert" className="block text-xs text-utility-error font-medium">
                   {passwordError}
                 </small>
               )}
             </div>
 
-            {/* CMP-004: RememberSessionToggle (Checkbox accesible con hit-area >= 44px) */}
-            <div className="flex items-center justify-between gap-2 min-h-[44px]">
+            {/* CMP-004: RememberSessionToggle + ayuda de acceso */}
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 min-h-[44px]">
               <div className="flex items-center gap-2.5">
                 <Checkbox
                   inputId="remember_me"
@@ -391,12 +392,41 @@ function LoginContent() {
                   htmlFor="remember_me"
                   className="text-xs font-medium text-foreground cursor-pointer select-none"
                 >
-                  Mantener sesión activa en este equipo
+                  Mantener sesión activa
                 </label>
               </div>
-              <span className="text-xs text-muted-foreground">Cookie HttpOnly</span>
+              <a
+                href={`mailto:${config.contactEmail}?subject=${encodeURIComponent('Problemas para ingresar al SGL')}`}
+                className="inline-flex items-center min-h-[44px] text-xs font-semibold text-brand-primary hover:underline"
+              >
+                ¿Problemas para ingresar?
+              </a>
             </div>
 
+            {/* Verificación anti-bots de Cloudflare Turnstile; el servidor valida el token con Siteverify */}
+            {siteKey && (
+              <div role="group" aria-label="Verificación de seguridad" className="space-y-1">
+                <TurnstileWidget
+                  key={turnstileNonce}
+                  siteKey={siteKey}
+                  action="login"
+                  onToken={setTurnstileToken}
+                  onExpire={clearTurnstileToken}
+                />
+                {!turnstileToken && (
+                  <p className="m-0 text-xs text-muted-foreground">
+                    Completa la verificación de seguridad para habilitar el ingreso.
+                  </p>
+                )}
+              </div>
+            )}
+            {turnstileRequired && !siteKey && (
+              <Message
+                severity="error"
+                className="w-full justify-start text-xs"
+                text="Verificación de seguridad no configurada. Contacta con soporte."
+              />
+            )}
             {/* CMP-005: SubmitAction (Único Button primario en toda la pantalla) */}
             <Button
               type="submit"
@@ -409,30 +439,38 @@ function LoginContent() {
               }
               icon={primeIcon('pi pi-sign-in')}
               loading={isSubmitting}
-              disabled={isSubmitting || isLocked}
+              disabled={isSubmitting || isLocked || (turnstileRequired && !turnstileToken)}
               aria-busy={isSubmitting}
-              className="w-full min-h-[48px] text-sm font-semibold"
+              className="w-full h-11 inline-flex items-center justify-center gap-2 text-sm font-semibold rounded-public-control"
+              pt={{ label: { className: 'flex-none' }, icon: { className: 'm-0' }, loadingIcon: { className: 'm-0' } }}
             />
           </form>
         )}
 
-        {/* Barra de verificación de estados UI (Frontend-First) — todos botones secundarios/texto */}
+      </Card>
+
+      {/* Simulación Frontend-First (RF-001 · RN-SEG-03): fuera de la tarjeta, plegada en un
+          panel flotante sobre el pie; oculta en producción salvo NEXT_PUBLIC_AUTH_SIMULATION. */}
+      {showSimulation && (
+      <details ref={simulationRef} className="group fixed bottom-28 right-4 z-30 sm:bottom-16 max-w-[calc(100vw-2rem)] sm:max-w-sm">
+        <summary className="ml-auto flex w-fit cursor-pointer list-none items-center gap-2 rounded-pill border border-border bg-card px-3.5 min-h-[40px] text-xs font-semibold text-foreground shadow-public [&::-webkit-details-marker]:hidden">
+          <PrimeIcon name="pi-sliders-h" className="w-3.5 h-3.5" />
+          Simulación de estados
+        </summary>
         <section
           aria-label="Verificación de estados de autenticación (Frontend-First)"
-          className="pt-4 border-t border-border space-y-2"
+          className="public-card mb-2 mt-2 space-y-3 border border-border bg-card p-4 text-foreground"
         >
-          <p className="text-xs font-semibold text-muted-foreground m-0">
-            Simulación Frontend-First (RF-001 · RN-SEG-03):
+          <p className="m-0 text-xs text-muted-foreground">
+            Solo demostración de estados de autenticación (RF-001 · RN-SEG-03).
           </p>
           <div className="flex flex-wrap gap-1.5">
-            <Button
+            <button
               type="button"
-              size="small"
-              text
-              severity="secondary"
-              label="Credencial Demo"
-              className="min-h-[36px] px-2 py-1 text-xs"
+              className="min-h-[36px] rounded-md border border-border bg-muted/50 px-2.5 text-xs font-medium text-foreground hover:bg-muted"
               onClick={() => {
+                simulationRef.current?.removeAttribute('open');
+                (() => {
                 setIsSkeletonPreview(false);
                 setLockCountdown(0);
                 setEmail('admin.otic@unsch.edu.pe');
@@ -440,87 +478,86 @@ function LoginContent() {
                 setEmailError(null);
                 setPasswordError(null);
                 setInlineFeedback(null);
+              })();
               }}
-            />
-            <Button
+            >
+              Credencial Demo
+            </button>
+            <button
               type="button"
-              size="small"
-              text
-              severity="secondary"
-              label="Skeleton"
-              className="min-h-[36px] px-2 py-1 text-xs"
-              onClick={() => setIsSkeletonPreview((v) => !v)}
-            />
-            <Button
-              type="button"
-              size="small"
-              text
-              severity="secondary"
-              label="401 Inválido"
-              className="min-h-[36px] px-2 py-1 text-xs"
+              className="min-h-[36px] rounded-md border border-border bg-muted/50 px-2.5 text-xs font-medium text-foreground hover:bg-muted"
               onClick={() => {
+                simulationRef.current?.removeAttribute('open');
+                (() => setIsSkeletonPreview((v) => !v))();
+              }}
+            >
+              Skeleton
+            </button>
+            <button
+              type="button"
+              className="min-h-[36px] rounded-md border border-border bg-muted/50 px-2.5 text-xs font-medium text-foreground hover:bg-muted"
+              onClick={() => {
+                simulationRef.current?.removeAttribute('open');
+                (() => {
                 setIsSkeletonPreview(false);
                 if (!email) setEmail('ana.quispe@unsch.edu.pe');
                 if (!password) setPassword('ClaveErrada1');
                 void ejecutarAutenticacion(401);
+              })();
               }}
-            />
-            <Button
+            >
+              401 Inválido
+            </button>
+            <button
               type="button"
-              size="small"
-              text
-              severity="secondary"
-              label="403 Suspendida"
-              className="min-h-[36px] px-2 py-1 text-xs"
+              className="min-h-[36px] rounded-md border border-border bg-muted/50 px-2.5 text-xs font-medium text-foreground hover:bg-muted"
               onClick={() => {
+                simulationRef.current?.removeAttribute('open');
+                (() => {
                 setIsSkeletonPreview(false);
                 setEmail('rosa.gutierrez@unsch.edu.pe');
                 setPassword('Unsch2026');
                 void ejecutarAutenticacion(403);
+              })();
               }}
-            />
-            <Button
+            >
+              403 Suspendida
+            </button>
+            <button
               type="button"
-              size="small"
-              text
-              severity="secondary"
-              label="429 Bloqueo"
-              className="min-h-[36px] px-2 py-1 text-xs"
+              className="min-h-[36px] rounded-md border border-border bg-muted/50 px-2.5 text-xs font-medium text-foreground hover:bg-muted"
               onClick={() => {
+                simulationRef.current?.removeAttribute('open');
+                (() => {
                 setIsSkeletonPreview(false);
                 if (!email) setEmail('admin.otic@unsch.edu.pe');
                 if (!password) setPassword('Unsch2026');
                 void ejecutarAutenticacion(429);
+              })();
               }}
-            />
-            <Button
+            >
+              429 Bloqueo
+            </button>
+            <button
               type="button"
-              size="small"
-              text
-              severity="secondary"
-              label="500 Error Red"
-              className="min-h-[36px] px-2 py-1 text-xs"
+              className="min-h-[36px] rounded-md border border-border bg-muted/50 px-2.5 text-xs font-medium text-foreground hover:bg-muted"
               onClick={() => {
+                simulationRef.current?.removeAttribute('open');
+                (() => {
                 setIsSkeletonPreview(false);
                 if (!email) setEmail('admin.otic@unsch.edu.pe');
                 if (!password) setPassword('Unsch2026');
                 void ejecutarAutenticacion(500);
+              })();
               }}
-            />
+            >
+              500 Error Red
+            </button>
           </div>
         </section>
-
-        <footer className="pt-2 text-center">
-          <Link
-            href="/"
-            className="inline-flex items-center justify-center min-h-[44px] px-3 text-xs font-semibold text-brand-primary hover:underline"
-          >
-            <PrimeIcon name="pi-arrow-left" className="w-4 h-4 mr-1.5 text-xs" />
-            Volver al Portal Público
-          </Link>
-        </footer>
-      </Card>
-    </main>
+      </details>
+      )}
+    </div>
   );
 }
 
@@ -528,15 +565,15 @@ export function LoginScreen() {
   return (
     <Suspense
       fallback={
-        <main className="min-h-screen flex items-center justify-center p-4 bg-brand-header">
-          <div className="w-[92vw] max-w-[440px] rounded-2xl bg-soft p-8 space-y-4">
+        <div className="flex w-full justify-center">
+          <div className="public-card w-[92vw] max-w-[440px] border border-public-hairline bg-card p-8 space-y-4">
             <Skeleton width="3rem" height="3rem" shape="circle" className="mx-auto" />
             <Skeleton width="70%" height="1.75rem" className="mx-auto" />
             <Skeleton width="100%" height="2.75rem" />
             <Skeleton width="100%" height="2.75rem" />
-            <Skeleton width="100%" height="3rem" />
+            <Skeleton width="100%" height="2.75rem" />
           </div>
-        </main>
+        </div>
       }
     >
       <LoginContent />

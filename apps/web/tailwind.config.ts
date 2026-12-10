@@ -48,6 +48,23 @@ const config: Config = {
         },
         tan: 'var(--secondary-colors-tan)',
 
+        // §16 Superficie pública (tokens del landing UNSCH Labs)
+        public: {
+          paper: 'var(--public-paper)',
+          ink: 'var(--public-ink)',
+          muted: 'var(--public-muted)',
+          wine: 'var(--public-wine)',
+          'wine-deep': 'var(--public-wine-deep)',
+          granate: 'var(--public-granate)',
+          cta: 'var(--public-cta)',
+          gold: 'var(--public-gold)',
+          'gold-soft': 'var(--public-gold-soft)',
+          night: 'var(--public-night)',
+          'night-muted': 'var(--public-night-muted)',
+          panel: 'var(--public-panel)',
+          hairline: 'var(--public-hairline)'
+        },
+
         // §2.2 Grises institucionales
         gray: {
           100: 'var(--secondary-colors-gray-100)',
@@ -115,9 +132,14 @@ const config: Config = {
         display: ['var(--font-heading)']
       },
       borderRadius: {
-        brand: 'var(--radius)'
+        brand: 'var(--radius)',
+        pill: 'var(--public-radius-pill)',
+        'public-card': 'var(--public-radius-card)',
+        'public-button': 'var(--public-radius-button)',
+        'public-control': 'var(--public-radius-control)'
       },
       boxShadow: {
+        public: 'var(--public-shadow)',
         xs: '0 1px 2px 0 rgb(15 23 42 / 0.05)',
         card: '0 10px 35px rgba(60, 0, 0, 0.08)',
         elevated: '0 20px 40px rgba(80, 0, 0, 0.12)'

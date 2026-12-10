@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect } from 'react';
+import { PublicShell } from '@/shared/components/public-shell';
 import { ErrorScreen } from '@/shared/system-states/ErrorScreen';
 
 export default function SegmentError({
@@ -17,12 +18,12 @@ export default function SegmentError({
   }, [error]);
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-background">
+    <PublicShell>
       <ErrorScreen
         code={500}
         traceId={error.digest}
         onRetry={reset}
       />
-    </main>
+    </PublicShell>
   );
 }

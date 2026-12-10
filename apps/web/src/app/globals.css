@@ -2,11 +2,14 @@
    Identidad visual canónica UNSCH — fuente de verdad: docs/design/IDENTIDAD_VISUAL.md
    PrimeReact: tema Lara Claro + Oscuro adaptado (generado por scripts/build-prime-theme.mjs)
    ============================================================================== */
+/* El orden de capas (tailwind-base < primereact) se declara en css-layers.css. */
 @import '../shared/prime/theme/unsch-lara.css';
 @import 'primereact/resources/primereact.min.css';
 @import '../shared/system-states/motion/mdes-system-states.css';
 
-@tailwind base;
+@layer tailwind-base {
+  @tailwind base;
+}
 @tailwind components;
 @tailwind utilities;
 
@@ -69,6 +72,30 @@
   --sidebar-ivory-footer: #F3ECE1;
   --sidebar-ivory-text: #2A2421;
   --sidebar-ivory-muted: #6B625B;
+
+  /* ---- 16. Superficie pública (tokens del landing UNSCH Labs, alike.module.css).
+     Se usan en las rutas visibles sin sesión: /login, /qr/*, estados del sistema y 404. */
+  --public-paper: #FAF7F3;
+  --public-pattern: url('/brand/patron-andino-tile.webp?v=2');
+  --public-pattern-size: 2000px auto;
+  --public-ink: #181719;
+  --public-muted: #6D6B69;
+  --public-wine: #4F000B;
+  --public-wine-deep: #290006;
+  --public-granate: #7A1E30;
+  --public-cta: #A52C38;
+  --public-gold: #AF8846;
+  --public-gold-soft: #D5B66F;
+  --public-night: #1C1114;
+  --public-night-muted: #AE9FA3;
+  --public-panel: #F2F2ED;
+  --public-hairline: #E5E5E5;
+  --public-pill-bg: rgba(255, 255, 255, 0.94);
+  --public-radius-pill: 99px;
+  --public-radius-card: 26px;
+  --public-radius-button: 18px;
+  --public-radius-control: 12px;
+  --public-shadow: 0 18px 40px rgba(39, 0, 12, 0.12);
 
   /* ---- Variables white-label (InstitutionProvider las sobrescribe solo si difieren).
      Valores por defecto = identidad UNSCH. */
@@ -273,6 +300,105 @@ html.dark .bg-brand-header {
   background: linear-gradient(135deg, #2B080D 0%, #160609 55%, #0A0A0B 100%);
 }
 
+/* §16 Superficie pública: fondo marfil con el patrón andino estático del landing. */
+.public-surface {
+  background: var(--public-paper) var(--public-pattern) 0 0 / var(--public-pattern-size) repeat;
+  color: var(--public-ink);
+}
+
+html.dark .public-surface {
+  background: #160609;
+  color: #F4ECEA;
+}
+
+/* Píldora blanca del encabezado del landing (logo + navegación). */
+.public-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: var(--public-pill-bg);
+  border: 3px solid #FFFFFF;
+  border-radius: var(--public-radius-pill);
+}
+
+/* En modo oscuro la píldora sigue siendo blanca: el logotipo es borgoña sobre blanco. */
+html.dark .public-pill {
+  color: var(--public-ink);
+}
+
+.public-pill img {
+  display: block;
+  width: 100px;
+  height: auto;
+}
+
+/* Password de PrimeReact a todo el ancho: el IconField interno (input + ojo) no crece solo
+   dentro del contenedor inline-flex de .p-password. */
+.p-password.w-full > .p-icon-field {
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+/* Tarjeta pública: radio y sombra cálidos del landing.
+   `.public-card.p-card` gana a la sobrescritura global de `.p-card` (§9). */
+.public-card,
+.public-card.p-card {
+  border-radius: var(--public-radius-card);
+  box-shadow: var(--public-shadow);
+}
+
+/* Anillo dorado solo en controles navegables. Los contenedores enfocados por programa
+   (`tabindex="-1"`: <main>, títulos de estado) no lo pintan: de lo contrario aparecía un
+   rectángulo dorado de ancho completo alrededor de las páginas de estado. */
+.public-surface :focus-visible:not([tabindex="-1"]) {
+  outline: 3px solid var(--public-gold);
+  outline-offset: 3px;
+}
+
+/* Pie institucional del PublicShell (sin fondo propio: hereda el patrón continuo). */
+.public-footer {
+  color: var(--public-muted);
+}
+
+html.dark .public-footer {
+  color: var(--public-night-muted);
+}
+
+.public-footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 6px;
+  font-weight: 600;
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.public-footer-link:hover {
+  color: var(--brand-primary);
+  text-decoration: underline;
+}
+
+html.dark .public-footer-link:hover {
+  color: #F4ECEA;
+}
+
+/* Halo circular de la ilustración en las páginas de estado (10 % del borgoña institucional).
+   `bg-brand-primary/10` no sirve: el color está definido como var() sin <alpha-value>. */
+.state-icon-halo {
+  background: color-mix(in srgb, var(--brand-primary) 10%, transparent);
+}
+
+html.dark .state-icon-halo {
+  background: color-mix(in srgb, #F07B86 14%, transparent);
+}
+
+/* La ilustración MDES (148 px por defecto) se reduce para caber en el halo de 112 px. */
+.state-icon-halo .mdes {
+  --motion-width: 84px;
+}
+
 .border-brand-accent {
   border-color: var(--brand-accent);
 }
@@ -293,23 +419,60 @@ html.dark .text-brand-secondary {
   color: #E4E4E7;
 }
 
-/* Scrollbars limpios para diseño flotante */
-.sidebar-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(150, 150, 150, 0.25) transparent;
+/* ---- §17 Barra de desplazamiento del sistema (reemplaza la nativa en toda la app).
+   Fina, sin flechas, pulgar borgoña translúcido sobre pista transparente. Chrome, Edge y Safari
+   usan los pseudo-elementos -webkit-; Firefox, las propiedades estándar.
+   `.no-scrollbar` y `.sidebar-nav` la siguen ocultando a propósito. */
+:root {
+  --scrollbar-size: 10px;
+  --scrollbar-thumb: rgba(79, 0, 11, 0.26);
+  --scrollbar-thumb-hover: rgba(79, 0, 11, 0.5);
+  --scrollbar-track: transparent;
 }
-.sidebar-scroll::-webkit-scrollbar {
-  width: 4px;
+
+html.dark {
+  --scrollbar-thumb: rgba(240, 123, 134, 0.26);
+  --scrollbar-thumb-hover: rgba(240, 123, 134, 0.5);
 }
-.sidebar-scroll::-webkit-scrollbar-track {
-  background: transparent;
+
+/* Firefox (sin ::-webkit-scrollbar): propiedades estándar. En Chrome/Edge/Safari NO se fijan,
+   porque `scrollbar-color` anula los pseudo-elementos -webkit- y vuelve a mostrar las flechas. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+
+  :where(body *):hover {
+    scrollbar-color: var(--scrollbar-thumb-hover) var(--scrollbar-track);
+  }
 }
-.sidebar-scroll::-webkit-scrollbar-thumb {
-  background: rgba(150, 150, 150, 0.25);
-  border-radius: 9999px;
+
+*::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
 }
-.sidebar-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(150, 150, 150, 0.45);
+
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
+  background: var(--scrollbar-track);
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  background-clip: padding-box;
+  border: 3px solid transparent;
+  border-radius: 99px;
+}
+
+/* El pulgar de un contenedor interno se intensifica al pasar el puntero sobre él. */
+:where(body *):hover::-webkit-scrollbar-thumb,
+*::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+*::-webkit-scrollbar-button {
+  display: none;
 }
 
 /* Ocultar barra de desplazamiento sin perder funcionalidad de scroll */

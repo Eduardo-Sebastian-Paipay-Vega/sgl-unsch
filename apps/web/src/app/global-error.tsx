@@ -2,7 +2,13 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
+import './css-layers.css';
 import './globals.css';
+import { getInstitutionConfig } from '@/shared/config/institution';
+
+// Reemplaza al layout raíz: sin providers, así que el cabezal y el pie del PublicShell se
+// replican aquí de forma estática (sin selector de tema ni useInstitution).
+const institution = getInstitutionConfig();
 
 export default function GlobalError({
   error,
@@ -11,7 +17,7 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  const sectionRef = useRef<HTMLElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -21,7 +27,7 @@ export default function GlobalError({
   }, [error]);
 
   useEffect(() => {
-    sectionRef.current?.focus();
+    titleRef.current?.focus({ preventScroll: true });
   }, []);
 
   const handleCopyDigest = async () => {
@@ -39,17 +45,23 @@ export default function GlobalError({
 
   return (
     <html lang="es">
-      <body className="min-h-screen antialiased bg-background text-foreground flex items-center justify-center p-4">
+      <body className="public-surface min-h-dvh antialiased flex flex-col">
+        <header className="flex items-center px-4 pt-4 sm:px-[3%] sm:pt-[30px]">
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- recarga completa a propósito: el árbol de React falló */}
+          <a href="/" className="public-pill px-3.5" aria-label="UNSCH Labs, volver al inicio">
+            {/* eslint-disable-next-line @next/next/no-img-element -- sin next/image fuera del layout raíz */}
+            <img src="/brand/unsch-labs.png" alt="UNSCH Labs" width={120} height={40} />
+          </a>
+        </header>
+        <main id="contenido" className="flex flex-1 items-center justify-center px-4 py-6 sm:px-6">
         <section
-          ref={sectionRef}
-          tabIndex={-1}
           role="alert"
-          className="w-full max-w-lg bg-card border border-border rounded-2xl shadow-sm p-6 sm:p-8 text-center outline-none flex flex-col items-center"
+          className="public-card w-full max-w-lg bg-card border border-public-hairline text-foreground p-6 sm:p-8 text-center flex flex-col items-center"
         >
+          <div className="state-icon-halo mb-4 grid size-28 shrink-0 place-items-center rounded-full" aria-hidden="true">
           <div
             data-motion-theme="brand"
-            className="mdes mdes--error-once mb-4"
-            aria-hidden="true"
+            className="mdes mdes--error-once"
           >
             <svg viewBox="0 0 160 120" fill="none" xmlns="http://www.w3.org/2000/svg">
               <g data-part="hero">
@@ -91,14 +103,19 @@ export default function GlobalError({
               </g>
             </svg>
           </div>
+          </div>
 
           <p className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-destructive/10 text-destructive border border-destructive/20 mb-3">
             Error 500 · Error crítico del sistema
           </p>
-          <h1 className="font-heading text-xl sm:text-2xl font-bold text-foreground tracking-tight">
+          <h1
+            ref={titleRef}
+            tabIndex={-1}
+            className="font-heading text-xl sm:text-2xl font-bold text-foreground tracking-tight text-balance outline-none"
+          >
             Ocurrió un problema inesperado
           </h1>
-          <p className="mt-2 text-sm text-muted-foreground leading-relaxed max-w-md">
+          <p className="mt-2 text-sm text-muted-foreground leading-relaxed max-w-sm mx-auto text-pretty">
             El aplicativo encontró un fallo inesperado al renderizar la vista.
             Puedes intentar recargar de forma segura.
           </p>
@@ -137,7 +154,7 @@ export default function GlobalError({
             <button
               type="button"
               onClick={() => reset()}
-              className="min-h-[44px] px-4 py-2.5 text-sm font-semibold text-primary-foreground bg-brand-primary hover:bg-brand-primary-dark rounded-lg transition"
+              className="h-11 px-4 text-sm font-semibold text-primary-foreground bg-brand-primary hover:bg-brand-primary-dark rounded-public-control transition"
             >
               Reintentar
             </button>
@@ -146,12 +163,26 @@ export default function GlobalError({
               onClick={() => {
                 window.location.href = '/';
               }}
-              className="min-h-[44px] px-4 py-2.5 text-sm font-semibold text-foreground bg-card border border-border hover:bg-muted rounded-lg transition"
+              className="h-11 px-4 text-sm font-semibold text-foreground bg-card border border-border hover:bg-muted rounded-public-control transition"
             >
               Volver al inicio
             </button>
           </div>
         </section>
+        </main>
+        <footer className="public-footer px-4 pb-3 pt-2 sm:px-[3%]">
+          <div className="flex flex-col items-center justify-between gap-x-6 text-center text-xs sm:flex-row sm:text-left">
+            <p className="m-0 py-2">
+              © {new Date().getFullYear()} UNSCH — Sistema de Gestión de Laboratorios (SGL)
+            </p>
+            <nav aria-label="Enlaces del pie" className="flex items-center gap-1">
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- recarga completa a propósito */}
+              <a href="/" className="public-footer-link">Inicio</a>
+              <span aria-hidden="true">·</span>
+              <a href={`mailto:${institution.contactEmail}`} className="public-footer-link">Soporte</a>
+            </nav>
+          </div>
+        </footer>
       </body>
     </html>
   );

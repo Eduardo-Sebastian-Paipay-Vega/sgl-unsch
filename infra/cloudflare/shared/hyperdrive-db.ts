@@ -1,3 +1,5 @@
+import { Pool } from 'pg';
+
 /**
  * Adaptador compartido de PostgreSQL 16 vía Cloudflare Hyperdrive (IMP-13).
  * Limita el pool a 5 conexiones por isolate V8 y propaga `app.tenant_id` en cada transacción RLS.
@@ -28,6 +30,22 @@ export const HYPERDRIVE_POOL_LIMITS = {
   connectionTimeoutMillis: 2_000,
   idleTimeoutMillis: 10_000
 } as const;
+
+const runtimePools = new Map<string, SqlPoolLike>();
+
+/** Reuse one pg pool per isolate, backed by the Cloudflare Hyperdrive connection string. */
+export function resolveHyperdrivePool(
+  binding: HyperdriveBinding | undefined,
+  injected?: SqlPoolLike
+): SqlPoolLike | undefined {
+  if (injected) return injected;
+  if (!binding?.connectionString) return undefined;
+  const cached = runtimePools.get(binding.connectionString);
+  if (cached) return cached;
+  const pool = createHyperdrivePool(binding, Pool as unknown as new (cfg: Record<string, unknown>) => SqlPoolLike);
+  runtimePools.set(binding.connectionString, pool);
+  return pool;
+}
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

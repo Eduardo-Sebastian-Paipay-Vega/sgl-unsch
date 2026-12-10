@@ -12,6 +12,7 @@
     "lint": "pnpm --recursive run lint && eslint infra/cloudflare",
     "typecheck": "pnpm --filter @sgl-unsch/contracts run build && pnpm --recursive run typecheck && tsc -p infra/cloudflare/tsconfig.json --noEmit",
     "test": "pnpm --recursive run test",
+    "test:cloudflare": "node scripts/test-cloudflare-phase2.mjs && node scripts/test-cloudflare-phase3.mjs && node scripts/test-cloudflare-phase4.mjs",
     "clean": "pnpm --recursive exec rm -rf dist .next node_modules",
     "docker:up": "docker compose --env-file .env -f infra/docker/docker-compose.yml up -d",
     "docker:down": "docker compose --env-file .env -f infra/docker/docker-compose.yml down",
@@ -38,8 +39,10 @@
   "author": "UNSCH - IS-488",
   "license": "UNLICENSED",
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261207.1",
     "@eslint/eslintrc": "^3.3.7",
     "@eslint/js": "^9.39.5",
+    "@types/pg": "^8.23.1",
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.29",
     "eslint-config-prettier": "^9.1.2",
@@ -47,6 +50,7 @@
     "pg": "^8.23.1",
     "prettier": "^3.10.1",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.73.0"
+    "typescript-eslint": "^8.73.0",
+    "wrangler": "^4.172.1"
   }
 }

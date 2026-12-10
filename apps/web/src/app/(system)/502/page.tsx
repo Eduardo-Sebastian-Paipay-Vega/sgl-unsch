@@ -11,9 +11,5 @@ export default async function GatewayErrorPage({
   const traceId =
     typeof params.traceId === 'string' ? params.traceId : undefined;
 
-  return (
-    <main className="min-h-screen flex items-center justify-center bg-background">
-      <ErrorScreen code={code} traceId={traceId} />
-    </main>
-  );
+  return <ErrorScreen code={code} traceId={traceId} />;
 }

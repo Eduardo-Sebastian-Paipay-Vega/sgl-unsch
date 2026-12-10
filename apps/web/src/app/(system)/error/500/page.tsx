@@ -10,9 +10,5 @@ export default async function ServerErrorPage({
   const traceId =
     typeof params.traceId === 'string' ? params.traceId : undefined;
 
-  return (
-    <main className="min-h-screen flex items-center justify-center bg-background">
-      <ErrorScreen code={500} traceId={traceId} />
-    </main>
-  );
+  return <ErrorScreen code={500} traceId={traceId} />;
 }

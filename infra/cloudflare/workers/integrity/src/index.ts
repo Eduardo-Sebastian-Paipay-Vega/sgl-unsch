@@ -6,7 +6,7 @@ import {
   problemJson,
   type SessionDoNamespaceLike
 } from '../../../shared/http-kernel';
-import { withHyperdriveTenantTx, type HyperdriveBinding, type SqlPoolLike } from '../../../shared/hyperdrive-db';
+import { resolveHyperdrivePool, withHyperdriveTenantTx, type HyperdriveBinding, type SqlPoolLike } from '../../../shared/hyperdrive-db';
 
 export interface IntegrityWorkerEnv {
   DEFAULT_TENANT_ID: string;
@@ -24,8 +24,9 @@ export interface IntegrityWorkerEnv {
 const startedAt = Date.now();
 
 async function dispatchOutbox(env: IntegrityWorkerEnv, limit = 25) {
-  if (!env.POOL) return { claimed: 0, published: 0 };
-  const client = await env.POOL.connect();
+  const pool = resolveHyperdrivePool(env.HYPERDRIVE, env.POOL);
+  if (!pool) throw new Error('DATABASE_NOT_CONFIGURED: outbox dispatch requires Hyperdrive');
+  const client = await pool.connect();
   try {
     await client.query('BEGIN');
     const res = await client.query<{
@@ -85,6 +86,7 @@ export default {
   async fetch(request: Request, env: IntegrityWorkerEnv): Promise<Response> {
     const url = new URL(request.url);
     const correlationId = request.headers.get('x-correlation-id') ?? crypto.randomUUID();
+    const pool = resolveHyperdrivePool(env.HYPERDRIVE, env.POOL);
 
     try {
       if (request.method === 'GET' && url.pathname === '/health/live') {
@@ -96,10 +98,10 @@ export default {
       }
 
       if (request.method === 'GET' && (url.pathname === '/health/ready' || url.pathname === '/api/v1/health')) {
-        let dbStatus: 'up' | 'down' | 'not_configured' = env.POOL ? 'down' : 'not_configured';
-        if (env.POOL) {
+        let dbStatus: 'up' | 'down' | 'not_configured' = pool ? 'down' : 'not_configured';
+        if (pool) {
           try {
-            await env.POOL.query('SELECT 1');
+            await pool.query('SELECT 1');
             dbStatus = 'up';
           } catch {
             dbStatus = 'down';
@@ -121,14 +123,14 @@ export default {
 
       if (request.method === 'GET' && url.pathname === '/api/v1/auditoria') {
         const actor = await authorizeRequest(request, env, { roles: [UserRole.ADMIN] });
-        if (!env.POOL) {
+        if (!pool) {
           return problemJson(503, 'DATABASE_NOT_CONFIGURED', 'Hyperdrive/Pool no configurado', url.pathname, correlationId);
         }
         const page = Math.max(1, Number(url.searchParams.get('page') ?? '1'));
         const pageSize = Math.min(100, Math.max(1, Number(url.searchParams.get('pageSize') ?? '20')));
         const offset = (page - 1) * pageSize;
 
-        const data = await withHyperdriveTenantTx(env.POOL, actor.tenantId, async (client) => {
+        const data = await withHyperdriveTenantTx(pool, actor.tenantId, async (client) => {
           const rows = await client.query(
             `SELECT id, usuario_id, actor_sistema, accion, entidad, entidad_id, detalles, direccion_ip, correlation_id, fecha_evento
              FROM auditoria_eventos

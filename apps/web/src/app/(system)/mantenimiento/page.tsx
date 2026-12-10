@@ -19,13 +19,11 @@ export default async function MaintenancePage({
     typeof params.returnUrl === 'string' ? params.returnUrl : undefined;
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-background">
-      <ErrorScreen
-        code={503}
-        estimatedReturn={estimatedReturn}
-        traceId={traceId}
-        returnUrl={returnUrl}
-      />
-    </main>
+    <ErrorScreen
+      code={503}
+      estimatedReturn={estimatedReturn}
+      traceId={traceId}
+      returnUrl={returnUrl}
+    />
   );
 }

@@ -1,10 +1,11 @@
 import React from 'react';
+import { PublicShell } from '@/shared/components/public-shell';
 import { ErrorScreen } from '@/shared/system-states/ErrorScreen';
 
 export default function NotFoundPage() {
   return (
-    <main className="min-h-screen flex items-center justify-center bg-background">
+    <PublicShell>
       <ErrorScreen code={404} />
-    </main>
+    </PublicShell>
   );
 }

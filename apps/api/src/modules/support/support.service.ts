@@ -20,6 +20,7 @@ import {
   type PreventiveOrderDto
 } from '@sgl-unsch/contracts';
 import type { AuthenticatedSessionUser } from '../../common/decorators/current-user.decorator';
+import { toDateOnly } from '../../common/http/date-only';
 import { parsePagination } from '../../common/http/pagination';
 import { DatabaseService } from '../../infrastructure/database/database.service';
 import { AssetsService } from '../assets/assets.service';
@@ -417,7 +418,7 @@ export class SupportService {
       laboratorioId: r.laboratorio_id,
       programadoPorId: r.programado_por_id,
       tecnicoAsignadoId: r.tecnico_asignado_id,
-      fechaProgramada: String(r.fecha_programada),
+      fechaProgramada: toDateOnly(r.fecha_programada),
       estado: r.estado as PreventiveOrderStatus,
       resultado: (r.resultado as MaintenanceOutcome | null) ?? null,
       version: r.version
@@ -447,7 +448,7 @@ export class SupportService {
         laboratorioId: created.laboratorio_id,
         programadoPorId: created.programado_por_id,
         tecnicoAsignadoId: created.tecnico_asignado_id,
-        fechaProgramada: String(created.fecha_programada),
+        fechaProgramada: toDateOnly(created.fecha_programada),
         estado: created.estado as PreventiveOrderStatus,
         resultado: null,
         version: created.version

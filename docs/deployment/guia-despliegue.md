@@ -7,6 +7,8 @@
 **Entorno Objetivo:** Servidores Institucionales de la OTIC — UNSCH (Docker Engine 26+, Docker Compose v2)  
 **Decisión de arquitectura:** monolito modular sobre Docker Compose, sin Kubernetes ([ADR-002](../architecture/adr/ADR-002-estilo-arquitectonico.md))
 
+> **Estado y alcance:** esta guía conserva el despliegue institucional en OTIC. Para la primera oleada de staging Cloudflare (manteniendo Next.js y NestJS en el origen), consultar [cloudflare-staging.md](cloudflare-staging.md). No se han validado recursos Cloudflare remotos ni se autoriza producción/DNS mediante este documento.
+
 | Versión | Fecha | Cambios |
 |---|---|---|
 | 1.0.0 | 25-oct-2026 | Versión inicial. |

@@ -92,7 +92,7 @@ export default function EstadosSistemaShowcasePage() {
   };
 
   return (
-    <main className="min-h-screen bg-background py-8 px-4 sm:px-6 lg:px-8">
+    <div className="w-full py-2 sm:px-2 lg:px-4">
       <div className="max-w-5xl mx-auto space-y-6">
         {/* CMP-001 CatalogHeader */}
         <Card className="border border-border shadow-sm rounded-2xl">
@@ -416,6 +416,6 @@ export default function EstadosSistemaShowcasePage() {
           </TabView>
         </section>
       </div>
-    </main>
+    </div>
   );
 }

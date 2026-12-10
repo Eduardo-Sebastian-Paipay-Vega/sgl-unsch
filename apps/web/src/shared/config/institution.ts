@@ -14,8 +14,8 @@ export const DEFAULT_INSTITUTION_CONFIG: InstitutionBrandingConfig = {
   systemName: 'SGL — Sistema de Gestión de Laboratorios',
   slogan: 'Tradición y excelencia académica en formación e investigación',
   cityCountry: 'Ayacucho, Perú',
-  logoUrl: '/logos/logo_unsch.png',
-  faviconUrl: '/favicon.ico',
+  logoUrl: '/emblema-unsch.webp',
+  faviconUrl: '/emblema-unsch.webp',
   contactEmail: 'soporte.laboratorios@unsch.edu.pe',
   footerText: 'Universidad Nacional de San Cristóbal de Huamanga · Oficina de TI y Comunicaciones (OTIC)',
   // Identidad visual canónica: docs/design/IDENTIDAD_VISUAL.md

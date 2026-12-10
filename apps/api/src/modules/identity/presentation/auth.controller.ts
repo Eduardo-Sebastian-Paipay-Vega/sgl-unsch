@@ -9,11 +9,15 @@ import { Roles } from '../../../common/guards/dynamic-rbac.guard';
 import { extractTenantSubdomain } from '../../../infrastructure/database/tenant-context';
 import { AuthService } from '../application/auth.service';
 import { JitProvisionBodyDto, LoginBodyDto } from './identity.dtos';
+import { TurnstileVerifierService } from '../infrastructure/turnstile-verifier.service';
 
 @ApiTags('M1: Identidad y Gobierno UNSCH')
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly turnstile: TurnstileVerifierService
+  ) {}
 
   @Get('tenant')
   @Public()
@@ -35,6 +39,7 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response
   ): Promise<LoginResponseDto> {
+    await this.turnstile.verify(dto.turnstileToken, 'login', req.ip);
     return this.authService.login(dto.email, dto.password, req, res);
   }
 

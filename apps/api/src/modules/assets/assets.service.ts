@@ -21,6 +21,7 @@ import {
   type SupplyDto
 } from '@sgl-unsch/contracts';
 import type { AuthenticatedSessionUser } from '../../common/decorators/current-user.decorator';
+import { toDateOnly } from '../../common/http/date-only';
 import { parsePagination } from '../../common/http/pagination';
 import { DatabaseService } from '../../infrastructure/database/database.service';
 import type { Database } from '../../infrastructure/database/database.types';
@@ -103,7 +104,7 @@ export class AssetsService {
         posicionFisica: r.posicion_fisica,
         tokenPublicoQr: r.token_publico_qr,
         version: r.version,
-        fechaAdquisicion: r.fecha_adquisicion ? String(r.fecha_adquisicion) : null,
+        fechaAdquisicion: r.fecha_adquisicion ? toDateOnly(r.fecha_adquisicion) : null,
         actualizadoEn: r.actualizado_en instanceof Date ? r.actualizado_en.toISOString() : String(r.actualizado_en)
       })),
       total,
@@ -670,7 +671,7 @@ export class AssetsService {
       esquemaAtributosId: row.esquema_atributos_id,
       especificacionesTecnicas: row.especificaciones_tecnicas,
       version: row.version,
-      fechaAdquisicion: row.fecha_adquisicion ? String(row.fecha_adquisicion) : null,
+      fechaAdquisicion: row.fecha_adquisicion ? toDateOnly(row.fecha_adquisicion) : null,
       actualizadoEn: row.actualizado_en instanceof Date ? row.actualizado_en.toISOString() : String(row.actualizado_en)
     };
   }

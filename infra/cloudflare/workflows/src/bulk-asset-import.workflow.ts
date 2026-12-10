@@ -21,10 +21,28 @@ export interface WorkflowEnv {
     put(key: string, value: string, options?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
   };
   DOMAIN_EVENTS_QUEUE: { send(msg: unknown): Promise<void> };
-  CHUNK_IMPORTER?: (chunk: string[], meta: { tenantId: string; laboratorioId: string; idempotencyKey: string }) => Promise<number>;
+  CHUNK_IMPORTER?: ChunkImporter;
 }
 
+export interface ChunkImportMeta {
+  tenantId: string;
+  laboratorioId: string;
+  usuarioId: string;
+  batchId: string;
+  idempotencyKey: string;
+  /** Cabecera del CSV, para mapear columnas por nombre. */
+  header: string[];
+  /** Número de fila del archivo (1 = cabecera) correspondiente a la primera línea del bloque. */
+  firstRowNumber: number;
+}
+
+export type ChunkImporter = (chunk: string[], meta: ChunkImportMeta) => Promise<number>;
+
 const CHUNK_SIZE = 100;
+
+function splitHeader(line: string): string[] {
+  return line.split(',').map((c) => c.trim().replace(/^"|"$/g, ''));
+}
 
 export class BulkAssetImportWorkflow {
   constructor(protected readonly env: WorkflowEnv) {}
@@ -33,7 +51,7 @@ export class BulkAssetImportWorkflow {
     event: { payload: BulkImportParams },
     step: WorkflowStepLike
   ): Promise<{ batchId: string; totalRows: number; importedRows: number; reportKey: string }> {
-    const { batchId, tenantId, laboratorioId, r2ObjectKey } = event.payload;
+    const { batchId, tenantId, laboratorioId, usuarioId, r2ObjectKey } = event.payload;
 
     const lines = await step.do('load-and-split-csv', async () => {
       const obj = await this.env.EVIDENCE_R2.get(r2ObjectKey);
@@ -47,17 +65,29 @@ export class BulkAssetImportWorkflow {
         .filter(Boolean);
     });
 
-    const dataRows = lines.length > 1 ? lines.slice(1) : lines;
+    if (lines.length < 2) {
+      throw new Error('BULK_IMPORT_EMPTY: el CSV debe tener cabecera y al menos una fila de datos');
+    }
+    const header = splitHeader(lines[0]);
+    const dataRows = lines.slice(1);
     let importedRows = 0;
 
     for (let offset = 0, chunkIdx = 0; offset < dataRows.length; offset += CHUNK_SIZE, chunkIdx++) {
       const chunk = dataRows.slice(offset, offset + CHUNK_SIZE);
       const count = await step.do(`import-chunk-${chunkIdx}`, async () => {
         const idempotencyKey = `${batchId}:chunk:${chunkIdx}`;
-        if (this.env.CHUNK_IMPORTER) {
-          return this.env.CHUNK_IMPORTER(chunk, { tenantId, laboratorioId, idempotencyKey });
+        if (!this.env.CHUNK_IMPORTER) {
+          throw new Error('CHUNK_IMPORTER_NOT_CONFIGURED: la carga no se puede confirmar sin persistencia real');
         }
-        return chunk.length;
+        return this.env.CHUNK_IMPORTER(chunk, {
+          tenantId,
+          laboratorioId,
+          usuarioId,
+          batchId,
+          idempotencyKey,
+          header,
+          firstRowNumber: offset + 2
+        });
       });
       importedRows += count;
     }

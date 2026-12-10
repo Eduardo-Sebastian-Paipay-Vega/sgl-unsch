@@ -198,7 +198,7 @@ El toolkit personal [`developer-autopilot-skills`](https://github.com/Eduardo-Se
 ### 11.2 Stack real que deben asumir las skills del toolkit
 * Monorepo **pnpm**: `apps/web` (Next.js 15, React 19, PrimeReact 10.9.9, Tailwind), `apps/api` (NestJS 10), `packages/contracts`.
 * Base de datos: migraciones SQL en `database/migrations/` y semillas en `database/seeds/` (sin ORM de modelos).
-* Despliegue: Docker Compose en servidores OTIC-UNSCH (`infra/docker/`, `docs/deployment/guia-despliegue.md`). **No hay GCP / Cloud Run.**
+* Despliegue de staging: **100 % Cloudflare** ([ADR-004](docs/architecture/adr/ADR-004-plataforma-cloudflare.md), CHG-0004): PlanetScale Postgres creado desde el panel de Cloudflare vía Hyperdrive, Workers/Workflows en `infra/cloudflare/`, NestJS en Cloudflare Containers y Next.js con OpenNext. Runbook: [`docs/deployment/cloudflare-staging.md`](docs/deployment/cloudflare-staging.md). Docker Compose (`infra/docker/`) queda para desarrollo local y como reversión; la plataforma de producción se decide en D-CF-03. **No hay GCP / Cloud Run.**
 
 ### 11.3 Aplicabilidad por skill
 | Skill del toolkit | Uso en este repositorio |

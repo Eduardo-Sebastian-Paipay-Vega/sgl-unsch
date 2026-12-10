@@ -1,9 +1,11 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
-  "name": "sgl-unsch-web-worker",
+  "name": "sgl-unsch-web-worker-staging",
   "main": "src/worker-entry.ts",
   "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "observability": {
     "enabled": true
   },
@@ -14,7 +16,10 @@
   "services": [
     {
       "binding": "API_GATEWAY",
-      "service": "sgl-unsch-edge-gateway"
+      "service": "sgl-unsch-edge-gateway-staging"
     }
-  ]
+  ],
+  "vars": {
+    "ORIGIN_WEB_URL": "https://REPLACE_WITH_STAGING_WEB_ORIGIN"
+  }
 }

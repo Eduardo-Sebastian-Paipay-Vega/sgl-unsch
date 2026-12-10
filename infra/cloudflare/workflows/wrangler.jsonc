@@ -1,9 +1,11 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "sgl-unsch-workflows",
-  "main": "src/bulk-asset-import.workflow.ts",
+  "name": "sgl-unsch-workflows-staging",
+  "main": "src/cloudflare-entry.ts",
   "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
@@ -13,27 +15,27 @@
   "r2_buckets": [
     {
       "binding": "EVIDENCE_R2",
-      "bucket_name": "sgl-unsch-evidencias"
+      "bucket_name": "sgl-unsch-evidencias-staging"
     }
   ],
   "queues": {
     "producers": [
       {
         "binding": "DOMAIN_EVENTS_QUEUE",
-        "queue": "sgl-unsch-domain-events"
+        "queue": "sgl-unsch-domain-events-staging"
       }
     ]
   },
   "workflows": [
     {
-      "name": "sgl-bulk-asset-import",
+      "name": "sgl-bulk-asset-import-staging",
       "binding": "BULK_ASSET_IMPORT_WORKFLOW",
-      "class_name": "BulkAssetImportWorkflow"
+      "class_name": "BulkAssetImportWorkflowEntrypoint"
     },
     {
-      "name": "sgl-accreditation-dossier",
+      "name": "sgl-accreditation-dossier-staging",
       "binding": "ACCREDITATION_DOSSIER_WORKFLOW",
-      "class_name": "AccreditationDossierWorkflow"
+      "class_name": "AccreditationDossierWorkflowEntrypoint"
     }
   ]
 }

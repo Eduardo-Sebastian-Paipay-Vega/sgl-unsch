@@ -17,8 +17,6 @@ export interface R2Env {
   R2_SIGNING_SECRET?: string;
 }
 
-const DEFAULT_DEV_SECRET = 'dev-r2-signing-secret-unsch-2026-min32';
-
 export async function handleR2StorageRequest(request: Request, env: R2Env): Promise<Response> {
   const url = new URL(request.url);
   const rawKey = url.pathname.replace(/^\/api\/v1\/storage\/r2\//, '');
@@ -43,7 +41,10 @@ export async function handleR2StorageRequest(request: Request, env: R2Env): Prom
     return Response.json({ success: false, error: 'Método no permitido' }, { status: 405 });
   }
 
-  const secret = env.R2_SIGNING_SECRET || DEFAULT_DEV_SECRET;
+  if (!env.R2_SIGNING_SECRET) {
+    return Response.json({ success: false, error: 'Firma R2 no configurada' }, { status: 503 });
+  }
+  const secret = env.R2_SIGNING_SECRET;
   const expectedSig = await hmacSha256Hex(secret, `${method}\n${objectKey}\n${exp}\n${mime}\n${maxBytes}`);
   if (!timingSafeHexEqual(expectedSig, sig)) {
     return Response.json({ success: false, error: 'Firma HMAC inválida' }, { status: 403 });

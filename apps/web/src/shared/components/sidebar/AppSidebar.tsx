@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -610,9 +611,10 @@ export function AppSidebar({
               })
             }
             onBlur={scheduleCloseOverlay}
-            className="w-9 h-9 rounded-xl bg-brand-primary hover:bg-brand-primary-light text-white flex items-center justify-center font-black text-[10px] shadow-sm transition-colors shrink-0"
+            className="w-10 h-10 rounded-[11px] flex items-center justify-center shadow-sm ring-1 ring-black/5 transition-transform hover:scale-105 shrink-0"
           >
-            {config.acronym}
+            {/* Marca compacta de UNSCH Labs (versión del logo para la barra suprimida) */}
+            <Image src="/brand/unsch-labs-mark.svg" alt="" width={40} height={40} priority />
           </Link>
 
           <button
@@ -647,18 +649,18 @@ export function AppSidebar({
         </div>
       ) : (
         <div className="h-16 px-3.5 shrink-0 border-b border-border flex items-center justify-between gap-2">
-          <Link href="/inicio" className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-brand-primary text-white flex items-center justify-center font-black text-[10px] shrink-0 shadow-sm">
-              {config.acronym}
-            </div>
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-foreground leading-tight truncate">
-                SGL {config.code}
-              </p>
-              <p className="text-[11px] text-muted-foreground leading-tight whitespace-nowrap">
-                Gestión de Laboratorios
-              </p>
-            </div>
+          <Link
+            href="/inicio"
+            aria-label={`UNSCH Labs · SGL ${config.code}, ir al inicio`}
+            className="flex flex-col items-start gap-1 min-w-0"
+          >
+            {/* Logo UNSCH Labs; en modo oscuro va sobre una píldora blanca para conservar el contraste */}
+            <span className="inline-flex dark:bg-white dark:rounded-pill dark:px-2 dark:py-0.5">
+              <Image src="/brand/unsch-labs-wordmark.png" alt="" width={127} height={28} priority className="h-7 w-auto" />
+            </span>
+            <p className="text-[11px] text-muted-foreground leading-tight whitespace-nowrap m-0 pl-0.5">
+              Gestión de Laboratorios
+            </p>
           </Link>
 
           <button
@@ -906,13 +908,9 @@ export function AppSidebar({
           >
             <div className="h-14 px-4 flex items-center justify-between border-b border-border shrink-0">
               <Link href="/inicio" onClick={onMobileClose} className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-brand-primary text-white flex items-center justify-center font-black text-[10px]">
-                  {config.acronym}
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-foreground">SGL {config.code}</p>
-                  <p className="text-[11px] text-muted-foreground">Gestión de Laboratorios</p>
-                </div>
+                <span className="inline-flex dark:bg-white dark:rounded-pill dark:px-2 dark:py-0.5">
+                  <Image src="/brand/unsch-labs-wordmark.png" alt={`UNSCH Labs · SGL ${config.code}`} width={118} height={26} className="h-[26px] w-auto" />
+                </span>
               </Link>
               <button
                 type="button"

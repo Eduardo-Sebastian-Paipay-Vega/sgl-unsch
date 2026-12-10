@@ -1,6 +1,7 @@
 import { ConflictException, Injectable, NotFoundException, PreconditionFailedException, UnprocessableEntityException } from '@nestjs/common';
 import type { EnvironmentType, FacultyDto, LabCustodianDto, LaboratoryDto, SchoolDto } from '@sgl-unsch/contracts';
 import type { AuthenticatedSessionUser } from '../../../common/decorators/current-user.decorator';
+import { toDateOnly } from '../../../common/http/date-only';
 import { DatabaseService } from '../../../infrastructure/database/database.service';
 import { AuditWriterService } from '../../integrity/application/audit-writer.service';
 import { IdempotencyService } from '../../integrity/application/idempotency.service';
@@ -277,8 +278,8 @@ export class OrganizationService {
         usuarioId: created.usuario_id,
         documentoDesignacion: created.documento_designacion,
         esPrincipal: created.es_principal,
-        fechaInicio: String(created.fecha_inicio),
-        fechaFin: created.fecha_fin ? String(created.fecha_fin) : null
+        fechaInicio: toDateOnly(created.fecha_inicio),
+        fechaFin: created.fecha_fin ? toDateOnly(created.fecha_fin) : null
       };
     });
   }

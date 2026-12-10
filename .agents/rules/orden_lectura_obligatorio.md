@@ -4,12 +4,13 @@
 **Aplicable a:** desarrolladores, evaluadores y agentes de IA  
 **Propósito:** evitar la desorientación documental y el desvío de alcance (*scope creep*).
 
-> [!WARNING]
-> Este repositorio **no** es el Sistema de Gestión Escolar «Guamán Poma de Ayala». Las carpetas `frontend/`, `backend/` y `D - Base 1 - 01092026/`, los 5 squads y los RF de matrícula, notas o libretas pertenecen a otro proyecto y no existen aquí.
+> La secuencia canónica vigente está en `AGENTS.md` §0. Este archivo es un índice de compatibilidad y debe mantenerse alineado con esa ruta.
 
 ---
 
 ## 1. Directiva de navegación secuencial
+
+Siga `AGENTS.md` §0: mapa/límites (`PLAN_MAESTRO.md` §VI); requisitos (89 fichas, `modelos-estado.md`, `conciliacion-conflictos.md`); arquitectura y plan; SDD/reglas; código. No use listas antiguas de módulos escolares ni matrices RF obsoletas. La matriz vigente es `docs/requirements/matriz-rf-arquitectura.md` v2.0 y se regenera con `node scripts/requirements/check-matriz.mjs`.
 
 > [!IMPORTANT]
 > Ningún desarrollador ni agente modifica código ni crea documentos sin haber consultado estas fases en orden.

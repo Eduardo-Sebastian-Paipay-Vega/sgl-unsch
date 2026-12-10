@@ -10,9 +10,5 @@ export default async function ForbiddenPage({
   const returnUrl =
     typeof params.returnUrl === 'string' ? params.returnUrl : undefined;
 
-  return (
-    <main className="min-h-screen flex items-center justify-center bg-background">
-      <ErrorScreen code={403} returnUrl={returnUrl} />
-    </main>
-  );
+  return <ErrorScreen code={403} returnUrl={returnUrl} />;
 }

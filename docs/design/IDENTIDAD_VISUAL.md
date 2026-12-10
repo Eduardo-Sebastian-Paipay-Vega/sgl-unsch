@@ -13,7 +13,7 @@
 | Paleta actual de `apps/web` | **Migrada (2026-11-22).** Variables en `apps/web/src/app/globals.css`, clases en `apps/web/tailwind.config.ts`, valores white-label por defecto en `apps/web/src/shared/config/institution.ts`. Las variables `--brand-*` se conservan: `--brand-secondary` ahora es borgoña oscuro `#3A0008`. La paleta anterior (verde `#00482B`, azul `#002855`, dorado `#D4AF37`) queda retirada. |
 | Tema PrimeReact | `apps/web/src/shared/prime/theme/unsch-lara.css`, **generado** con `node scripts/build-prime-theme.mjs` (desde `apps/web`) a partir de `lara-light-blue`. Hay que regenerarlo tras actualizar `primereact`. Los colores de los componentes Prime quedan fijos en borgoña y no siguen un cambio white-label en runtime. |
 | Tipografía | Inter (`--font-inter`) y Outfit (`--font-outfit`) se cargan con `next/font` en `apps/web/src/app/layout.tsx`. Roboto / Roboto Condensed (portal `bbd-`) no se cargan todavía. |
-| Fuera de alcance | `apps/web/src/modules/landing/` (landing *UNSCH Labs*) conserva sus propios tokens de `docs/design-tokens.json`. Las clases del portal `bbd-*` (§4, §11, §13) aún no están implementadas. |
+| Superficie pública (2026-12-10) | Los tokens del landing *UNSCH Labs* (`alike.module.css`) se promovieron a variables `--public-*` en `globals.css` y a clases Tailwind `public-*` (§16). Los usan el landing, `/login`, `/qr/*`, las pantallas de estado del sistema y el 404. El dashboard interno no cambia. Las clases del portal `bbd-*` (§4, §11, §13) aún no están implementadas. |
 | `docs/design-tokens.json` | Tokens del landing *UNSCH Labs* (`landing.module.css`). Es un alcance distinto; no sustituye a este documento. |
 | Modo de color | Solo tema claro (`color-scheme: light`). |
 
@@ -380,3 +380,61 @@ Iconografía: PrimeIcons (`primeicons/primeicons.css`).
 4. **MDES por defecto es azul:** usar `data-motion-theme="brand"` para que los estados del sistema salgan con la paleta UNSCH.
 5. **Sin hex sueltos:** no escribir `text-[#3A0008]`, `text-[#626262]`, `to-[#290006]`, etc.; usar el token (`brand-dark`, `gray-600`…). Al tocar un componente que los tenga, migrarlo.
 6. **Recursos:** favicon `/emblema-unsch.webp`; imágenes de campus en `/campus/*.webp`.
+
+---
+
+## 16. Superficie pública (tokens del landing UNSCH Labs)
+
+Rutas visibles sin sesión: landing `/`, `/login`, `/qr/[codigo]`, estados del sistema (`/400`…`/504`, `/mantenimiento`, `/offline`, `/estados-sistema`), `not-found` y `error`. Variables en `apps/web/src/app/globals.css`; clases en `apps/web/tailwind.config.ts`.
+
+| Token CSS | Valor | Clase Tailwind | Uso |
+| :--- | :--- | :--- | :--- |
+| `--public-paper` | `#FAF7F3` | `bg-public-paper` | Base marfil bajo el patrón |
+| `--public-pattern` | `/brand/patron-andino-tile.webp` (2000px, repetido) | `.public-surface` | Fondo andino estático |
+| `--public-ink` | `#181719` | `text-public-ink` | Texto principal |
+| `--public-muted` | `#6D6B69` | `text-public-muted` | Texto secundario |
+| `--public-wine` | `#4F000B` | `bg-public-wine` | Borgoña institucional, cierre del hero |
+| `--public-wine-deep` | `#290006` | `bg-public-wine-deep` | Fondo del hero |
+| `--public-granate` | `#7A1E30` | `text-public-granate` | Granate de portal |
+| `--public-cta` | `#A52C38` | `bg-public-cta` | Botón de llamada a la acción del hero |
+| `--public-gold` | `#AF8846` | `text-public-gold` | Dorado; anillo de foco (3px, offset 3px) |
+| `--public-gold-soft` | `#D5B66F` | `text-public-gold-soft` | Dorado sobre fondo oscuro |
+| `--public-night` | `#1C1114` | `bg-public-night` | Pie de página |
+| `--public-night-muted` | `#AE9FA3` | `text-public-night-muted` | Texto sobre el pie |
+| `--public-panel` | `#F2F2ED` | `bg-public-panel` | Paneles claros |
+| `--public-hairline` | `#E5E5E5` | `border-public-hairline` | Bordes finos |
+| `--public-radius-pill` | `99px` | `rounded-pill` | Píldoras del encabezado |
+| `--public-radius-card` | `26px` | `rounded-public-card` | Tarjetas públicas |
+| `--public-radius-button` | `18px` | `rounded-public-button` | Botón de llamada a la acción del hero |
+| `--public-radius-control` | `12px` | `rounded-public-control` | Campos y botones de formularios públicos (login, estados del sistema) |
+| `--public-shadow` | `0 18px 40px rgba(39,0,12,.12)` | `shadow-public` | Sombra de tarjeta |
+
+Clases compuestas: `.public-surface` (fondo + color de texto + foco dorado solo en controles: los elementos con `tabindex="-1"` no lo pintan), `.public-pill` (píldora blanca del encabezado con el logo) y `.public-card` (radio y sombra). En modo oscuro, `.public-surface` cambia a `#160609` sin patrón.
+
+### 16.1 Shell público estándar (`PublicShell`, 2026-12-10)
+
+`/login`, los estados del sistema (`(system)`), `not-found` y `error` usan `apps/web/src/shared/components/public-shell/`:
+
+* **Estructura:** `div.public-surface.min-h-dvh.flex.flex-col` → enlace «Saltar al contenido» → `PublicHeader` → único `<main id="contenido" class="flex-1">` centrado → `PublicFooter`. El fondo andino va de borde a borde, sin marco exterior. Se aplica con los *layouts* de grupo `app/(auth)/layout.tsx` y `app/(system)/layout.tsx`; las pantallas hijas **no** declaran otro `<main>` ni repiten `.public-surface`.
+* **Cabezal:** píldora con `/brand/unsch-labs.png` (enlace a `/`) y píldora con `ThemeToggle`. En el flujo del documento, no `fixed`.
+* **Pie:** `© {año} UNSCH — Sistema de Gestión de Laboratorios (SGL)` + enlaces «Inicio» y «Soporte» (`mailto:` de `contactEmail`). Clases `.public-footer` (`--public-muted`; `--public-night-muted` en oscuro) y `.public-footer-link` (44 px de alto). Sin fondo propio.
+* **Tarjetas de estado:** ilustración dentro de `.state-icon-halo` (círculo de 112 px con 10 % de `--brand-primary`), título con `text-balance`, descripción `max-w-sm`, botones `h-11` + `rounded-public-control`. El foco programático va al `<h1>`.
+* **Formularios públicos:** campos y botón primario con `h-11` y `rounded-public-control`.
+* `global-error.tsx` replica cabezal y pie de forma estática (no tiene providers).
+* `/qr/[codigo]` conserva su `PublicQrShell` propio; el landing `/` conserva el suyo.
+* **Escudo institucional (2026-12-10):** sin círculo ni recuadro de color. `InstitutionEmblem` usa por defecto el escudo UNSCH en trazo negro (`/emblema-unsch-negro.webp|png`) y en modo oscuro lo invierte a blanco (`dark:invert`); sobre fondos borgoña fijos se usa `tone="light"` (`/emblema-unsch.webp|png`).
+
+---
+
+## 17. Barra de desplazamiento
+
+Una sola barra para toda la app (`apps/web/src/app/globals.css` §17): fina (`--scrollbar-size: 10px` con `::-webkit-scrollbar` en Chrome, Edge y Safari; `scrollbar-width: thin` solo en Firefox, porque `scrollbar-color` anula los estilos -webkit- y devuelve las flechas), sin flechas, con pista transparente y pulgar redondeado.
+
+| Token | Claro | Oscuro |
+| :--- | :--- | :--- |
+| `--scrollbar-thumb` | `rgba(79, 0, 11, 0.26)` | `rgba(240, 123, 134, 0.26)` |
+| `--scrollbar-thumb-hover` | `rgba(79, 0, 11, 0.5)` | `rgba(240, 123, 134, 0.5)` |
+| `--scrollbar-track` | `transparent` | `transparent` |
+
+El pulgar de un contenedor interno se intensifica al pasar el puntero sobre él. `.no-scrollbar` y `.sidebar-nav` ocultan la barra a propósito (riel colapsado del sidebar); las pestañas de PrimeReact también la ocultan. No se definen barras propias por componente.
+

@@ -1,8 +1,8 @@
 import {
-  AssetAvailability,
-  AssetPatrimonialStatus,
-  AssetTechnicalCondition,
   UserRole,
+  type AssetAvailability,
+  type AssetPatrimonialStatus,
+  type AssetTechnicalCondition,
   type PublicAssetSummaryDto
 } from '@sgl-unsch/contracts';
 import {
@@ -14,7 +14,7 @@ import {
   problemJson,
   type SessionDoNamespaceLike
 } from '../../../shared/http-kernel';
-import { withHyperdriveTenantTx, type HyperdriveBinding, type SqlPoolLike } from '../../../shared/hyperdrive-db';
+import { resolveHyperdrivePool, withHyperdriveTenantTx, type HyperdriveBinding, type SqlPoolLike } from '../../../shared/hyperdrive-db';
 import { getOrLoadCatalog, type KvNamespaceLike } from '../../../shared/kv-catalog-cache';
 import { validateWorkerAssetTransition, type WorkerAssetAxis } from './state-machine';
 
@@ -48,16 +48,17 @@ export default {
   async fetch(request: Request, env: AssetsWorkerEnv): Promise<Response> {
     const url = new URL(request.url);
     const correlationId = request.headers.get('x-correlation-id') ?? crypto.randomUUID();
+    const pool = resolveHyperdrivePool(env.HYPERDRIVE, env.POOL);
 
     try {
       // 1. Ficha pública segura vía QR (RF-047, RN-ACT-32..34)
       const qrMatch = url.pathname.match(/^\/api\/v1\/public\/activos\/qr\/([^/]+)$/);
       if (request.method === 'GET' && qrMatch) {
-        if (!env.POOL) {
+        if (!pool) {
           throw new DomainWorkerError(503, 'DATABASE_NOT_CONFIGURED', 'Hyperdrive/Pool no configurado');
         }
         const token = decodeURIComponent(qrMatch[1]!);
-        const row = await withHyperdriveTenantTx(env.POOL, env.DEFAULT_TENANT_ID, async (client) => {
+        const row = await withHyperdriveTenantTx(pool, env.DEFAULT_TENANT_ID, async (client) => {
           const res = await client.query(
             `SELECT a.codigo_institucional, a.categoria, a.marca, a.modelo, a.condicion_tecnica, a.disponibilidad, l.nombre_lab, l.pabellon
              FROM activos a
@@ -85,9 +86,10 @@ export default {
             UserRole.ESTUDIANTE
           ]
         });
+        const pool = resolveHyperdrivePool(env.HYPERDRIVE, env.POOL);
+        if (!pool) throw new DomainWorkerError(503, 'DATABASE_NOT_CONFIGURED', 'Hyperdrive no configurado');
         const res = await getOrLoadCatalog(env.CONFIG_KV, actor.tenantId, 'categorias_activo', async () => {
-          if (!env.POOL) return [];
-          return withHyperdriveTenantTx(env.POOL, actor.tenantId, async (client) => {
+          return withHyperdriveTenantTx(pool, actor.tenantId, async (client) => {
             const q = await client.query(
               'SELECT codigo, nombre, requiere_serie, periodicidad_dias, esta_activa FROM categorias_activo ORDER BY codigo ASC'
             );
@@ -103,11 +105,11 @@ export default {
         if (!rawToken) {
           throw new DomainWorkerError(401, 'MACHINE_TOKEN_REQUIRED', 'Se requiere la cabecera X-Telemetry-Token');
         }
-        if (!env.POOL) {
+        if (!pool) {
           throw new DomainWorkerError(503, 'DATABASE_NOT_CONFIGURED', 'Hyperdrive/Pool no configurado');
         }
         const hash = await sha256Hex(rawToken);
-        const result = await withHyperdriveTenantTx(env.POOL, env.DEFAULT_TENANT_ID, async (client) => {
+        const result = await withHyperdriveTenantTx(pool, env.DEFAULT_TENANT_ID, async (client) => {
           const tok = await client.query<{ id: string; laboratorio_id: string; revocado_en: unknown }>(
             'SELECT id, laboratorio_id, revocado_en FROM tokens_ingesta WHERE hash_token = $1',
             [hash]
@@ -150,12 +152,12 @@ export default {
         if (!body?.eje || !body?.nuevoEstado) {
           throw new DomainWorkerError(400, 'VALIDATION_ERROR', 'eje y nuevoEstado son obligatorios');
         }
-        if (!env.POOL) {
+        if (!pool) {
           throw new DomainWorkerError(503, 'DATABASE_NOT_CONFIGURED', 'Hyperdrive/Pool no configurado');
         }
         const assetId = stateMatch[1]!;
 
-        const updated = await withHyperdriveTenantTx(env.POOL, actor.tenantId, async (client) => {
+        const updated = await withHyperdriveTenantTx(pool, actor.tenantId, async (client) => {
           const curRes = await client.query<{
             id: string;
             condicion_tecnica: AssetTechnicalCondition;
@@ -218,8 +220,8 @@ export default {
         const actor = await authorizeRequest(request, env, {
           roles: [UserRole.ADMIN, UserRole.RESPONSABLE_FACULTAD, UserRole.RESPONSABLE_LAB, UserRole.TECNICO]
         });
-        if (!env.POOL) throw new DomainWorkerError(503, 'DATABASE_NOT_CONFIGURED', 'Hyperdrive/Pool no configurado');
-        const rows = await withHyperdriveTenantTx(env.POOL, actor.tenantId, (c) =>
+        if (!pool) throw new DomainWorkerError(503, 'DATABASE_NOT_CONFIGURED', 'Hyperdrive/Pool no configurado');
+        const rows = await withHyperdriveTenantTx(pool, actor.tenantId, (c) =>
           c.query('SELECT id, codigo, nombre FROM catalogo_marcas WHERE esta_activo = true ORDER BY nombre ASC').then((r) => r.rows)
         );
         return okJson(rows);
@@ -229,8 +231,8 @@ export default {
         const actor = await authorizeRequest(request, env, {
           roles: [UserRole.ADMIN, UserRole.RESPONSABLE_FACULTAD, UserRole.RESPONSABLE_LAB, UserRole.TECNICO]
         });
-        if (!env.POOL) throw new DomainWorkerError(503, 'DATABASE_NOT_CONFIGURED', 'Hyperdrive/Pool no configurado');
-        const rows = await withHyperdriveTenantTx(env.POOL, actor.tenantId, (c) =>
+        if (!pool) throw new DomainWorkerError(503, 'DATABASE_NOT_CONFIGURED', 'Hyperdrive/Pool no configurado');
+        const rows = await withHyperdriveTenantTx(pool, actor.tenantId, (c) =>
           c.query('SELECT id, marca_id, categoria, nombre FROM catalogo_modelos WHERE esta_activo = true ORDER BY nombre ASC').then((r) => r.rows)
         );
         return okJson(rows);
@@ -253,7 +255,7 @@ export default {
         const actor = await authorizeRequest(request, env, {
           roles: [UserRole.ADMIN, UserRole.RESPONSABLE_FACULTAD, UserRole.RESPONSABLE_LAB, UserRole.TECNICO]
         });
-        if (!env.POOL) throw new DomainWorkerError(503, 'DATABASE_NOT_CONFIGURED', 'Hyperdrive/Pool no configurado');
+        if (!pool) throw new DomainWorkerError(503, 'DATABASE_NOT_CONFIGURED', 'Hyperdrive/Pool no configurado');
         const tableMap: Record<string, string> = {
           '/api/v1/traslados': 'traslados_activos',
           '/api/v1/bajas': 'bajas_patrimoniales',
@@ -266,7 +268,7 @@ export default {
           '/api/v1/muestras/custodia': 'muestras_custodia'
         };
         const tbl = tableMap[url.pathname]!;
-        const rows = await withHyperdriveTenantTx(env.POOL, actor.tenantId, (c) =>
+        const rows = await withHyperdriveTenantTx(pool, actor.tenantId, (c) =>
           c.query(`SELECT * FROM ${tbl} ORDER BY creado_en DESC LIMIT 100`).then((r) => r.rows)
         );
         return okJson(rows);

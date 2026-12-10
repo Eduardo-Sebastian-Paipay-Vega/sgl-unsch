@@ -20,11 +20,13 @@ export interface DossierWorkflowEnv {
     put(key: string, value: string, options?: { httpMetadata?: { contentType?: string } }): Promise<unknown>;
   };
   DOMAIN_EVENTS_QUEUE: { send(msg: unknown): Promise<void> };
-  DOSSIER_COLLECTOR?: {
-    gatherInventory(tenantId: string, escuelaId: string): Promise<Record<string, unknown>>;
-    gatherMaintenanceMetrology(tenantId: string, escuelaId: string): Promise<Record<string, unknown>>;
-    gatherSstCompliance(tenantId: string, escuelaId: string): Promise<Record<string, unknown>>;
-  };
+  DOSSIER_COLLECTOR?: DossierCollector;
+}
+
+export interface DossierCollector {
+  gatherInventory(tenantId: string, escuelaId: string): Promise<Record<string, unknown>>;
+  gatherMaintenanceMetrology(tenantId: string, escuelaId: string): Promise<Record<string, unknown>>;
+  gatherSstCompliance(tenantId: string, escuelaId: string): Promise<Record<string, unknown>>;
 }
 
 export class AccreditationDossierWorkflow {
@@ -35,26 +37,20 @@ export class AccreditationDossierWorkflow {
     step: DossierWorkflowStepLike
   ): Promise<{ dossierId: string; manifestKey: string }> {
     const { dossierId, tenantId, escuelaId, periodoAcademico, generadoPorId } = event.payload;
+    if (!this.env.DOSSIER_COLLECTOR) {
+      throw new Error('DOSSIER_COLLECTOR_NOT_CONFIGURED: no se generará un dossier sin datos reales');
+    }
 
     const inventory = await step.do('gather-inventory', async () => {
-      if (this.env.DOSSIER_COLLECTOR) {
-        return this.env.DOSSIER_COLLECTOR.gatherInventory(tenantId, escuelaId);
-      }
-      return { totalActivos: 0, operativos: 0 };
+      return this.env.DOSSIER_COLLECTOR!.gatherInventory(tenantId, escuelaId);
     });
 
     const maintenance = await step.do('gather-maintenance-metrology', async () => {
-      if (this.env.DOSSIER_COLLECTOR) {
-        return this.env.DOSSIER_COLLECTOR.gatherMaintenanceMetrology(tenantId, escuelaId);
-      }
-      return { preventivosCompletados: 0, calibracionesVigentes: 0 };
+      return this.env.DOSSIER_COLLECTOR!.gatherMaintenanceMetrology(tenantId, escuelaId);
     });
 
     const sst = await step.do('gather-sst', async () => {
-      if (this.env.DOSSIER_COLLECTOR) {
-        return this.env.DOSSIER_COLLECTOR.gatherSstCompliance(tenantId, escuelaId);
-      }
-      return { inspeccionesVigentes: 0, hojasMsdsActivas: 0 };
+      return this.env.DOSSIER_COLLECTOR!.gatherSstCompliance(tenantId, escuelaId);
     });
 
     const manifestKey = `tenants/${tenantId}/dossier_acreditacion/${periodoAcademico}/${dossierId}.json`;

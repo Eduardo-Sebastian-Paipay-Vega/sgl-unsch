@@ -32,7 +32,9 @@ export const envSchema = z
     QUEUE_INGEST_URL: optional(z.string().url()),
     EDGE_INTERNAL_SECRET: optional(z.string().min(16)),
     R2_PUBLIC_EDGE_URL: optional(z.string().url()),
-    R2_SIGNING_SECRET: optional(z.string().min(16))
+    R2_SIGNING_SECRET: optional(z.string().min(16)),
+    TURNSTILE_SECRET: optional(z.string()),
+    TURNSTILE_HOSTNAMES: optional(z.string())
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;

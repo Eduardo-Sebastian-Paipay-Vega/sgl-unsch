@@ -3,26 +3,29 @@
 **Identificador:** SGL-UNSCH-PLN-CLOUD-001
 **Versión:** 1.0.0
 **Fecha:** 2026-12-06
-**Estado:** LISTO PARA EJECUCIÓN (Gate G1 cerrado automáticamente; `P-02 (b)` y `P-03 (b)` aprobadas)
+**Estado:** PROPUESTA EN PREPARACIÓN PARA STAGING (sin validación remota; faltan recursos y credenciales Cloudflare)
 **Línea base técnica:** rama `dev` (post-`45bb790`)
 
 > [!NOTE]
-> **Relación entre la arquitectura propuesta y Cloudflare:** La arquitectura objetivo es **modular distribuida, serverless, event-driven y multi-tenant**. **Cloudflare** es la plataforma cloud donde se ejecuta (Workers, Durable Objects, Queues, R2, KV, Workflows, Hyperdrive y Edge WAF), manteniendo **PostgreSQL 16 + Kysely** como núcleo transaccional ACID. Este plan detalla cómo pasar paso a paso desde el **monolito modular actual (`apps/api` en NestJS 10)** hacia esa plataforma sin romper el sistema.
+> **Relación entre la arquitectura propuesta y Cloudflare:** Cloudflare es el destino de evolución propuesto. Para la primera oleada de staging se mantiene **Next.js y NestJS en el origen**, detrás de la capa Cloudflare. El Gate G1 continúa abierto según `AGENTS.md`; las decisiones P-02/P-03 aprobadas no lo cierran por sí solas. No se autoriza en esta oleada retirar el monolito, modificar DNS ni desplegar a producción. Código local no equivale a recursos provisionados, paridad funcional ni operación verificada.
 
 ---
 
+> **Actualización 2026-12-10 — CHG-0004 / [ADR-004](../adr/ADR-004-plataforma-cloudflare.md):** el staging se aloja por completo en Cloudflare. La base pasa a PlanetScale Postgres (panel de Cloudflare + Hyperdrive), NestJS a Cloudflare Containers como destino del *fallback* y Next.js a Workers con OpenNext. Donde este plan dice «origen», en staging se entiende ese contenedor/Worker y no un servidor OTIC. KV `sgl-unsch-config-staging`, R2 `sgl-unsch-evidencias-staging` y Queue `sgl-unsch-domain-events-staging` ya están creados.
+
 ## 1. Punto de partida verificado en el repositorio
 
-### Lo que ya está construido
-- **Núcleo backend (`apps/api`):** monolito modular NestJS 10 con 7 módulos (`identity`, `assets`, `support`, `academic`, `analytics`, `integrity`, `health`), Kysely + `pg`, `ioredis`, Zod y **476 tests** en verde.
-- **Frontend (`apps/web`):** Next.js 15 + React 19 + PrimeReact 10.9.9 + Tailwind CSS, 47 `page.tsx` (`14` implementadas, `36` en *stub* en `routes-map.json`) y **185 tests** en verde.
+### Componentes presentes en el repositorio
+- **Núcleo backend (`apps/api`):** monolito modular NestJS 10 con 7 módulos (`identity`, `assets`, `support`, `academic`, `analytics`, `integrity`, `health`), Kysely + `pg`, `ioredis` y Zod. Verificación local del 2026-12-10: `pnpm test` pasó **1.169 pruebas API**.
+- **Frontend (`apps/web`):** Next.js 15 + React 19 + PrimeReact 10.9.9 + Tailwind CSS, 45 rutas compiladas (incluye rutas físicas y dinámicas) y **190 pruebas web** pasaron en `pnpm test` el 2026-12-10. La compilación local también pasó; esto no verifica origen remoto ni Workers desplegados.
 - **Contratos (`packages/contracts`):** actualizados con `UserRole.DOCENTE`, `UserRole.ESTUDIANTE`, `tenantId` en `UserScope`, `JitProvisionRequestDto` y `PublicQrIncidentReportDto`.
 - **Base de datos (`database/migrations/`):** 6 migraciones SQL (`001` a `006`), incluyendo [`006_multi_tenant_rls.sql`](../../../database/migrations/006_multi_tenant_rls.sql) con tabla `tenants`, políticas **Row-Level Security (RLS)** en 13 tablas y `outbox_despacho`.
 - **Esqueleto Cloudflare (`infra/cloudflare/edge-gateway/`):** [`wrangler.jsonc`](../../../infra/cloudflare/edge-gateway/wrangler.jsonc), [`index.ts`](../../../infra/cloudflare/edge-gateway/src/index.ts), [`SessionDO`](../../../infra/cloudflare/edge-gateway/src/durable-objects/session-do.ts) y [`LabRoomDO`](../../../infra/cloudflare/edge-gateway/src/durable-objects/lab-room-do.ts).
 
-### Brecha inmediata antes de empezar
-- `pnpm --filter @sgl-unsch/web build` falla actualmente por 2 errores de ESLint (`no-irregular-whitespace`) en `apps/web/src/modules/assets/adapters/assets-ops.adapter.ts:218` y `apps/web/src/modules/assets/adapters/assets.adapter.ts:297`.
-- Faltan propagar las decisiones aprobadas `P-02 (b)` (QR anónimo) y `P-03 (b)` (auto-registro `@unsch.edu.pe`) a las fichas RF afectadas (`RF-002`, `RF-018`, `RF-047`, `RF-059`, `RF-083`).
+### Brechas para comenzar un staging real
+- Provisionar y configurar recursos aislados: Workers/Service Bindings, Hyperdrive, KV, Durable Objects, R2, Queue y Analytics Engine; los IDs `REPLACE_WITH_*` son placeholders y bloquean publicación.
+- Proveer secretos y conectividad segura al origen Next.js/NestJS. Ejecutar migraciones solo en una base de staging aislada.
+- Correr build/lint/typecheck completos y E2E/k6 en el entorno antes de afirmar compatibilidad o paridad. El registro de pruebas locales de Workers no valida integración remota.
 
 ---
 
@@ -93,15 +96,16 @@ flowchart LR
 
 ---
 
-### Fase 4 — Frontend en Edge, Validación de Escala y Retiro del Monolito
-**Objetivo:** Llevar `apps/web` al Edge, certificar los 33 RNF bajo carga y apagar los contenedores heredados.
+### Fase 4 — Frontend en origen y preparación de validación de escala
+**Objetivo:** Mantener Next.js en el origen para el primer staging, validar la capa Cloudflare con recursos reales y aplazar cualquier corte o retiro de contenedores.
 
 | ID | Tarea | Archivos / Área objetivo | Estado | Criterio de verificación (DoD) |
 |---|---|---|---|---|
-| **IMP-19** | Validar `apps/web` (Next.js 15) con `vinext` / OpenNext y preparar Worker Edge | `infra/cloudflare/web/`, `scripts/check-vinext-compat.mjs` | ✅ Hecho (código + tests; despliegue pendiente) | Todas las 47 rutas `page.tsx` y `middleware.ts` compatibles con Workers |
-| **IMP-20** | Configurar observabilidad (Analytics Engine, logs estructurados, alertas 5xx) | `infra/cloudflare/shared/observability.ts`, `edge-gateway` | ✅ Hecho (código + tests) | Trazabilidad por `X-Correlation-Id` de punta a punta |
-| **IMP-21** | Crear suite de pruebas **`k6`** (`SCALABILITY_PLAN.md`) | `tests/load/` (`rnf-baseline`, `concurrency-and-spike`, `realtime-ws`) | ✅ Hecho (scripts listos; ejecución F5 contra entorno vivo) | Cumple `RNF-REN-01..10` (`100` usuarios concurrentes base, y prueba de pico/estrés) |
-| **IMP-22** | Preparar topología post-corte sin `sgl-api` (NestJS) ni `sgl-redis` tras 14 días estables | `infra/docker/docker-compose.cloud-cutover.yml`, `scripts/verify-cutover-readiness.mjs` | ✅ Hecho (topología y gate listos para corte) | Tráfico 100 % atendido por Workers + Hyperdrive + DO + Queues + R2 |
+| **IMP-19** | Proxy al origen Next.js para páginas dinámicas y `/_next/`; servir estáticos desde el origen configurado | `infra/cloudflare/web/`, `docs/deployment/cloudflare-staging.md` | 🟡 Código local; staging pendiente | Prueba remota acredita proxy, sesión y rutas reales |
+| **IMP-20** | Integrar observabilidad y verificar bindings/alertas | `infra/cloudflare/shared/observability.ts`, `edge-gateway` | 🟡 Código local; sin verificación remota | Correlación end-to-end comprobada en staging |
+| **IMP-21** | Ejecutar suite k6 (`SCALABILITY_PLAN.md`) | `tests/load/` | ⏸ Pendiente entorno | Reportar RNF de rendimiento solo tras carga representativa en staging |
+| **IMP-23** | Desplegar NestJS en Cloudflare Containers y Next.js con OpenNext (CHG-0004) | `apps/api`, `apps/web`, `infra/cloudflare/` | ⏸ Pendiente base de staging | `/health/ready`, login y rutas reales responden en staging; Redis según D-CF-01 |
+| **IMP-22** | Evaluar un corte futuro de NestJS/Redis | `infra/docker/`, `scripts/verify-cutover-readiness.mjs` | ⛔ Fuera de esta oleada | Requiere paridad probada, 14 días estables y autorización específica |
 
 ---
 

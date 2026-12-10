@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Inter, Outfit } from 'next/font/google';
+import './css-layers.css';
 import './globals.css';
 import { PrimeProvider } from '@/shared/providers/prime-provider';
 import { InstitutionProvider } from '@/shared/providers/institution-provider';
@@ -16,9 +17,18 @@ const outfit = Outfit({ subsets: ['latin'], variable: '--font-outfit', display: 
 export const metadata: Metadata = {
   title: `${institution.systemName} | ${institution.acronym}`,
   description: `Plataforma institucional de gestión de activos TI, instrumental científico y continuidad de laboratorios de la ${institution.name}.`,
-  icons: {
-    icon: institution.faviconUrl
-  }
+  icons:
+    institution.faviconUrl === '/emblema-unsch.webp'
+      ? {
+          icon: [
+            { url: '/emblema-unsch.webp', type: 'image/webp' },
+            { url: '/emblema-unsch.png', type: 'image/png' }
+          ],
+          apple: '/emblema-unsch.png'
+        }
+      : {
+          icon: institution.faviconUrl
+        }
 };
 
 export default function RootLayout({

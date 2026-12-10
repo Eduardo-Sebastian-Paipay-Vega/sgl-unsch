@@ -7,7 +7,7 @@ import {
   problemJson,
   type SessionDoNamespaceLike
 } from '../../../shared/http-kernel';
-import { withHyperdriveTenantTx, type HyperdriveBinding, type SqlPoolLike } from '../../../shared/hyperdrive-db';
+import { resolveHyperdrivePool, withHyperdriveTenantTx, type HyperdriveBinding, type SqlPoolLike } from '../../../shared/hyperdrive-db';
 
 export interface AcademicWorkerEnv {
   DEFAULT_TENANT_ID: string;
@@ -16,12 +16,11 @@ export interface AcademicWorkerEnv {
   SESSION_DO: SessionDoNamespaceLike;
 }
 
-const MAX_OPEN_LAB_MINUTES = 120; // RN-STU-01
-
 export default {
   async fetch(request: Request, env: AcademicWorkerEnv): Promise<Response> {
     const url = new URL(request.url);
     const correlationId = request.headers.get('x-correlation-id') ?? crypto.randomUUID();
+    const pool = resolveHyperdrivePool(env.HYPERDRIVE, env.POOL);
 
     try {
       // 1. Consulta de puestos por laboratorio (RF-054)
@@ -32,10 +31,10 @@ export default {
           roles: [UserRole.ADMIN, UserRole.RESPONSABLE_LAB, UserRole.DOCENTE, UserRole.ESTUDIANTE],
           requireLabId: labId
         });
-        if (!env.POOL) {
+        if (!pool) {
           throw new DomainWorkerError(503, 'DATABASE_NOT_CONFIGURED', 'Hyperdrive/Pool no configurado');
         }
-        const rows = await withHyperdriveTenantTx(env.POOL, actor.tenantId, async (client) => {
+        const rows = await withHyperdriveTenantTx(pool, actor.tenantId, async (client) => {
           const res = await client.query(
             'SELECT id, codigo_puesto, etiqueta, coordenada_x_2d, coordenada_y_2d, condicion FROM puestos_trabajo WHERE laboratorio_id = $1 ORDER BY codigo_puesto ASC',
             [labId]
@@ -50,66 +49,9 @@ export default {
         request.method === 'POST' &&
         (url.pathname === '/api/v1/open-lab/reservas' || url.pathname === '/api/v1/estudiantes/open-lab/reservar')
       ) {
-        const actor = await authorizeRequest(request, env, {
-          roles: [UserRole.ADMIN, UserRole.RESPONSABLE_LAB, UserRole.ESTUDIANTE]
+        return problemJson(404, 'NOT_IMPLEMENTED_HERE', 'La reserva Open Lab se atiende en NestJS durante la transición', url.pathname, correlationId, {
+          'X-Strangler-Unhandled': '1'
         });
-        const body = (await request.json().catch(() => null)) as {
-          laboratorioId?: string;
-          puestoId?: string;
-          fecha?: string;
-          horaInicio?: string;
-          duracionMinutos?: number;
-        } | null;
-        if (!body?.laboratorioId || !body?.puestoId || !body?.fecha || !body?.horaInicio) {
-          throw new DomainWorkerError(
-            400,
-            'VALIDATION_ERROR',
-            'laboratorioId, puestoId, fecha y horaInicio son obligatorios'
-          );
-        }
-
-        const duracion = Number(body.duracionMinutos ?? 60);
-        if (!Number.isFinite(duracion) || duracion <= 0 || duracion > MAX_OPEN_LAB_MINUTES) {
-          throw new DomainWorkerError(
-            422,
-            'MAX_DAILY_OPEN_LAB_EXCEEDED',
-            `La reserva Open Lab no puede superar ${MAX_OPEN_LAB_MINUTES} minutos (RN-STU-01)`
-          );
-        }
-
-        if (!env.POOL) {
-          throw new DomainWorkerError(503, 'DATABASE_NOT_CONFIGURED', 'Hyperdrive/Pool no configurado');
-        }
-
-        const reservation = await withHyperdriveTenantTx(env.POOL, actor.tenantId, async (client) => {
-          // RN-STU-02: prioridad absoluta a sesiones curriculares oficiales
-          const conflict = await client.query<{ id: string }>(
-            `SELECT id FROM sesiones_practica
-             WHERE laboratorio_id = $1 AND estado = 'ABIERTA'
-             LIMIT 1`,
-            [body.laboratorioId]
-          );
-          if (conflict.rows.length > 0) {
-            throw new DomainWorkerError(
-              409,
-              'CURRICULAR_SESSION_CONFLICT',
-              'Existe una sesión curricular prioritaria en ese laboratorio y horario (RN-STU-02)'
-            );
-          }
-
-          return {
-            reservaId: crypto.randomUUID(),
-            usuarioId: actor.id,
-            laboratorioId: body.laboratorioId,
-            puestoId: body.puestoId,
-            fecha: body.fecha,
-            horaInicio: body.horaInicio,
-            duracionMinutos: duracion,
-            estado: 'RESERVADA'
-          };
-        });
-
-        return okJson(reservation, 201);
       }
 
       if (
@@ -119,12 +61,12 @@ export default {
         const actor = await authorizeRequest(request, env, {
           roles: [UserRole.ADMIN, UserRole.RESPONSABLE_FACULTAD, UserRole.RESPONSABLE_LAB]
         });
-        if (!env.POOL) throw new DomainWorkerError(503, 'DATABASE_NOT_CONFIGURED', 'Hyperdrive/Pool no configurado');
+        if (!pool) throw new DomainWorkerError(503, 'DATABASE_NOT_CONFIGURED', 'Hyperdrive/Pool no configurado');
         const sql =
           url.pathname === '/api/v1/academico/reservas'
             ? 'SELECT * FROM reservas_laboratorio ORDER BY fecha_inicio ASC LIMIT 100'
             : 'SELECT * FROM corridas_experimentales ORDER BY ejecutado_en DESC LIMIT 100';
-        const rows = await withHyperdriveTenantTx(env.POOL, actor.tenantId, (c) => c.query(sql).then((r) => r.rows));
+        const rows = await withHyperdriveTenantTx(pool, actor.tenantId, (c) => c.query(sql).then((r) => r.rows));
         return okJson(rows);
       }
 
@@ -132,9 +74,9 @@ export default {
         const actor = await authorizeRequest(request, env, {
           roles: [UserRole.ESTUDIANTE, UserRole.DOCENTE, UserRole.ADMIN]
         });
-        if (!env.POOL) throw new DomainWorkerError(503, 'DATABASE_NOT_CONFIGURED', 'Hyperdrive/Pool no configurado');
+        if (!pool) throw new DomainWorkerError(503, 'DATABASE_NOT_CONFIGURED', 'Hyperdrive/Pool no configurado');
         const labId = url.searchParams.get('laboratorioId');
-        const puestosDisponibles = await withHyperdriveTenantTx(env.POOL, actor.tenantId, (c) =>
+        const puestosDisponibles = await withHyperdriveTenantTx(pool, actor.tenantId, (c) =>
           labId
             ? c
                 .query(

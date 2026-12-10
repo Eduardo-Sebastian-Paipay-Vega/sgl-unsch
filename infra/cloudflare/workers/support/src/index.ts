@@ -1,4 +1,4 @@
-import { AssetPatrimonialStatus, FailureCategory, IncidentPriority, IncidentStatus, UserRole } from '@sgl-unsch/contracts';
+import { AssetPatrimonialStatus, FailureCategory, IncidentPriority, UserRole, type IncidentStatus } from '@sgl-unsch/contracts';
 import {
   authorizeRequest,
   DomainWorkerError,
@@ -8,8 +8,8 @@ import {
   problemJson,
   type SessionDoNamespaceLike
 } from '../../../shared/http-kernel';
-import { withHyperdriveTenantTx, type HyperdriveBinding, type SqlPoolLike } from '../../../shared/hyperdrive-db';
-import { assertWorkerIncidentTransition, computeWorkerTriagePriority } from './policies';
+import { resolveHyperdrivePool, withHyperdriveTenantTx, type HyperdriveBinding, type SqlPoolLike } from '../../../shared/hyperdrive-db';
+import { assertWorkerIncidentTransition } from './policies';
 
 export interface SupportWorkerEnv {
   DEFAULT_TENANT_ID: string;
@@ -22,6 +22,7 @@ export default {
   async fetch(request: Request, env: SupportWorkerEnv): Promise<Response> {
     const url = new URL(request.url);
     const correlationId = request.headers.get('x-correlation-id') ?? crypto.randomUUID();
+    const pool = resolveHyperdrivePool(env.HYPERDRIVE, env.POOL);
 
     try {
       // 1. Reporte anónimo y directo vía QR público (P-02, RF-047 / RF-059)
@@ -35,12 +36,12 @@ export default {
         if (!body?.tituloFalla || !body?.descripcion) {
           throw new DomainWorkerError(400, 'VALIDATION_ERROR', 'tituloFalla y descripcion son obligatorios');
         }
-        if (!env.POOL) {
+        if (!pool) {
           throw new DomainWorkerError(503, 'DATABASE_NOT_CONFIGURED', 'Hyperdrive/Pool no configurado');
         }
         const token = decodeURIComponent(qrIncMatch[1]!);
 
-        const created = await withHyperdriveTenantTx(env.POOL, env.DEFAULT_TENANT_ID, async (client) => {
+        const created = await withHyperdriveTenantTx(pool, env.DEFAULT_TENANT_ID, async (client) => {
           const assetRes = await client.query<{ id: string; laboratorio_id: string; situacion_patrimonial: string }>(
             'SELECT id, laboratorio_id, situacion_patrimonial FROM activos WHERE token_publico_qr = $1',
             [token]
@@ -96,24 +97,9 @@ export default {
 
       // 2. Registro de incidencia autenticado con triaje automático (RF-018, RF-022)
       if (request.method === 'POST' && url.pathname === '/api/v1/incidencias') {
-        const actor = await authorizeRequest(request, env, {
-          roles: [UserRole.ADMIN, UserRole.RESPONSABLE_LAB, UserRole.TECNICO, UserRole.DOCENTE, UserRole.ESTUDIANTE]
+        return problemJson(404, 'NOT_IMPLEMENTED_HERE', 'El registro autenticado de incidencias se atiende en NestJS durante la transición', url.pathname, correlationId, {
+          'X-Strangler-Unhandled': '1'
         });
-        const body = (await request.json().catch(() => null)) as {
-          activoId?: string;
-          tituloFalla?: string;
-          descripcion?: string;
-          severidadReportada?: IncidentPriority;
-          afectaPracticaEnCurso?: boolean;
-        } | null;
-        if (!body?.activoId || !body?.tituloFalla || !body?.descripcion) {
-          throw new DomainWorkerError(400, 'VALIDATION_ERROR', 'activoId, tituloFalla y descripcion son obligatorios');
-        }
-        const prioridad = computeWorkerTriagePriority(
-          body.severidadReportada ?? IncidentPriority.MEDIA,
-          Boolean(body.afectaPracticaEnCurso)
-        );
-        return okJson({ activoId: body.activoId, prioridad, estado: IncidentStatus.REGISTRADA, reportadoPorId: actor.id }, 201);
       }
 
       // 3. Transición de estado de incidencia con If-Match (RF-030)
@@ -131,12 +117,12 @@ export default {
         if (!body?.estado) {
           throw new DomainWorkerError(400, 'VALIDATION_ERROR', 'estado es obligatorio');
         }
-        if (!env.POOL) {
+        if (!pool) {
           throw new DomainWorkerError(503, 'DATABASE_NOT_CONFIGURED', 'Hyperdrive/Pool no configurado');
         }
         const incId = stateMatch[1]!;
 
-        const updated = await withHyperdriveTenantTx(env.POOL, actor.tenantId, async (client) => {
+        const updated = await withHyperdriveTenantTx(pool, actor.tenantId, async (client) => {
           const cur = await client.query<{ id: string; estado: IncidentStatus; version: number }>(
             'SELECT id, estado, version FROM tickets_incidencia WHERE id = $1',
             [incId]
@@ -167,14 +153,14 @@ export default {
         const actor = await authorizeRequest(request, env, {
           roles: [UserRole.ADMIN, UserRole.RESPONSABLE_LAB, UserRole.TECNICO]
         });
-        if (!env.POOL) throw new DomainWorkerError(503, 'DATABASE_NOT_CONFIGURED', 'Hyperdrive/Pool no configurado');
+        if (!pool) throw new DomainWorkerError(503, 'DATABASE_NOT_CONFIGURED', 'Hyperdrive/Pool no configurado');
         const tableMap: Record<string, string> = {
           '/api/v1/metrologia/calibraciones': 'calibraciones_metrologia',
           '/api/v1/mantenimiento/repuestos': 'repuestos_almacen',
           '/api/v1/conocimiento/articulos': 'articulos_conocimiento'
         };
         const tbl = tableMap[url.pathname]!;
-        const rows = await withHyperdriveTenantTx(env.POOL, actor.tenantId, (c) =>
+        const rows = await withHyperdriveTenantTx(pool, actor.tenantId, (c) =>
           c.query(`SELECT * FROM ${tbl} ORDER BY creado_en DESC LIMIT 100`).then((r) => r.rows)
         );
         return okJson(rows);

@@ -5,6 +5,7 @@ import {
   Inject,
   Injectable,
   PayloadTooLargeException,
+  ServiceUnavailableException,
   UnsupportedMediaTypeException
 } from '@nestjs/common';
 import type {
@@ -119,6 +120,9 @@ export class R2StorageService {
   }
 
   private sign(method: 'PUT' | 'GET', objectKey: string, exp: number, mime: string, maxBytes: number): string {
+    if (this.config.NODE_ENV === 'production' && !this.config.R2_SIGNING_SECRET) {
+      throw new ServiceUnavailableException({ code: 'R2_SIGNING_SECRET_NOT_CONFIGURED', message: 'Almacenamiento no configurado' });
+    }
     const secret =
       this.config.R2_SIGNING_SECRET ?? this.config.JWT_SECRET ?? 'dev-r2-signing-secret-unsch-2026-min32';
     const payload = `${method}\n${objectKey}\n${exp}\n${mime}\n${maxBytes}`;

@@ -8,6 +8,7 @@ import { extractTenantSubdomain } from '../../shared/subdomain';
 export interface WebWorkerEnv {
   ASSETS: { fetch(req: Request): Promise<Response> };
   API_GATEWAY: { fetch(req: Request): Promise<Response> };
+  ORIGIN_WEB_URL?: string;
   VINEXT_SSR?: { fetch(req: Request): Promise<Response> };
 }
 
@@ -47,10 +48,21 @@ function hasSessionCookie(cookieHeader: string | null): boolean {
 }
 
 function isStaticOrInternalAsset(pathname: string): boolean {
-  if (pathname.startsWith('/_next/') || pathname === '/favicon.ico' || pathname === '/robots.txt' || pathname === '/sitemap.xml') {
+  if (pathname === '/favicon.ico' || pathname === '/robots.txt' || pathname === '/sitemap.xml') {
     return true;
   }
   return /\.[a-zA-Z0-9]+$/.test(pathname);
+}
+
+async function proxyWebOrigin(request: Request, origin: string): Promise<Response> {
+  const source = new URL(request.url);
+  const target = new URL(origin);
+  target.pathname = source.pathname;
+  target.search = source.search;
+  const headers = new Headers(request.headers);
+  headers.set('x-forwarded-host', source.host);
+  headers.set('x-forwarded-proto', source.protocol.slice(0, -1));
+  return fetch(new Request(target, { method: request.method, headers, body: request.body, redirect: 'manual' }));
 }
 
 export default {
@@ -75,12 +87,18 @@ export default {
     if (pathname === '/500') {
       const target = new URL(request.url);
       target.pathname = '/error/500';
-      return (env.VINEXT_SSR ?? env.ASSETS).fetch(new Request(target.toString(), request));
+      const rewritten = new Request(target.toString(), request);
+      if (env.VINEXT_SSR) return env.VINEXT_SSR.fetch(rewritten);
+      if (!env.ORIGIN_WEB_URL) return Response.json({ success: false, code: 'ORIGIN_WEB_NOT_CONFIGURED' }, { status: 503 });
+      return proxyWebOrigin(rewritten, env.ORIGIN_WEB_URL);
     }
     if (pathname === '/503') {
       const target = new URL(request.url);
       target.pathname = '/mantenimiento';
-      return (env.VINEXT_SSR ?? env.ASSETS).fetch(new Request(target.toString(), request));
+      const rewritten = new Request(target.toString(), request);
+      if (env.VINEXT_SSR) return env.VINEXT_SSR.fetch(rewritten);
+      if (!env.ORIGIN_WEB_URL) return Response.json({ success: false, code: 'ORIGIN_WEB_NOT_CONFIGURED' }, { status: 503 });
+      return proxyWebOrigin(rewritten, env.ORIGIN_WEB_URL);
     }
 
     // 3. Guard de navegación equivalente a apps/web/src/middleware.ts
@@ -93,6 +111,13 @@ export default {
       }
     }
 
-    return (env.VINEXT_SSR ?? env.ASSETS).fetch(request);
+    if (env.VINEXT_SSR) return env.VINEXT_SSR.fetch(request);
+    if (pathname.startsWith('/_next/') || !isStaticOrInternalAsset(pathname)) {
+      if (!env.ORIGIN_WEB_URL) {
+        return Response.json({ success: false, code: 'ORIGIN_WEB_NOT_CONFIGURED', error: 'El origen Next.js no está configurado' }, { status: 503 });
+      }
+      return proxyWebOrigin(request, env.ORIGIN_WEB_URL);
+    }
+    return env.ASSETS.fetch(request);
   }
 };

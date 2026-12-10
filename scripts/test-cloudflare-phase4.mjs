@@ -45,6 +45,12 @@ async function run() {
     const ssrHits = [];
     const apiHits = [];
     const env = {
+      VINEXT_SSR: {
+        async fetch(req) {
+          ssrHits.push(new URL(req.url).pathname);
+          return new Response('ssr-ok', { status: 200 });
+        }
+      },
       ASSETS: {
         async fetch(req) {
           ssrHits.push(new URL(req.url).pathname);
@@ -75,6 +81,28 @@ async function run() {
     await webWorker.fetch(new Request('https://web.unsch.edu.pe/500'), env);
     await webWorker.fetch(new Request('https://web.unsch.edu.pe/503'), env);
     assert.ok(ssrHits.includes('/error/500') && ssrHits.includes('/mantenimiento'));
+
+    const prevFetch = globalThis.fetch;
+    let proxiedPath = null;
+    globalThis.fetch = async (request) => {
+      proxiedPath = new URL(request.url).pathname;
+      return new Response('origin-next-ok', { status: 200 });
+    };
+    try {
+      const originRes = await webWorker.fetch(
+        new Request('https://staging.unsch.edu.pe/activos?pagina=2', { headers: { cookie: 'sgl_sid=abc' } }),
+        { ...env, VINEXT_SSR: undefined, ORIGIN_WEB_URL: 'https://next-origin.staging.local' }
+      );
+      assert.equal(originRes.status, 200);
+      assert.equal(proxiedPath, '/activos');
+      await webWorker.fetch(
+        new Request('https://staging.unsch.edu.pe/500'),
+        { ...env, VINEXT_SSR: undefined, ORIGIN_WEB_URL: 'https://next-origin.staging.local' }
+      );
+      assert.equal(proxiedPath, '/error/500');
+    } finally {
+      globalThis.fetch = prevFetch;
+    }
 
     await webWorker.fetch(new Request('https://web.unsch.edu.pe/api/v1/health'), env);
     assert.deepEqual(apiHits, ['/api/v1/health']);

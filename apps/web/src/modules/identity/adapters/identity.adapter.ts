@@ -201,6 +201,7 @@ export interface UsuarioRbacDTO {
 export interface LoginCredentialsInput {
   email: string;
   password: string;
+  turnstileToken?: string;
   remember_me?: boolean;
 }
 
@@ -671,7 +672,7 @@ export const identityAdapter = {
     return guarded(async () => {
       const res = await apiFetch<LoginResponseDto>('/auth/login', {
         method: 'POST',
-        body: JSON.stringify({ email, password: input.password }),
+        body: JSON.stringify({ email, password: input.password, ...(input.turnstileToken ? { turnstileToken: input.turnstileToken } : {}) }),
         skipAuthRedirect: true,
         skipSystemRedirect: true
       });

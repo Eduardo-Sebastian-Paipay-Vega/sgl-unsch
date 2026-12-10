@@ -62,6 +62,9 @@ jobs:
           pnpm --filter @sgl-unsch/api run test:cov
           pnpm --filter @sgl-unsch/web run test
 
+      - name: Pruebas de Workers y artefactos Cloudflare (sin despliegue)
+        run: pnpm test:cloudflare
+
       - name: Exportar el contrato OpenAPI
         run: pnpm --filter @sgl-unsch/api run openapi:export
 
@@ -149,3 +152,23 @@ jobs:
           pnpm db:migrate
           pnpm db:migrate:check | tee check.txt
           grep -q "Pendientes: 0" check.txt
+
+  # Despliegue automático por rama (ADR-005, CHG-0005): solo en push, nunca en Pull Request,
+  # y solo si pasaron las tres validaciones. `dev` → staging, `main` → producción.
+  desplegar-staging:
+    name: Desplegar staging (Cloudflare)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    needs: [validate, seguridad, migraciones]
+    uses: ./.github/workflows/deploy-cloudflare.yml
+    with:
+      environment: staging
+    secrets: inherit
+
+  desplegar-produccion:
+    name: Desplegar producción (Cloudflare)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [validate, seguridad, migraciones]
+    uses: ./.github/workflows/deploy-cloudflare.yml
+    with:
+      environment: production
+    secrets: inherit

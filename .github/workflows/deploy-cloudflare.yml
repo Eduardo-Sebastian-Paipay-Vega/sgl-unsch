@@ -1,0 +1,95 @@
+name: Deploy Cloudflare
+
+# Workflow reutilizable (ADR-005, CHG-0005). Lo invoca `ci.yml` solo después de que pasen
+# validate, seguridad y migraciones en un push a `dev` (staging) o `main` (producción).
+# Se usa `workflow_call` y no `workflow_run` porque `workflow_run` solo se dispara desde la
+# copia del workflow en la rama por defecto (`main`) y su `github.ref` es siempre `main`.
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: GitHub Environment de destino (staging o production)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Publicar ${{ inputs.environment }} en Cloudflare
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ inputs.environment }}
+      url: https://${{ vars.CF_WEB_HOSTNAME }}
+    # Un despliegue a medias es peor que uno en cola: no se cancela, se encola por entorno.
+    concurrency:
+      group: cloudflare-deploy-${{ inputs.environment }}
+      cancel-in-progress: false
+    timeout-minutes: 45
+    steps:
+      # Mientras el environment no tenga el token, el despliegue se omite con un aviso visible
+      # en lugar de fallar en cada push: la configuración externa aún está pendiente (runbook).
+      - name: Comprobar configuración del environment
+        id: preflight
+        env:
+          HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+        run: |
+          if [ "$HAS_TOKEN" != "true" ]; then
+            echo "::warning title=Despliegue omitido::El environment ${{ inputs.environment }} no tiene CLOUDFLARE_API_TOKEN. Ver docs/deployment/cloudflare-staging.md."
+            echo "### Despliegue ${{ inputs.environment }} OMITIDO: falta CLOUDFLARE_API_TOKEN" >> "$GITHUB_STEP_SUMMARY"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.preflight.outputs.ready == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.preflight.outputs.ready == 'true'
+        with:
+          node-version: 22
+
+      - uses: pnpm/action-setup@v4
+        if: steps.preflight.outputs.ready == 'true'
+        with:
+          version: 11.3.0
+
+      - run: pnpm install --frozen-lockfile
+        if: steps.preflight.outputs.ready == 'true'
+
+      - name: Publicar ${{ inputs.environment }}
+        if: steps.preflight.outputs.ready == 'true'
+        env:
+          CF_DEPLOY_ENV: ${{ inputs.environment }}
+          CF_WEB_HOSTNAME: ${{ vars.CF_WEB_HOSTNAME }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CF_HYPERDRIVE_ID: ${{ vars.CF_HYPERDRIVE_ID }}
+          CF_CONFIG_KV_ID: ${{ vars.CF_CONFIG_KV_ID }}
+          APP_DATABASE_URL: ${{ secrets.APP_DATABASE_URL }}
+          APP_REDIS_URL: ${{ secrets.APP_REDIS_URL }}
+          APP_JWT_SECRET: ${{ secrets.APP_JWT_SECRET }}
+          APP_CORS_ORIGIN: ${{ vars.APP_CORS_ORIGIN }}
+          EDGE_INTERNAL_SECRET: ${{ secrets.EDGE_INTERNAL_SECRET }}
+          R2_SIGNING_SECRET: ${{ secrets.R2_SIGNING_SECRET }}
+          TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET }}
+          TURNSTILE_HOSTNAMES: ${{ vars.TURNSTILE_HOSTNAMES }}
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+        run: node scripts/deploy-cloudflare.mjs
+
+      - name: Comprobar disponibilidad pública
+        if: steps.preflight.outputs.ready == 'true'
+        env:
+          CF_WEB_HOSTNAME: ${{ vars.CF_WEB_HOSTNAME }}
+        run: |
+          for i in $(seq 1 10); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://${CF_WEB_HOSTNAME}/" || true)
+            echo "Intento $i: HTTP $code"
+            if [ "$code" -ge 200 ] && [ "$code" -lt 400 ]; then exit 0; fi
+            sleep 15
+          done
+          echo "::error::https://${CF_WEB_HOSTNAME}/ no respondió 2xx/3xx tras el despliegue"
+          exit 1

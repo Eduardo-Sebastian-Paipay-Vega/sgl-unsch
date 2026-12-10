@@ -5,6 +5,7 @@ import { Menu } from 'lucide-react';
 import { useInstitution } from '@/shared/providers/institution-provider';
 import { SessionProvider, useSession } from '@/shared/providers/session-provider';
 import { AppSidebar } from '@/shared/components/sidebar';
+import { InstitutionEmblem } from '@/shared/components/institution-emblem';
 import { ThemeToggle } from '@/shared/components/theme-toggle';
 import { SkeletonScreen } from '@/shared/system-states';
 
@@ -75,7 +76,15 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
           >
             <Menu className="w-5 h-5" />
           </button>
-          <span className="text-sm font-semibold text-foreground">SGL {config.code}</span>
+          <div className="flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="w-7 h-8 flex items-center justify-center text-[9px] font-bold text-foreground shrink-0"
+            >
+              <InstitutionEmblem />
+            </span>
+            <span className="text-sm font-semibold text-foreground">SGL {config.code}</span>
+          </div>
           <ThemeToggle variant="icon" />
         </div>
 

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-label="UNSCH Labs">
+  <!-- Marca compacta de UNSCH Labs para el sidebar colapsado: «U» sobre borgoña + pastilla «• Labs». -->
+  <rect width="40" height="40" rx="11" fill="#4F000B"/>
+  <path d="M11.5 8.5v12a8.5 8.5 0 0 0 17 0v-12" fill="none" stroke="#FAF7F3" stroke-width="5.2"/>
+  <rect x="21" y="26.5" width="16" height="10" rx="4" fill="#0B0809" stroke="#FAF7F3" stroke-width="1.4"/>
+  <circle cx="26" cy="31.5" r="1.8" fill="#FAF7F3"/>
+  <rect x="29.2" y="30.4" width="5" height="2.2" rx="1.1" fill="#FAF7F3"/>
+</svg>

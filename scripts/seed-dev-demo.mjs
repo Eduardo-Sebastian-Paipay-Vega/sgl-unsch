@@ -7,6 +7,11 @@
  *  2) Tipos de laboratorio, escuela EPIS, laboratorios LAB-IS-01 / LAB-IS-02, puesto PC-01
  *  3) Activo semilla UNSCH-PAT-001 (SBN 740899500001, QR `qr-unsch-demo-token-001`)
  *  4) Los 6 usuarios canónicos (P-03) con hash scrypt y sus ámbitos en `ambitos_usuario`.
+ *  5) Datos de demostración (mock) de todos los módulos: `database/seeds/02_datos_demo.sql`,
+ *     4 usuarios demo adicionales y los ámbitos de laboratorio de cada responsable/técnico.
+ *
+ * `pnpm db:seed`          → base + datos de demostración
+ * `pnpm db:seed -- --base` → solo la base (sin datos de demostración)
  */
 import { randomBytes, scrypt as scryptCb } from 'node:crypto';
 import fs from 'node:fs';
@@ -32,7 +37,25 @@ const IDS = {
   lab2Id: '20000000-0000-4000-8000-000000000002',
   puesto1Id: '21000000-0000-4000-8000-000000000001',
   escuelaId: '30000000-0000-4000-8000-000000000001',
-  assetId: '50000000-0000-4000-8000-000000000001'
+  assetId: '50000000-0000-4000-8000-000000000001',
+  tech2Id: '10000000-0000-4000-8000-000000000007',
+  labResp2Id: '10000000-0000-4000-8000-000000000008',
+  labResp3Id: '10000000-0000-4000-8000-000000000009',
+  docente2Id: '10000000-0000-4000-8000-00000000000a'
+};
+
+const WITH_DEMO = !process.argv.includes('--base');
+
+/** Ámbitos de laboratorio de los usuarios sobre los laboratorios de la demo (por código de sala). */
+const DEMO_LAB_SCOPES = {
+  'tecnico@unsch.edu.pe': ['LAB-IS-01', 'LAB-IS-02', 'LAB-IS-03', 'DEP-IS-01'],
+  'tecnico2@unsch.edu.pe': ['LAB-IS-01', 'LAB-IQ-01', 'LAB-BIO-01', 'LAB-IC-01'],
+  'resplab@unsch.edu.pe': ['LAB-IS-01', 'LAB-IS-02', 'LAB-IS-03', 'DEP-IS-01'],
+  'resplab2@unsch.edu.pe': ['LAB-IQ-01', 'LAB-BIO-01'],
+  'resplab3@unsch.edu.pe': ['LAB-IC-01'],
+  'docente@unsch.edu.pe': ['LAB-IS-01', 'LAB-IS-02', 'LAB-IS-03'],
+  'docente2@unsch.edu.pe': ['LAB-IS-03', 'LAB-IQ-01', 'LAB-BIO-01'],
+  'estudiante@unsch.edu.pe': ['LAB-IS-01', 'LAB-IS-02']
 };
 
 async function hashPassword(password) {
@@ -134,6 +157,15 @@ async function main() {
       { id: IDS.docenteId, email: 'docente@unsch.edu.pe', pass: 'DocSgl2026!', name: 'Docente UNSCH', dni: '44556677', code: 'DOC001', role: 'DOCENTE', scope: { lab: lab1Id } },
       { id: IDS.estudianteId, email: 'estudiante@unsch.edu.pe', pass: 'EstSgl2026!', name: 'Estudiante UNSCH', dni: '55667788', code: '20210001', role: 'ESTUDIANTE', scope: { lab: lab1Id } }
     ];
+    if (WITH_DEMO) {
+      // Usuarios demo adicionales: sus ámbitos de laboratorio se asignan tras cargar 02_datos_demo.sql
+      users.push(
+        { id: IDS.tech2Id, email: 'tecnico2@unsch.edu.pe', pass: 'TechSgl2026!', name: 'Carlos Quispe Huamán', dni: '46281937', code: 'TEC002', role: 'TECNICO', scope: null },
+        { id: IDS.labResp2Id, email: 'resplab2@unsch.edu.pe', pass: 'LabSgl2026!', name: 'María Gutiérrez Palomino', dni: '40917263', code: 'LAB002', role: 'RESPONSABLE_LAB', scope: null },
+        { id: IDS.labResp3Id, email: 'resplab3@unsch.edu.pe', pass: 'LabSgl2026!', name: 'Jorge Cárdenas Vílchez', dni: '43570128', code: 'LAB003', role: 'RESPONSABLE_LAB', scope: null },
+        { id: IDS.docente2Id, email: 'docente2@unsch.edu.pe', pass: 'DocSgl2026!', name: 'Rosa Mendoza Aronés', dni: '41785236', code: 'DOC002', role: 'DOCENTE', scope: null }
+      );
+    }
 
     for (const u of users) {
       const hash = await hashPassword(u.pass);
@@ -176,13 +208,37 @@ async function main() {
       }
     }
 
+    if (WITH_DEMO) {
+      const demoSql = fs
+        .readFileSync(path.join(rootDir, 'database', 'seeds', '02_datos_demo.sql'), 'utf8')
+        .replace(/^\uFEFF/, '');
+      await client.query(demoSql);
+
+      for (const [email, labCodes] of Object.entries(DEMO_LAB_SCOPES)) {
+        await client.query(
+          `INSERT INTO ambitos_usuario (usuario_id, laboratorio_id)
+           SELECT u.id, l.id
+             FROM usuarios u
+             JOIN laboratorios l ON l.tenant_id = $1 AND l.codigo_sala = ANY($3::text[])
+            WHERE u.email = $2
+           ON CONFLICT DO NOTHING`,
+          [TENANT_ID, email, labCodes]
+        );
+      }
+    }
+
     const counts = await client.query(`
       SELECT
         (SELECT count(*)::int FROM information_schema.tables WHERE table_schema = 'public') AS tablas,
         (SELECT count(*)::int FROM usuarios) AS usuarios,
         (SELECT count(*)::int FROM roles) AS roles,
         (SELECT count(*)::int FROM laboratorios) AS laboratorios,
-        (SELECT count(*)::int FROM activos) AS activos
+        (SELECT count(*)::int FROM activos) AS activos,
+        (SELECT count(*)::int FROM tickets_incidencia) AS incidencias,
+        (SELECT count(*)::int FROM ordenes_mantenimiento_preventivo) AS preventivos,
+        (SELECT count(*)::int FROM grupos_practica) AS grupos,
+        (SELECT count(*)::int FROM sesiones_practica) AS sesiones,
+        (SELECT count(*)::int FROM lecturas_iot_ambiental) AS lecturas_iot
     `);
     console.log('✓ Semilla dev/UAT aplicada:', JSON.stringify(counts.rows[0]));
   } finally {

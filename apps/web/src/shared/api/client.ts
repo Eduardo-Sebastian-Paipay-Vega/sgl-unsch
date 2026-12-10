@@ -7,7 +7,8 @@ import {
 } from '@/shared/system-states/system-state-bus';
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
+  process.env.NEXT_PUBLIC_API_URL ||
+  (process.env.NODE_ENV === 'production' ? '/api/v1' : 'http://localhost:3001/api/v1');
 
 export class ApiClientError extends Error {
   public readonly traceId?: string;

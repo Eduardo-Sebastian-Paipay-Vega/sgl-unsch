@@ -9,6 +9,7 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  MaxLength,
   Min,
   MinLength,
   ValidateNested
@@ -17,6 +18,11 @@ import { Type } from 'class-transformer';
 import { EnvironmentType, UserAccountStatus, UserRole } from '@sgl-unsch/contracts';
 
 export class LoginBodyDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(2048)
+  turnstileToken?: string;
+
   @IsEmail()
   email!: string;
 
