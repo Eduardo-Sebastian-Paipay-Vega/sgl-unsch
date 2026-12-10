@@ -70,7 +70,7 @@ No guardar valores en Git. Reemplazar placeholders solo por IDs de recursos aisl
 
 ## Evidencia actual
 
-La cuenta Cloudflare de Paipay quedó identificada y los recursos KV, R2 y Queue de staging figuran provisionados en el inventario. Wrangler confirma que `sgl-unsch-web-opennext-staging` todavía no existe; no hay Worker desplegado ni Hyperdrive configurado. GitHub ya tiene los environments `staging` y `production` y la variable compartida `CLOUDFLARE_ACCOUNT_ID`; todavía no hay secretos de Cloudflare en el repositorio. No se han creado bases ni recursos de producción, ni se ha comprobado la zona `paipay.org`. No marcar `DESPLEGADO_STAGING` hasta verificar URL, API, autenticación y persistencia reales.
+La cuenta Cloudflare de Paipay quedó identificada; los KV, R2 y Queue de staging y producción están provisionados. El KV de producción quedó vinculado a la variable `CF_CONFIG_KV_ID` del environment `production`. Wrangler confirma que aún no hay Workers publicados ni Hyperdrive. GitHub tiene los environments `staging` y `production`, la variable compartida `CLOUDFLARE_ACCOUNT_ID` y hostnames de destino; faltan los secrets de despliegue y Hyperdrive/base de ambos entornos. La zona `paipay.org` está pendiente de activación. Los dry-runs empaquetaron Gateway, seis Workers de dominio y Workflows en ambos entornos, sin publicar. El build OpenNext completo falló en Windows al resolver symlinks de pnpm y Wrangler no pudo validar el API Container porque no hay Docker local. No marcar `DESPLEGADO_STAGING` hasta verificar URL, API, autenticación y persistencia reales.
 
 ## Despliegue automático por ramas (CHG-0005)
 
@@ -83,13 +83,13 @@ El job usa el GitHub Environment del destino, se encola por entorno (`cloudflare
 1. Valida `CF_WEB_HOSTNAME` y las variables obligatorias; deriva `APP_CORS_ORIGIN`, `TURNSTILE_HOSTNAMES` y `NEXT_PUBLIC_SITE_URL` del hostname si el environment no los fija.
 2. Genera configuraciones `*.ci.generated.jsonc` por entorno (sufijo `-staging`/`-production`, Hyperdrive, KV, R2, Queue, Analytics Engine y Service Bindings del entorno) y adjunta `CF_WEB_HOSTNAME` como Custom Domain del Worker OpenNext.
 3. Construye OpenNext y publica: API Container → (solo en el primer despliegue del entorno) Gateway *bootstrap* sin Service Bindings de dominio → seis Workers de dominio → Workflows → Gateway completo → frontend. El *bootstrap* resuelve la dependencia circular Gateway ⇄ Workers de dominio (`SessionDO` con `script_name`); se activa solo si Wrangler responde que `sgl-unsch-identity-worker-<entorno>` no existe (código 10007) y cualquier otro error detiene el despliegue.
-4. Carga secretos con `wrangler secret bulk` (API Container, Gateway, integrity) y borra configuraciones generadas y archivos temporales de secretos aun si un paso falla.
+4. Carga los secretos en cuanto se publica cada servicio que los necesita (API Container, integrity, Gateway), y adjunta el Custom Domain del frontend al final. Borra configuraciones generadas y archivos temporales de secretos aun si un paso falla; así la URL pública no se activa antes de tener secrets cargados.
 
-> El script tiene modo `CF_DEPLOY_DRY_RUN=true`: empaqueta la web y comprueba las configuraciones con `wrangler deploy --dry-run` sin consultar Workers existentes, desplegar ni cargar secretos. Construye dentro de `apps/web/.next`; no ejecutarlo mientras esté activo `next dev`.
+> El script tiene modo `CF_DEPLOY_DRY_RUN=true`: no consulta estado remoto, no publica y no carga secretos. En un host compatible construye OpenNext y valida los paquetes con `wrangler deploy --dry-run`. Para validar los bindings sin Docker ni empaquetado web, se puede combinar con `CF_SKIP_API_CONTAINER=true` y `CF_SKIP_OPENNEXT_BUILD=true`; esa validación es parcial. El build OpenNext escribe en `apps/web/.next`; no ejecutarlo mientras esté activo `next dev`.
 
 ### GitHub Environments
 
-Crear los environments `staging` y `production` en Settings → Environments y añadir en **cada uno**:
+Los environments `staging` y `production` ya están creados en GitHub. Añadir en **cada uno**:
 
 - **Secrets:** `CLOUDFLARE_API_TOKEN`, `APP_DATABASE_URL`, `APP_REDIS_URL`, `APP_JWT_SECRET`, `EDGE_INTERNAL_SECRET`, `R2_SIGNING_SECRET`, `TURNSTILE_SECRET`.
 - **Turnstile del login (RF-001):** variables `TURNSTILE_SITE_KEY` (clave pública del widget; se inyecta como `NEXT_PUBLIC_TURNSTILE_SITE_KEY` al construir OpenNext) y `TURNSTILE_HOSTNAMES` (`staging.paipay.org` en staging, `paipay.org` en production; admite `*.paipay.org` para subdominios de carrera). El widget se crea en Cloudflare → Turnstile en modo *Managed* con los dominios `staging.paipay.org`, `paipay.org`, `localhost` y `127.0.0.1`. El API valida en Siteverify `success`, la acción `login` y el hostname antes de revisar credenciales; sin estos valores el despliegue se detiene en el preflight y, si faltaran en ejecución, el login responde 503.
@@ -101,7 +101,7 @@ El token debe pertenecer a la cuenta correcta y tener permisos de escritura para
 ### Recursos pendientes de aprovisionar
 
 - Staging: completar PlanetScale Postgres y Hyperdrive, resolver el sustituto o disponibilidad de Redis y cargar secretos. El KV, bucket R2 y Queue listados arriba ya existen; no se ha confirmado un Hyperdrive operativo.
-- Producción: crear base Postgres y Hyperdrive, KV independiente, bucket `sgl-unsch-evidencias-production`, Queue `sgl-unsch-domain-events-production` y Analytics Engine `sgl_unsch_edge_metrics_production`. La cuenta debe tener activa la zona `paipay.org` para que Wrangler adjunte los Custom Domains `staging.paipay.org` y `paipay.org` al Worker OpenNext.
+- Producción: ya están creados el KV independiente `sgl-unsch-config-production`, bucket `sgl-unsch-evidencias-production` y Queue `sgl-unsch-domain-events-production`; Wrangler crea Analytics Engine `sgl_unsch_edge_metrics_production` al primer write. Falta la base Postgres y Hyperdrive. La cuenta debe activar la zona `paipay.org` para que Wrangler adjunte los Custom Domains `staging.paipay.org` y `paipay.org` al Worker OpenNext.
 - Aplicar migraciones y semilla sintética en staging. Producción requiere autorización y datos iniciales propios; nunca ejecutar la semilla de demostración sobre datos reales.
 - `APP_REDIS_URL` es requerido por NestJS en Containers. Resolver D-CF-01 antes de que la API pueda iniciar en Cloudflare.
 
@@ -111,7 +111,7 @@ El preflight detiene la publicación si faltan secretos, Hyperdrive u otros iden
 
 - La cuenta Cloudflare `7d69bb72d33b3bf51f152b3e99edc9f0` tiene **una sola zona: `pagpa.org`** (activa). **`paipay.org` no está en la cuenta.**
 - `paipay.org` está registrado en Namecheap y **suspendido por verificación WHOIS pendiente** (sus nameservers son `failed-whois-verification.namecheap.com` y `verify-contact-details.namecheap.com`): hoy no resuelve.
-- **Actualización 2026-12-10:** zona `paipay.org` añadida a la cuenta (ID `cc837125d489cf66e11c57301b42392f`, plan Free, estado `pending`). Nameservers asignados: `etienne.ns.cloudflare.com` y `nadia.ns.cloudflare.com`; deben configurarse en Namecheap tras levantar la suspensión WHOIS. Variable `CF_WEB_HOSTNAME` creada en los environments (`staging.paipay.org` / `paipay.org`).
+- **Actualización 2026-12-10:** zona `paipay.org` añadida a la cuenta (ID `cc837125d489cf66e11c57301b42392f`, plan Free, estado `pending`). Nameservers asignados: `etienne.ns.cloudflare.com` y `nadia.ns.cloudflare.com`; deben configurarse en Namecheap tras levantar la suspensión WHOIS. Variable `CF_WEB_HOSTNAME` creada en los environments (`staging.paipay.org` / `paipay.org`). Widget Turnstile **«SGL-UNSCH paipay.org»** creado (modo *Managed*, dominio `paipay.org`, que cubre sus subdominios; site key `0x4AAAAAAGplE6Pw3hsHLMhh`) y cargado en ambos environments: secret `TURNSTILE_SECRET` (verificado contra Siteverify), variables `TURNSTILE_SITE_KEY` y `TURNSTILE_HOSTNAMES` (`staging.paipay.org`; `paipay.org,*.paipay.org`). El widget no incluye `localhost`: en desarrollo local se usan las claves de prueba oficiales de Cloudflare.
 - No hay ningún Worker `sgl-unsch-*` publicado ni Hyperdrive creado. Existen KV `sgl-unsch-config-staging`, R2 `sgl-unsch-evidencias-staging` y Queue `sgl-unsch-domain-events-staging`.
 
 ### Pasos externos que dependen del líder (en orden)
@@ -120,5 +120,9 @@ El preflight detiene la publicación si faltan secretos, Hyperdrive u otros iden
 2. **Token:** crear en Cloudflare un API Token de cuenta con *Workers Scripts: Edit*, *Workers KV Storage: Edit*, *Workers R2 Storage: Edit*, *Queues: Edit*, *Hyperdrive: Edit*, *Containers: Edit*, *Workers Routes / Zone: Edit* y *DNS: Edit* sobre la zona, y *Account Analytics: Read*; cargarlo como secret `CLOUDFLARE_API_TOKEN` en ambos environments de GitHub.
 3. **Datos:** crear PlanetScale Postgres + Hyperdrive de staging (sección anterior) y resolver Redis (D-CF-01).
 4. **GitHub Environments:** cargar los secrets y variables listados arriba (incluida `CF_WEB_HOSTNAME`). Recomendado: en `production`, regla *Required reviewers* y *Deployment branches: main*; en `staging`, *Deployment branches: dev*.
-5. **Producción:** crear KV, R2 `sgl-unsch-evidencias-production`, Queue `sgl-unsch-domain-events-production`, base y Hyperdrive de producción, y cargar `CF_CONFIG_KV_ID`/`CF_HYPERDRIVE_ID` en `production`.
+5. **Producción:** ya existen KV, R2 y Queue; falta base y Hyperdrive de producción y cargar `CF_HYPERDRIVE_ID` en `production`. `CF_CONFIG_KV_ID` ya está configurada.
 6. **Primer despliegue:** con todo lo anterior, el commit de esta configuración en `dev` (push aprobado) dispara staging. Producción solo tras un merge autorizado `dev → main`.
+
+### Decisión 2026-12-10: solo producción por ahora
+
+Por costo, el líder decidió publicar únicamente producción en `paipay.org` (merge `dev → main`). El environment `staging` queda sin `CLOUDFLARE_API_TOKEN`, de modo que el job de staging se omite con aviso. Zona `paipay.org` **activa** en Cloudflare. Ya existen en producción: KV `sgl-unsch-config-production`, R2 `sgl-unsch-evidencias-production`, Queue `sgl-unsch-domain-events-production`, y en el environment `production` los secrets `APP_JWT_SECRET`, `EDGE_INTERNAL_SECRET`, `R2_SIGNING_SECRET` (generados aleatoriamente) y `TURNSTILE_SECRET`. Pendiente del líder: base PlanetScale Postgres + Hyperdrive (`APP_DATABASE_URL`, `CF_HYPERDRIVE_ID`), Redis (`APP_REDIS_URL`) y `CLOUDFLARE_API_TOKEN` (la sesión OAuth de Wrangler/cf no puede crear tokens).
