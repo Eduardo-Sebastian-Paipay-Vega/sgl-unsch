@@ -1,8 +1,11 @@
 # Documentación Técnica, Arquitectura y Requerimientos Funcionales — SGL-UNSCH
 
 > **Fecha de auditoría:** 2026-12-10  
-> **Rama / Commit auditado:** `dev` / `1cdde3f` (árbol de trabajo con cambios sin confirmar en ~50 archivos; se auditó el estado en disco)  
+> **Rama / Commit auditado:** `dev` / `2c9236a` (sin cambios en archivos rastreados; solo hay carpetas sin seguimiento de skills del toolkit y `.cursor/`). Revisión anterior: `1cdde3f`.  
 > **Alcance:** Auditoría integral basada en evidencia del código fuente. Documento de solo lectura: no se modificó código.
+
+> [!NOTE]
+> **Cambios de esta revisión (commits `a4589af..2c9236a`).** La matriz RF no cambia: los 155 endpoints siguen siendo los mismos y no hubo cambios en controladores, servicios ni adaptadores web. Cambian la plataforma de datos y el despliegue: **Neon PostgreSQL** sustituye a PlanetScale en staging y producción (CHG-0006, ADR-004); las sesiones pueden vivir solo en `SessionDO` y Redis pasa a ser opcional; `DATABASE_URL` rechaza el endpoint `-pooler` de Neon; el Gateway puede tener dominio propio (`CF_API_HOSTNAME`); el Worker web redirige `http` → `https`; el arranque en frío del API Container se amplía a 120 s. Se añaden H-17 a H-19 en §7.
 
 > [!NOTE]
 > **Método.** El catálogo RF **no** se renumeró: el proyecto ya fija 89 RF canónicos (`RF-001`…`RF-089`) en [`docs/fase de rfh/fichas_rf/`](fase%20de%20rfh/fichas_rf/) y `AGENTS.md` prohíbe inventar otros. Cada RF se contrastó contra el código real con un script de verificación: endpoints declarados en los controladores NestJS (`@Controller` + `@Get/@Post/@Put/@Patch/@Delete`), páginas `page.tsx` de `apps/web/src/app/` y llamadas `deferred*('RF-NNN', …)` de los adaptadores web. Las rutas web y endpoints esperados salen de [`docs/requirements/matriz-rf-arquitectura.md`](requirements/matriz-rf-arquitectura.md).
@@ -27,8 +30,8 @@
 | Organización | Monorepo **pnpm** (`pnpm@11.3.0`), workspaces `apps/*` y `packages/*` | `package.json -> packageManager`, `pnpm-workspace.yaml` |
 | Frontend | Next.js 15 (App Router, SSR, `output: 'standalone'`) + React 19 + PrimeReact 10.9.9 + Tailwind | `apps/web/package.json`, `apps/web/next.config.ts` |
 | Backend | Monolito modular NestJS 10, API REST versionada `/api/v1`, OpenAPI (Swagger) fuera de producción | `apps/api/src/main.ts`, `apps/api/src/app.setup.ts` |
-| Persistencia | PostgreSQL 16 con SQL puro (Kysely como *query builder*, sin ORM de modelos); RLS por `tenant_id` | `database/migrations/*.sql`, `apps/api/src/modules/*/infrastructure/kysely-*.repository.ts`, `database/migrations/006_multi_tenant_rls.sql` |
-| Caché / sesiones | Redis 7 (ioredis) o Durable Object `SessionDO` en el Edge | `apps/api/src/infrastructure/session/session-store.service.ts` |
+| Persistencia | PostgreSQL con SQL puro (Kysely como *query builder*, sin ORM de modelos); RLS por `tenant_id`. En la nube: **Neon** (endpoint directo para NestJS; Hyperdrive para Workers). En local: PostgreSQL 16 en Docker | `database/migrations/*.sql`, `apps/api/src/modules/*/infrastructure/kysely-*.repository.ts`, `database/migrations/006_multi_tenant_rls.sql`, `apps/api/src/config/env.schema.ts -> DATABASE_URL`, ADR-004 / CHG-0006 |
+| Caché / sesiones | Durable Object `SessionDO` en el Edge (con `SESSION_DO_BASE_URL` + `EDGE_INTERNAL_SECRET`) o, si no está configurado, Redis 7 (ioredis). Con `SessionDO`, Redis es opcional | `apps/api/src/infrastructure/session/session-store.service.ts`, `apps/api/src/config/env.schema.ts -> superRefine` |
 | Edge | Cloudflare Workers: Gateway (Strangler Fig), 6 Workers de dominio, Workflows, Durable Objects, R2, KV, Queues, Hyperdrive, Containers | `infra/cloudflare/**/wrangler.jsonc` |
 | Multitenancy | Subdominio por carrera/facultad (`x-tenant-subdomain`), RLS en PostgreSQL | `apps/web/src/middleware.ts`, `infra/cloudflare/shared/subdomain.ts` |
 
@@ -165,7 +168,7 @@
 - **M1 Identidad.** Sesión por cookie HttpOnly `sgl_sid` (no JWT en el navegador); contraseñas con `scrypt` nativo (`apps/api/src/common/security/password-hasher.ts`); guards globales `ThrottlerGuard`, `SessionAuthGuard`, `CsrfGuard` y `DynamicRbacGuard` (`APP_GUARD` en `apps/api/src/app.module.ts`) (`apps/api/src/common/guards/`). Auto-registro JIT limitado a `@unsch.edu.pe` y a los roles `DOCENTE`/`ESTUDIANTE`, validado ya en el Edge (`infra/cloudflare/edge-gateway/src/index.ts`, paso 6). Login protegido con Cloudflare Turnstile (§4.3).
 - **M2 Inventario.** El activo tiene tres ejes de estado (`condicion_tecnica`, `disponibilidad`, `situacion_patrimonial`, `docs/requirements/modelos-estado.md`); la máquina de estados se replica en el Edge (`infra/cloudflare/workers/assets/src/state-machine.ts`). La ficha QR pública usa un token opaco (`GET /api/v1/public/activos/qr/{token}`). La importación masiva tiene prevalidación/confirmación en la API y un Workflow durable (`infra/cloudflare/workflows/src/bulk-asset-import.workflow.ts`).
 - **M3 Soporte.** Ciclo de incidencia `REGISTRADA → ASIGNADA → EN_DIAGNOSTICO → EN_ATENCION → RESUELTA → CERRADA` (o `CANCELADA`); reporte anónimo por QR (`POST /api/v1/public/activos/qr/{token}/incidencias`) que el Gateway valida (`tituloFalla`, `descripcion`) antes de reenviar. Políticas de transición replicadas en `infra/cloudflare/workers/support/src/policies.ts`.
-- **M4 Analítica.** El dossier de acreditación ICACIT tiene Workflow durable (`accreditation-dossier.workflow.ts`); el dashboard en tiempo real se sirve por WebSocket desde `LabRoomDO`.
+- **M4 Analítica.** El dossier de acreditación ICACIT tiene Workflow durable (`accreditation-dossier.workflow.ts`); el dashboard en tiempo real se sirve por WebSocket desde `LabRoomDO`. El portal público (landing) consume `GET /api/v1/public/estadisticas` y `GET /api/v1/public/laboratorios` (`api/…/analytics/presentation/public-portal.controller.ts`, `@Public()`), que no corresponden a una ficha RF propia.
 - **M5 Integridad.** Bitácora de auditoría (`GET /api/v1/integrity/audit-logs`), idempotencia (`apps/api/src/modules/integrity/application/idempotency.service.ts`) y patrón *outbox* hacia Cloudflare Queues (`/internal/outbox/dispatch` en el Worker de integridad, `/internal/queues/ingest` en el Gateway, ambos con `X-Edge-Secret`).
 - **M6 Académico.** Reservas, sesiones y open-lab; el Worker académico atiende `GET /api/v1/academico/laboratorios/{id}/puestos` y reservas de open-lab con Hyperdrive.
 
@@ -213,8 +216,10 @@ Las skills del repositorio citan además el **MCP de Cloudflare** (`https://mcp.
 
 ```mermaid
 flowchart LR
-    U[Usuario / navegador] -->|HTTPS| DNS[Cloudflare DNS + Custom Domain<br/>CF_WEB_HOSTNAME]
+    U[Usuario / navegador] -->|HTTP → 301 HTTPS| DNS[Cloudflare DNS + Custom Domain<br/>CF_WEB_HOSTNAME]
     QR[Escaneo QR anónimo] --> DNS
+    EXT[API externa opcional<br/>p. ej. NestJS fuera de Cloudflare] -->|SESSION_DO_BASE_URL| DNSAPI[Custom Domain del Gateway<br/>CF_API_HOSTNAME opcional]
+    DNSAPI --> GW
     DNS --> WEB[Worker OpenNext<br/>sgl-unsch-web-opennext-*<br/>apps/web/cloudflare-worker.ts]
     WEB -->|estáticos| ASSETS[(Workers Assets<br/>.open-next/assets)]
     WEB -->|/api/v1, /ws/v1, /health<br/>Service Binding API_GATEWAY| GW[Edge Gateway Worker<br/>sgl-unsch-edge-gateway-*]
@@ -236,28 +241,29 @@ flowchart LR
     WF[Workflows Worker<br/>bulk-asset-import · accreditation-dossier] --> HD
     WF --> R2
     WF --> Q
-    APIC -->|DATABASE_URL| PG[(PostgreSQL 16<br/>PlanetScale Postgres vía Hyperdrive, ADR-004)]
-    APIC -->|REDIS_URL| RD[(Redis)]
+    APIC -->|DATABASE_URL<br/>endpoint directo TLS| PG[(Neon PostgreSQL<br/>staging y producción, ADR-004 / CHG-0006)]
+    APIC -->|SESSION_DO_BASE_URL<br/>x-edge-secret| SDO
+    APIC -.->|REDIS_URL opcional| RD[(Redis)]
     APIC -->|siteverify| TS
-    HD --> PG
+    HD -->|endpoint directo, sin -pooler| PG
 ```
 
-*El tramo PostgreSQL gestionado (PlanetScale vía Hyperdrive) proviene de `AGENTS.md` §11.2 y ADR-004; en el repositorio solo hay el binding `HYPERDRIVE` con el ID inyectado en el despliegue. El proveedor real de `APP_REDIS_URL` no está en el repositorio.*
+*El proveedor Neon proviene de ADR-004 y CHG-0006 (`.change-management/changes/CHG-0006.md`); en el código solo hay el binding `HYPERDRIVE` (ID inyectado en el despliegue) y la validación de `DATABASE_URL` que rechaza hosts `-pooler`. Redis solo se usa si no hay sesiones en `SessionDO`; su proveedor no está en el repositorio. El Custom Domain del Gateway solo se crea si el environment define `CF_API_HOSTNAME`.*
 
 ### 4.2 Servicios y Bindings de Cloudflare
 
 | Servicio Cloudflare | Uso en el Proyecto | Archivo de Configuración | Binding / Recurso | Entornos | Estado |
 |---|---|---|---|---|---|
-| Workers (OpenNext) | SSR de Next.js y estáticos; desvía `/api/v1`, `/ws/v1`, `/health/` al Gateway | `apps/web/wrangler.jsonc`, `apps/web/open-next.config.ts`, `apps/web/cloudflare-worker.ts` | `ASSETS`, `WORKER_SELF_REFERENCE`, `API_GATEWAY`; ruta `custom_domain` añadida en el despliegue | staging / production | Configurado y desplegado por CI |
-| Workers (Edge Gateway) | Enrutamiento Strangler Fig, liveness, JIT, QR anónimo, R2 firmado, WebSocket, ingesta de cola | `infra/cloudflare/edge-gateway/wrangler.jsonc` | `ORIGIN_API_SERVICE`, `IDENTITY_SVC`, `ASSETS_SVC`, `SUPPORT_SVC`, `ANALYTICS_SVC`, `ACADEMIC_SVC`, `INTEGRITY_SVC` | staging / production | Configurado |
+| Workers (OpenNext) | SSR de Next.js y estáticos; redirige `http` → `https` (301) y desvía `/api/v1`, `/ws/v1`, `/health/` al Gateway | `apps/web/wrangler.jsonc`, `apps/web/open-next.config.ts`, `apps/web/cloudflare-worker.ts` | `ASSETS`, `WORKER_SELF_REFERENCE`, `API_GATEWAY`; ruta `custom_domain` añadida en el despliegue | staging / production | Configurado y desplegado por CI |
+| Workers (Edge Gateway) | Enrutamiento Strangler Fig, liveness, JIT, QR anónimo, R2 firmado, WebSocket, ingesta de cola | `infra/cloudflare/edge-gateway/wrangler.jsonc` | `ORIGIN_API_SERVICE`, `IDENTITY_SVC`, `ASSETS_SVC`, `SUPPORT_SVC`, `ANALYTICS_SVC`, `ACADEMIC_SVC`, `INTEGRITY_SVC`; en el despliegue: ruta `custom_domain` en `CF_API_HOSTNAME` (opcional) y `vars.ORIGIN_API_URL` desde `CF_ORIGIN_API_URL` (opcional) | staging / production | Configurado |
 | Workers de dominio (6) | Atención de rutas en el Edge; responden `404` + `x-strangler-unhandled: 1` para caer al origen NestJS | `infra/cloudflare/workers/{identity,assets,support,analytics,academic,integrity}/wrangler.jsonc` | `HYPERDRIVE`, `CONFIG_KV` (identity, assets, analytics), `SESSION_DO` (`script_name` del Gateway), `DOMAIN_EVENTS_QUEUE` (integrity) | staging / production | Configurado |
-| Containers + Durable Object | NestJS en contenedor (`Dockerfile.api`), arranque perezoso, inactividad 120 s | `infra/cloudflare/api-container/wrangler.jsonc`, `src/index.ts` | `API_CONTAINER` (`ApiContainer`, `scheduling_policy: durable_object`), `workers_dev: false` | staging / production | Configurado |
+| Containers + Durable Object | NestJS en contenedor (`Dockerfile.api`), arranque perezoso con espera de hasta 120 s (`STARTUP_TIMEOUT_MS`), inactividad 120 s; exige `DATABASE_URL`, `JWT_SECRET` y `CORS_ORIGIN`, `REDIS_URL` opcional | `infra/cloudflare/api-container/wrangler.jsonc`, `src/index.ts` | `API_CONTAINER` (`ApiContainer`, `scheduling_policy: durable_object`), `workers_dev: false` | staging / production | Configurado |
 | Durable Objects | Sesiones en el Edge y salas WebSocket por laboratorio | `edge-gateway/wrangler.jsonc -> durable_objects`, `migrations[v1].new_sqlite_classes` | `SESSION_DO` (`SessionDO`), `LAB_ROOM_DO` (`LabRoomDO`) | staging / production | Configurado |
 | Workflows | Importación masiva de activos y dossier de acreditación | `infra/cloudflare/workflows/wrangler.jsonc` | `BULK_ASSET_IMPORT_WORKFLOW`, `ACCREDITATION_DOSSIER_WORKFLOW` | staging / production | Configurado |
 | Queues | Eventos de dominio (outbox → cola → difusión WebSocket), consumidor idempotente con KV | `edge-gateway/wrangler.jsonc -> queues`, `workflows/…`, `workers/integrity/…` | `DOMAIN_EVENTS_QUEUE` → `sgl-unsch-domain-events-{staging,production}` (`max_batch_size: 10`, `max_batch_timeout: 5`) | staging / production | Configurado |
 | R2 | Evidencias (fotos, certificados, actas) con URL firmada HMAC-SHA256, límite 128 MB | `edge-gateway/wrangler.jsonc -> r2_buckets`, `edge-gateway/src/r2-handler.ts`, `apps/api/src/infrastructure/storage/r2-storage.service.ts` | `EVIDENCE_R2` → `sgl-unsch-evidencias-{staging,production}` | staging / production | Configurado; CORS del bucket y dominio público **NO DETECTADO EN REPO (verificar en panel externo)** |
 | Workers KV | Caché de catálogos (TTL ≤ 60 s, `infra/cloudflare/shared/kv-catalog-cache.ts`) y claves de idempotencia de la cola (TTL 24 h) | `edge-gateway`, `workers/{identity,assets,analytics}` | `CONFIG_KV` (ID literal de staging en el archivo; producción exige `CF_CONFIG_KV_ID`) | staging / production | Configurado |
-| Hyperdrive | Pool de conexiones a PostgreSQL desde Workers y Workflows | `*/wrangler.jsonc -> hyperdrive` | `HYPERDRIVE` (`id: REPLACE_WITH_HYPERDRIVE_ID`, sustituido por `CF_HYPERDRIVE_ID` en `scripts/deploy-cloudflare.mjs`) | staging / production | Configurado (ID por variable) |
+| Hyperdrive | Pool de conexiones a Neon PostgreSQL (endpoint directo) desde Workers y Workflows; el API Container no lo usa | `*/wrangler.jsonc -> hyperdrive` | `HYPERDRIVE` (`id: REPLACE_WITH_HYPERDRIVE_ID`, sustituido por `CF_HYPERDRIVE_ID` en `scripts/deploy-cloudflare.mjs`) | staging / production | Configurado (ID por variable) |
 | Workers Analytics Engine | Métricas de latencia y errores del Edge (`infra/cloudflare/shared/observability.ts`) | `edge-gateway/wrangler.jsonc -> analytics_engine_datasets` | `ANALYTICS_ENGINE` → `sgl_unsch_edge_metrics_{staging,production}` | staging / production | Configurado |
 | Workers Observability | Logs del runtime | `observability.enabled: true` en gateway, web, api-container | — | staging / production | Configurado |
 | Turnstile | Anti-bot en login (acción `login`, validación de hostname) | `apps/web/src/shared/components/turnstile/TurnstileWidget.tsx`, `apps/api/src/modules/identity/infrastructure/turnstile-verifier.service.ts` | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET`, `TURNSTILE_HOSTNAMES` | staging / production (vacío en desarrollo) | Implementado |
@@ -275,6 +281,8 @@ flowchart LR
 - **Turnstile**: el widget carga `https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit`; la API valida en `…/turnstile/v0/siteverify`. Con `NODE_ENV=production` falla cerrado si falta el secreto (`scripts/deploy-cloudflare.mjs`, comentario de `required`).
 - **Cabeceras HTTP de la API**: `helmet` con CSP (`default-src 'self'`, con `'unsafe-inline'` para Swagger UI) y `crossOriginResourcePolicy: same-site` (`apps/api/src/app.setup.ts`). CORS con lista de orígenes desde `CORS_ORIGIN` y `credentials: true`.
 - **Cabeceras HTTP del frontend**: `next.config.ts` solo fija `poweredByHeader: false`; **no hay CSP, HSTS ni `X-Frame-Options` para las páginas web** y no existe `public/_headers`.
+- **HTTPS**: el Worker OpenNext responde `301` hacia `https` a toda petición `http` (`apps/web/cloudflare-worker.ts`). No hay cabecera HSTS que lo fije en el navegador (ver H-01).
+- **Base de datos y RLS**: `DATABASE_URL` debe empezar por `postgres(ql)://` y no puede apuntar a un host `-pooler` de Neon, porque `TenantAwareDriver` fija `app.tenant_id` con `set_config(..., false)` a nivel de sesión y un pooler en modo transacción mezclaría tenants (`apps/api/src/config/env.schema.ts`, prueba en `apps/api/test/unit/env.schema.spec.ts`). Hyperdrive debe apuntar también al endpoint directo (CHG-0006 §3.1).
 - **Multitenancy**: `x-tenant-subdomain` se calcula en `middleware.ts`, en el Worker web y en el Gateway, con subdominios reservados (`www`, `api`, `edge`, `lab`…).
 - **Rate limiting**: `@nestjs/throttler` en memoria del proceso (`THROTTLE_TTL_MS`, `THROTTLE_LIMIT`; `apps/api/src/app.module.ts`). No hay reglas de Rate Limiting de Cloudflare en el repositorio.
 - `CF-Connecting-IP` y `CF-Ray`: **NO DETECTADO EN REPO**; la correlación usa `X-Correlation-Id` (`apps/api/src/common/http/correlation-id.ts`).
@@ -284,7 +292,7 @@ flowchart LR
 **Despliegue (ADR-005, CHG-0005).**
 1. `.github/workflows/ci.yml` ejecuta `validate` (requisitos, `lint_rf.py`, lint, typecheck, build, Jest con cobertura, Vitest, `test:cloudflare`, export OpenAPI), `seguridad` (`pnpm audit --prod --audit-level high`, gitleaks 8.21.2) y `migraciones` (PostgreSQL 16 en servicio, dos pasadas, `Pendientes: 0`).
 2. En **push** a `dev` → `desplegar-staging`; a `main` → `desplegar-produccion`. Nunca en Pull Request.
-3. `.github/workflows/deploy-cloudflare.yml` (reutilizable, `concurrency` por entorno sin cancelación) ejecuta `node scripts/deploy-cloudflare.mjs`: genera `*.ci.generated.jsonc` por entorno (renombra recursos `-staging`/`-production`, inyecta Hyperdrive y KV, añade `routes: [{ pattern: CF_WEB_HOSTNAME, custom_domain: true }]` al Worker web), compila OpenNext y publica en orden: API Container → (Gateway *bootstrap* si es el primer despliegue) → 6 Workers de dominio + Workflows → Gateway → Web. Después carga los secretos con `wrangler secret bulk` desde archivos temporales `0600` que se borran al terminar.
+3. `.github/workflows/deploy-cloudflare.yml` (reutilizable, `concurrency` por entorno sin cancelación) ejecuta `node scripts/deploy-cloudflare.mjs`: genera `*.ci.generated.jsonc` por entorno (renombra recursos `-staging`/`-production`, inyecta Hyperdrive y KV, añade `routes: [{ pattern: CF_WEB_HOSTNAME, custom_domain: true }]` al Worker web y, si existe `CF_API_HOSTNAME`, otra al Gateway), compila `@sgl-unsch/contracts` y OpenNext, y publica en orden: API Container → (Gateway *bootstrap* si es el primer despliegue) → 6 Workers de dominio + Workflows → Gateway → Web. Tras cada Worker que los necesita carga los secretos con `wrangler secret bulk` desde archivos temporales `0600` que se borran al terminar: API Container (`DATABASE_URL`, `REDIS_URL` —vacío si no hay Redis, para pisar un valor anterior—, `SESSION_DO_BASE_URL`, `JWT_SECRET`, `CORS_ORIGIN`, `EDGE_INTERNAL_SECRET`, `R2_SIGNING_SECRET`, `TURNSTILE_*`), Worker de integridad (`EDGE_INTERNAL_SECRET`) y Gateway (`EDGE_INTERNAL_SECRET`, `R2_SIGNING_SECRET`). `APP_REDIS_URL` solo es obligatoria si falta `APP_SESSION_DO_BASE_URL` y debe ser `redis://` o `rediss://`; con `APP_SESSION_DO_BASE_URL` se exige `CF_API_HOSTNAME`.
 4. Comprobación final: hasta 10 intentos de `curl https://$CF_WEB_HOSTNAME/` esperando 2xx/3xx.
 
 No se usa `cloudflare/wrangler-action`; se invoca `pnpm exec wrangler` (`wrangler@4.172.1`).
@@ -325,8 +333,8 @@ Versiones resueltas en `pnpm-lock.yaml`.
 |---|---|---|---|---|---|
 | Cloudflare (Workers, DO, R2, KV, Queues, Workflows, Hyperdrive, Containers, Analytics Engine) | Plataforma Edge / hosting | Wrangler, bindings nativos | §4.2 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CF_HYPERDRIVE_ID`, `CF_CONFIG_KV_ID`, `CF_WEB_HOSTNAME` | `infra/cloudflare/**`, `scripts/deploy-cloudflare.mjs` |
 | Cloudflare Turnstile | Anti-bot | Script `api.js` + `fetch` a `siteverify` | Login | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET`, `TURNSTILE_HOSTNAMES` | `TurnstileWidget.tsx`, `turnstile-verifier.service.ts` |
-| PostgreSQL 16 (gestionado: PlanetScale Postgres vía Hyperdrive según ADR-004) | Base de datos | `pg` + Kysely; Hyperdrive en Workers | Toda la persistencia | `DATABASE_URL` / `APP_DATABASE_URL` | `database/migrations/`, ADR-004 |
-| Redis 7 | Caché, sesiones, idempotencia | ioredis 5.11.1 | Sesiones `sess:*`, idempotencia | `REDIS_URL` / `APP_REDIS_URL` | `apps/api/src/infrastructure/redis/redis.service.ts`; proveedor gestionado **NO DETECTADO EN REPO** |
+| Neon PostgreSQL (staging y producción; PostgreSQL 16 en Docker para desarrollo) | Base de datos | `pg` + Kysely en NestJS (endpoint directo, TLS); Hyperdrive en Workers y Workflows | Toda la persistencia | `DATABASE_URL` / `APP_DATABASE_URL`, `CF_HYPERDRIVE_ID` | `database/migrations/`, `apps/api/src/config/env.schema.ts`, ADR-004, CHG-0006 |
+| Redis 7 | Caché, sesiones e idempotencia cuando no hay `SessionDO` | ioredis 5.11.1 | Sesiones `sess:*`, idempotencia | `REDIS_URL` / `APP_REDIS_URL` (opcional con `SESSION_DO_BASE_URL`) | `apps/api/src/infrastructure/redis/redis.service.ts`; proveedor gestionado **NO DETECTADO EN REPO** |
 | Autenticación | Propia (cookie de sesión + scrypt) | `node:crypto` | `/api/v1/auth/*` | Sesión opaca `sgl_sid` (Redis o `SessionDO`) | `apps/api/src/modules/identity/`, `apps/api/src/infrastructure/session/` |
 | GitHub Actions | CI/CD | `actions/checkout@v4`, `setup-node@v4`, `pnpm/action-setup@v4`, `actions/cache@v4`, `upload-artifact@v4` | `.github/workflows/` | Secretos y *vars* de GitHub Environments | `.github/workflows/*.yml` |
 | gitleaks | Escaneo de secretos | Binario 8.21.2 | Job `seguridad` | — | `.github/workflows/ci.yml`, `.gitleaks.toml` |
@@ -357,8 +365,8 @@ Solo nombres; ningún valor. `.env` y `.env.staging` existen localmente y están
 | `PORT` | API | Runtime | No (def. 3001) | `env.schema.ts` |
 | `API_PREFIX` | API | Runtime | No (def. `api/v1`) | `env.schema.ts` |
 | `CORS_ORIGIN` | API (CORS) | Runtime | Sí en el contenedor Cloudflare | `env.schema.ts`, `infra/cloudflare/api-container/src/index.ts` |
-| `DATABASE_URL` | PostgreSQL | Runtime | Sí en producción | `env.schema.ts`, `scripts/run-migrations.mjs`, `api-container/src/index.ts` |
-| `REDIS_URL` | Redis | Runtime | Sí en producción | `env.schema.ts`, `api-container/src/index.ts` |
+| `DATABASE_URL` | PostgreSQL (Neon, endpoint directo; se rechaza `-pooler`) | Runtime | Sí en producción | `env.schema.ts`, `scripts/run-migrations.mjs`, `api-container/src/index.ts` |
+| `REDIS_URL` | Redis | Runtime | Sí en producción **salvo** que haya `SESSION_DO_BASE_URL` + `EDGE_INTERNAL_SECRET` | `env.schema.ts`, `api-container/src/index.ts` |
 | `JWT_SECRET` | API (respaldo de la firma R2; la sesión es opaca en Redis/`SessionDO`) | Runtime | Sí en producción (≥ 32 caracteres) | `env.schema.ts`, `apps/api/src/infrastructure/storage/r2-storage.service.ts` |
 | `LOG_LEVEL` | pino | Runtime | No | `env.schema.ts` |
 | `THROTTLE_TTL_MS`, `THROTTLE_LIMIT` | Throttler | Runtime | No (60 000 / 120) | `env.schema.ts` |
@@ -382,7 +390,12 @@ Solo nombres; ningún valor. `.env` y `.env.staging` existen localmente y están
 | `CLOUDFLARE_ACCOUNT_ID`, `CF_HYPERDRIVE_ID`, `CF_WEB_HOSTNAME` | Wrangler | CI (*vars*) | Sí | `deploy-cloudflare.mjs` |
 | `CF_CONFIG_KV_ID` | KV | CI (*var*) | Sí en producción | `deploy-cloudflare.mjs` |
 | `CF_DEPLOY_ENV` | Script de despliegue | CI | Sí (`staging`/`production`) | `deploy-cloudflare.mjs` |
-| `APP_DATABASE_URL`, `APP_REDIS_URL`, `APP_JWT_SECRET` | Secretos del contenedor | CI (secretos) | Sí | `deploy-cloudflare.mjs` |
+| `APP_DATABASE_URL`, `APP_JWT_SECRET` | Secretos del contenedor | CI (secretos) | Sí | `deploy-cloudflare.mjs` |
+| `APP_REDIS_URL` | Redis del contenedor | CI (secreto) | Solo si falta `APP_SESSION_DO_BASE_URL`; debe ser `redis://`/`rediss://` | `deploy-cloudflare.mjs` |
+| `APP_SESSION_DO_BASE_URL` | Sesiones en `SessionDO` | CI (*var*) | No (si existe, exige `CF_API_HOSTNAME`) | `deploy-cloudflare.yml`, `deploy-cloudflare.mjs` |
+| `CF_API_HOSTNAME` | Custom Domain del Gateway | CI (*var*) | No (sí con `APP_SESSION_DO_BASE_URL`) | `deploy-cloudflare.mjs` |
+| `CF_ORIGIN_API_URL` | Origen NestJS externo → `ORIGIN_API_URL` del Gateway | CI (*var*) | No | `deploy-cloudflare.mjs` |
+| `CF_SKIP_OPENNEXT_BUILD`, `CF_SKIP_API_CONTAINER` | Omitir pasos en *dry-run* | Local / CI | No | `deploy-cloudflare.mjs` |
 | `APP_CORS_ORIGIN` | CORS | CI (*var*) | Sí (derivable) | `deploy-cloudflare.mjs` |
 | `DEFAULT_TENANT_ID`, `ALLOWED_JIT_DOMAIN`, `APP_ENV` | Gateway / Workers | Runtime (`vars` de Wrangler) | Sí (en `wrangler.jsonc`) | `infra/cloudflare/edge-gateway/wrangler.jsonc` |
 | `ORIGIN_API_URL` | Gateway (origen alternativo) | Runtime | No | `edge-gateway/src/index.ts` |
@@ -412,5 +425,8 @@ Solo nombres; ningún valor. `.env` y `.env.staging` existen localmente y están
 | H-14 | Info | E2E (Playwright) y carga (k6) no corren en CI. | `.github/workflows/ci.yml` | Añadir job nocturno contra staging. |
 | H-16 | Media | Si faltan `R2_SIGNING_SECRET` y `JWT_SECRET`, la firma R2 de la API usa una clave de desarrollo fija escrita en el código. En producción el esquema exige `JWT_SECRET`, así que el riesgo se limita a entornos no productivos expuestos. | `apps/api/src/infrastructure/storage/r2-storage.service.ts:127` | Fallar cerrado fuera de `development`/`test`. |
 | H-15 | Info | Ningún MCP versionado en el repositorio; los usados dependen del entorno de cada desarrollador. | §3 | Ver recomendación de §3.2. |
+| H-17 | Alta | Según CHG-0006 §3.1, el Hyperdrive de producción y `.env.production` aún apuntan a PlanetScale; hay que sustituir `APP_DATABASE_URL` y `CF_HYPERDRIVE_ID` del environment `production` por Neon antes del merge `dev → main`. Las migraciones 001–008 en Neon tampoco constan como aplicadas. | `.change-management/changes/CHG-0006.md` §3 y §3.1 (casillas sin marcar) | Completar el pendiente de CHG-0006 antes de promover a `main`. |
+| H-18 | Media | El runbook se contradice sobre la zona: indica `paipay.org` activa y, más abajo, que la cuenta Cloudflare solo tiene otra zona y que `paipay.org` no está en ella; CHG-0006 añade que otro Worker ocupa hoy el Custom Domain `paipay.org`. | `docs/deployment/cloudflare-staging.md` (líneas 116 y 124), CHG-0006 §3.1 | Verificar en el panel y dejar un solo estado en el runbook. |
+| H-19 | Baja | `AGENTS.md` §11.2 y ADR-004 ya fijan Neon, pero `AGENTS.md` §1 sigue describiendo una API sin PostgreSQL (ver H-08). | `AGENTS.md` | Actualizar §1. |
 
-**Requiere verificación manual en consola:** zona DNS y Custom Domain de `CF_WEB_HOSTNAME`, configuración de Hyperdrive y del proveedor PostgreSQL, proveedor de Redis, CORS y acceso público del bucket R2, reglas WAF y de seguridad, *widget* Turnstile (dominios permitidos), y GitHub Environments `staging`/`production` (secretos y *vars* listados en §6).
+**Requiere verificación manual en consola:** zona DNS y Custom Domains de `CF_WEB_HOSTNAME` y `CF_API_HOSTNAME`, Hyperdrive y proyecto Neon (ramas de staging y producción, roles sin `BYPASSRLS`, migraciones aplicadas), proveedor de Redis si se usa, CORS y acceso público del bucket R2, reglas WAF y de seguridad, *widget* Turnstile (dominios permitidos), y GitHub Environments `staging`/`production` (secretos y *vars* listados en §6).
