@@ -7,7 +7,13 @@ interface Env {
 
 export default {
   fetch(request: Request, env: Env, ctx: { waitUntil(promise: Promise<unknown>): void; passThroughOnException(): void }): Promise<Response> {
-    const path = new URL(request.url).pathname;
+    const url = new URL(request.url);
+    // Toda visita por http se redirige a https (el certificado del borde ya cubre el dominio).
+    if (url.protocol === 'http:') {
+      url.protocol = 'https:';
+      return Promise.resolve(Response.redirect(url.toString(), 301));
+    }
+    const path = url.pathname;
     if (path.startsWith('/api/v1/') || path.startsWith('/ws/v1/') || path.startsWith('/health/')) {
       return env.API_GATEWAY.fetch(request);
     }
