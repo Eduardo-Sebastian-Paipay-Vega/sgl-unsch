@@ -12,5 +12,6 @@
   }],
   "durable_objects": { "bindings": [{ "name": "API_CONTAINER", "class_name": "ApiContainer" }] },
   "exports": { "ApiContainer": { "type": "durable-object", "storage": "sqlite" } },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  "triggers": { "crons": ["*/10 12-23 * * MON-SAT", "*/10 0-2 * * TUE-SUN"] }
 }
