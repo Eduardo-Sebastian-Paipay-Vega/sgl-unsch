@@ -37,6 +37,7 @@ Por [ADR-004](../architecture/adr/ADR-004-plataforma-cloudflare.md) y CHG-0006 l
 3. **Migraciones:** `node --env-file=.env.production scripts/run-migrations.mjs --check` y luego sin `--check`; comprobar `uuid-ossp`/`pgcrypto` y `FORCE ROW LEVEL SECURITY`. No cargar la semilla de demostración en producción.
 4. **Líder (terminal propia):** `pnpm exec wrangler hyperdrive create sgl-unsch-db-production-neon --connection-string="<URL directa del rol de aplicación>"` y cargar el secret de la API con `gh secret set APP_DATABASE_URL --env production` (pide el valor sin dejarlo en el historial).
 5. **Agente:** actualizar la variable `CF_HYPERDRIVE_ID` del environment con el ID nuevo y repetir el dry-run.
+6. **Superadministrador inicial:** definir `ADMIN_INICIAL_EMAIL` y `ADMIN_INICIAL_PASSWORD` en el `.env` del entorno (sin versionar) y ejecutar `node --env-file=.env.production scripts/create-admin.mjs`. Es idempotente: crea o actualiza el usuario con rol `ADMIN` en el tenant institucional y nunca imprime la clave.
 
 ### Hyperdrive con una base externa (alternativa de reversión a CHG-0003)
 

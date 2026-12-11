@@ -1,5 +1,8 @@
 import { DurableObject } from 'cloudflare:workers';
 
+/** Margen para el arranque en frío del contenedor (descarga de imagen + arranque de NestJS). */
+const STARTUP_TIMEOUT_MS = 120_000;
+
 interface Env {
   API_CONTAINER: DurableObjectNamespace<ApiContainer>;
   DATABASE_URL: string;
@@ -63,7 +66,15 @@ export class ApiContainer extends DurableObject<Env> {
     }
     await container.setInactivityTimeout(120_000);
     const port = container.getTcpPort(3001);
-    for (let attempt = 0; attempt < 100; attempt++) {
+    // El primer arranque descarga la imagen y levanta NestJS con 1/4 de vCPU (`basic`):
+    // puede superar ampliamente los 20 s, así que se espera por tiempo y no por intentos.
+    const startedAt = Date.now();
+    const deadline = startedAt + STARTUP_TIMEOUT_MS;
+    while (Date.now() < deadline) {
+      // Margen de 5 s: justo tras start() el estado `running` puede no reflejarse aún.
+      if (Date.now() - startedAt > 5_000 && !container.running) {
+        throw new Error('API container exited during startup');
+      }
       try {
         const response = await port.fetch('http://container/health/live', { signal: AbortSignal.timeout(1000) });
         await response.body?.cancel();
@@ -71,7 +82,7 @@ export class ApiContainer extends DurableObject<Env> {
       } catch {
         /* el proceso todavía está arrancando */
       }
-      await scheduler.wait(200);
+      await scheduler.wait(500);
     }
     throw new Error('API container startup timed out');
   }
