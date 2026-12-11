@@ -115,3 +115,6 @@ toolkit.config.json
 
 # Imágenes del landing en desarrollo local (almacén en disco de apps/api)
 .data/
+
+# Credenciales temporales de la carga piloto (generadas por scripts/cargar-piloto.mjs)
+credenciales-piloto*.csv
