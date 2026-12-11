@@ -3,6 +3,7 @@ import { withEdgeObservability, type AnalyticsEngineDatasetLike } from '../../sh
 import { LabRoomDO, type WebSocketLike } from './durable-objects/lab-room-do';
 import { SessionDO, type StoredSession } from './durable-objects/session-do';
 import { handleR2StorageRequest, type R2BucketLike } from './r2-handler';
+import { handleLandingMediaRequest, LANDING_MEDIA_PATH_PREFIX } from './landing-media-handler';
 
 export { LabRoomDO, SessionDO };
 
@@ -246,6 +247,11 @@ const worker = {
     // 4. Almacenamiento Cloudflare R2 con URLs firmadas (IMP-10, RNF-SEG-04)
     if (url.pathname.startsWith('/api/v1/storage/r2/')) {
       return handleR2StorageRequest(request, env);
+    }
+
+    // 4a. Imágenes públicas del landing desde R2, sin pasar por el Container (lectura anónima, solo `public/landing/`)
+    if (url.pathname.startsWith(LANDING_MEDIA_PATH_PREFIX)) {
+      return handleLandingMediaRequest(request, env);
     }
 
     // 4b. Strangler Fig: delega a Workers de dominio vía Service Bindings si están conectados (IMP-14..17)

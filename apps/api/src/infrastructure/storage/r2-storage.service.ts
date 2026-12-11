@@ -119,6 +119,29 @@ export class R2StorageService {
     };
   }
 
+  /** Hay un edge-gateway con R2 al que firmar peticiones (en local, sin él, se usa otro almacén). */
+  isEdgeConfigured(): boolean {
+    return Boolean(this.config.R2_PUBLIC_EDGE_URL);
+  }
+
+  /**
+   * URL firmada de uso interno del servidor (sin prefijo de tenant), para objetos que la propia API
+   * gestiona, como las imágenes públicas del landing (`public/landing/...`).
+   */
+  createInternalSignedUrl(method: 'PUT' | 'GET', objectKey: string, mime = '', maxBytes = 0): string {
+    if (!objectKey || objectKey.includes('..') || objectKey.startsWith('/')) {
+      throw new BadRequestException({ code: 'INVALID_OBJECT_KEY', message: 'Clave de objeto inválida' });
+    }
+    const exp = Math.floor(Date.now() / 1000) + PRESIGN_TTL_SECONDS;
+    const sig = this.sign(method, objectKey, exp, mime, maxBytes);
+    const base = (this.config.R2_PUBLIC_EDGE_URL ?? 'https://edge.sgl-unsch.local').replace(/\/+$/, '');
+    const query = new URLSearchParams({ exp: String(exp) });
+    if (mime) query.set('mime', mime);
+    if (maxBytes > 0) query.set('max', String(maxBytes));
+    query.set('sig', sig);
+    return `${base}/api/v1/storage/r2/${encodeURIComponent(objectKey)}?${query.toString()}`;
+  }
+
   private sign(method: 'PUT' | 'GET', objectKey: string, exp: number, mime: string, maxBytes: number): string {
     if (this.config.NODE_ENV === 'production' && !this.config.R2_SIGNING_SECRET) {
       throw new ServiceUnavailableException({ code: 'R2_SIGNING_SECRET_NOT_CONFIGURED', message: 'Almacenamiento no configurado' });

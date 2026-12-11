@@ -22,6 +22,7 @@ import {
   Award,
   ThermometerSnowflake,
   ShieldCheck,
+  Images,
   type LucideIcon
 } from 'lucide-react';
 import { type CanonicalRoleCode } from '@/modules/identity/adapters/identity.adapter';
@@ -286,6 +287,13 @@ export const NAVIGATION_SECTIONS: NavSection[] = [
         label: 'Usuarios y Roles',
         icon: Users,
         route: '/usuarios',
+        requiredRoles: ['ADMIN']
+      },
+      {
+        id: 'nav-portal-images',
+        label: 'Imágenes del Portal',
+        icon: Images,
+        route: '/imagenes-portal',
         requiredRoles: ['ADMIN']
       },
       {

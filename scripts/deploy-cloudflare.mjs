@@ -210,6 +210,8 @@ try {
       CORS_ORIGIN: process.env.APP_CORS_ORIGIN,
       EDGE_INTERNAL_SECRET: process.env.EDGE_INTERNAL_SECRET,
       R2_SIGNING_SECRET: process.env.R2_SIGNING_SECRET,
+      // Base pública del edge-gateway con la que el Container firma las URLs de R2 (evidencias e imágenes del landing).
+      R2_PUBLIC_EDGE_URL: process.env.R2_PUBLIC_EDGE_URL || `https://${webHostname}`,
       TURNSTILE_SECRET: process.env.TURNSTILE_SECRET,
       TURNSTILE_HOSTNAMES: process.env.TURNSTILE_HOSTNAMES
     });

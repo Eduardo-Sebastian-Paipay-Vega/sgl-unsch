@@ -85,6 +85,9 @@ globalThis.Response = class MockWorkerResponse extends RealResponse {
 const { SessionDO } = loadTsModule('infra/cloudflare/edge-gateway/src/durable-objects/session-do.ts');
 const { LabRoomDO } = loadTsModule('infra/cloudflare/edge-gateway/src/durable-objects/lab-room-do.ts');
 const { handleR2StorageRequest } = loadTsModule('infra/cloudflare/edge-gateway/src/r2-handler.ts');
+const { handleLandingMediaRequest, resolveLandingMediaKey } = loadTsModule(
+  'infra/cloudflare/edge-gateway/src/landing-media-handler.ts'
+);
 const gatewayMod = loadTsModule('infra/cloudflare/edge-gateway/src/index.ts');
 const worker = gatewayMod.default;
 const { BulkAssetImportWorkflow } = loadTsModule(
@@ -267,6 +270,65 @@ async function run() {
       env
     );
     assert.equal(tooBig.status, 413);
+  }
+
+  // 3b. Imágenes públicas del landing: solo prefijo public/landing/, caché inmutable y manifiesto vacío por defecto
+  {
+    assert.equal(resolveLandingMediaKey('/api/v1/public/landing-media/../tenants/x'), null);
+    assert.equal(resolveLandingMediaKey('/api/v1/public/landing-media/hero/abc.webp'), null);
+    assert.deepEqual(resolveLandingMediaKey('/api/v1/public/landing-media/hero/0123456789abcdef.webp'), {
+      key: 'public/landing/hero/0123456789abcdef.webp',
+      kind: 'image'
+    });
+    const objects = new Map([['public/landing/hero/0123456789abcdef.webp', 'webp-bytes']]);
+    const reads = [];
+    const env = {
+      EVIDENCE_R2: {
+        async get(k) {
+          reads.push(k);
+          return objects.has(k) ? { body: objects.get(k), httpEtag: '"e1"' } : null;
+        }
+      }
+    };
+    const store = new Map();
+    const cache = {
+      async match(req) {
+        return store.get(req.url)?.clone();
+      },
+      async put(req, res) {
+        store.set(req.url, res);
+      }
+    };
+    const img = await handleLandingMediaRequest(
+      new Request('https://edge/api/v1/public/landing-media/hero/0123456789abcdef.webp'),
+      env,
+      cache
+    );
+    assert.equal(img.status, 200);
+    assert.equal(img.headers.get('content-type'), 'image/webp');
+    assert.match(img.headers.get('cache-control'), /immutable/);
+    assert.equal(await img.text(), 'webp-bytes');
+    const again = await handleLandingMediaRequest(
+      new Request('https://edge/api/v1/public/landing-media/hero/0123456789abcdef.webp'),
+      env,
+      cache
+    );
+    assert.equal(again.status, 200);
+    assert.equal(reads.length, 1, 'la segunda lectura sale de la caché del borde');
+
+    const manifest = await handleLandingMediaRequest(new Request('https://edge/api/v1/public/landing-media/manifest.json'), env, undefined);
+    assert.equal(manifest.status, 200);
+    assert.deepEqual((await manifest.json()).slots, {});
+    assert.match(manifest.headers.get('cache-control'), /max-age=30/);
+
+    const outside = await handleLandingMediaRequest(new Request('https://edge/api/v1/public/landing-media/evidencias.pdf'), env, undefined);
+    assert.equal(outside.status, 404);
+    const write = await handleLandingMediaRequest(
+      new Request('https://edge/api/v1/public/landing-media/manifest.json', { method: 'PUT', body: '{}' }),
+      env,
+      undefined
+    );
+    assert.equal(write.status, 405);
   }
 
   // 4. Workflows: BulkAssetImport (chunks de 100) y AccreditationDossier

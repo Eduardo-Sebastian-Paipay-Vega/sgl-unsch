@@ -2,15 +2,16 @@
 
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
+import { DEFAULT_LANDING_IMAGES, type LandingImages } from '../media';
 import s from './laptop.module.css';
 
-/** Capturas reales del sistema (sesión ADMIN con la semilla demo), en public/brand/modulos/. */
+/** Capturas reales del sistema (sesión ADMIN con la semilla demo); reemplazables desde /imagenes-portal. */
 const screens = [
-  { key: 'inventario', label: 'Inventario', path: 'sgl.unsch.edu.pe/activos', src: '/brand/modulos/inventario.webp', alt: 'Inventario general de activos del SGL con filtros y tabla de bienes' },
-  { key: 'soporte', label: 'Soporte', path: 'sgl.unsch.edu.pe/incidencias', src: '/brand/modulos/soporte.webp', alt: 'Bandeja de incidencias del SGL con indicadores por estado' },
-  { key: 'laboratorios', label: 'Laboratorios', path: 'sgl.unsch.edu.pe/laboratorios', src: '/brand/modulos/laboratorios.webp', alt: 'Directorio de laboratorios del SGL en vista de grilla' },
-  { key: 'analitica', label: 'Analítica', path: 'sgl.unsch.edu.pe/reportes', src: '/brand/modulos/analitica.webp', alt: 'Centro de reportes estructurados del SGL con plantillas oficiales' }
-];
+  { key: 'inventario', label: 'Inventario', path: 'sgl.unsch.edu.pe/activos', slot: 'captura-inventario', alt: 'Inventario general de activos del SGL con filtros y tabla de bienes' },
+  { key: 'soporte', label: 'Soporte', path: 'sgl.unsch.edu.pe/incidencias', slot: 'captura-soporte', alt: 'Bandeja de incidencias del SGL con indicadores por estado' },
+  { key: 'laboratorios', label: 'Laboratorios', path: 'sgl.unsch.edu.pe/laboratorios', slot: 'captura-laboratorios', alt: 'Directorio de laboratorios del SGL en vista de grilla' },
+  { key: 'analitica', label: 'Analítica', path: 'sgl.unsch.edu.pe/reportes', slot: 'captura-analitica', alt: 'Centro de reportes estructurados del SGL con plantillas oficiales' }
+] as const;
 
 const SLIDE_MS = 4200;
 
@@ -19,7 +20,7 @@ const SLIDE_MS = 4200;
  * (variable --lid ligada al scroll) y la pantalla recorre las capturas del sistema.
  * Con movimiento reducido: tapa abierta y sin cambio automático; las pestañas siguen activas.
  */
-export function LaptopShowcase() {
+export function LaptopShowcase({ images = DEFAULT_LANDING_IMAGES }: { images?: LandingImages }) {
   const stage = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -91,7 +92,7 @@ export function LaptopShowcase() {
               <div className={s.viewport} role="tabpanel" id="laptop-panel" aria-label={current.label}>
                 {screens.map((screen, i) => (
                   <div key={screen.key} className={`${s.shot} ${i === active ? s.shotActive : ''}`} aria-hidden={i !== active}>
-                    <Image src={screen.src} alt={i === active ? screen.alt : ''} fill sizes="(max-width: 768px) 92vw, 860px" className={s.shotImage} />
+                    <Image src={images[screen.slot].src} unoptimized={images[screen.slot].managed} alt={i === active ? screen.alt : ''} fill sizes="(max-width: 768px) 92vw, 860px" className={s.shotImage} />
                   </div>
                 ))}
               </div>

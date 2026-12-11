@@ -5,10 +5,19 @@ import { KyselyAnalyticsRepository } from './infrastructure/kysely-analytics.rep
 import { AnalyticsR2Controller } from './presentation/analytics-r2.controller';
 import { AnalyticsController } from './presentation/analytics.controller';
 import { PublicPortalController } from './presentation/public-portal.controller';
+import { LandingMediaAdminController, LandingMediaPublicController } from './presentation/landing-media.controller';
+import { LandingMediaService } from './landing-media/landing-media.service';
+import { landingMediaStoreProvider } from './landing-media/landing-media.provider';
 
 @Module({
-  controllers: [AnalyticsController, PublicPortalController, AnalyticsR2Controller],
-  providers: [AnalyticsService, AnalyticsR2Service, KyselyAnalyticsRepository],
+  controllers: [
+    AnalyticsController,
+    PublicPortalController,
+    AnalyticsR2Controller,
+    LandingMediaAdminController,
+    LandingMediaPublicController
+  ],
+  providers: [AnalyticsService, AnalyticsR2Service, KyselyAnalyticsRepository, landingMediaStoreProvider, LandingMediaService],
   exports: [AnalyticsService]
 })
 export class AnalyticsModule {}

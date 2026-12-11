@@ -138,6 +138,10 @@ const ROUTE_BREADCRUMB_MAP: Record<string, CrumbSegment[]> = {
     { label: 'Gobernanza y Sistema' },
     { label: 'Usuarios y Roles' }
   ],
+  '/imagenes-portal': [
+    { label: 'Gobernanza y Sistema' },
+    { label: 'Imágenes del Portal' }
+  ],
   '/auditoria': [
     { label: 'Gobernanza y Sistema' },
     { label: 'Auditoría y Logs' }

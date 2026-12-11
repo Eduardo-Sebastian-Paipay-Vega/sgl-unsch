@@ -9,7 +9,9 @@ export interface R2BucketLike {
     value: ReadableStream<Uint8Array> | ArrayBuffer | string | null,
     options?: { httpMetadata?: { contentType?: string } }
   ): Promise<unknown>;
-  get(key: string): Promise<{ body: ReadableStream<Uint8Array>; httpMetadata?: { contentType?: string } } | null>;
+  get(
+    key: string
+  ): Promise<{ body: ReadableStream<Uint8Array>; httpMetadata?: { contentType?: string }; httpEtag?: string } | null>;
 }
 
 export interface R2Env {
