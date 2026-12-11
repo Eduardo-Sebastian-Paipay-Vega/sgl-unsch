@@ -9,7 +9,9 @@ import s from '../alike.module.css';
    2. Título, texto y botón se desvanecen escalonados (suben y se desenfocan).
    3. La foto se acerca y se tiñe de borgoña; el logo queda solo un momento.
    4. Al final el logo se encoge y se apaga, y la franja pixelada da paso al mapa.
-   Con movimiento reducido (o sin JS) el hero se muestra estático. */
+   5. Terminada la secuencia, la isla del encabezado (logo + navegación) reaparece fija
+      arriba y acompaña el resto de la página.
+   Con movimiento reducido el hero se muestra estático y la isla queda fija desde el inicio. */
 
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -19,7 +21,14 @@ export function HeroStory({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const node = root.current;
-    if (!node || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!node) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const header = document.querySelector<HTMLElement>('[data-story-header]');
+      if (header) header.style.position = 'fixed';
+      return () => {
+        if (header) header.style.position = '';
+      };
+    }
 
     const items = Array.from(node.querySelectorAll<HTMLElement>('[data-story-item]'));
     const photo = node.querySelector<HTMLElement>('[data-story-photo]');
@@ -56,7 +65,10 @@ export function HeroStory({ children }: { children: ReactNode }) {
 
     const update = () => {
       const total = Math.max(1, node.offsetHeight - window.innerHeight);
-      const p = clamp(-node.getBoundingClientRect().top / total);
+      const scrolled = -node.getBoundingClientRect().top;
+      const p = clamp(scrolled / total);
+      /* Escena 5: regreso de la isla tras la secuencia, durante los siguientes ~30vh de scroll. */
+      const back = ease(clamp((scrolled - total) / (window.innerHeight * 0.3)));
       const seg = (from: number, to: number) => clamp((p - from) / (to - from));
       const ui = resolve();
 
@@ -69,13 +81,21 @@ export function HeroStory({ children }: { children: ReactNode }) {
         const scale = (1 + (maxScale - 1) * travel) * (1 - 0.35 * exit);
         const dx = (window.innerWidth / 2 - ui.cx) * travel;
         const dy = (window.innerHeight / 2 - ui.cy) * travel;
-        logo.style.transform = travel > 0 ? `translate(${dx}px, ${dy}px) scale(${scale})` : '';
-        logo.style.boxShadow = travel > 0 ? `0 ${18 * travel}px ${50 * travel}px rgba(20, 0, 4, ${0.35 * travel})` : '';
-        logo.style.opacity = String(1 - exit);
-        logo.style.pointerEvents = travel > 0 ? 'none' : '';
+        if (back > 0) {
+          /* El logo ya se apagó en el centro: vuelve invisible a su sitio y aparece ahí. */
+          logo.style.transform = '';
+          logo.style.boxShadow = '';
+          logo.style.opacity = String(back);
+          logo.style.pointerEvents = back > 0.5 ? '' : 'none';
+        } else {
+          logo.style.transform = travel > 0 ? `translate(${dx}px, ${dy}px) scale(${scale})` : '';
+          logo.style.boxShadow = travel > 0 ? `0 ${18 * travel}px ${50 * travel}px rgba(20, 0, 4, ${0.35 * travel})` : '';
+          logo.style.opacity = String(1 - exit);
+          logo.style.pointerEvents = travel > 0 ? 'none' : '';
+        }
 
         /* El resto del encabezado se retira mientras el logo viaja. */
-        const navOut = ease(seg(0.02, 0.2));
+        const navOut = Math.min(ease(seg(0.02, 0.2)), 1 - back);
         const keep = Math.round((1 - navOut) * 100);
         ui.nav.forEach((part) => {
           part.style.opacity = String(1 - navOut);
