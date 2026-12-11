@@ -12,7 +12,7 @@ export interface PageShellProps extends React.HTMLAttributes<HTMLDivElement> {
  * - No aplica `max-w-*`, `px-*`, `pt-*` ni `pb-*` (delegados exclusivamente al `<main>` del layout).
  * - Usa `flex flex-col gap-6` (24px) en lugar de `space-y-*` para que portales (`Toast`, `Tooltip`,
  *   `ConfirmDialog`) y regiones `sr-only` nunca inyecten márgenes fantasma antes de `PageHeader`.
- * - `variant="viewport"` acota la altura en desktop (`≥768px`) para tablas `DataTable` con
+ * - `variant="viewport"` acota la altura en desktop (`≥768px`) hasta 1 rem sobre el pie (absorbe el `pb-*` del `<main>`) para tablas `DataTable` con
  *   `scrollable scrollHeight="flex"`, sin provocar doble scroll en portátiles de 768px.
  */
 export function PageShell({
@@ -23,7 +23,7 @@ export function PageShell({
 }: PageShellProps) {
   const baseClass =
     variant === 'viewport'
-      ? 'w-full min-w-0 flex flex-col gap-6 md:h-[calc(100dvh-7.5rem)] md:min-h-[28rem] lg:h-[calc(100dvh-8rem)]'
+      ? 'w-full min-w-0 flex flex-col gap-6 md:-mb-4 md:h-[calc(100dvh-6.5rem)] md:min-h-[28rem] lg:-mb-6 lg:h-[calc(100dvh-6.5rem)]'
       : 'w-full min-w-0 flex flex-col gap-6';
 
   return (

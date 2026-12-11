@@ -30,9 +30,11 @@ describe('PageShell & PageFormContainer (RFC-UI-001)', () => {
       'flex',
       'flex-col',
       'gap-6',
-      'md:h-[calc(100dvh-7.5rem)]',
+      'md:-mb-4',
+      'md:h-[calc(100dvh-6.5rem)]',
       'md:min-h-[28rem]',
-      'lg:h-[calc(100dvh-8rem)]'
+      'lg:-mb-6',
+      'lg:h-[calc(100dvh-6.5rem)]'
     );
     expect(el.className).not.toContain('min-h-[640px]');
   });
