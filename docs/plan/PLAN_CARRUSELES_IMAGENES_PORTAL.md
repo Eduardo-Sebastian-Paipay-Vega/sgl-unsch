@@ -1,0 +1,143 @@
+# Plan de implementación — Carruseles en «Imágenes del portal»
+
+**Módulo:** M4 Analítica, Reportes y Calidad (`apps/api/src/modules/analytics/landing-media`, `apps/web/src/modules/analytics/landing-media`) y portal público (`apps/web/src/modules/landing`, SCR-001)
+**Estado:** F1 implementada · 11-dic-2026
+**Parte de:** commit 103f80b («módulo ADMIN para gestionar las imágenes del portal público»)
+
+---
+
+## 1. Objetivo
+
+Hoy cada imagen del portal es un **slot fijo** que admite una sola imagen. El objetivo es convertir tres zonas en **colecciones** de varias imágenes, mostradas como **carrusel**:
+
+| # | Zona | Hoy | Después |
+|---|------|-----|---------|
+| C1 | **Portada (hero)** | 1 imagen de fondo | Carrusel de fondo (fundido), de 1 a 6 imágenes |
+| C2 | **Capturas de escritorio** | 4 slots fijos (`captura-inventario`, `-soporte`, `-laboratorios`, `-analitica`), compartidos por la laptop y la galería de áreas | Colección propia de 1 a 16 capturas, cada una con área y pie de imagen. La laptop recorre todas las capturas y la galería muestra un carrusel por área |
+| C3 | **Capturas móvil** | 1 slot (`captura-movil-incidencias`) | Carrusel dentro del teléfono de la sección «Gestión», de 1 a 8 imágenes, cada una con área y pie |
+
+**Fuera de alcance (por decisión del usuario):** `patron-andino` y `logo` se quedan como slots únicos y no cambian hasta definir su funcionalidad.
+
+### 1.1 Pie de imagen alineado a las áreas
+
+Cada captura (de escritorio o móvil) lleva:
+
+- **Área:** `inventario` · `soporte` · `laboratorios` · `analitica` · `general`. Decide en qué pestaña de la laptop y en qué tarjeta de la galería aparece la captura.
+- **Pie de imagen:** texto corto visible bajo la imagen, ≤ 90 caracteres (p. ej. «Inventario general con filtros por laboratorio»).
+- **Texto alternativo:** obligatorio, ≤ 160 caracteres, para accesibilidad (WCAG 2.2 AA).
+- **Ruta simulada:** solo escritorio, opcional, ≤ 80 caracteres. Es la barra de dirección de la laptop (p. ej. `sgl.unsch.edu.pe/activos`). Si se omite, se toma la ruta por defecto del área.
+
+> **Decisión (11-dic-2026):** el «pie de página con inventarios, soporte, laboratorios» es el **pie de imagen por captura**, ligado a su área. El footer del landing no cambia.
+
+---
+
+## 2. Decisiones de diseño
+
+1. **Colecciones en lugar de slots nuevos.** Una colección guarda una lista ordenada de *items*. Los slots fijos (`patron-andino`, `logo`) siguen en `manifest.slots`, sin cambios.
+2. **Manifiesto v2 retrocompatible.** `manifest.json` pasa a `version: 2` con `slots` y `collections`. El lector acepta también v1 y lo **migra al leer**: el slot `hero` reemplazado se convierte en el item 1 de C1, los `captura-*` en items de C2 con su área, y `captura-movil-incidencias` en el item 1 de C3. La primera escritura persiste el v2. Ninguna imagen ya subida se pierde.
+3. **Respaldo empaquetado.** Si una colección está vacía (o no hay manifiesto), el landing usa las imágenes actuales de `apps/web/public/brand/` como items por defecto. El portal nunca queda sin imagen.
+4. **Concurrencia.** El manifiesto se escribe con el ciclo leer → modificar → escribir. Con varias operaciones seguidas (subir, reordenar), dos ADMIN podrían pisarse. Se añade `revision` (entero) al manifiesto y las escrituras exigen `If-Match: <revision>`. Si no coincide, la respuesta es `409 LANDING_MEDIA_CONFLICT` y la pantalla recarga.
+5. **Mismo pipeline de imagen.** WebP por contenido (`<coleccion>/<hash>.webp`), límites por colección (cajas de `maxWidth`/`maxHeight` iguales a las de los slots actuales) y auditoría en cada operación.
+6. **Rendimiento del hero.** Solo la imagen 1 lleva `priority` (LCP). El resto se carga en diferido cuando el carrusel va a mostrarla. Con `prefers-reduced-motion` no hay rotación automática.
+
+---
+
+## 3. Contratos (`packages/contracts/src/analytics/landing-media-collections.ts`)
+
+- `LANDING_MEDIA_COLLECTION_IDS = ['hero', 'capturas-escritorio', 'capturas-movil'] as const`
+- `LANDING_MEDIA_FIXED_SLOT_IDS = ['patron-andino', 'logo'] as const`
+- `LandingMediaArea = 'inventario' | 'soporte' | 'laboratorios' | 'analitica' | 'general'`, con etiquetas y rutas por defecto
+- `LandingMediaCollectionDefinition`: `id`, `label`, `ubicacion`, `maxItems`, `maxWidth`, `maxHeight`, `quality`, `aspectRatio`, `requiresArea`, `requiresCaption`, `allowsPath`, `defaults: LandingMediaItemDefault[]`
+- `LandingMediaItem`: `id`, `src`, `width`, `height`, `bytes`, `originalBytes`, `originalMime`, `alt`, `pie?`, `area?`, `ruta?`, `updatedAt`, `updatedBy?`
+- `LandingMediaManifestV2`: `{ version: 2, revision, updatedAt, slots: Partial<Record<LandingMediaFixedSlotId, LandingMediaEntry>>, collections: Partial<Record<LandingMediaCollectionId, LandingMediaItem[]>> }`
+- DTOs: `LandingMediaCollectionStatusDto` (definición + items vigentes + `revision`), `CreateLandingMediaItemDto` (campos de texto del multipart), `UpdateLandingMediaItemDto`, `ReorderLandingMediaItemsDto` (`ids: string[]`)
+- `parseLandingMediaManifest(raw)` → v2 saneado (acepta v1 y lo migra)
+
+**Implementado en F1 (11-dic-2026):**
+
+- El migrador vive en los contratos (`parseLandingMediaManifest`), no en la API, para que API y portal saneen igual. Nunca lanza: valida rutas, alt, área exigida, ids, duplicados y `maxItems`. Los items migrados del v1 reciben el id `legacy-<slot>` y el alt, pie y área de la imagen que sustituían.
+- Se descarta `minItems`: todas las colecciones tienen respaldo empaquetado, así que una colección vacía es válida.
+- `LANDING_MEDIA_SLOT_IDS` y `LandingMediaManifest` (v1) **siguen vigentes** mientras la API escriba v1. Se retiran en F2/F3, cuando el servicio escriba v2 y el portal use los carruseles.
+- Portal: `resolveLandingMedia` devuelve slots fijos y colecciones con respaldo. `resolveLandingImages` queda como vista por slots encima de ella, para que el landing actual funcione igual con un manifiesto v1 o v2 hasta F3. `fetchLandingMediaManifest` acepta v1 y v2.
+- Pruebas: `apps/api/test/unit/landing-media-manifest.spec.ts` (14) y `apps/web/src/modules/landing/media.test.ts` (8).
+
+---
+
+## 4. Backend (`apps/api`)
+
+| Tarea | Detalle |
+|---|---|
+| **A1** Migrador de manifiesto | ✅ F1: `parseLandingMediaManifest` en contratos. Falta que `LandingMediaService.readManifest` lo use (F2) |
+| **A2** Servicio de colecciones | `listCollections()`, `addItem(col, file, meta)`, `updateItem(col, id, meta)`, `reorder(col, ids)`, `removeItem(col, id)`. Valida `maxItems`, área y pie obligatorios y que `ids` del reorden sea una permutación exacta |
+| **A3** Endpoints ADMIN (`@Roles(UserRole.ADMIN)`) | `GET /landing/colecciones` · `POST /landing/colecciones/:col/items` (multipart: `archivo` + `alt`, `pie`, `area`, `ruta`) · `PATCH /landing/colecciones/:col/items/:id` · `PUT /landing/colecciones/:col/orden` · `DELETE /landing/colecciones/:col/items/:id`. Todos exigen `If-Match`. Hay que cambiar `fields: 0` del `FileInterceptor` por un límite de 4 campos de texto validados con DTO (class-validator, longitud y lista cerrada de áreas) |
+| **A4** Ruta pública | `GET /public/landing-media/:prefijo/:file` acepta los prefijos de colección y, por compatibilidad, los de los slots v1 (los items migrados conservan su `src` original). El manifiesto público sigue en la misma URL |
+| **A5** Auditoría | Acciones `LANDING_MEDIA_ITEM_CREADO`, `_ACTUALIZADO`, `_REORDENADO` y `_ELIMINADO` con colección, id y bytes |
+| **A6** Limpieza | Al eliminar o reemplazar un item no se borra el objeto de R2 de inmediato, porque cachés y páginas abiertas lo siguen pidiendo. [PENDIENTE: definir si se añade una purga diferida de objetos huérfanos (Cron del Worker) — líder de proyecto] |
+| **A7** Rutas | Actualizar `routes-map.json` y regenerar `matriz-rol-operacion.md` con las cinco operaciones nuevas (solo ADMIN) |
+
+---
+
+## 5. Frontend
+
+### 5.1 Portal público (`apps/web/src/modules/landing`)
+
+| Tarea | Detalle |
+|---|---|
+| **W1** `media.ts` | ✅ F1: `resolveLandingMedia(manifest)` devuelve `{ slots, collections }` con respaldo; descarta items fuera del prefijo público |
+| **W2** Carrusel base | Un componente `LandingCarousel` propio y ligero (fundido CSS, temporizador, pausa con hover/foco y en pestaña oculta, puntos indicadores con `aria-label`, flechas de teclado, sin rotación con `prefers-reduced-motion`). No se usa el `Carousel` de PrimeReact en el portal público porque arrastra su CSS y su tema; el portal no carga PrimeReact |
+| **W3** Hero | `Hero`/`HeroStory` recibe la colección C1. La imagen 1 lleva `priority` y el resto se carga en diferido. Se mantienen la sombra y el tinte del *story* |
+| **W4** Laptop y galería | `LaptopShowcase`: pestañas = áreas presentes en C2 (en orden fijo inventario → soporte → laboratorios → analítica → general). Dentro de cada pestaña rota entre sus capturas y muestra la barra de dirección con `ruta`. El pie de imagen va bajo la laptop. `AreaGallery`: cada tarjeta muestra la primera captura de su área con un mini-carrusel y su pie |
+| **W5** Teléfono | `phoneShot` pasa a carrusel de C3 con puntos indicadores bajo el teléfono y el pie de la captura activa |
+
+### 5.2 Pantalla ADMIN «Imágenes del portal» (`apps/web/src/modules/analytics/landing-media`)
+
+Bajo el protocolo **primereact-guardian (G0–G6)**, PrimeReact 10.9.9 en modo styled con el tema `unsch-lara.css`.
+
+| Tarea | Detalle |
+|---|---|
+| **W7** Agrupación por secciones | Un `TabView` con cuatro pestañas: **Portada** · **Capturas de escritorio** · **Capturas móvil** · **Identidad** (patrón andino y logotipo, con las tarjetas actuales sin cambios) |
+| **W8** Sección de colección | Contador «n / máx», botón **Agregar imagen** (se desactiva al llegar al máximo) y una grilla de tarjetas con miniatura, área (`Tag`), pie, peso y fecha, más las acciones *Editar datos*, *Reemplazar archivo*, *Subir / Bajar* y *Eliminar* (`confirmDialog`). En escritorio, la grilla puede filtrarse por área |
+| **W9** Diálogo de alta y edición | Amplía `ReplaceImageDialog`: archivo, alt (obligatorio), pie, área (`Dropdown` con lista cerrada) y ruta (solo escritorio). Valida `onBlur`, muestra una vista previa con la proporción recomendada y el ahorro de peso tras la conversión |
+| **W10** Conflictos | El adaptador envía `If-Match`. Ante un 409 aparece un `Toast` («Otro administrador cambió esta sección») y la colección se recarga |
+| **W11** Estados de UI | Carga (skeleton por tarjeta), vacío («Usando imágenes por defecto»), error con *Reintentar* (como hoy) y desbordamiento (máximo alcanzado) |
+
+### 5.3 Vista previa
+
+Cada sección muestra un enlace «Ver en el portal» a `/#modulos` o `/` en una pestaña nueva. El manifiesto tiene una caché de 30 s; esto se indica en la pantalla.
+
+---
+
+## 6. Pruebas y verificación
+
+- **API (Jest):** migrador v1 → v2 (✅ F1), límites `maxItems`, reorden con permutación inválida, `If-Match` vencido → 409, RBAC (no ADMIN → 403), DTO de campos (área fuera de lista, alt vacío, pie largo). Cobertura ≥ 70 %.
+- **Web (Vitest):** `resolveLandingMedia` con v1, v2, null e items manipulados (✅ F1); `LandingCarousel` (avance, pausa, movimiento reducido, teclado); pantalla ADMIN (agregar, reordenar, eliminar, 409).
+- **Calidad:** `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, y el auditor `py -I .agents/skills/primereact-guardian/scripts/audit_primereact.py apps/web`.
+- **Rendimiento:** Lighthouse del portal antes y después. El LCP del hero no debe empeorar más de 100 ms y las imágenes 2..n del hero no se descargan antes de su turno.
+- **Navegador:** subir 3 imágenes al hero, 6 capturas de escritorio en dos áreas y 3 móviles; comprobar la rotación, las pestañas por área, los pies, el reordenamiento y el respaldo al vaciar una colección.
+- **Producción:** tras desplegar, comprobar que el manifiesto v1 actual de `paipay.org` se lee bien (hoy tiene `slots: {}`) y que la primera escritura lo deja en v2.
+
+---
+
+## 7. Orden de entrega
+
+| Fase | Contenido | Depende de |
+|---|---|---|
+| **F1** ✅ | Contratos (§3) + migrador A1 + `resolveLandingMedia` W1, con pruebas | — |
+| **F2** | Servicio y endpoints A2–A5, A7 | F1 |
+| **F3** | Portal público: carrusel W2 + hero W3 + laptop/galería W4 + teléfono W5 | F1 (se puede hacer en paralelo con F2 usando los respaldos) |
+| **F4** | Pantalla ADMIN W7–W11 | F2 |
+| **F5** | Verificación §6 y despliegue a `dev` → `main` | F3, F4 |
+
+Cada fase se integra en `dev` con `pnpm lint`, `pnpm typecheck`, `pnpm test` y `pnpm build` en verde (AGENTS.md §4).
+
+---
+
+## 8. Riesgos
+
+| Riesgo | Mitigación |
+|---|---|
+| Hero con varias imágenes empeora el LCP | Solo la 1.ª lleva `priority`; las demás se cargan diferidas y en WebP con caja 1920 × 1280 |
+| Escrituras concurrentes del manifiesto | `revision` + `If-Match` → 409 |
+| Objetos huérfanos en R2 | Se conservan y se purgan después (A6, pendiente) |
+| Capturas sin área rompen las pestañas | Área obligatoria en C2 y C3; `general` como comodín |
+| El container de la API sigue sirviendo la imagen anterior tras desplegar | Ya resuelto en 84559f6 (reinicio por cambio de imagen); verificar con un `GET` anónimo a la ruta nueva → 401, no 404 |
