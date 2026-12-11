@@ -1,0 +1,84 @@
+# Producción `paipay.org`: errores encontrados y mejoras pendientes
+
+**Fecha de corte:** 11-dic-2026 · **Ámbito:** despliegue Cloudflare + Neon (ADR-004, CHG-0006) · **Rama:** `main`
+**Uso:** registro vivo. Cada punto indica su estado, la evidencia y qué falta. Al cerrar uno, se marca ✅ con el PR.
+
+Leyenda de prioridad: 🔴 alta (afecta a usuarios o seguridad) · 🟠 media · 🟢 baja.
+
+---
+
+## 1. Errores corregidos (referencia)
+
+| # | Síntoma | Causa raíz | Corrección |
+|---|---|---|---|
+| E-01 | API caída: `API container exited during startup` | La consola de Neon copia por defecto el endpoint *pooled* (`-pooler`). La API lo rechaza al arrancar porque rompe el aislamiento RLS por sesión | ✅ PR #23: el deploy normaliza `APP_DATABASE_URL` al endpoint directo |
+| E-02 | API caída con Redis configurado | `APP_REDIS_URL` tenía la URL REST de Upstash (`https://`); NestJS exige `redis://`/`rediss://` | ✅ PR #22: sesiones en SessionDO sin Redis; el deploy rechaza URLs `https://` |
+| E-03 | Error 500 en Contratos y Licencias, Metrología, Repuestos, Conocimiento, Traslados, Bajas, Préstamos, Residuos y Custodia | Los Workers de dominio guardaban un pool `pg` por isolate. Workers no permite compartir sockets entre peticiones: la 1.ª petición respondía y la 2.ª se colgaba (`Worker's code had hung`) | ✅ PR #24: pool por petición en `infra/cloudflare/shared/hyperdrive-db.ts` |
+| E-04 | Insumos se quedaba "cargando" para siempre | Sin laboratorios registrados nunca había `labId` y los esqueletos no terminaban | ✅ PR #24: estado vacío "Aún no hay laboratorios registrados" |
+| E-05 | Avisos informativos en rojo (modo oscuro) | El tema `unsch-lara.css` usaba el borgoña de marca para `info`; en oscuro era casi idéntico al error y tenía contraste 2,49:1 | ✅ PR #27: paleta `utility-*` de IDENTIDAD_VISUAL en Message, InlineMessage y Toast (contraste 5,8–10,2:1) |
+| E-06 | Hueco vacío bajo las tablas y estado vacío recortado | `PageShell variant="viewport"` no absorbía el `pb-*` del `<main>` | ✅ PR #27: la tabla llega hasta 1 rem del pie |
+| E-07 | `http://paipay.org` sin redirección | No había regla de redirección | ✅ PR #21: 301 a `https` en `apps/web/cloudflare-worker.ts` |
+| E-08 | Primera petición de 13–15 s | El Container se apagaba tras 2 min sin uso (arranque en frío) | ✅ PR #26: Cron cada 10 min (lun–sáb 07:00–21:59, Lima) e inactividad de 15 min |
+| E-09 | Errores de Workers imposibles de diagnosticar | Los 6 Workers de dominio no tenían `observability` | ✅ PR #25: logs activos y Smart Placement |
+
+---
+
+## 2. Pendientes de seguridad y operación
+
+| # | Prioridad | Punto | Acción |
+|---|---|---|---|
+| S-01 | 🔴 | **Contraseña del superadministrador expuesta** en una captura de pantalla | Cambiar `ADMIN_INICIAL_PASSWORD` en `.env.production` y ejecutar `node --env-file=.env.production scripts/create-admin.mjs` |
+| S-02 | 🔴 | Contraseña del rol `sgl_app` de Neon quedó visible al crearlo | `ALTER ROLE sgl_app PASSWORD '<aleatoria>'`; actualizar la Hyperdrive `sgl-unsch-db-production-neon` y el secreto `APP_DATABASE_URL` |
+| S-03 | 🟠 | El secreto `APP_DATABASE_URL` sigue guardado con el host `-pooler` (el deploy lo corrige al vuelo) | Reemplazarlo por la URL directa para no depender de la normalización |
+| S-04 | 🟠 | Bots escanean `api.paipay.org` (`/.ssh/id_rsa`, `/backup.sql`, `/wp-admin/...`) y despiertan el Container | Regla WAF que bloquee esas rutas y deje pasar solo `/api/v1/*`, `/health/*` e `/internal/*` |
+| S-05 | 🟠 | Sin límite de intentos en el borde para `/api/v1/auth/login` | Regla de Rate Limiting de Cloudflare (el bloqueo por cuenta ya existe en SessionDO) |
+| S-06 | 🟠 | Zona sin *Always Use HTTPS*, HSTS ni SSL *Full (strict)* | Activarlos en el panel de `paipay.org` (el token OAuth actual no puede cambiar la zona) |
+| S-07 | 🟢 | El Worker `paipay` anterior sigue existiendo sin dominio | Decidir si se elimina |
+| S-08 | 🟢 | El environment `staging` de GitHub no tiene `CLOUDFLARE_API_TOKEN`: el deploy de `dev` siempre se omite | Crear el token o documentar que staging no se publica |
+
+---
+
+## 3. Riesgos técnicos conocidos
+
+| # | Prioridad | Riesgo | Evidencia | Propuesta |
+|---|---|---|---|---|
+| T-01 | 🔴 | La salida (stdout) del Container no se puede leer: si NestJS se cae al arrancar solo se ve `exited during startup` | E-01 y E-02 se diagnosticaron por descarte | Volcar el error de arranque a un endpoint o KV de diagnóstico, o revisar los logs del Container en el panel |
+| T-02 | 🟠 | La API carga en silencio el `.env` de la raíz del monorepo (`load-env-file.ts`): las pruebas locales "en modo producción" heredan variables que en Cloudflare no existen | Diagnóstico de E-01 | No cargar `.env` cuando `NODE_ENV=production`, o avisar en el log qué archivo se cargó |
+| T-03 | 🟠 | La sesión se valida llamando a `https://api.paipay.org/internal/session-do/...` por internet desde el Container | `session-store.service.ts` | Usar un *service binding* o una ruta interna para ahorrar un viaje de red por petición |
+| T-04 | 🟠 | Container `basic` (1/4 vCPU, 1 GiB): arranque lento y poco margen con carga | Arranque de 13–15 s | Medir con usuarios reales; subir a `standard` si la latencia lo justifica |
+| T-05 | 🟠 | Neon (plan gratuito) se apaga tras 5 min sin consultas: ~1 s extra en la primera consulta | Medición de latencias | Aceptarlo o pasar a un plan con cómputo siempre activo |
+| T-06 | 🟢 | Otras pantallas que dependan de seleccionar un laboratorio podrían repetir el esqueleto infinito de E-04 | Patrón `enabled: !!labId` | Revisar al cargar los primeros datos reales |
+| T-07 | 🟢 | `pnpm typecheck` local da `TS2578` en `apps/web/cloudflare-worker.ts` si existe una carpeta `.open-next` antigua | Solo local; CI pasa | Borrar `.open-next` antes del typecheck o ajustar el `@ts-expect-error` |
+| T-08 | 🟢 | El build de OpenNext falla en Windows (`Access is denied` en `.open-next`) | `deploy-cloudflare.mjs` en modo dry-run | Usar WSL o confiar en CI para el paquete web |
+
+---
+
+## 4. Datos y puesta en marcha
+
+| # | Prioridad | Punto | Acción |
+|---|---|---|---|
+| D-01 | 🔴 | La base de producción está vacía (0 laboratorios, 0 activos); casi todas las pantallas muestran estados vacíos | Registrar facultades y laboratorios, luego importar activos con *Importar Lote* |
+| D-02 | 🟠 | Solo existe el usuario `admin@unsch.edu.pe` | Crear los usuarios RESPONSABLE_FACULTAD, RESPONSABLE_LAB y TECNICO de la prueba piloto |
+
+---
+
+## 5. Mejoras a futuro con Cloudflare
+
+| # | Prioridad | Tecnología | Para qué |
+|---|---|---|---|
+| C-01 | 🟠 | **Email Service** | Recuperación de contraseña y avisos de garantías, calibraciones y stock por vencer |
+| C-02 | 🟠 | **Browser Rendering** | PDF de evidencias SUNEDU/ICACIT y reportes sin servidor aparte |
+| C-03 | 🟠 | **Cloudflare Access** | Proteger la administración y un futuro staging |
+| C-04 | 🟢 | **Workers AI + Vectorize / AI Search** | Búsqueda semántica en Base de Conocimientos y sugerencias en Mesa de Incidencias |
+| C-05 | 🟢 | **Images** | Optimizar fotos de activos y del landing en el borde |
+| C-06 | 🟢 | **Web Analytics** | Métricas del portal público sin cookies |
+
+---
+
+## 6. Rendimiento del portal
+
+El plan detallado está en [`docs/plan/PLAN_OPTIMIZACION_RENDIMIENTO.md`](../plan/PLAN_OPTIMIZACION_RENDIMIENTO.md). Puntos destacados:
+
+- 🟠 Animaciones del landing ligadas al scroll sin `requestAnimationFrame` (p95 7,3 ms por evento en laptop).
+- 🟠 `public/emblema-unsch.png` de **3,2 MB** usado como favicon en todas las páginas.
+- 🟢 CSS del landing de ~100 KB con reglas sin uso.
