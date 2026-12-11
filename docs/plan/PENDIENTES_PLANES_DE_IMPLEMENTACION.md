@@ -63,9 +63,9 @@ Fuente de los pendientes: `docs/deployment/produccion-errores-y-mejoras.md`, `do
 
 **Contexto:** `docs/deployment/produccion-errores-y-mejoras.md` §3; `apps/api/src/.../session-store.service.ts`; `infra/cloudflare/api-container/`.
 **Plan:**
-- T-03: sustituir la llamada por internet a `api.paipay.org/internal/session-do/...` por un service binding o ruta interna.
-- T-04 y T-05: medir con usuarios reales antes de subir el Container a `standard` o cambiar el plan de Neon.
-- T-06: revisar las pantallas que dependen de seleccionar laboratorio (patrón `enabled: !!labId`) con datos reales.
+- T-03: 🟡 hecho en código, sin desplegar: Service Binding `EDGE_GATEWAY` + intercepción de `session-do.internal` en el Container (`infra/cloudflare/api-container/src/`), binding añadido por `scripts/deploy-cloudflare.mjs` cuando el Gateway existe. Falta desplegar y verificar login/`/health/ready`.
+- T-04 y T-05: (método de medición en `produccion-errores-y-mejoras.md` §3.1) medir con usuarios reales antes de subir el Container a `standard` o cambiar el plan de Neon.
+- T-06: 🟡 revisado en código (inventario móvil corregido); confirmar con datos reales. Pantallas a revisar que dependen de seleccionar laboratorio (patrón `enabled: !!labId`) con datos reales.
 - T-08: usar WSL o CI para el paquete OpenNext.
 
 ## P6. Datos y puesta en marcha piloto

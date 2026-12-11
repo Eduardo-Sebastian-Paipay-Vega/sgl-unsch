@@ -1,4 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
+import { INTERNAL_SESSION_HOST, resolveSessionBaseUrl } from './session-url';
 
 /** Margen para el arranque en frío del contenedor (descarga de imagen + arranque de NestJS). */
 const STARTUP_TIMEOUT_MS = 120_000;
@@ -23,6 +24,11 @@ interface Env {
   QUEUE_INGEST_URL?: string;
   TURNSTILE_SECRET?: string;
   TURNSTILE_HOSTNAMES?: string;
+  /**
+   * T-03: Service Binding al Edge Gateway (lo añade `scripts/deploy-cloudflare.mjs` cuando el Gateway ya
+   * existe). Con él, las llamadas de sesión no salen a internet.
+   */
+  EDGE_GATEWAY?: Fetcher;
 }
 
 export class ApiContainer extends DurableObject<Env> {
@@ -77,7 +83,13 @@ export class ApiContainer extends DurableObject<Env> {
         const value = this.env[key];
         if (value) env[key] = value;
       }
+      const sessionUrl = resolveSessionBaseUrl(this.env.SESSION_DO_BASE_URL, Boolean(this.env.EDGE_GATEWAY));
+      if (sessionUrl) env.SESSION_DO_BASE_URL = sessionUrl;
       container.start({ image, instance: 'basic', enableInternet: true, env });
+      if (this.env.EDGE_GATEWAY && this.env.SESSION_DO_BASE_URL) {
+        // T-03: el tráfico HTTP del Container hacia el host interno de sesión va al Gateway por Service Binding.
+        await container.interceptOutboundHttp(`${INTERNAL_SESSION_HOST}:80`, this.env.EDGE_GATEWAY);
+      }
       this.lastExit = undefined;
       // Diagnóstico de arranque (T-01): registra la salida del proceso en Workers Logs (observability).
       void container.monitor().then(

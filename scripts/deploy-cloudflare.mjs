@@ -197,6 +197,16 @@ try {
   const domainAndWorkflowConfigs = rest.slice(0, 7);
   const webConfig = rest[7];
 
+  // T-03: el Container valida la sesión por Service Binding al Gateway (sin internet) cuando el Gateway ya
+  // existe. En el primer despliegue de un entorno no existe todavía: se usa la URL pública y el siguiente
+  // despliegue añade el binding.
+  const gatewayWorker = `sgl-unsch-edge-gateway-${suffix}`;
+  if (process.env.APP_SESSION_DO_BASE_URL && (dryRun || workerExists(gatewayWorker))) {
+    const api = JSON.parse(fs.readFileSync(apiConfig, 'utf8'));
+    api.services = [...(api.services ?? []), { binding: 'EDGE_GATEWAY', service: gatewayWorker }];
+    fs.writeFileSync(apiConfig, `${JSON.stringify(api, null, 2)}\n`, { mode: 0o600 });
+  }
+
   if (process.env.CF_SKIP_API_CONTAINER !== 'true') run([...deployArgs, '--config', apiConfig]);
   else skippedDryRunChecks.push('paquete API Container (requiere Docker)');
   if (!dryRun) {

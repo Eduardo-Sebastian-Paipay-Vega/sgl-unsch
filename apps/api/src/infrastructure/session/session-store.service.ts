@@ -15,10 +15,14 @@ const SESSION_IDLE_SECONDS = 1_800; // 30 min
 const SESSION_MAX_AGE_SECONDS = 3_600; // 60 min
 const LOCKOUT_SECONDS = 900; // 15 min
 const MAX_LOGIN_ATTEMPTS = 5;
+const SESSION_DO_TIMEOUT_MS = 5_000;
 
 /**
  * Puerto unificado de sesiones y bloqueos por fuerza bruta (IMP-08).
  * - Si `SESSION_DO_BASE_URL` y `EDGE_INTERNAL_SECRET` están configurados, opera contra Cloudflare `SessionDO`.
+ * - En Cloudflare Containers, `SESSION_DO_BASE_URL` apunta a un host interno (`http://session-do.internal`) que el
+ *   Worker del Container enruta al Gateway por Service Binding, sin salir a internet (T-03). En local sigue
+ *   siendo una URL normal.
  * - De lo contrario, delega en `RedisService`.
  */
 @Injectable()
@@ -156,7 +160,8 @@ export class SessionStoreService {
         'Content-Type': 'application/json',
         'X-Edge-Secret': this.config.EDGE_INTERNAL_SECRET!
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(SESSION_DO_TIMEOUT_MS)
     });
   }
 }

@@ -526,6 +526,17 @@ async function run() {
     assert.ok(missing.log.some((q) => q.text === 'ROLLBACK'), 'el error revierte la transacción');
   }
 
+  // T-03: el Container ve un host interno de sesión solo si existe el Service Binding al Gateway.
+  {
+    const { resolveSessionBaseUrl, INTERNAL_SESSION_URL, INTERNAL_SESSION_HOST } = loadTsModule(
+      'infra/cloudflare/api-container/src/session-url.ts'
+    );
+    assert.equal(resolveSessionBaseUrl('https://api.paipay.org', true), INTERNAL_SESSION_URL);
+    assert.equal(resolveSessionBaseUrl('https://api.paipay.org', false), 'https://api.paipay.org');
+    assert.equal(resolveSessionBaseUrl(undefined, true), undefined, 'sin sesiones en DO no se inventa URL');
+    assert.equal(INTERNAL_SESSION_URL, `http://${INTERNAL_SESSION_HOST}`);
+  }
+
   console.log('✓ Cloudflare Fase 2 (SessionDO, LabRoomDO, R2, Workflows): todas las pruebas pasaron');
 }
 
