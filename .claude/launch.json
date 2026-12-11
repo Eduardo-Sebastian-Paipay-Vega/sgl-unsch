@@ -25,6 +25,22 @@
       "port": 3001
     },
     {
+      "name": "api-dev-labs",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "-e",
+        "process.loadEnvFile('.env');process.env.REDIS_URL=process.env.REDIS_URL.replace(':6379/',':6380/');process.env.CORS_ORIGIN=[process.env.CORS_ORIGIN||'http://localhost:3000','http://labs.paipay.org','https://labs.paipay.org'].join(',');require('child_process').spawn('pnpm',['run','dev:api'],{stdio:'inherit',shell:true}).on('exit',c=>process.exit(c??0))"
+      ],
+      "port": 3001
+    },
+    {
+      "name": "web-dev-labs",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@sgl-unsch/web", "exec", "next", "dev", "--turbopack", "--port", "443", "--experimental-https", "--experimental-https-key", "C:/Users/HP/.sgl-dev-certs/labs.paipay.org-key.pem", "--experimental-https-cert", "C:/Users/HP/.sgl-dev-certs/labs.paipay.org.pem"],
+      "port": 443,
+      "url": "https://labs.paipay.org"
+    },
+    {
       "name": "web-dev",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": [
