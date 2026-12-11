@@ -31,20 +31,20 @@ export const HYPERDRIVE_POOL_LIMITS = {
   idleTimeoutMillis: 10_000
 } as const;
 
-const runtimePools = new Map<string, SqlPoolLike>();
-
-/** Reuse one pg pool per isolate, backed by the Cloudflare Hyperdrive connection string. */
+/**
+ * Crea un pool pg nuevo por petición sobre la cadena de Hyperdrive.
+ *
+ * Workers no permite reutilizar objetos de E/S (sockets) entre peticiones: un pool guardado a nivel
+ * de isolate respondía bien la primera vez y dejaba colgada la siguiente ("Worker's code had hung").
+ * Hyperdrive ya mantiene el pool real hacia Postgres, así que abrir conexiones por petición es barato.
+ */
 export function resolveHyperdrivePool(
   binding: HyperdriveBinding | undefined,
   injected?: SqlPoolLike
 ): SqlPoolLike | undefined {
   if (injected) return injected;
   if (!binding?.connectionString) return undefined;
-  const cached = runtimePools.get(binding.connectionString);
-  if (cached) return cached;
-  const pool = createHyperdrivePool(binding, Pool as unknown as new (cfg: Record<string, unknown>) => SqlPoolLike);
-  runtimePools.set(binding.connectionString, pool);
-  return pool;
+  return createHyperdrivePool(binding, Pool as unknown as new (cfg: Record<string, unknown>) => SqlPoolLike);
 }
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
