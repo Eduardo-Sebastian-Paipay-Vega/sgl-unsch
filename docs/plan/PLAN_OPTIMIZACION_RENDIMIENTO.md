@@ -55,10 +55,20 @@ Pendiente de medir en producción: Lighthouse móvil (LCP, INP, CLS, TBT) y tama
 | F2.1 | Hecho | Iconos en `public/icons/` (favicon 32, 192 y apple 180 sobre borgoña; < 40 KB). `emblema-unsch.png` pasa de 3,2 MB a 125 KB (480 px de alto). |
 | F2.2 | Hecho | En Cloudflare `/_next/image` no redimensiona (OpenNext sin binding `IMAGES`) y con escala 125 % el preload y la imagen pedían anchos distintos: descargas duplicadas. `images.unoptimized: true`. |
 | F2.3 | Hecho | Geist Mono (solo el modal de `HeroVideo`) deja de precargarse. |
-| F2.4 | Pendiente | Carga diferida de secciones bajo el pliegue: se hará con la Fase 3 para no chocar con el trabajo de carruseles en `LandingPage`/`AreaGallery`. |
+| F2.4 | Hecho (F3) | El directorio público (única sección con PrimeReact) se carga diferido con `LazyLabDirectory` (marcador con el mismo `id`, carga a ~1,5 pantallas o con `#directorio-publico`). |
 
 **Medición A/B (dev server, mismo guion de scroll de 4,5 pantallas):** p95 por fotograma 32,6 ms → **16,8 ms**; fotogramas > 17,5 ms: 13 → 1–3; *long animation frames*: 1 → 0.
 **Peso de la primera carga en producción antes del cambio:** 829 KB (hero y logo descargados dos veces, emblema de 3,2 MB fuera del primer render).
+
+### Avance F3 (11-dic-2026)
+
+| Ítem | Estado | Detalle |
+|---|---|---|
+| F3.2 | Hecho | PrimeReact sale del layout raíz: `shared/prime/PrimeShell.tsx` (provider + `prime-styles.css` + pantallas de estado) se monta en `(auth)`, `(system)`, `(dashboard)`, `(terminal)` y `/qr/[codigo]`. `app/error.tsx` y `app/not-found.tsx` cargan `RootStateView` con `next/dynamic`; el `loading.tsx` raíz pasa a `(auth)` y `(system)`. `primereact.min.css` se importa en `layer(primereact)` para que el orden de carga no altere la cascada. |
+| F3.1 | Sin efecto en `/` | `landing.module.css` (64 KB) solo lo usan componentes del landing anterior (`Hero`, `HeroVideo`, `Faq`…) que `/` ya no importa: no llega al navegador. Su borrado queda como limpieza de código. |
+| F3.3 | Pendiente | Revisar el tamaño del Worker OpenNext en el log de despliegue. |
+
+**Resultado (build de producción local):** First Load JS de `/` 202 KB → **127 KB**; CSS que bloquea el primer pintado ~495 KB → **107 KB** (sin comprimir). El tema de PrimeReact se pide como `preload` tras el render (prefetch de `/login`) y se aplica al llegar al directorio.
 
 ### Fase 3 — CSS y JavaScript (impacto medio) · 1 día
 - [ ] **F3.1** Eliminar del `landing.module.css` las reglas que no referencia ningún componente (detectar con un script que cruce clases usadas vs. definidas).

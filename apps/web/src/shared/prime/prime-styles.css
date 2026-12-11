@@ -1,0 +1,12 @@
+/* ==============================================================================
+   Estilos de PrimeReact (tema Lara UNSCH + estructura) y de las pantallas de estado del sistema.
+   Se cargan desde PrimeShell solo en las rutas que usan PrimeReact: el landing público (`/`) no los
+   descarga (plan de rendimiento F3.2).
+
+   Todo va en la capa `primereact` (orden declarado en app/css-layers.css: tailwind-base < primereact),
+   así las utilidades de Tailwind y los ajustes sin capa de globals.css siguen ganando aunque este
+   archivo se cargue después que globals.css.
+   ============================================================================== */
+@import './theme/unsch-lara.css';
+@import 'primereact/resources/primereact.min.css' layer(primereact);
+@import '../system-states/motion/mdes-system-states.css';

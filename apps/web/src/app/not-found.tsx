@@ -1,11 +1,9 @@
+import dynamic from 'next/dynamic';
 import React from 'react';
-import { PublicShell } from '@/shared/components/public-shell';
-import { ErrorScreen } from '@/shared/system-states/ErrorScreen';
+
+/* Carga diferida: ver RootStateView (evita PrimeReact en la primera carga del landing). */
+const RootStateView = dynamic(() => import('@/shared/system-states/RootStateView'));
 
 export default function NotFoundPage() {
-  return (
-    <PublicShell>
-      <ErrorScreen code={404} />
-    </PublicShell>
-  );
+  return <RootStateView code={404} />;
 }

@@ -8,6 +8,7 @@ import { AppSidebar } from '@/shared/components/sidebar';
 import { InstitutionEmblem } from '@/shared/components/institution-emblem';
 import { ThemeToggle } from '@/shared/components/theme-toggle';
 import { SkeletonScreen } from '@/shared/system-states';
+import { PrimeShell } from '@/shared/prime/PrimeShell';
 
 /**
  * Layout del área autenticada. El rol activo sale de la sesión real (`GET /auth/me`, PD-R02):
@@ -19,9 +20,11 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <SessionProvider>
-      <DashboardShell>{children}</DashboardShell>
-    </SessionProvider>
+    <PrimeShell>
+      <SessionProvider>
+        <DashboardShell>{children}</DashboardShell>
+      </SessionProvider>
+    </PrimeShell>
   );
 }
 
