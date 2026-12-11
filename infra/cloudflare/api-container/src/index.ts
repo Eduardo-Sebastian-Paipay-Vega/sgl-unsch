@@ -7,6 +7,8 @@ const STARTUP_TIMEOUT_MS = 120_000;
  * calentamiento (10 min) para que, en horario académico, la API no vuelva a arrancar en frío.
  */
 const INACTIVITY_TIMEOUT_MS = 15 * 60_000;
+/** Imagen con la que se arrancó el contenedor en marcha (para detectar despliegues nuevos). */
+const IMAGE_STORAGE_KEY = 'container-image';
 
 interface Env {
   API_CONTAINER: DurableObjectNamespace<ApiContainer>;
@@ -42,6 +44,12 @@ export class ApiContainer extends DurableObject<Env> {
   private async startContainer(): Promise<void> {
     const container = this.ctx.container;
     if (!container) throw new Error('API container binding unavailable');
+    // Un despliegue publica una imagen nueva, pero el contenedor en marcha (mantenido vivo por el Cron
+    // de calentamiento) seguiría sirviendo la anterior: si cambió, se reinicia una vez con la nueva.
+    const image = container.images.base;
+    if (container.running && (await this.ctx.storage.get<string>(IMAGE_STORAGE_KEY)) !== image) {
+      await container.destroy('Imagen nueva desplegada').catch(() => undefined);
+    }
     if (!container.running) {
       const { DATABASE_URL, REDIS_URL, JWT_SECRET, CORS_ORIGIN } = this.env;
       if (!DATABASE_URL || !JWT_SECRET || !CORS_ORIGIN) {
@@ -67,7 +75,8 @@ export class ApiContainer extends DurableObject<Env> {
         const value = this.env[key];
         if (value) env[key] = value;
       }
-      container.start({ image: container.images.base, instance: 'basic', enableInternet: true, env });
+      container.start({ image, instance: 'basic', enableInternet: true, env });
+      await this.ctx.storage.put(IMAGE_STORAGE_KEY, image);
     }
     await container.setInactivityTimeout(INACTIVITY_TIMEOUT_MS);
     const port = container.getTcpPort(3001);
