@@ -14,5 +14,7 @@ export const landingSans = Inter({
 export const landingMono = Geist_Mono({
   subsets: ['latin'],
   variable: '--font-landing-mono',
-  display: 'swap'
+  display: 'swap',
+  // Solo la usa el modal de HeroVideo: no se precarga en cada visita al landing.
+  preload: false
 });

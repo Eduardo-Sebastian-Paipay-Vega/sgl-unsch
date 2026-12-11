@@ -20,11 +20,12 @@ export const metadata: Metadata = {
   icons:
     institution.faviconUrl === '/emblema-unsch.webp'
       ? {
+          // Iconos a su tamaño de uso (< 40 KB en total): antes se servía el emblema completo como icono.
           icon: [
-            { url: '/emblema-unsch.webp', type: 'image/webp' },
-            { url: '/emblema-unsch.png', type: 'image/png' }
+            { url: '/icons/favicon-32.png', type: 'image/png', sizes: '32x32' },
+            { url: '/icons/icon-192.png', type: 'image/png', sizes: '192x192' }
           ],
-          apple: '/emblema-unsch.png'
+          apple: { url: '/icons/apple-icon-180.png', sizes: '180x180' }
         }
       : {
           icon: institution.faviconUrl

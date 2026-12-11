@@ -84,3 +84,4 @@ export interface IcacitEvidenceReportDto {
 }
 
 export * from './landing-media.js';
+export * from './landing-media-collections.js';

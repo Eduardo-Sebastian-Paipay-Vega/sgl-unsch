@@ -1,5 +1,5 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
-import type { LandingMediaManifest } from '@sgl-unsch/contracts';
+import { parseLandingMediaManifest, type LandingMediaManifestV2 } from '@sgl-unsch/contracts';
 
 const MANIFEST_PATH = '/api/v1/public/landing-media/manifest.json';
 /** El landing nunca espera más que esto: sin manifiesto se pinta con las imágenes empaquetadas. */
@@ -26,10 +26,10 @@ function devManifestUrl(): string | null {
 }
 
 /**
- * Lee en el servidor el manifiesto de imágenes reemplazadas (R2 vía edge-gateway, caché de 30 s).
- * Cualquier fallo devuelve null y el landing usa sus imágenes por defecto.
+ * Lee en el servidor el manifiesto de imágenes reemplazadas (R2 vía edge-gateway, caché de 30 s), en v1 o v2,
+ * y lo devuelve saneado como v2. Cualquier fallo devuelve null y el landing usa sus imágenes por defecto.
  */
-export async function fetchLandingMediaManifest(): Promise<LandingMediaManifest | null> {
+export async function fetchLandingMediaManifest(): Promise<LandingMediaManifestV2 | null> {
   try {
     const signal = AbortSignal.timeout(MANIFEST_TIMEOUT_MS);
     const gateway = gatewayBinding();
@@ -42,8 +42,9 @@ export async function fetchLandingMediaManifest(): Promise<LandingMediaManifest 
       res = await fetch(url, { signal, cache: 'no-store' });
     }
     if (!res.ok) return null;
-    const data = (await res.json()) as LandingMediaManifest;
-    return data?.version === 1 ? data : null;
+    const data: unknown = await res.json();
+    const version = (data as { version?: unknown } | null)?.version;
+    return version === 1 || version === 2 ? parseLandingMediaManifest(data) : null;
   } catch {
     return null;
   }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
+import { measureInDocument, onScrollFrame } from '../scroll-frame';
 import s from '../alike.module.css';
 
 /* Secuencia cinematográfica del hero ligada al scroll.
@@ -63,12 +64,38 @@ export function HeroStory({ children }: { children: ReactNode }) {
       target.logo.style.transform = previous;
     };
 
-    const update = () => {
-      const total = Math.max(1, node.offsetHeight - window.innerHeight);
-      const scrolled = -node.getBoundingClientRect().top;
+    /* Medidas en caché: solo se recalculan cuando cambia el layout (no en cada fotograma). */
+    let box = { top: 0, height: 0 };
+    let viewport = { w: window.innerWidth, h: window.innerHeight };
+    let lastFrame = '';
+    let animating: boolean | null = null;
+    const layers = [...items, ...(photo ? [photo] : [])];
+
+    const update = (layoutChanged: boolean) => {
+      if (layoutChanged) {
+        box = measureInDocument(node);
+        viewport = { w: window.innerWidth, h: window.innerHeight };
+        const ui = resolve();
+        if (ui) measure(ui);
+        lastFrame = '';
+      }
+      const total = Math.max(1, box.height - viewport.h);
+      const scrolled = window.scrollY - box.top;
       const p = clamp(scrolled / total);
       /* Escena 5: regreso de la isla tras la secuencia, durante los siguientes ~30vh de scroll. */
-      const back = ease(clamp((scrolled - total) / (window.innerHeight * 0.3)));
+      const back = ease(clamp((scrolled - total) / (viewport.h * 0.3)));
+      /* Fuera de la secuencia (antes o después) el estado no cambia: no se escribe nada. */
+      const frameKey = `${p.toFixed(4)}|${back.toFixed(4)}`;
+      if (frameKey === lastFrame) return;
+      lastFrame = frameKey;
+
+      /* `will-change` solo mientras la secuencia está activa (F1.5). */
+      const active = back < 1;
+      if (active !== animating) {
+        animating = active;
+        for (const el of layers) el.style.willChange = active ? 'transform, opacity' : '';
+      }
+
       const seg = (from: number, to: number) => clamp((p - from) / (to - from));
       const ui = resolve();
 
@@ -77,26 +104,31 @@ export function HeroStory({ children }: { children: ReactNode }) {
       const exit = ease(seg(0.68, 1));
       if (ui) {
         const { logo } = ui;
-        const maxScale = Math.min(4.2, (window.innerWidth * 0.62) / ui.width);
+        const maxScale = Math.min(4.2, (viewport.w * 0.62) / ui.width);
         const scale = (1 + (maxScale - 1) * travel) * (1 - 0.35 * exit);
-        const dx = (window.innerWidth / 2 - ui.cx) * travel;
-        const dy = (window.innerHeight / 2 - ui.cy) * travel;
+        const dx = (viewport.w / 2 - ui.cx) * travel;
+        const dy = (viewport.h / 2 - ui.cy) * travel;
+        /* La sombra se repinta en 10 pasos, no en cada fotograma (F1.4). */
+        const shade = Math.round(travel * 10) / 10;
         if (back > 0) {
           /* El logo ya se apagó en el centro: vuelve invisible a su sitio y aparece ahí. */
           logo.style.transform = '';
           logo.style.boxShadow = '';
+          logo.style.willChange = '';
           logo.style.opacity = String(back);
           logo.style.pointerEvents = back > 0.5 ? '' : 'none';
         } else {
           logo.style.transform = travel > 0 ? `translate(${dx}px, ${dy}px) scale(${scale})` : '';
-          logo.style.boxShadow = travel > 0 ? `0 ${18 * travel}px ${50 * travel}px rgba(20, 0, 4, ${0.35 * travel})` : '';
+          logo.style.willChange = travel > 0 && exit < 1 ? 'transform, opacity' : '';
+          logo.style.boxShadow = shade > 0 ? `0 ${18 * shade}px ${50 * shade}px rgba(20, 0, 4, ${0.35 * shade})` : '';
           logo.style.opacity = String(1 - exit);
           logo.style.pointerEvents = travel > 0 ? 'none' : '';
         }
 
         /* El resto del encabezado se retira mientras el logo viaja. */
         const navOut = Math.min(ease(seg(0.02, 0.2)), 1 - back);
-        const keep = Math.round((1 - navOut) * 100);
+        /* El fondo de las píldoras cambia en pasos del 5 % (≤ 20 repintados en todo el tramo). */
+        const keep = Math.round((1 - navOut) * 20) * 5;
         ui.nav.forEach((part) => {
           part.style.opacity = String(1 - navOut);
           part.style.pointerEvents = navOut > 0.5 ? 'none' : '';
@@ -109,9 +141,9 @@ export function HeroStory({ children }: { children: ReactNode }) {
 
       items.forEach((item, index) => {
         const k = ease(seg(0.08 + index * 0.04, 0.3 + index * 0.04));
+        /* Sin `filter: blur()` (repintado completo por fotograma): solo opacidad y transformación (F1.4). */
         item.style.opacity = String(1 - k);
-        item.style.transform = k ? `translateY(${-40 * k}px)` : '';
-        item.style.filter = k ? `blur(${8 * k}px)` : '';
+        item.style.transform = k ? `translateY(${-40 * k}px) scale(${1 - 0.04 * k})` : '';
       });
 
       /* Escena 3: acercamiento de la foto y tinte borgoña. */
@@ -119,18 +151,14 @@ export function HeroStory({ children }: { children: ReactNode }) {
       if (tint) tint.style.opacity = String(ease(seg(0.28, 0.6)));
     };
 
-    const onResize = () => { const ui = resolve(); if (ui) measure(ui); update(); };
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', onResize);
+    const unsubscribe = onScrollFrame(update);
     return () => {
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', onResize);
+      unsubscribe();
       delete node.dataset.cinematic;
       const ui = chrome as Chrome | null;
       if (ui?.header) ui.header.style.position = '';
       const reset = [...items, ...(ui ? [ui.logo, ...ui.nav] : [])];
-      for (const el of reset) { el.style.transform = ''; el.style.filter = ''; el.style.opacity = ''; el.style.pointerEvents = ''; el.style.boxShadow = ''; }
+      for (const el of [...reset, ...layers]) { el.style.transform = ''; el.style.filter = ''; el.style.opacity = ''; el.style.pointerEvents = ''; el.style.boxShadow = ''; el.style.willChange = ''; }
       for (const pill of ui?.pills ?? []) { pill.el.style.backgroundColor = ''; pill.el.style.borderColor = ''; }
     };
   }, []);
