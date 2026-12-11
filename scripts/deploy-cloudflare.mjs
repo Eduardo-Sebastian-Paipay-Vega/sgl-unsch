@@ -52,6 +52,18 @@ if (!dryRun) {
 // Redis es opcional cuando las sesiones viven en Durable Objects (APP_SESSION_DO_BASE_URL):
 // la API solo lo usaría como caché. Sin Durable Objects, sigue siendo obligatorio.
 if (!dryRun && !process.env.APP_SESSION_DO_BASE_URL) required.push('APP_REDIS_URL');
+// La consola de Neon copia por defecto el endpoint pooled (-pooler), que la API rechaza al arrancar
+// (rompe el aislamiento RLS por sesión). El endpoint directo es el mismo host sin "-pooler".
+if (process.env.APP_DATABASE_URL) {
+  if (!/^postgres(ql)?:\/\//.test(process.env.APP_DATABASE_URL)) {
+    throw new Error('APP_DATABASE_URL debe empezar por postgresql://');
+  }
+  const direct = process.env.APP_DATABASE_URL.replace(/(@[^/?#]*?)-pooler\./i, '$1.');
+  if (direct !== process.env.APP_DATABASE_URL) {
+    console.warn('APP_DATABASE_URL usaba el endpoint pooled de Neon: se usa el directo.');
+    process.env.APP_DATABASE_URL = direct;
+  }
+}
 // NestJS solo acepta redis:// o rediss://; una URL REST (https://, p. ej. Upstash) tumba el arranque.
 if (process.env.APP_REDIS_URL && !/^rediss?:\/\//.test(process.env.APP_REDIS_URL)) {
   throw new Error('APP_REDIS_URL debe empezar por redis:// o rediss:// (no la URL REST https://). Quítela si se usa SessionDO.');
