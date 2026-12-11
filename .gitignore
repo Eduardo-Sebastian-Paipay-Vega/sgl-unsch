@@ -112,3 +112,6 @@ toolkit.config.json
 
 # Cadenas de conexión de despliegue (nunca versionar)
 .env.production
+
+# Imágenes del landing en desarrollo local (almacén en disco de apps/api)
+.data/

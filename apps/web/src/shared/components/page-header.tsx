@@ -104,6 +104,7 @@ const ROUTE_BREADCRUMB_MAP: Record<string, PageBreadcrumbItem[]> = {
   '/monitoreo-ambiental': [{ label: 'Analítica y Calidad' }, { label: 'Monitoreo Ambiental' }],
   '/organizacion': [{ label: 'Gobernanza' }, { label: 'Organización' }],
   '/usuarios': [{ label: 'Gobernanza' }, { label: 'Usuarios y Roles' }],
+  '/imagenes-portal': [{ label: 'Gobernanza' }, { label: 'Imágenes del Portal' }],
   '/auditoria': [{ label: 'Gobernanza' }, { label: 'Auditoría y Logs' }],
   '/auditoria/consistencia': [
     { label: 'Gobernanza' },

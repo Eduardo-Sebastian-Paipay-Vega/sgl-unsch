@@ -82,3 +82,5 @@ export interface IcacitEvidenceReportDto {
   equipamientoOperativoPorcentaje: number;
   fechaEmision: string;
 }
+
+export * from './landing-media.js';

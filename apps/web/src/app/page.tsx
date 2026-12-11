@@ -1,5 +1,13 @@
 import type { Metadata } from 'next';
 import { LandingPage } from '@/modules/landing';
+import { resolveLandingImages } from '@/modules/landing/media';
+import { fetchLandingMediaManifest } from '@/modules/landing/media.server';
+
+/**
+ * Se renderiza por petición: lee el manifiesto de imágenes que el ADMIN reemplaza desde `/imagenes-portal`
+ * (R2, caché de 30 s en el borde), con respaldo en las imágenes de public/brand/.
+ */
+export const dynamic = 'force-dynamic';
 
 /**
  * SCR-001 (`/`) — Portal Público / Landing Page Institucional UNSCH Labs.
@@ -16,11 +24,13 @@ export const metadata: Metadata = {
     description: 'Los laboratorios de tu universidad, en un solo lugar.',
     type: 'website',
     locale: 'es_PE',
+    // La vista previa al compartir conserva el PNG empaquetado: no todas las redes aceptan WebP.
     images: [{ url: '/brand/unsch-labs.png', width: 664, height: 217, alt: 'UNSCH Labs' }]
   }
 };
 
-export default function HomePage() {
-  return <LandingPage />;
+export default async function HomePage() {
+  const images = resolveLandingImages(await fetchLandingMediaManifest());
+  return <LandingPage images={images} />;
 }
 
