@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { Compass } from 'lucide-react';
 import campus from '../campus.json';
+import { measureInDocument, onScrollFrame } from '../scroll-frame';
 import s from './campus-map.module.css';
 
 const points = campus.features[0].geometry.coordinates[0];
@@ -60,21 +61,24 @@ export function CampusMap() {
   useEffect(() => {
     const node = frame.current;
     if (!node || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const update = () => {
-      const rect = node.getBoundingClientRect();
-      const viewport = window.innerHeight;
-      const progress = Math.max(0, Math.min(1, (viewport - rect.top) / (viewport + rect.height)));
+    let box = { top: 0, height: 0 };
+    let viewport = window.innerHeight;
+    let lastSpin = '';
+    // Fotograma compartido y medidas en caché; fuera de pantalla el progreso queda en 0/1 y no se escribe nada.
+    return onScrollFrame((layoutChanged) => {
+      if (layoutChanged) {
+        box = measureInDocument(node);
+        viewport = window.innerHeight;
+      }
+      const top = box.top - window.scrollY;
+      const progress = Math.max(0, Math.min(1, (viewport - top) / (viewport + box.height)));
       // Gira como un tocadiscos: el borde cercano va de izquierda a derecha mientras
       // se baja. La isla no se desplaza con la página (sin --drop).
-      node.style.setProperty('--spin', `${(0.5 - progress) * 70}deg`);
-    };
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    return () => {
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
-    };
+      const spin = `${((0.5 - progress) * 70).toFixed(2)}deg`;
+      if (spin === lastSpin) return;
+      lastSpin = spin;
+      node.style.setProperty('--spin', spin);
+    });
   }, []);
 
   return <section className={s.section} aria-labelledby="campus-map-title">

@@ -30,19 +30,35 @@ Pendiente de medir en producción: Lighthouse móvil (LCP, INP, CLS, TBT) y tama
 ## 3. Plan por fases
 
 ### Fase 1 — Fluidez del scroll (impacto alto, riesgo bajo) · 1 día
-- [ ] **F1.1** Un solo *scheduler* `rAF` compartido para las animaciones del landing: los handlers de `scroll` solo marcan `pending = true` y un `requestAnimationFrame` ejecuta todas las actualizaciones una vez por fotograma (primero lecturas, luego escrituras).
-- [ ] **F1.2** Cachear medidas (`offsetTop`, alturas) en `resize`/`ResizeObserver` y calcular el progreso con `scrollY`, sin `getBoundingClientRect()` por fotograma.
+- [x] **F1.1** Un solo *scheduler* `rAF` compartido para las animaciones del landing: los handlers de `scroll` solo marcan `pending = true` y un `requestAnimationFrame` ejecuta todas las actualizaciones una vez por fotograma (primero lecturas, luego escrituras).
+- [x] **F1.2** Cachear medidas (`offsetTop`, alturas) en `resize`/`ResizeObserver` y calcular el progreso con `scrollY`, sin `getBoundingClientRect()` por fotograma.
 - [ ] **F1.3** Activar animaciones solo cuando la sección está en pantalla (`IntersectionObserver`): `CampusMap` y `LaptopShowcase` no calculan nada fuera de su viewport.
-- [ ] **F1.4** Sustituir el `blur()` de los textos del hero por `opacity` + `transform`; la sombra del logo como pseudo-elemento cuya `opacity` se anima; el fondo de las píldoras con una capa superpuesta cuya `opacity` se anima (en vez de `color-mix()` por fotograma).
+- [x] **F1.4** Sustituir el `blur()` de los textos del hero por `opacity` + `transform`; la sombra del logo como pseudo-elemento cuya `opacity` se anima; el fondo de las píldoras con una capa superpuesta cuya `opacity` se anima (en vez de `color-mix()` por fotograma).
 - [ ] **F1.5** `will-change: transform, opacity` solo mientras la secuencia está activa (añadir/quitar), y `contain: layout paint` en las secciones animadas.
 - **Criterio de aceptación:** p95 del handler de scroll < 2 ms en laptop; traza de Performance en móvil emulado (CPU ×4) sin fotogramas > 16 ms durante la secuencia del hero.
 
 ### Fase 2 — Peso de carga (impacto alto, riesgo bajo) · 0,5 día
-- [ ] **F2.1** Reemplazar el icono de 3,2 MB por `favicon.ico` (32/48 px), `icon.png` 192 px y `apple-icon.png` 180 px (< 30 KB en total) usando las convenciones de archivos de `app/`.
-- [ ] **F2.2** Verificar que `next/image` optimiza en Cloudflare (binding `IMAGES` de OpenNext o `images.unoptimized` con WebP/AVIF pre-generados) y que el hero sea la única imagen `priority`.
-- [ ] **F2.3** Precargar solo las variantes de fuente usadas (`display: swap`, subconjunto latino) y revisar que no se carguen pesos sin uso.
+- [x] **F2.1** Reemplazar el icono de 3,2 MB por `favicon.ico` (32/48 px), `icon.png` 192 px y `apple-icon.png` 180 px (< 30 KB en total) usando las convenciones de archivos de `app/`.
+- [x] **F2.2** Verificar que `next/image` optimiza en Cloudflare (binding `IMAGES` de OpenNext o `images.unoptimized` con WebP/AVIF pre-generados) y que el hero sea la única imagen `priority`.
+- [x] **F2.3** Precargar solo las variantes de fuente usadas (`display: swap`, subconjunto latino) y revisar que no se carguen pesos sin uso.
 - [ ] **F2.4** Diferir los componentes bajo el pliegue que necesitan JS (`CampusMap`, `LaptopShowcase`, `AreaGallery`, `PublicLabDirectorySection`) con `next/dynamic` + carga al entrar en viewport.
 - **Criterio:** LCP móvil < 2,5 s, peso total de la primera carga de `/` < 600 KB.
+
+### Avance F1–F2 (11-dic-2026)
+
+| Ítem | Estado | Detalle |
+|---|---|---|
+| F1.1–F1.2 | Hecho | `modules/landing/scroll-frame.ts`: un solo `requestAnimationFrame` para `HeroStory`, `CampusMap` y `LaptopShowcase`; medidas en caché (se recalculan con `resize`/`ResizeObserver`). |
+| F1.3 | Hecho (variante) | Sin `IntersectionObserver`: fuera de su tramo el progreso queda fijo y no se escribe ningún estilo. |
+| F1.4 | Hecho | Sin `filter: blur()` en el hero; sombra del logo en 10 pasos y fondo de las píldoras en pasos del 5 %. |
+| F1.5 | Parcial | `will-change` solo durante la secuencia. `contain: layout paint` descartado: recortaría sombras y rocas que sobresalen. |
+| F2.1 | Hecho | Iconos en `public/icons/` (favicon 32, 192 y apple 180 sobre borgoña; < 40 KB). `emblema-unsch.png` pasa de 3,2 MB a 125 KB (480 px de alto). |
+| F2.2 | Hecho | En Cloudflare `/_next/image` no redimensiona (OpenNext sin binding `IMAGES`) y con escala 125 % el preload y la imagen pedían anchos distintos: descargas duplicadas. `images.unoptimized: true`. |
+| F2.3 | Hecho | Geist Mono (solo el modal de `HeroVideo`) deja de precargarse. |
+| F2.4 | Pendiente | Carga diferida de secciones bajo el pliegue: se hará con la Fase 3 para no chocar con el trabajo de carruseles en `LandingPage`/`AreaGallery`. |
+
+**Medición A/B (dev server, mismo guion de scroll de 4,5 pantallas):** p95 por fotograma 32,6 ms → **16,8 ms**; fotogramas > 17,5 ms: 13 → 1–3; *long animation frames*: 1 → 0.
+**Peso de la primera carga en producción antes del cambio:** 829 KB (hero y logo descargados dos veces, emblema de 3,2 MB fuera del primer render).
 
 ### Fase 3 — CSS y JavaScript (impacto medio) · 1 día
 - [ ] **F3.1** Eliminar del `landing.module.css` las reglas que no referencia ningún componente (detectar con un script que cruce clases usadas vs. definidas).

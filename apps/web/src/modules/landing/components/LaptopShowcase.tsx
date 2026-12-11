@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { DEFAULT_LANDING_IMAGES, type LandingImages } from '../media';
+import { measureInDocument, onScrollFrame } from '../scroll-frame';
 import s from './laptop.module.css';
 
 /** Capturas reales del sistema (sesión ADMIN con la semilla demo); reemplazables desde /imagenes-portal. */
@@ -34,7 +35,7 @@ export function LaptopShowcase({ images = DEFAULT_LANDING_IMAGES }: { images?: L
     return () => query.removeEventListener('change', sync);
   }, []);
 
-  // Apertura de la tapa ligada al scroll (listener pasivo directo, sin rAF).
+  // Apertura de la tapa ligada al scroll (fotograma compartido, medidas en caché).
   useEffect(() => {
     const node = stage.current;
     if (!node) return;
@@ -43,23 +44,26 @@ export function LaptopShowcase({ images = DEFAULT_LANDING_IMAGES }: { images?: L
       node.style.setProperty('--lift', '0');
       return;
     }
-    const update = () => {
-      const rect = node.getBoundingClientRect();
-      const viewport = window.innerHeight;
+    let box = { top: 0, height: 0 };
+    let viewport = window.innerHeight;
+    let lastLid = '';
+    return onScrollFrame((layoutChanged) => {
+      if (layoutChanged) {
+        box = measureInDocument(node);
+        viewport = window.innerHeight;
+      }
+      const top = box.top - window.scrollY;
       // 0 cuando el borde superior entra por abajo; 1 cuando el centro llega al 55 % de la pantalla.
-      const raw = (viewport - rect.top) / (viewport * 0.45 + rect.height * 0.5);
+      const raw = (viewport - top) / (viewport * 0.45 + box.height * 0.5);
       const t = Math.max(0, Math.min(1, raw));
       const eased = 1 - Math.pow(1 - t, 3);
-      node.style.setProperty('--lid', `${(1 - eased) * -78}deg`);
-      node.style.setProperty('--lift', `${eased}`);
-    };
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    return () => {
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
-    };
+      const lid = `${((1 - eased) * -78).toFixed(2)}deg`;
+      // Fuera de su tramo el valor no cambia: no se escribe nada.
+      if (lid === lastLid) return;
+      lastLid = lid;
+      node.style.setProperty('--lid', lid);
+      node.style.setProperty('--lift', eased.toFixed(4));
+    });
   }, [reduced]);
 
   // Recorrido automático de pantallas.
