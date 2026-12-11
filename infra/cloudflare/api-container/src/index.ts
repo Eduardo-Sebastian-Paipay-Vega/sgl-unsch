@@ -2,6 +2,11 @@ import { DurableObject } from 'cloudflare:workers';
 
 /** Margen para el arranque en frío del contenedor (descarga de imagen + arranque de NestJS). */
 const STARTUP_TIMEOUT_MS = 120_000;
+/**
+ * Tiempo sin peticiones antes de apagar el contenedor. Es mayor que el intervalo del Cron de
+ * calentamiento (10 min) para que, en horario académico, la API no vuelva a arrancar en frío.
+ */
+const INACTIVITY_TIMEOUT_MS = 15 * 60_000;
 
 interface Env {
   API_CONTAINER: DurableObjectNamespace<ApiContainer>;
@@ -64,7 +69,7 @@ export class ApiContainer extends DurableObject<Env> {
       }
       container.start({ image: container.images.base, instance: 'basic', enableInternet: true, env });
     }
-    await container.setInactivityTimeout(120_000);
+    await container.setInactivityTimeout(INACTIVITY_TIMEOUT_MS);
     const port = container.getTcpPort(3001);
     // El primer arranque descarga la imagen y levanta NestJS con 1/4 de vCPU (`basic`):
     // puede superar ampliamente los 20 s, así que se espera por tiempo y no por intentos.
@@ -88,8 +93,23 @@ export class ApiContainer extends DurableObject<Env> {
   }
 }
 
+const API_INSTANCE = 'sgl-api-staging';
+
 export default {
   fetch(request: Request, env: Env): Promise<Response> {
-    return env.API_CONTAINER.getByName('sgl-api-staging').fetch(request);
+    return env.API_CONTAINER.getByName(API_INSTANCE).fetch(request);
+  },
+
+  /**
+   * Calentamiento en horario académico (Cron Triggers de wrangler.jsonc, lun-sáb 07:00-21:59 hora de
+   * Lima = 12:00-02:59 UTC): pide `/health/live`, que no consulta la base, para mantener vivo el
+   * contenedor sin despertar ni consumir horas de Neon.
+   */
+  async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    ctx.waitUntil(
+      env.API_CONTAINER.getByName(API_INSTANCE)
+        .fetch(new Request('https://api-container/health/live'))
+        .then((res) => res.body?.cancel())
+    );
   }
 };
