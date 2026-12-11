@@ -1,0 +1,35 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "sgl-unsch-notifications-worker-staging",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true, "head_sampling_rate": 1, "logs": { "invocation_logs": true } },
+  "vars": {
+    "DEFAULT_TENANT_ID": "00000000-0000-4000-8000-000000000001",
+    "MAIL_FROM": "no-responder@paipay.org",
+    "MAIL_FROM_NAME": "SGL-UNSCH",
+    "MAIL_ALLOWED_DOMAIN": "unsch.edu.pe"
+  },
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "allowed_sender_addresses": ["no-responder@paipay.org"]
+    }
+  ],
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "REPLACE_WITH_HYPERDRIVE_ID" }],
+  "kv_namespaces": [{ "binding": "CONFIG_KV", "id": "9f53d7a5ac224c94b184d8ea2afc04f9" }],
+  "queues": {
+    "producers": [{ "binding": "NOTIFICATIONS_QUEUE", "queue": "sgl-unsch-notifications-staging" }],
+    "consumers": [
+      {
+        "queue": "sgl-unsch-notifications-staging",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 5,
+        "dead_letter_queue": "sgl-unsch-notifications-dlq-staging"
+      }
+    ]
+  },
+  "triggers": { "crons": ["0 13 * * *"] }
+}

@@ -36,6 +36,12 @@
       }
     ]
   },
+  "services": [
+    {
+      "binding": "EVIDENCE_PDF_SVC",
+      "service": "sgl-unsch-evidence-pdf-worker-staging"
+    }
+  ],
   "workflows": [
     {
       "name": "sgl-bulk-asset-import-staging",

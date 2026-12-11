@@ -138,3 +138,18 @@ El preflight detiene la publicación si faltan secretos, Hyperdrive u otros iden
 ### Decisión 2026-12-10: solo producción por ahora
 
 Por costo, el líder decidió publicar únicamente producción en `paipay.org` (merge `dev → main`). El environment `staging` queda sin `CLOUDFLARE_API_TOKEN`, de modo que el job de staging se omite con aviso. Zona `paipay.org` **activa** en Cloudflare. Ya existen en producción: KV `sgl-unsch-config-production`, R2 `sgl-unsch-evidencias-production`, Queue `sgl-unsch-domain-events-production`, y en el environment `production` los secrets `APP_JWT_SECRET`, `EDGE_INTERNAL_SECRET`, `R2_SIGNING_SECRET` (generados aleatoriamente) y `TURNSTILE_SECRET`. Ya cargados después: `CLOUDFLARE_API_TOKEN`, `APP_REDIS_URL`, `APP_DATABASE_URL` y `CF_HYPERDRIVE_ID`, pero los dos últimos apuntan a PlanetScale. **Actualización 10-dic-2026:** el líder decidió pasar a Neon; hay que reemplazar ambos valores por los de Neon (sección «Base de datos Neon y Hyperdrive») antes del merge `dev → main`. Además, `paipay.org` está hoy enlazado como Custom Domain a otro Worker (`paipay`); el despliegue de OpenNext lo reasignaría, por lo que el líder debe decidir antes qué hacer con ese Worker.
+
+## Correo transaccional y PDF de evidencias (CHG-0008, PROPOSED)
+
+El código está en el repositorio y verificado en local (`pnpm test:cloudflare`, `wrangler deploy --dry-run`). **No se creó ningún recurso ni se desplegó nada.** Pasos del líder, en orden:
+
+1. Dominio de envío: `wrangler email sending enable paipay.org`; publicar SPF/DKIM/DMARC; comprobar con `wrangler email sending list`.
+2. Colas: `wrangler queues create sgl-unsch-notifications-staging --message-retention-period-secs 3600` y `wrangler queues create sgl-unsch-notifications-dlq-staging`. La retención corta es deliberada: el mensaje de recuperación lleva el token.
+3. Migración `009_recuperacion_contrasena.sql` con `pnpm db:migrate` (Neon primero en la rama de staging).
+4. Hyperdrive: sustituir `REPLACE_WITH_HYPERDRIVE_ID` en `infra/cloudflare/workers/notifications/wrangler.jsonc` por el ID real.
+5. Secretos: `wrangler secret put EDGE_INTERNAL_SECRET` en `sgl-unsch-evidence-pdf-worker-staging` y en `sgl-unsch-workflows-staging` (mismo valor que el Gateway). Variables de la API: `NOTIFICATIONS_INGEST_URL` = `https://<gateway>/internal/notifications/ingest` y `PASSWORD_RESET_BASE_URL` = URL pública de la pantalla de restablecimiento (el token se añade como `#token=`). Sin ellas, `POST /api/v1/auth/recuperar-contrasena` responde 503.
+6. Browser Rendering: requiere plan Workers Paid; verificar cuotas y precio vigentes antes de activarlo.
+7. Orden de despliegue (los service bindings deben existir): `evidence-pdf` → `notifications` → `edge-gateway` → `workflows` → API Container.
+8. Frontend pendiente: pantallas «Olvidé mi contraseña» y «Restablecer contraseña» (PrimeReact, protocolo G0–G6).
+
+Pruebas reales pendientes tras el despliegue: un correo de recuperación de extremo a extremo, un aviso de stock y un PDF de dossier abierto en un visor.

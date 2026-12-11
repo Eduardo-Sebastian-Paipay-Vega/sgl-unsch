@@ -32,6 +32,8 @@ Nombres con sufijo `-staging`; el script `scripts/deploy-cloudflare.mjs` los ren
 | **DNS / zona `paipay.org`** | Panel de Cloudflare | Dominio, certificado TLS y CDN | Sí |
 | **API Container** — `sgl-unsch-api-container-*` (`ApiContainer`) | `infra/cloudflare/api-container/wrangler.jsonc` | API NestJS completa (`apps/api`) dentro de Cloudflare. Hoy el controlador Container pasa `DATABASE_URL` al proceso NestJS; para Neon se conectaría directamente por red saliente. El binding Hyperdrive está disponible a Workers, no directamente dentro del proceso Container con el cableado actual | Requiere **Workers Paid (US$5/mes)** y coste de Containers según uso/cuota; no se activa en el plan Free |
 
+> **CHG-0008 (PROPOSED):** `sgl-unsch-notifications-worker-staging` (cola de correos, cron diario, Email Service) y `sgl-unsch-evidence-pdf-worker-staging` (Browser Rendering). No desplegados todavía.
+
 ## 2. Servicios fuera de Cloudflare
 
 | Servicio | Función | Costo | Estado |

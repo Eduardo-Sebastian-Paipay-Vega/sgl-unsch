@@ -2550,6 +2550,48 @@
     },
     {
       "method": "POST",
+      "path": "/api/v1/auth/recuperar-contrasena",
+      "service": "api (NestJS)",
+      "router": "identity/auth",
+      "file": "apps/api/src/modules/identity/presentation/auth.controller.ts",
+      "auth": "public",
+      "permissions": [
+        "publico"
+      ],
+      "rf": [
+        "RF-001"
+      ],
+      "cu": [
+        "CU-AUT-01"
+      ],
+      "release": "MVP",
+      "origin": "CHG-0008 (PROPOSED)",
+      "status": "IMPLEMENTED",
+      "notes": "Solicita el enlace de recuperación; respuesta 202 idéntica exista o no la cuenta; el correo sale por Cloudflare Email Service"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/restablecer-contrasena",
+      "service": "api (NestJS)",
+      "router": "identity/auth",
+      "file": "apps/api/src/modules/identity/presentation/auth.controller.ts",
+      "auth": "public",
+      "permissions": [
+        "publico"
+      ],
+      "rf": [
+        "RF-001"
+      ],
+      "cu": [
+        "CU-AUT-01"
+      ],
+      "release": "MVP",
+      "origin": "CHG-0008 (PROPOSED)",
+      "status": "IMPLEMENTED",
+      "notes": "Fija contraseña nueva con token de un solo uso (30 min) y revoca todas las sesiones"
+    },
+    {
+      "method": "POST",
       "path": "/api/v1/auth/logout",
       "service": "api (NestJS)",
       "router": "identity/auth",
