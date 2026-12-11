@@ -52,6 +52,10 @@ if (!dryRun) {
 // Redis es opcional cuando las sesiones viven en Durable Objects (APP_SESSION_DO_BASE_URL):
 // la API solo lo usaría como caché. Sin Durable Objects, sigue siendo obligatorio.
 if (!dryRun && !process.env.APP_SESSION_DO_BASE_URL) required.push('APP_REDIS_URL');
+// NestJS solo acepta redis:// o rediss://; una URL REST (https://, p. ej. Upstash) tumba el arranque.
+if (process.env.APP_REDIS_URL && !/^rediss?:\/\//.test(process.env.APP_REDIS_URL)) {
+  throw new Error('APP_REDIS_URL debe empezar por redis:// o rediss:// (no la URL REST https://). Quítela si se usa SessionDO.');
+}
 const missing = required.filter((key) => !process.env[key]);
 if (missing.length) throw new Error(`Faltan variables/secretos del entorno ${environment}: ${missing.join(', ')}`);
 
@@ -186,8 +190,9 @@ try {
   if (!dryRun) {
     uploadSecrets(apiConfig, 'infra/cloudflare/api-container/.ci-secrets.json', {
       DATABASE_URL: process.env.APP_DATABASE_URL,
-      // Las claves con valor undefined no se serializan: Redis y SessionDO son opcionales.
-      REDIS_URL: process.env.APP_REDIS_URL || undefined,
+      // Sin Redis se sube vacío (no se omite) para pisar un valor anterior ya cargado en el Worker;
+      // el Container y env.schema tratan la cadena vacía como ausente.
+      REDIS_URL: process.env.APP_REDIS_URL || '',
       SESSION_DO_BASE_URL: process.env.APP_SESSION_DO_BASE_URL || undefined,
       JWT_SECRET: process.env.APP_JWT_SECRET,
       CORS_ORIGIN: process.env.APP_CORS_ORIGIN,
