@@ -1,4 +1,5 @@
 import React from 'react';
+import { PrimeShell } from '@/shared/prime/PrimeShell';
 
 /**
  * TerminalFullScreenLayout — grupo de rutas `(terminal)` (SCR-037 `/inventario-movil`).
@@ -7,5 +8,9 @@ import React from 'react';
  * Solo tokens de diseño (gray-black, accent-ivory); cero hex.
  */
 export default function TerminalLayout({ children }: { children: React.ReactNode }) {
-  return <div className="terminal-fixed-dark min-h-dvh bg-gray-black text-zinc-100 antialiased [color-scheme:dark]">{children}</div>;
+  return (
+    <PrimeShell>
+      <div className="terminal-fixed-dark min-h-dvh bg-gray-black text-zinc-100 antialiased [color-scheme:dark]">{children}</div>
+    </PrimeShell>
+  );
 }

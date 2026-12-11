@@ -1,8 +1,10 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import React, { useEffect } from 'react';
-import { PublicShell } from '@/shared/components/public-shell';
-import { ErrorScreen } from '@/shared/system-states/ErrorScreen';
+
+/* Carga diferida: ver RootStateView (evita PrimeReact en la primera carga del landing). */
+const RootStateView = dynamic(() => import('@/shared/system-states/RootStateView'), { ssr: false });
 
 export default function SegmentError({
   error,
@@ -17,13 +19,5 @@ export default function SegmentError({
     }
   }, [error]);
 
-  return (
-    <PublicShell>
-      <ErrorScreen
-        code={500}
-        traceId={error.digest}
-        onRetry={reset}
-      />
-    </PublicShell>
-  );
+  return <RootStateView code={500} traceId={error.digest} onRetry={reset} />;
 }

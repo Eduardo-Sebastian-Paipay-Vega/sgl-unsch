@@ -4,6 +4,7 @@
  */
 import type { Metadata } from 'next';
 import { PublicQrShell } from '@/modules/assets/screens/qr-public';
+import { PrimeShell } from '@/shared/prime/PrimeShell';
 
 export const metadata: Metadata = {
   title: 'Ficha pública del bien patrimonial',
@@ -12,5 +13,9 @@ export const metadata: Metadata = {
 };
 
 export default function QrPublicLayout({ children }: { children: React.ReactNode }) {
-  return <PublicQrShell>{children}</PublicQrShell>;
+  return (
+    <PrimeShell>
+      <PublicQrShell>{children}</PublicQrShell>
+    </PrimeShell>
+  );
 }

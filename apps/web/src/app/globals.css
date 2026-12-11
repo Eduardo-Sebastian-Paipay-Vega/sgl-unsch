@@ -3,9 +3,7 @@
    PrimeReact: tema Lara Claro + Oscuro adaptado (generado por scripts/build-prime-theme.mjs)
    ============================================================================== */
 /* El orden de capas (tailwind-base < primereact) se declara en css-layers.css. */
-@import '../shared/prime/theme/unsch-lara.css';
-@import 'primereact/resources/primereact.min.css';
-@import '../shared/system-states/motion/mdes-system-states.css';
+/* El tema y la estructura de PrimeReact se cargan desde PrimeShell (shared/prime/prime-styles.css). */
 
 @layer tailwind-base {
   @tailwind base;

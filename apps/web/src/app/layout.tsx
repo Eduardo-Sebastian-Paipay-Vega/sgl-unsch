@@ -2,11 +2,9 @@ import type { Metadata } from 'next';
 import { Inter, Outfit } from 'next/font/google';
 import './css-layers.css';
 import './globals.css';
-import { PrimeProvider } from '@/shared/providers/prime-provider';
 import { InstitutionProvider } from '@/shared/providers/institution-provider';
 import { THEME_INIT_SCRIPT, ThemeProvider } from '@/shared/providers/theme-provider';
 import { getInstitutionConfig } from '@/shared/config/institution';
-import { SystemStateRuntime } from '@/shared/system-states/SystemStateRuntime';
 
 const institution = getInstitutionConfig();
 
@@ -44,12 +42,9 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen antialiased bg-background text-foreground">
         <ThemeProvider defaultTheme="system" disableTransitionOnChange>
-          <PrimeProvider>
-            <InstitutionProvider initialConfig={institution}>
-              {children}
-              <SystemStateRuntime />
-            </InstitutionProvider>
-          </PrimeProvider>
+          {/* PrimeReact y las pantallas de estado viven en PrimeShell (layouts de cada grupo):
+              el landing público no descarga su tema ni su JavaScript. */}
+          <InstitutionProvider initialConfig={institution}>{children}</InstitutionProvider>
         </ThemeProvider>
       </body>
     </html>
