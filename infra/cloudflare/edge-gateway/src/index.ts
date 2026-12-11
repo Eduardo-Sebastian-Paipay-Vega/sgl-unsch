@@ -3,6 +3,7 @@ import { withEdgeObservability, type AnalyticsEngineDatasetLike } from '../../sh
 import { LabRoomDO, type WebSocketLike } from './durable-objects/lab-room-do';
 import { SessionDO, type StoredSession } from './durable-objects/session-do';
 import { handleR2StorageRequest, type R2BucketLike } from './r2-handler';
+import { eventToNotification, parseNotificationMessage } from '../../workers/notifications/src/rules';
 import { handleLandingMediaRequest, LANDING_MEDIA_PATH_PREFIX } from './landing-media-handler';
 
 export { LabRoomDO, SessionDO };
@@ -36,6 +37,8 @@ export interface Env {
     send(msg: unknown): Promise<void>;
     sendBatch?(msgs: Array<{ body: unknown }>): Promise<void>;
   };
+  /** Cola de avisos por correo (CHG-0008). Opcional: sin ella los avisos se ignoran. */
+  NOTIFICATIONS_QUEUE?: { send(msg: unknown): Promise<void> };
   INTEGRITY_SVC?: FetcherLike;
   IDENTITY_SVC?: FetcherLike;
   ASSETS_SVC?: FetcherLike;
@@ -244,6 +247,24 @@ const worker = {
       return Response.json({ success: true, accepted: events.length }, { status: 202 });
     }
 
+    // 3b. Ingesta interna de correos de recuperación de contraseña desde la API (CHG-0008, C-01)
+    if (request.method === 'POST' && url.pathname === '/internal/notifications/ingest') {
+      if (!isAuthorizedInternal(request, env)) {
+        return Response.json({ success: false, error: 'Unauthorized internal call' }, { status: 401 });
+      }
+      if (!env.NOTIFICATIONS_QUEUE) {
+        return Response.json({ success: false, code: 'NOTIFICATIONS_NOT_CONFIGURED' }, { status: 503 });
+      }
+      const body = await request.json().catch(() => null);
+      const message = parseNotificationMessage(body);
+      // La API solo puede originar recuperaciones de contraseña; el resto de avisos nace en el Worker de avisos.
+      if (!message || message.kind !== 'PASSWORD_RESET' || !message.to) {
+        return Response.json({ success: false, code: 'NOTIFICATION_INVALID' }, { status: 400 });
+      }
+      await env.NOTIFICATIONS_QUEUE.send(message);
+      return Response.json({ success: true }, { status: 202 });
+    }
+
     // 4. Almacenamiento Cloudflare R2 con URLs firmadas (IMP-10, RNF-SEG-04)
     if (url.pathname.startsWith('/api/v1/storage/r2/')) {
       return handleR2StorageRequest(request, env);
@@ -387,6 +408,11 @@ const worker = {
               body: JSON.stringify({ eventId, type, payload })
             })
           );
+        }
+
+        const notification = eventToNotification(msg.body);
+        if (notification && env.NOTIFICATIONS_QUEUE) {
+          await env.NOTIFICATIONS_QUEUE.send(notification);
         }
 
         if (env.CONFIG_KV) {

@@ -37,6 +37,10 @@
       {
         "binding": "DOMAIN_EVENTS_QUEUE",
         "queue": "sgl-unsch-domain-events-staging"
+      },
+      {
+        "binding": "NOTIFICATIONS_QUEUE",
+        "queue": "sgl-unsch-notifications-staging"
       }
     ],
     "consumers": [

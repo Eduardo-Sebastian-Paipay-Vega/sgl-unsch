@@ -22,6 +22,8 @@ interface Env {
   R2_PUBLIC_EDGE_URL?: string;
   R2_SIGNING_SECRET?: string;
   QUEUE_INGEST_URL?: string;
+  NOTIFICATIONS_INGEST_URL?: string;
+  PASSWORD_RESET_BASE_URL?: string;
   TURNSTILE_SECRET?: string;
   TURNSTILE_HOSTNAMES?: string;
   /**
@@ -77,6 +79,8 @@ export class ApiContainer extends DurableObject<Env> {
         'R2_PUBLIC_EDGE_URL',
         'R2_SIGNING_SECRET',
         'QUEUE_INGEST_URL',
+        'NOTIFICATIONS_INGEST_URL',
+        'PASSWORD_RESET_BASE_URL',
         'TURNSTILE_SECRET',
         'TURNSTILE_HOSTNAMES'
       ] as const) {

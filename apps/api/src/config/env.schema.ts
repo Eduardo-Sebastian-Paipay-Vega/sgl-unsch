@@ -42,6 +42,8 @@ export const envSchema = z
     APP_VERSION: z.string().default('1.0.0'),
     SESSION_DO_BASE_URL: optional(z.string().url()),
     QUEUE_INGEST_URL: optional(z.string().url()),
+    NOTIFICATIONS_INGEST_URL: optional(z.string().url()),
+    PASSWORD_RESET_BASE_URL: optional(z.string().url()),
     EDGE_INTERNAL_SECRET: optional(z.string().min(16)),
     R2_PUBLIC_EDGE_URL: optional(z.string().url()),
     R2_SIGNING_SECRET: optional(z.string().min(16)),
