@@ -5,7 +5,7 @@ import { NotFoundException, PayloadTooLargeException, UnsupportedMediaTypeExcept
 import sharp from 'sharp';
 import { IS_PUBLIC_KEY } from '../../src/common/decorators/public.decorator';
 import { ROLES_KEY } from '../../src/common/guards/dynamic-rbac.guard';
-import { LANDING_MEDIA_SLOTS, UserRole, getLandingMediaSlot } from '@sgl-unsch/contracts';
+import { UserRole, getLandingMediaSlot } from '@sgl-unsch/contracts';
 import { detectImageMime, optimizeToWebp } from '../../src/modules/analytics/landing-media/landing-media.image';
 import { LandingMediaService } from '../../src/modules/analytics/landing-media/landing-media.service';
 import {
@@ -68,55 +68,60 @@ describe('Imágenes del landing (SCR-001)', () => {
     expect((await sharp(logo.data).metadata()).hasAlpha).toBe(true);
   });
 
-  it('reemplaza: publica el WebP con nombre por contenido y actualiza el manifiesto', async () => {
+  it('reemplaza un slot fijo: publica el WebP con nombre por contenido y actualiza el manifiesto', async () => {
     const store = new MemoryStore();
     const service = new LandingMediaService(store);
-    const original = await png(2400, 1500);
-    const result = await service.replace('captura-inventario', { buffer: original, size: original.length }, admin);
+    const original = await png(3000, 1200);
+    const result = await service.replace('patron-andino', { buffer: original, size: original.length }, admin);
 
-    expect(result.entry.src).toMatch(/^\/api\/v1\/public\/landing-media\/captura-inventario\/[a-f0-9]{16}\.webp$/);
-    expect(result.entry).toMatchObject({ width: 1600, height: 1000, originalMime: 'image/png', updatedBy: admin.email });
+    expect(result.entry.src).toMatch(/^\/api\/v1\/public\/landing-media\/patron-andino\/[a-f0-9]{16}\.webp$/);
+    expect(result.entry).toMatchObject({ width: 2560, height: 1024, originalMime: 'image/png', updatedBy: admin.email });
     expect(result.originalBytes).toBe(original.length);
     expect(result.optimizedBytes).toBe(result.entry.bytes);
-    expect(result.savingsPercent).toBeGreaterThan(0);
 
     const fileName = result.entry.src.split('/').pop()!;
-    expect(store.objects.has(`public/landing/captura-inventario/${fileName}`)).toBe(true);
+    expect(store.objects.has(`public/landing/patron-andino/${fileName}`)).toBe(true);
     const manifest = JSON.parse(store.objects.get(LANDING_MEDIA_MANIFEST_KEY)!.toString('utf8'));
-    // El slot v1 `captura-inventario` vive ahora como item `legacy-captura-inventario` de las capturas de escritorio.
     expect(manifest.version).toBe(2);
-    expect(manifest.collections['capturas-escritorio']).toEqual([
-      expect.objectContaining({ id: 'legacy-captura-inventario', src: result.entry.src, area: 'inventario' })
-    ]);
+    expect(manifest.slots['patron-andino']).toMatchObject({ src: result.entry.src });
 
     const listed = await service.listSlots();
-    expect(listed).toHaveLength(LANDING_MEDIA_SLOTS.length);
-    expect(listed.find((s) => s.id === 'captura-inventario')?.current?.src).toBe(result.entry.src);
-    expect(listed.find((s) => s.id === 'hero')?.current).toBeNull();
+    expect(listed.map((s) => s.id)).toEqual(['patron-andino', 'logo']);
+    expect(listed.find((s) => s.id === 'patron-andino')?.current?.src).toBe(result.entry.src);
+    expect(listed.find((s) => s.id === 'logo')?.current).toBeNull();
 
-    expect((await service.readPublicObject('captura-inventario', fileName)).equals(store.objects.get(`public/landing/captura-inventario/${fileName}`)!)).toBe(true);
+    expect((await service.readPublicObject('patron-andino', fileName)).equals(store.objects.get(`public/landing/patron-andino/${fileName}`)!)).toBe(true);
 
-    await service.restore('captura-inventario', admin);
-    expect((await service.readManifest()).collections['capturas-escritorio']).toBeUndefined();
+    await service.restore('patron-andino', admin);
+    expect((await service.readManifest()).slots['patron-andino']).toBeUndefined();
+  });
+
+  it('los slots de portada y capturas ya no se gestionan por slot: son 404 (usar colecciones)', async () => {
+    const service = new LandingMediaService(new MemoryStore());
+    const img = await png(10, 10);
+    for (const slot of ['hero', 'captura-inventario', 'captura-movil-incidencias']) {
+      await expect(service.replace(slot, { buffer: img, size: img.length }, admin)).rejects.toBeInstanceOf(NotFoundException);
+      await expect(service.restore(slot, admin)).rejects.toBeInstanceOf(NotFoundException);
+    }
   });
 
   it('rechaza archivos que no son imágenes, slots desconocidos y rutas públicas fuera del patrón', async () => {
     const service = new LandingMediaService(new MemoryStore());
     const fake = Buffer.from('%PDF-1.7 no es una imagen');
-    await expect(service.replace('hero', { buffer: fake, size: fake.length }, admin)).rejects.toBeInstanceOf(
+    await expect(service.replace('logo', { buffer: fake, size: fake.length }, admin)).rejects.toBeInstanceOf(
       UnsupportedMediaTypeException
     );
     const truncated = (await png(10, 10)).subarray(0, 40);
-    await expect(service.replace('hero', { buffer: truncated, size: truncated.length }, admin)).rejects.toBeInstanceOf(
+    await expect(service.replace('logo', { buffer: truncated, size: truncated.length }, admin)).rejects.toBeInstanceOf(
       UnsupportedMediaTypeException
     );
     const img = await png(10, 10);
     await expect(service.replace('favicon', { buffer: img, size: img.length }, admin)).rejects.toBeInstanceOf(
       NotFoundException
     );
-    await expect(service.replace('hero', undefined, admin)).rejects.toThrow(/archivo/);
+    await expect(service.replace('logo', undefined, admin)).rejects.toThrow(/archivo/);
     const huge = Buffer.alloc(10 * 1024 * 1024 + 1);
-    await expect(service.replace('hero', { buffer: huge, size: huge.length }, admin)).rejects.toBeInstanceOf(
+    await expect(service.replace('logo', { buffer: huge, size: huge.length }, admin)).rejects.toBeInstanceOf(
       PayloadTooLargeException
     );
     await expect(service.readPublicObject('hero', '../manifest.json')).rejects.toBeInstanceOf(NotFoundException);

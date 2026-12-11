@@ -240,34 +240,19 @@ describe('Colecciones de imágenes del portal (F2 carruseles)', () => {
       expect(store.manifest().collections['capturas-escritorio'][0].id).toBe('legacy-captura-soporte');
     });
 
-    it('replace/restore por slot siguen funcionando para la pantalla actual (slots fijos y de captura)', async () => {
+    it('replace/restore por slot solo atienden los slots fijos; portada y capturas son 404', async () => {
       const service = new LandingMediaService(new MemoryStore());
       const logo = await service.replace('logo', await img(5), admin);
-      const hero = await service.replace('hero', await img(6), admin);
-      const listed = await service.listSlots();
-      expect(listed.find((s) => s.id === 'logo')?.current?.src).toBe(logo.entry.src);
-      expect(listed.find((s) => s.id === 'hero')?.current?.src).toBe(hero.entry.src);
-      const manifest = await service.readManifest();
-      expect(manifest.slots.logo?.src).toBe(logo.entry.src);
-      expect(manifest.collections.hero?.[0]).toMatchObject({ id: 'legacy-hero', src: hero.entry.src });
+      expect((await service.listSlots()).find((s) => s.id === 'logo')?.current?.src).toBe(logo.entry.src);
+      expect((await service.readManifest()).slots.logo?.src).toBe(logo.entry.src);
 
-      // Reemplazar de nuevo el mismo slot sustituye el item, no lo duplica.
-      await service.replace('hero', await img(8), admin);
-      expect((await service.readManifest()).collections.hero).toHaveLength(1);
+      await expect(service.replace('hero', await img(6), admin)).rejects.toBeInstanceOf(NotFoundException);
+      await expect(service.restore('captura-soporte', admin)).rejects.toBeInstanceOf(NotFoundException);
 
-      await service.restore('hero', admin);
       await service.restore('logo', admin);
       const after = await service.readManifest();
-      expect(after.collections.hero).toBeUndefined();
       expect(after.slots.logo).toBeUndefined();
-      expect(after.revision).toBe(5);
-    });
-
-    it('el slot legado no desplaza a las imágenes nuevas de la portada (la portada v1 queda primera)', async () => {
-      const service = new LandingMediaService(new MemoryStore());
-      await service.addItem('hero', await img(1), { alt: 'Otra' }, 0, admin);
-      await service.replace('hero', await img(2), admin);
-      expect((await service.readManifest()).collections.hero?.map((i) => i.id)).toEqual(['legacy-hero', expect.any(String)]);
+      expect(after.revision).toBe(2);
     });
 
     it('lee objetos públicos con prefijo de colección o de slot, y rechaza el resto', async () => {

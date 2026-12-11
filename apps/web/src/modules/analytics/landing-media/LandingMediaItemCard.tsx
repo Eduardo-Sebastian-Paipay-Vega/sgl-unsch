@@ -95,7 +95,7 @@ export function LandingMediaItemCard({
           {item.updatedBy ? ` por ${item.updatedBy}` : ''}.
         </p>
 
-        <div className="mt-auto flex flex-wrap gap-2 pt-1 [&_.p-button]:min-h-[44px]">
+        <div className="mt-auto flex flex-wrap gap-2 pt-1 [&_.p-button]:min-h-[44px] [&_.p-button]:min-w-[44px]">
           <Button
             type="button"
             label="Editar datos"
@@ -121,7 +121,7 @@ export function LandingMediaItemCard({
               type="button"
               icon={<ChevronUp aria-hidden="true" className="h-4 w-4" />}
               size="small"
-              text
+              outlined
               severity="secondary"
               onClick={() => onMove(item, -1)}
               disabled={disabled || reorderLocked || position === 1}
@@ -133,7 +133,7 @@ export function LandingMediaItemCard({
               type="button"
               icon={<ChevronDown aria-hidden="true" className="h-4 w-4" />}
               size="small"
-              text
+              outlined
               severity="secondary"
               onClick={() => onMove(item, 1)}
               disabled={disabled || reorderLocked || position === total}

@@ -134,3 +134,30 @@
     transition: none;
   }
 }
+
+/* Pausa del hero: objetivo de 44 px, sobre la sombra del hero. */
+.heroToggle {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 99px;
+  background: rgba(24, 9, 11, 0.62);
+  color: #fff;
+  cursor: pointer;
+}
+
+.heroToggle:hover {
+  background: rgba(24, 9, 11, 0.82);
+}
+
+.heroToggle:focus-visible {
+  outline: 3px solid #af8846;
+  outline-offset: 2px;
+}

@@ -60,7 +60,7 @@ export class LandingMediaAdminController {
 
   @Get()
   @Roles(UserRole.ADMIN)
-  @ApiOperation({ summary: 'Lista las imágenes del landing con su reemplazo vigente' })
+  @ApiOperation({ summary: 'Lista las imágenes fijas del landing (patrón andino y logotipo) con su reemplazo vigente' })
   list(): Promise<LandingMediaSlotStatusDto[]> {
     return this.media.listSlots();
   }
@@ -68,7 +68,7 @@ export class LandingMediaAdminController {
   @Post(':slot')
   @Roles(UserRole.ADMIN)
   @ApiConsumes('multipart/form-data')
-  @ApiOperation({ summary: 'Reemplaza una imagen del landing: la convierte a WebP y la publica en R2' })
+  @ApiOperation({ summary: 'Reemplaza una imagen fija del landing (patrón andino o logotipo): la convierte a WebP y la publica en R2' })
   @UseInterceptors(
     FileInterceptor('archivo', { limits: { fileSize: LANDING_MEDIA_MAX_UPLOAD_BYTES, files: 1, fields: 0 } })
   )
@@ -83,7 +83,7 @@ export class LandingMediaAdminController {
 
   @Delete(':slot')
   @Roles(UserRole.ADMIN)
-  @ApiOperation({ summary: 'Restaura la imagen original del landing (quita el reemplazo)' })
+  @ApiOperation({ summary: 'Restaura la imagen fija original del landing (quita el reemplazo)' })
   restore(
     @Param('slot') slot: string,
     @CurrentUser() user: AuthenticatedSessionUser,

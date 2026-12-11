@@ -4803,7 +4803,7 @@
       "release": "MVP",
       "origin": "Imágenes del portal gestionables por ADMIN (commit 103f80b)",
       "status": "IMPLEMENTED",
-      "notes": "Slots de imagen del landing con su reemplazo vigente"
+      "notes": "Slots fijos del landing (patrón andino y logotipo) con su reemplazo vigente"
     },
     {
       "method": "POST",
@@ -4820,7 +4820,7 @@
       "release": "MVP",
       "origin": "Imágenes del portal gestionables por ADMIN (commit 103f80b)",
       "status": "IMPLEMENTED",
-      "notes": "Reemplaza la imagen de un slot (multipart `archivo`): WebP por contenido en R2"
+      "notes": "Reemplaza la imagen de un slot fijo (patrón andino o logotipo; multipart `archivo`): WebP por contenido en R2. Portada y capturas: /landing/colecciones"
     },
     {
       "method": "DELETE",
@@ -4837,7 +4837,7 @@
       "release": "MVP",
       "origin": "Imágenes del portal gestionables por ADMIN (commit 103f80b)",
       "status": "IMPLEMENTED",
-      "notes": "Restaura la imagen empaquetada del slot"
+      "notes": "Restaura la imagen empaquetada de un slot fijo (patrón andino o logotipo)"
     },
     {
       "method": "GET",

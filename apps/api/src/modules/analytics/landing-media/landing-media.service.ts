@@ -15,7 +15,6 @@ import {
   LANDING_MEDIA_ALT_MAX,
   LANDING_MEDIA_CAPTION_MAX,
   LANDING_MEDIA_COLLECTIONS,
-  LANDING_MEDIA_LEGACY_SLOT_TARGETS,
   LANDING_MEDIA_MAX_UPLOAD_BYTES,
   LANDING_MEDIA_PATH_MAX,
   LANDING_MEDIA_PUBLIC_PATH,
@@ -25,6 +24,7 @@ import {
   getLandingMediaSlot,
   isLandingMediaArea,
   isLandingMediaCollectionId,
+  isLandingMediaFixedSlotId,
   isLandingMediaSlotId,
   parseLandingMediaManifest,
   type CreateLandingMediaItemDto,
@@ -32,10 +32,10 @@ import {
   type LandingMediaCollectionId,
   type LandingMediaCollectionStatusDto,
   type LandingMediaEntry,
+  type LandingMediaFixedSlotId,
   type LandingMediaItem,
   type LandingMediaItemUploadResultDto,
   type LandingMediaManifestV2,
-  type LandingMediaSlotId,
   type LandingMediaSlotStatusDto,
   type LandingMediaUploadResultDto,
   type UpdateLandingMediaItemDto
@@ -112,10 +112,13 @@ export class LandingMediaService {
     return LANDING_MEDIA_COLLECTIONS.map((definition) => this.collectionStatus(definition, manifest));
   }
 
-  /** Slots únicos (y, por compatibilidad con la pantalla actual, los slots v1 que ahora viven en colecciones). */
+  /** Slots fijos (patrón andino y logotipo). Portada y capturas se gestionan por colección. */
   async listSlots(): Promise<LandingMediaSlotStatusDto[]> {
     const manifest = await this.readManifest();
-    return LANDING_MEDIA_SLOTS.map((slot) => ({ ...slot, current: this.currentForSlot(manifest, slot.id) }));
+    return LANDING_MEDIA_SLOTS.filter((slot) => isLandingMediaFixedSlotId(slot.id)).map((slot) => ({
+      ...slot,
+      current: manifest.slots[slot.id as LandingMediaFixedSlotId] ?? null
+    }));
   }
 
   // ── Colecciones ────────────────────────────────────────────────────────────
@@ -281,7 +284,7 @@ export class LandingMediaService {
     return this.collectionStatus(definition, manifest);
   }
 
-  // ── Slots (patrón andino y logotipo; el resto se atiende por compatibilidad hasta F4) ──────────────────────────
+  // ── Slots fijos (patrón andino y logotipo) ─────────────────────────────────────────────────────────────────────
 
   async replace(slotId: string, file: UploadedImageFile | undefined, actor: LandingMediaActor): Promise<LandingMediaUploadResultDto> {
     const slot = this.requireSlot(slotId);
@@ -301,7 +304,9 @@ export class LandingMediaService {
       updatedAt: new Date().toISOString(),
       updatedBy: actor.email
     };
-    await this.mutate(undefined, (m) => this.applyLegacySlot(m, slot.id, entry));
+    await this.mutate(undefined, (m) => {
+      m.slots[slot.id as LandingMediaFixedSlotId] = entry;
+    });
     await this.recordAudit('LANDING_IMAGEN_REEMPLAZADA', slot.id, actor, {
       src: entry.src,
       bytes: entry.bytes,
@@ -315,7 +320,9 @@ export class LandingMediaService {
   /** Quita el reemplazo: el landing vuelve a la imagen empaquetada con la web. */
   async restore(slotId: string, actor: LandingMediaActor): Promise<LandingMediaSlotStatusDto> {
     const slot = this.requireSlot(slotId);
-    await this.mutate(undefined, (m) => this.applyLegacySlot(m, slot.id, null));
+    await this.mutate(undefined, (m) => {
+      delete m.slots[slot.id as LandingMediaFixedSlotId];
+    });
     await this.recordAudit('LANDING_IMAGEN_RESTAURADA', slot.id, actor, {});
     return { ...slot, current: null };
   }
@@ -333,8 +340,11 @@ export class LandingMediaService {
   // ── Internos ───────────────────────────────────────────────────────────────
 
   private requireSlot(slotId: string) {
-    if (!isLandingMediaSlotId(slotId)) {
-      throw new NotFoundException({ code: 'LANDING_MEDIA_SLOT_NOT_FOUND', message: `No existe la imagen «${slotId}» del landing` });
+    if (!isLandingMediaFixedSlotId(slotId)) {
+      throw new NotFoundException({
+        code: 'LANDING_MEDIA_SLOT_NOT_FOUND',
+        message: `No existe la imagen fija «${slotId}» del landing (portada y capturas se gestionan por colección)`
+      });
     }
     return getLandingMediaSlot(slotId);
   }
@@ -504,68 +514,6 @@ export class LandingMediaService {
     const result = this.writeChain.then(run, run);
     this.writeChain = result.catch(() => undefined);
     return result;
-  }
-
-  /** Imagen vigente de un slot: la entrada fija, o el item `legacy-<slot>` de su colección. */
-  private currentForSlot(manifest: LandingMediaManifestV2, slotId: LandingMediaSlotId): LandingMediaEntry | null {
-    const target = LANDING_MEDIA_LEGACY_SLOT_TARGETS[slotId];
-    if (!target) return null;
-    if ('slot' in target) return manifest.slots[target.slot] ?? null;
-    const item = manifest.collections[target.collection]?.find((i) => i.id === `legacy-${slotId}`);
-    if (!item) return null;
-    return {
-      slot: slotId,
-      src: item.src,
-      width: item.width,
-      height: item.height,
-      bytes: item.bytes,
-      originalBytes: item.originalBytes,
-      originalMime: item.originalMime,
-      updatedAt: item.updatedAt,
-      ...(item.updatedBy ? { updatedBy: item.updatedBy } : {})
-    };
-  }
-
-  /** Aplica un reemplazo (o `null` para restaurar) por slot sobre el manifiesto v2. */
-  private applyLegacySlot(manifest: LandingMediaManifestV2, slotId: LandingMediaSlotId, entry: LandingMediaEntry | null) {
-    const target = LANDING_MEDIA_LEGACY_SLOT_TARGETS[slotId];
-    if (!target) return;
-    if ('slot' in target) {
-      if (entry) manifest.slots[target.slot] = entry;
-      else delete manifest.slots[target.slot];
-      return;
-    }
-    const definition = getLandingMediaCollection(target.collection);
-    const items = manifest.collections[target.collection] ?? [];
-    const legacyId = `legacy-${slotId}`;
-    const index = items.findIndex((i) => i.id === legacyId);
-    if (!entry) {
-      if (index >= 0) items.splice(index, 1);
-    } else {
-      const fallback = definition.defaults[target.defaultIndex];
-      const item: LandingMediaItem = {
-        id: legacyId,
-        src: entry.src,
-        width: entry.width,
-        height: entry.height,
-        bytes: entry.bytes,
-        originalBytes: entry.originalBytes,
-        originalMime: entry.originalMime,
-        alt: fallback?.alt ?? definition.label,
-        ...(fallback?.pie ? { pie: fallback.pie } : {}),
-        ...(fallback?.area ? { area: fallback.area } : {}),
-        updatedAt: entry.updatedAt,
-        ...(entry.updatedBy ? { updatedBy: entry.updatedBy } : {})
-      };
-      if (index >= 0) items[index] = item;
-      else {
-        this.assertCapacity(definition, items.length);
-        if (target.defaultIndex === 0) items.unshift(item);
-        else items.push(item);
-      }
-    }
-    if (items.length) manifest.collections[target.collection] = items;
-    else delete manifest.collections[target.collection];
   }
 
   private async recordAudit(accion: string, slotId: string, actor: LandingMediaActor, detalles: Record<string, unknown>) {

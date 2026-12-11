@@ -49,7 +49,7 @@ export function LandingPage({ media = DEFAULT_LANDING_MEDIA }: { media?: Landing
     <main id="contenido">
       <HeroStory>
       <section className={`${s.hero} ${s.stage}`}>
-        <div className={s.storyPhoto} data-story-photo><HeroBackdrop images={media.collections.hero} imageClassName={s.heroImage} /></div>
+        <HeroBackdrop images={media.collections.hero} imageClassName={s.heroImage} photoClassName={s.storyPhoto} />
         <div className={s.heroShade} />
         <div className={s.storyTint} data-story-tint aria-hidden="true" />
         <div className={s.heroContent}><p className={s.heroEyebrow} data-story-item>Para quienes hacen posible aprender.</p><h1 data-story-item>Conoce, cuida y conecta tus laboratorios.</h1><p className={s.heroDescription} data-story-item>Una visión integral de los espacios, equipos y servicios que acompañan la enseñanza y la investigación en la UNSCH.</p><div className={s.heroActions} data-story-item><span>UNSCH Labs <span aria-hidden="true">/</span> Gestión de laboratorios</span><a href="#directorio-publico">Explorar el directorio <ArrowRight size={19} aria-hidden="true" /></a></div><small data-story-item>Universidad Nacional de San Cristóbal de Huamanga</small></div>

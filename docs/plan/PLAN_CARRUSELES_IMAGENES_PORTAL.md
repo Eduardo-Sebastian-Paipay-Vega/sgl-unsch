@@ -128,7 +128,7 @@ Cada sección muestra un enlace «Ver en el portal» a `/#modulos` o `/` en una 
 | **F2** ✅ | Servicio y endpoints A2–A5, A7 | F1 |
 | **F3** ✅ | Portal público: carrusel W2 + hero W3 + laptop/galería W4 + teléfono W5 | F1 (se puede hacer en paralelo con F2 usando los respaldos) |
 | **F4** ✅ | Pantalla ADMIN W7–W11 | F2 |
-| **F5** | Verificación §6 y despliegue a `dev` → `main` | F3, F4 |
+| **F5** 🟡 | Verificación §6 (hecha en local, ver §9) y despliegue a `dev` → `main` | F3, F4 |
 
 Cada fase se integra en `dev` con `pnpm lint`, `pnpm typecheck`, `pnpm test` y `pnpm build` en verde (AGENTS.md §4).
 
@@ -143,3 +143,29 @@ Cada fase se integra en `dev` con `pnpm lint`, `pnpm typecheck`, `pnpm test` y `
 | Objetos huérfanos en R2 | Se conservan y se purgan después (A6, pendiente) |
 | Capturas sin área rompen las pestañas | Área obligatoria en C2 y C3; `general` como comodín |
 | El container de la API sigue sirviendo la imagen anterior tras desplegar | Ya resuelto en 84559f6 (reinicio por cambio de imagen); verificar con un `GET` anónimo a la ruta nueva → 401, no 404 |
+
+---
+
+## 9. F5: verificación local y limpieza (11-dic-2026)
+
+### 9.1 Verificado (API y web locales, disco local como almacén, ADMIN de la semilla)
+
+- **API:** subir 3 imágenes al hero, 3 capturas de escritorio (3 áreas) y 2 móviles; reordenar, reemplazar archivo y eliminar; `If-Match` obsoleto → 412 `LANDING_MEDIA_CONFLICT`, sin cabecera → 400 `MISSING_IF_MATCH`, valor no entero → 412, archivo de texto → 415, anónimo → 401, sin `X-CSRF-Token` → 403.
+- **Pantalla ADMIN:** subida real desde el diálogo (45,3 KB → 8,1 KB), contador, tarjetas, y 412 con «otro administrador» simulado por API (aparece el aviso y se recarga la colección). Sin desbordamiento horizontal a 360 px.
+- **Portal:** carruseles activos; en el hero solo la imagen 1 es `eager` y las demás `lazy`; laptop con pestañas por área y barra de dirección.
+- **Defectos corregidos:** botones Subir/Bajar de la tarjeta parecían deshabilitados (texto tenue) → ahora con borde y objetivo mínimo de 44 px; contraste de textos secundarios del portal (`#777`/`#858585` → `#5f5d5b`/`#6d6b69`, Lighthouse `color-contrast`).
+- **WCAG 2.2.2 (decisión):** el fondo del hero cambia solo cada 7 s junto a texto, así que **sí lleva botón Pausar/Reanudar** (`HeroBackdrop`, 44 px, abajo a la derecha). No aparece con una sola imagen ni con movimiento reducido (allí no hay rotación). Prueba: `HeroBackdrop.test.tsx`.
+
+### 9.2 A6 (purga de objetos huérfanos de R2): propuesta, no implementada
+
+Al eliminar o reemplazar un item, el objeto WebP queda en R2 (cachés y páginas abiertas aún lo piden). Propuesta para decisión del líder:
+
+1. Cron del Worker (diario) que lista `public/landing/**`, lee `manifest.json` y borra los objetos **que no aparecen en el manifiesto** y tienen más de **N = 30 días** (`LastModified`).
+2. Nunca borra `manifest.json` ni objetos del manifiesto vigente; modo `dry-run` primero (solo registra).
+3. Riesgo: un manifiesto ilegible/vacío por error de lectura no debe disparar la purga (abortar si la lectura falla o devuelve v2 sin ninguna imagen cuando hay > 0 objetos recientes).
+4. Coste hoy: despreciable (≈ 9 KB por imagen WebP). Recomendación: **no purgar aún**; revisar cuando el bucket supere ~100 MB.
+
+### 9.3 Retiro de v1 (decisión con evidencia)
+
+- La pantalla ADMIN solo usa `/landing/imagenes` y `/landing/imagenes/{slot}` para **patrón andino y logotipo** (Identidad); portada y capturas usan solo colecciones. Hecho: esos endpoints **solo aceptan los slots fijos** (portada/capturas → 404 `LANDING_MEDIA_SLOT_NOT_FOUND`) y `listSlots` devuelve solo los dos fijos; se eliminó el código de `legacy-<slot>` en el servicio.
+- **Se conservan** `LANDING_MEDIA_SLOT_IDS`, `LandingMediaManifest` (v1) y `LANDING_MEDIA_LEGACY_SLOT_TARGETS`: el migrador `parseLandingMediaManifest` los necesita para leer el manifiesto v1 que sigue en producción hasta la primera escritura, y `readPublicObject` sirve los prefijos antiguos de items migrados (`hero/…`, `captura-*/…`). Retirarlos es posible **después** de comprobar que `manifest.json` de producción ya es v2 y que no quedan `src` con prefijo de slot v1.
