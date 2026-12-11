@@ -27,6 +27,8 @@ interface Env {
 
 export class ApiContainer extends DurableObject<Env> {
   private starting?: Promise<void>;
+  /** Último motivo de salida del contenedor (T-01: el stdout no es legible, pero `monitor()` informa de la salida). */
+  private lastExit?: string;
 
   async fetch(request: Request): Promise<Response> {
     this.starting ??= this.startContainer().finally(() => {
@@ -76,6 +78,12 @@ export class ApiContainer extends DurableObject<Env> {
         if (value) env[key] = value;
       }
       container.start({ image, instance: 'basic', enableInternet: true, env });
+      this.lastExit = undefined;
+      // Diagnóstico de arranque (T-01): registra la salida del proceso en Workers Logs (observability).
+      void container.monitor().then(
+        () => this.recordExit('el proceso terminó con código 0'),
+        (error: unknown) => this.recordExit(error instanceof Error ? error.message : String(error))
+      );
       await this.ctx.storage.put(IMAGE_STORAGE_KEY, image);
     }
     await container.setInactivityTimeout(INACTIVITY_TIMEOUT_MS);
@@ -87,7 +95,7 @@ export class ApiContainer extends DurableObject<Env> {
     while (Date.now() < deadline) {
       // Margen de 5 s: justo tras start() el estado `running` puede no reflejarse aún.
       if (Date.now() - startedAt > 5_000 && !container.running) {
-        throw new Error('API container exited during startup');
+        throw new Error(`API container exited during startup${this.lastExit ? ` (${this.lastExit})` : ''}`);
       }
       try {
         const response = await port.fetch('http://container/health/live', { signal: AbortSignal.timeout(1000) });
@@ -99,6 +107,11 @@ export class ApiContainer extends DurableObject<Env> {
       await scheduler.wait(500);
     }
     throw new Error('API container startup timed out');
+  }
+
+  private recordExit(reason: string): void {
+    this.lastExit = reason;
+    console.error(`[api-container] salida del contenedor: ${reason}`);
   }
 }
 

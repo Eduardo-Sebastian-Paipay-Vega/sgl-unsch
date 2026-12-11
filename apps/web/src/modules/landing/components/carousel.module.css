@@ -1,0 +1,136 @@
+/* Carrusel del portal público (W2): fundido por opacidad, sin librerías. */
+.root {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.root:focus-visible {
+  outline: 3px solid #af8846;
+  outline-offset: -3px;
+}
+
+.slides {
+  position: absolute;
+  inset: 0;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+  pointer-events: none;
+}
+
+.slideActive {
+  opacity: 1;
+  z-index: 1;
+}
+
+.overlayControls .dots {
+  padding: 0 6px;
+  border-radius: 99px;
+  background: rgba(250, 247, 243, 0.92);
+  box-shadow: 0 2px 8px rgba(39, 0, 12, 0.18);
+}
+
+.overlayControls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+}
+
+/* Indicadores: el área pulsable mide 24 px (WCAG 2.2, 2.5.8) aunque el punto sea más pequeño. */
+.dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+}
+
+.dot {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.dot::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  translate: -50% -50%;
+  border-radius: 99px;
+  background: #af8846;
+  opacity: 0.45;
+  transition: width 0.25s ease, opacity 0.25s ease, background-color 0.25s ease;
+}
+
+.dot:hover::before {
+  opacity: 0.8;
+}
+
+.dotActive::before {
+  width: 20px;
+  background: #4f000b;
+  opacity: 1;
+}
+
+.dot:focus-visible,
+.toggle:focus-visible {
+  outline: 3px solid #af8846;
+  outline-offset: 1px;
+  border-radius: 99px;
+}
+
+.toggle {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-left: 6px;
+  padding: 0;
+  border: 1px solid #e5ded4;
+  border-radius: 99px;
+  background: #fff;
+  color: #4f000b;
+  cursor: pointer;
+}
+
+.toggle:hover {
+  background: #f2f2ed;
+}
+
+/* Pie de imagen bajo el marco del dispositivo o de la tarjeta. */
+.caption {
+  margin: 0;
+  color: #6d6b69;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.meta {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin-top: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .dot::before {
+    transition: none;
+  }
+}

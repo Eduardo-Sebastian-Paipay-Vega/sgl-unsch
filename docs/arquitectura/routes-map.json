@@ -4790,6 +4790,189 @@
     },
     {
       "method": "GET",
+      "path": "/api/v1/landing/imagenes",
+      "service": "api (NestJS)",
+      "router": "analytics/landing-media",
+      "file": "apps/api/src/modules/analytics/presentation/landing-media.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [],
+      "cu": [],
+      "release": "MVP",
+      "origin": "Imágenes del portal gestionables por ADMIN (commit 103f80b)",
+      "status": "IMPLEMENTED",
+      "notes": "Slots de imagen del landing con su reemplazo vigente"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/landing/imagenes/{slot}",
+      "service": "api (NestJS)",
+      "router": "analytics/landing-media",
+      "file": "apps/api/src/modules/analytics/presentation/landing-media.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [],
+      "cu": [],
+      "release": "MVP",
+      "origin": "Imágenes del portal gestionables por ADMIN (commit 103f80b)",
+      "status": "IMPLEMENTED",
+      "notes": "Reemplaza la imagen de un slot (multipart `archivo`): WebP por contenido en R2"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/landing/imagenes/{slot}",
+      "service": "api (NestJS)",
+      "router": "analytics/landing-media",
+      "file": "apps/api/src/modules/analytics/presentation/landing-media.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [],
+      "cu": [],
+      "release": "MVP",
+      "origin": "Imágenes del portal gestionables por ADMIN (commit 103f80b)",
+      "status": "IMPLEMENTED",
+      "notes": "Restaura la imagen empaquetada del slot"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/public/landing-media/manifest.json",
+      "service": "api (NestJS)",
+      "router": "analytics/landing-media",
+      "file": "apps/api/src/modules/analytics/presentation/landing-media.controller.ts",
+      "auth": "public",
+      "permissions": [],
+      "rf": [],
+      "cu": [],
+      "release": "MVP",
+      "origin": "Imágenes del portal gestionables por ADMIN (commit 103f80b)",
+      "status": "IMPLEMENTED",
+      "notes": "Manifiesto de imágenes del landing (v2; el edge-gateway lo sirve desde R2, caché de 30 s)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/public/landing-media/{prefijo}/{archivo}",
+      "service": "api (NestJS)",
+      "router": "analytics/landing-media",
+      "file": "apps/api/src/modules/analytics/presentation/landing-media.controller.ts",
+      "auth": "public",
+      "permissions": [],
+      "rf": [],
+      "cu": [],
+      "release": "MVP",
+      "origin": "Imágenes del portal gestionables por ADMIN (commit 103f80b)",
+      "status": "IMPLEMENTED",
+      "notes": "Imagen WebP publicada con nombre por contenido y caché inmutable (colección o slot)"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/landing/colecciones",
+      "service": "api (NestJS)",
+      "router": "analytics/landing-media",
+      "file": "apps/api/src/modules/analytics/presentation/landing-media.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [],
+      "cu": [],
+      "release": "MVP",
+      "origin": "Plan de carruseles del portal (docs/plan/PLAN_CARRUSELES_IMAGENES_PORTAL.md), F2",
+      "status": "IMPLEMENTED",
+      "notes": "Colecciones de imágenes (portada y capturas) con items y revisión vigente"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/landing/colecciones/{coleccion}/items",
+      "service": "api (NestJS)",
+      "router": "analytics/landing-media",
+      "file": "apps/api/src/modules/analytics/presentation/landing-media.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [],
+      "cu": [],
+      "release": "MVP",
+      "origin": "Plan de carruseles del portal (docs/plan/PLAN_CARRUSELES_IMAGENES_PORTAL.md), F2",
+      "status": "IMPLEMENTED",
+      "notes": "Agrega una imagen a la colección (multipart `archivo` + alt, pie, área, ruta). Exige If-Match con la revisión; 412 si cambió; 409 si la colección está llena"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/landing/colecciones/{coleccion}/items/{id}/archivo",
+      "service": "api (NestJS)",
+      "router": "analytics/landing-media",
+      "file": "apps/api/src/modules/analytics/presentation/landing-media.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [],
+      "cu": [],
+      "release": "MVP",
+      "origin": "Plan de carruseles del portal (docs/plan/PLAN_CARRUSELES_IMAGENES_PORTAL.md), F2",
+      "status": "IMPLEMENTED",
+      "notes": "Cambia el archivo de una imagen conservando posición y textos. Exige If-Match"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/landing/colecciones/{coleccion}/items/{id}",
+      "service": "api (NestJS)",
+      "router": "analytics/landing-media",
+      "file": "apps/api/src/modules/analytics/presentation/landing-media.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [],
+      "cu": [],
+      "release": "MVP",
+      "origin": "Plan de carruseles del portal (docs/plan/PLAN_CARRUSELES_IMAGENES_PORTAL.md), F2",
+      "status": "IMPLEMENTED",
+      "notes": "Edita alt, pie, área o ruta de una imagen. Exige If-Match"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/landing/colecciones/{coleccion}/orden",
+      "service": "api (NestJS)",
+      "router": "analytics/landing-media",
+      "file": "apps/api/src/modules/analytics/presentation/landing-media.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [],
+      "cu": [],
+      "release": "MVP",
+      "origin": "Plan de carruseles del portal (docs/plan/PLAN_CARRUSELES_IMAGENES_PORTAL.md), F2",
+      "status": "IMPLEMENTED",
+      "notes": "Define el orden del carrusel (permutación exacta de los ids). Exige If-Match"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/landing/colecciones/{coleccion}/items/{id}",
+      "service": "api (NestJS)",
+      "router": "analytics/landing-media",
+      "file": "apps/api/src/modules/analytics/presentation/landing-media.controller.ts",
+      "auth": "jwt",
+      "permissions": [
+        "ADMIN"
+      ],
+      "rf": [],
+      "cu": [],
+      "release": "MVP",
+      "origin": "Plan de carruseles del portal (docs/plan/PLAN_CARRUSELES_IMAGENES_PORTAL.md), F2",
+      "status": "IMPLEMENTED",
+      "notes": "Quita una imagen de la colección; el objeto de R2 se conserva. Exige If-Match"
+    },
+    {
+      "method": "GET",
       "path": "/api/v1/reportes/{tipo}",
       "service": "api (NestJS)",
       "router": "analytics/reportes",

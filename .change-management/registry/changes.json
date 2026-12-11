@@ -274,6 +274,55 @@
       },
       "docSync": false,
       "repoSync": false
+    },
+    {
+      "id": "CHG-0007",
+      "title": "Buscador inteligente y asistente con IA (RAG) sobre Cloudflare Workers AI + Vectorize",
+      "date": "2026-12-11",
+      "type": "FEATURE",
+      "criticality": "C4",
+      "status": "PROPOSED",
+      "requester": "Líder de proyecto",
+      "owner": "Por asignar",
+      "approver": null,
+      "dimensions": [
+        "funcional",
+        "arquitectura",
+        "backend",
+        "frontend",
+        "seguridad",
+        "datos",
+        "infraestructura",
+        "costos",
+        "documentacion"
+      ],
+      "modules": [
+        "analytics",
+        "support",
+        "assets",
+        "landing",
+        "integrity",
+        "edge-gateway"
+      ],
+      "refs": [
+        "RF-073",
+        "RF-016",
+        "RF-047",
+        "RF-037",
+        "RF-018",
+        "ADR-004"
+      ],
+      "breakingChange": false,
+      "impactSummary": "Amplía RF-073 a portal público y búsqueda transversal con IA; introduce Workers AI y Vectorize como dependencias.",
+      "rollbackPlan": "Desactivar flags de búsqueda/asistente, retirar bindings AI/VECTORIZE y eliminar el índice; PostgreSQL permanece como fuente de verdad.",
+      "evidences": [],
+      "git": {
+        "branch": "feature/CHG-0007-buscador-inteligente-y-asistente-con-ia-",
+        "commitPrefix": "feat(CHG-0007): ",
+        "pr": null
+      },
+      "docSync": false,
+      "repoSync": false
     }
   ]
 }

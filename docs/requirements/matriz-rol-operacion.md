@@ -152,6 +152,15 @@ Columnas: ADM = `ADMIN` · R.FAC = `RESPONSABLE_FACULTAD` · R.LAB = `RESPONSABL
 | `GET` | `/api/v1/iot/telemetria-ambiental/lecturas/{labId}` | RF-089 | ✓ | ✓ | ✓ | ✓ |  |  |
 | `GET` | `/api/v1/laboratorios/{id}/layout` | RF-058 | ✓ | ✓ | ✓ | ✓ |  |  |
 | `PUT` | `/api/v1/laboratorios/{id}/layout` | RF-058 | ✓ |  | ✓ |  |  |  |
+| `GET` | `/api/v1/landing/colecciones` | — | ✓ |  |  |  |  |  |
+| `POST` | `/api/v1/landing/colecciones/{coleccion}/items` | — | ✓ |  |  |  |  |  |
+| `DELETE` | `/api/v1/landing/colecciones/{coleccion}/items/{id}` | — | ✓ |  |  |  |  |  |
+| `PATCH` | `/api/v1/landing/colecciones/{coleccion}/items/{id}` | — | ✓ |  |  |  |  |  |
+| `POST` | `/api/v1/landing/colecciones/{coleccion}/items/{id}/archivo` | — | ✓ |  |  |  |  |  |
+| `PUT` | `/api/v1/landing/colecciones/{coleccion}/orden` | — | ✓ |  |  |  |  |  |
+| `GET` | `/api/v1/landing/imagenes` | — | ✓ |  |  |  |  |  |
+| `DELETE` | `/api/v1/landing/imagenes/{slot}` | — | ✓ |  |  |  |  |  |
+| `POST` | `/api/v1/landing/imagenes/{slot}` | — | ✓ |  |  |  |  |  |
 | `GET` | `/api/v1/reportes/{tipo}` | RF-034 | ✓ | ✓ | ✓ | ✓ |  |  |
 | `POST` | `/api/v1/telemetria/analizar-anomalias` | RF-072 | ✓ | ✓ | ✓ | ✓ |  |  |
 
@@ -198,8 +207,10 @@ Columnas: ADM = `ADMIN` · R.FAC = `RESPONSABLE_FACULTAD` · R.LAB = `RESPONSABL
 | `POST` | `/api/v1/public/activos/qr/{token}/incidencias` | RF-047, RF-059, RF-018 | Pública |
 | `GET` | `/api/v1/public/estadisticas` | — | Pública |
 | `GET` | `/api/v1/public/laboratorios` | — | Pública |
+| `GET` | `/api/v1/public/landing-media/{prefijo}/{archivo}` | — | Pública |
+| `GET` | `/api/v1/public/landing-media/manifest.json` | — | Pública |
 | `POST` | `/api/v1/telemetria/ingesta` | RF-056 | token-de-maquina |
 | `GET` | `/health/live` | RF-040 | Pública |
 | `GET` | `/health/ready` | RF-040 | Pública |
 
-**Totales:** 142 operaciones con rol (ADM 126 · R.FAC 44 · R.LAB 105 · TEC 71 · DOC 4 · EST 4); 14 sin rol de usuario.
+**Totales:** 151 operaciones con rol (ADM 135 · R.FAC 44 · R.LAB 105 · TEC 71 · DOC 4 · EST 4); 16 sin rol de usuario.

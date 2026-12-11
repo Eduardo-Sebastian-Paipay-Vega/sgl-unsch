@@ -1,9 +1,15 @@
 import {
+  Body,
   Controller,
   Delete,
   Get,
+  Headers,
+  HttpCode,
+  HttpStatus,
   Param,
+  Patch,
   Post,
+  Put,
   Req,
   Res,
   StreamableFile,
@@ -16,7 +22,9 @@ import type { Request, Response } from 'express';
 import {
   LANDING_MEDIA_MAX_UPLOAD_BYTES,
   UserRole,
-  type LandingMediaManifest,
+  type LandingMediaCollectionStatusDto,
+  type LandingMediaItemUploadResultDto,
+  type LandingMediaManifestV2,
   type LandingMediaSlotStatusDto,
   type LandingMediaUploadResultDto
 } from '@sgl-unsch/contracts';
@@ -24,7 +32,13 @@ import { CurrentUser, type AuthenticatedSessionUser } from '../../../common/deco
 import { Public } from '../../../common/decorators/public.decorator';
 import { Roles } from '../../../common/guards/dynamic-rbac.guard';
 import { SkipTransform } from '../../../common/interceptors/transform.interceptor';
+import { parseIfMatchRevision } from '../../../common/http/etag';
 import { LandingMediaService, type LandingMediaActor } from '../landing-media/landing-media.service';
+import {
+  CreateLandingMediaItemBodyDto,
+  ReorderLandingMediaItemsBodyDto,
+  UpdateLandingMediaItemBodyDto
+} from './landing-media.dtos';
 
 interface UploadedImage {
   buffer: Buffer;
@@ -35,7 +49,10 @@ function actorFrom(user: AuthenticatedSessionUser | undefined, req: Request): La
   return { id: user?.id, email: user?.email, ip: req.ip, userAgent: req.header('user-agent') ?? undefined };
 }
 
-/** Administración de las imágenes del portal público (solo ADMIN). */
+/**
+ * Administración de las imágenes del portal por slot (solo ADMIN). Los slots fijos (`patron-andino`, `logo`) siguen
+ * aquí; portada y capturas se gestionan por colección en `landing/colecciones`.
+ */
 @ApiTags('Public Portal (M4)')
 @Controller('landing/imagenes')
 export class LandingMediaAdminController {
@@ -77,6 +94,100 @@ export class LandingMediaAdminController {
 }
 
 /**
+ * Administración de las colecciones de imágenes del portal (portada y capturas, solo ADMIN). Cada escritura exige la
+ * cabecera `If-Match` con la `revision` que devolvió la última lectura; si otro ADMIN cambió algo, responde 412.
+ */
+@ApiTags('Public Portal (M4)')
+@Controller('landing/colecciones')
+export class LandingMediaCollectionsAdminController {
+  constructor(private readonly media: LandingMediaService) {}
+
+  @Get()
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: 'Lista las colecciones de imágenes del landing con sus items y la revisión vigente' })
+  list(): Promise<LandingMediaCollectionStatusDto[]> {
+    return this.media.listCollections();
+  }
+
+  @Post(':coleccion/items')
+  @Roles(UserRole.ADMIN)
+  @ApiConsumes('multipart/form-data')
+  @ApiOperation({ summary: 'Agrega una imagen a la colección: la convierte a WebP y la publica en R2' })
+  @UseInterceptors(
+    FileInterceptor('archivo', { limits: { fileSize: LANDING_MEDIA_MAX_UPLOAD_BYTES, files: 1, fields: 4 } })
+  )
+  addItem(
+    @Param('coleccion') coleccion: string,
+    @UploadedFile() file: UploadedImage | undefined,
+    @Body() dto: CreateLandingMediaItemBodyDto,
+    @Headers('if-match') ifMatch: string | undefined,
+    @CurrentUser() user: AuthenticatedSessionUser,
+    @Req() req: Request
+  ): Promise<LandingMediaItemUploadResultDto> {
+    return this.media.addItem(coleccion, file, dto, parseIfMatchRevision(ifMatch), actorFrom(user, req));
+  }
+
+  @Post(':coleccion/items/:id/archivo')
+  @Roles(UserRole.ADMIN)
+  @HttpCode(HttpStatus.OK)
+  @ApiConsumes('multipart/form-data')
+  @ApiOperation({ summary: 'Cambia el archivo de una imagen conservando su posición y sus textos' })
+  @UseInterceptors(
+    FileInterceptor('archivo', { limits: { fileSize: LANDING_MEDIA_MAX_UPLOAD_BYTES, files: 1, fields: 0 } })
+  )
+  replaceItemFile(
+    @Param('coleccion') coleccion: string,
+    @Param('id') id: string,
+    @UploadedFile() file: UploadedImage | undefined,
+    @Headers('if-match') ifMatch: string | undefined,
+    @CurrentUser() user: AuthenticatedSessionUser,
+    @Req() req: Request
+  ): Promise<LandingMediaItemUploadResultDto> {
+    return this.media.replaceItemFile(coleccion, id, file, parseIfMatchRevision(ifMatch), actorFrom(user, req));
+  }
+
+  @Patch(':coleccion/items/:id')
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: 'Edita el texto alternativo, el pie, el área o la ruta de una imagen' })
+  updateItem(
+    @Param('coleccion') coleccion: string,
+    @Param('id') id: string,
+    @Body() dto: UpdateLandingMediaItemBodyDto,
+    @Headers('if-match') ifMatch: string | undefined,
+    @CurrentUser() user: AuthenticatedSessionUser,
+    @Req() req: Request
+  ): Promise<LandingMediaCollectionStatusDto> {
+    return this.media.updateItem(coleccion, id, dto, parseIfMatchRevision(ifMatch), actorFrom(user, req));
+  }
+
+  @Put(':coleccion/orden')
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: 'Define el orden de las imágenes de la colección (todas, sin repetir)' })
+  reorder(
+    @Param('coleccion') coleccion: string,
+    @Body() dto: ReorderLandingMediaItemsBodyDto,
+    @Headers('if-match') ifMatch: string | undefined,
+    @CurrentUser() user: AuthenticatedSessionUser,
+    @Req() req: Request
+  ): Promise<LandingMediaCollectionStatusDto> {
+    return this.media.reorder(coleccion, dto.ids, parseIfMatchRevision(ifMatch), actorFrom(user, req));
+  }
+
+  @Delete(':coleccion/items/:id')
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: 'Quita una imagen de la colección (el objeto de R2 se conserva)' })
+  removeItem(
+    @Param('coleccion') coleccion: string,
+    @Param('id') id: string,
+    @Headers('if-match') ifMatch: string | undefined,
+    @CurrentUser() user: AuthenticatedSessionUser,
+    @Req() req: Request
+  ): Promise<LandingMediaCollectionStatusDto> {
+    return this.media.removeItem(coleccion, id, parseIfMatchRevision(ifMatch), actorFrom(user, req));
+  }
+}
+
+/**
  * Lectura pública del manifiesto e imágenes. En Cloudflare el edge-gateway atiende estas rutas
  * directamente desde R2 (sin despertar el Container); aquí quedan para el desarrollo local.
  */
@@ -89,19 +200,19 @@ export class LandingMediaPublicController {
 
   @Get('manifest.json')
   @ApiOperation({ summary: 'Manifiesto de imágenes reemplazadas del landing' })
-  async manifest(@Res({ passthrough: true }) res: Response): Promise<LandingMediaManifest> {
+  async manifest(@Res({ passthrough: true }) res: Response): Promise<LandingMediaManifestV2> {
     res.setHeader('Cache-Control', 'public, max-age=30, s-maxage=30');
     return this.media.readManifest();
   }
 
-  @Get(':slot/:file')
+  @Get(':prefijo/:file')
   @ApiOperation({ summary: 'Imagen WebP publicada (nombre por contenido, caché inmutable)' })
   async image(
-    @Param('slot') slot: string,
+    @Param('prefijo') prefijo: string,
     @Param('file') file: string,
     @Res({ passthrough: true }) res: Response
   ): Promise<StreamableFile> {
-    const data = await this.media.readPublicObject(slot, file);
+    const data = await this.media.readPublicObject(prefijo, file);
     res.setHeader('Content-Type', 'image/webp');
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     res.setHeader('X-Content-Type-Options', 'nosniff');

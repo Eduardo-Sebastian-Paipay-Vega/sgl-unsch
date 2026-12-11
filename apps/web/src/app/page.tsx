@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { LandingPage } from '@/modules/landing';
-import { resolveLandingImages } from '@/modules/landing/media';
+import { resolveLandingMedia } from '@/modules/landing/media';
 import { fetchLandingMediaManifest } from '@/modules/landing/media.server';
 
 /**
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const images = resolveLandingImages(await fetchLandingMediaManifest());
-  return <LandingPage images={images} />;
+  const media = resolveLandingMedia(await fetchLandingMediaManifest());
+  return <LandingPage media={media} />;
 }
 

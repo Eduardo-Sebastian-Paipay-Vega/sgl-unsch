@@ -2,6 +2,9 @@ import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 import type { LandingMediaSlotDefinition } from '@sgl-unsch/contracts';
 
+/** Lo único que la conversión necesita de un slot o de una colección: su caja máxima y la calidad. */
+export type ImageBox = Pick<LandingMediaSlotDefinition, 'maxWidth' | 'maxHeight' | 'quality'>;
+
 export type DetectedImageMime = 'image/jpeg' | 'image/png' | 'image/webp' | 'image/avif';
 
 /** Límite de píxeles al decodificar (≈ 8K × 6K): corta imágenes «bomba» antes de reservar memoria. */
@@ -36,7 +39,7 @@ export interface OptimizedImage {
  * (nunca la amplía). Aplica la orientación EXIF y descarta los metadatos (EXIF/GPS) del original.
  * Las imágenes animadas se reducen a su primer fotograma.
  */
-export async function optimizeToWebp(input: Buffer, slot: LandingMediaSlotDefinition): Promise<OptimizedImage> {
+export async function optimizeToWebp(input: Buffer, slot: ImageBox): Promise<OptimizedImage> {
   const { data, info } = await sharp(input, { limitInputPixels: MAX_INPUT_PIXELS, animated: false })
     .rotate()
     .resize({ width: slot.maxWidth, height: slot.maxHeight, fit: 'inside', withoutEnlargement: true })

@@ -51,3 +51,6 @@
 .deviceChipIcon{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:#4f000b;color:#faf7f3}
 .deviceChip:hover small{text-decoration:underline}
 @media(max-width:768px){.phone{width:230px;margin-bottom:-172px;border-radius:44px;padding:8px}.phoneScreen{border-radius:36px}.deviceChip{left:16px;right:16px;bottom:16px;max-width:none}}
+
+/* Contenedor del teléfono: la pantalla recortada va dentro de .deviceArt; los puntos y el pie quedan debajo (PhoneShowcase). */
+.deviceWrap{min-width:0}

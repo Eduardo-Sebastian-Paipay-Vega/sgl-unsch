@@ -161,6 +161,16 @@
   pointer-events: none;
 }
 
+.caption {
+  max-width: 640px;
+  margin: 40px auto 0;
+  padding: 0 16px;
+}
+
+.caption + .tabs {
+  margin-top: 16px;
+}
+
 .tabs {
   display: flex;
   justify-content: center;

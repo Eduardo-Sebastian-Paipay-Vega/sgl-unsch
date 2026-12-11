@@ -1,6 +1,11 @@
 import {
   LANDING_MEDIA_ACCEPTED_MIMES,
   LANDING_MEDIA_MAX_UPLOAD_BYTES,
+  type CreateLandingMediaItemDto,
+  type LandingMediaCollectionId,
+  type LandingMediaCollectionStatusDto,
+  type LandingMediaItem,
+  type LandingMediaItemUploadResultDto,
   type LandingMediaSlotId,
   type LandingMediaSlotStatusDto,
   type LandingMediaUploadResultDto
@@ -33,6 +38,16 @@ export function validateLandingImageFile(file: Pick<File, 'type' | 'size' | 'nam
   }
   if (file.size === 0) return `${file.name}: el archivo está vacío.`;
   return null;
+}
+
+/** Ruta de vista previa de un item publicado en R2 (la ruta pública es relativa al origen de la API). */
+export function itemPreviewSrc(item: Pick<LandingMediaItem, 'src'>, origin = landingMediaOrigin()): string {
+  return `${origin}${item.src}`;
+}
+
+/** 412: otro administrador cambió el manifiesto (o el `If-Match` no es una revisión válida). */
+export function isRevisionConflict(error: unknown): boolean {
+  return error instanceof ApiClientError && error.statusCode === 412;
 }
 
 export function describeLandingMediaError(error: unknown): string {
@@ -70,6 +85,99 @@ export const landingMediaAdapter = {
       method: 'DELETE',
       skipSystemRedirect: true
     });
+    return res.data;
+  },
+
+  // ---- Colecciones (portada y capturas): todas las escrituras exigen la revisión vigente (If-Match) ----
+
+  async listarColecciones(): Promise<LandingMediaCollectionStatusDto[]> {
+    const res = await apiFetch<LandingMediaCollectionStatusDto[]>('/landing/colecciones', { skipSystemRedirect: true });
+    return res.data ?? [];
+  },
+
+  async agregarItem(
+    coleccion: LandingMediaCollectionId,
+    file: File,
+    fields: CreateLandingMediaItemDto,
+    revision: number
+  ): Promise<LandingMediaItemUploadResultDto> {
+    const body = new FormData();
+    body.append('archivo', file, file.name);
+    body.append('alt', fields.alt);
+    if (fields.pie) body.append('pie', fields.pie);
+    if (fields.area) body.append('area', fields.area);
+    if (fields.ruta) body.append('ruta', fields.ruta);
+    const res = await apiFetch<LandingMediaItemUploadResultDto>(`/landing/colecciones/${coleccion}/items`, {
+      method: 'POST',
+      body,
+      ifMatch: revision,
+      timeoutMs: UPLOAD_TIMEOUT_MS,
+      skipSystemRedirect: true
+    });
+    return res.data;
+  },
+
+  async reemplazarArchivoItem(
+    coleccion: LandingMediaCollectionId,
+    itemId: string,
+    file: File,
+    revision: number
+  ): Promise<LandingMediaItemUploadResultDto> {
+    const body = new FormData();
+    body.append('archivo', file, file.name);
+    const res = await apiFetch<LandingMediaItemUploadResultDto>(
+      `/landing/colecciones/${coleccion}/items/${encodeURIComponent(itemId)}/archivo`,
+      { method: 'POST', body, ifMatch: revision, timeoutMs: UPLOAD_TIMEOUT_MS, skipSystemRedirect: true }
+    );
+    return res.data;
+  },
+
+  async editarItem(
+    coleccion: LandingMediaCollectionId,
+    itemId: string,
+    fields: CreateLandingMediaItemDto,
+    revision: number
+  ): Promise<LandingMediaCollectionStatusDto> {
+    const res = await apiFetch<LandingMediaCollectionStatusDto>(
+      `/landing/colecciones/${coleccion}/items/${encodeURIComponent(itemId)}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify({
+          alt: fields.alt,
+          pie: fields.pie ?? '',
+          ruta: fields.ruta ?? '',
+          ...(fields.area ? { area: fields.area } : {})
+        }),
+        ifMatch: revision,
+        skipSystemRedirect: true
+      }
+    );
+    return res.data;
+  },
+
+  async reordenar(
+    coleccion: LandingMediaCollectionId,
+    ids: string[],
+    revision: number
+  ): Promise<LandingMediaCollectionStatusDto> {
+    const res = await apiFetch<LandingMediaCollectionStatusDto>(`/landing/colecciones/${coleccion}/orden`, {
+      method: 'PUT',
+      body: JSON.stringify({ ids }),
+      ifMatch: revision,
+      skipSystemRedirect: true
+    });
+    return res.data;
+  },
+
+  async eliminarItem(
+    coleccion: LandingMediaCollectionId,
+    itemId: string,
+    revision: number
+  ): Promise<LandingMediaCollectionStatusDto> {
+    const res = await apiFetch<LandingMediaCollectionStatusDto>(
+      `/landing/colecciones/${coleccion}/items/${encodeURIComponent(itemId)}`,
+      { method: 'DELETE', ifMatch: revision, skipSystemRedirect: true }
+    );
     return res.data;
   },
 
