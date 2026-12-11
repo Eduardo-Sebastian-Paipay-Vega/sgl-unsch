@@ -327,6 +327,8 @@ export function MobileInventoryScreen() {
   }
 
   const labsList = labs.data ?? (rememberedLab ? [rememberedLab] : []);
+  // Sin salas en el ámbito nunca habrá `labId`: estado vacío en lugar de esqueleto infinito (T-06).
+  const noLabs = labs.status === 'success' && labs.data?.length === 0;
   const scannerDisabled = !ready?.pack || !ready.jornada;
 
   return (
@@ -365,6 +367,17 @@ export function MobileInventoryScreen() {
             text="Sin conexión y sin salas cargadas en esta sesión. Conéctese una vez para elegir la sala y descargar su base local."
           />
         ) : null}
+        {noLabs ? (
+          <Message
+            severity="info"
+            className="w-full justify-start"
+            content={
+              <p className="text-base" role="status">
+                <strong>Aún no hay salas disponibles en su ámbito.</strong> Registre un laboratorio en el módulo Laboratorios o solicite acceso a uno para iniciar la ronda.
+              </p>
+            }
+          />
+        ) : null}
         {labs.status === 'error' && !labs.data ? <ErrorPanel error={labs.error} onRetry={labs.reload} title="No se pudieron cargar las salas" /> : null}
 
         {reconnectPrompt && pendientes > 0 ? (
@@ -393,7 +406,7 @@ export function MobileInventoryScreen() {
         {local.status === 'error' ? (
           <ErrorPanel error={local.error} onRetry={() => labId && void refreshLocal(labId, true)} title="No se pudo leer la base local del dispositivo" />
         ) : labId === null || local.status === 'loading' ? (
-          labs.status === 'error' || (!online && !labs.data) ? null : <TerminalSkeleton />
+          labs.status === 'error' || noLabs || (!online && !labs.data) ? null : <TerminalSkeleton />
         ) : (
           <>
             {!local.pack ? (
