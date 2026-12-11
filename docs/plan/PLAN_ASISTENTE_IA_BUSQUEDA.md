@@ -1,6 +1,6 @@
 # Plan de implementación — Buscador inteligente y Asistente con IA (Cloudflare Workers AI + Vectorize)
 
-**Fecha:** 11-dic-2026 · **Estado:** PROPUESTO (pendiente de aprobación del líder y de un CHG) · **Release sugerida:** R2
+**Fecha:** 11-dic-2026 · **Estado:** PROPUESTO (CHG redactado: [CHG-0007](../../.change-management/changes/CHG-0007.md), `PROPOSED`, pendiente de aprobación del líder; preparación de la F0 en [FASE0_ASISTENTE_IA_BUSQUEDA.md](FASE0_ASISTENTE_IA_BUSQUEDA.md)) · **Release sugerida:** R2
 **Base de alcance:** RF-073 *Base de Conocimientos Técnicos y Autoservicio de Diagnóstico* (Deseable, M3) y la restricción del `PLAN_MAESTRO.md` §VI.4: *«el asistente documental (RAG) solo recupera documentos autorizados»*; **excluidos** el entrenamiento de modelos propios y las decisiones automáticas de baja o diagnóstico final por IA.
 
 > [!IMPORTANT]
@@ -10,7 +10,7 @@
 
 ## 0. Qué es y cómo funciona (RAG)
 
-1. **Indexar:** los textos autorizados (artículos de conocimiento, procedimientos, fichas públicas de laboratorios, FAQ) se dividen en fragmentos. Un modelo de *embeddings* de Workers AI convierte cada fragmento en un vector, que se guarda en **Vectorize** con metadatos: `tenant_id`, `tipo`, `visibilidad`, `roles`, `url`, `actualizado_en`.
+1. **Indexar:** los textos autorizados (artículos de conocimiento, procedimientos, fichas públicas de laboratorios, FAQ) se dividen en fragmentos. Un modelo de *embeddings* de Workers AI convierte cada fragmento en un vector, que se guarda en **Vectorize** con metadatos: `facultad_id`/`laboratorio_id` (ámbito; el MVP no es multi-tenant, PLAN_MAESTRO §VI.5, ver D-IA-03 del CHG-0007), `tipo`, `visibilidad`, `roles`, `url`, `actualizado_en`.
 2. **Buscar:** la pregunta del usuario se convierte en vector y Vectorize devuelve los fragmentos más parecidos, **filtrados por permisos**.
 3. **Responder (asistente):** un modelo de texto de Workers AI redacta la respuesta **solo con esos fragmentos** y **cita las fuentes**. Si no hay fragmentos relevantes, responde «No encuentro información sobre eso» en lugar de inventar.
 
@@ -41,7 +41,7 @@
 | Paso | Entregable |
 |---|---|
 | 2.1 | Indexado por dominio: artículos y procedimientos (RF-073), fichas de activos y laboratorios (solo campos descriptivos) e incidencias cerradas con su solución |
-| 2.2 | **Seguridad:** cada consulta filtra en Vectorize por `tenant_id` y por los ámbitos del usuario (facultad/laboratorio), igual que RLS. Después se **revalida en PostgreSQL** que el usuario puede ver cada resultado antes de mostrarlo |
+| 2.2 | **Seguridad:** cada consulta filtra en Vectorize por los ámbitos del usuario (facultad/laboratorio), igual que RLS. Después se **revalida en PostgreSQL** que el usuario puede ver cada resultado antes de mostrarlo |
 | 2.3 | Búsqueda híbrida: vectorial y por palabras clave (código patrimonial, n.º de serie), porque los códigos exactos no se encuentran bien solo con vectores |
 | 2.4 | Reindexado por eventos: al crear o editar un registro, el Outbox publica en Queues y un consumidor actualiza Vectorize. Además, un Workflow nocturno reconcilia el índice |
 | 2.5 | UI PrimeReact (protocolo G0–G6): `AutoComplete`/`Dialog` con resultados por categoría y estados vacío y error |

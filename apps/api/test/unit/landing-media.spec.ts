@@ -40,6 +40,9 @@ function png(width: number, height: number, alpha = false): Promise<Buffer> {
 
 const admin = { id: '11111111-1111-4111-8111-111111111111', email: 'admin@unsch.edu.pe', ip: '127.0.0.1' };
 
+// Con todas las suites en paralelo, sharp puede tardar más que el límite por defecto (5 s).
+jest.setTimeout(30_000);
+
 describe('Imágenes del landing (SCR-001)', () => {
   it('detecta el tipo real por la firma de bytes', async () => {
     expect(detectImageMime(await png(4, 4))).toBe('image/png');
@@ -80,7 +83,11 @@ describe('Imágenes del landing (SCR-001)', () => {
     const fileName = result.entry.src.split('/').pop()!;
     expect(store.objects.has(`public/landing/captura-inventario/${fileName}`)).toBe(true);
     const manifest = JSON.parse(store.objects.get(LANDING_MEDIA_MANIFEST_KEY)!.toString('utf8'));
-    expect(manifest.slots['captura-inventario'].src).toBe(result.entry.src);
+    // El slot v1 `captura-inventario` vive ahora como item `legacy-captura-inventario` de las capturas de escritorio.
+    expect(manifest.version).toBe(2);
+    expect(manifest.collections['capturas-escritorio']).toEqual([
+      expect.objectContaining({ id: 'legacy-captura-inventario', src: result.entry.src, area: 'inventario' })
+    ]);
 
     const listed = await service.listSlots();
     expect(listed).toHaveLength(LANDING_MEDIA_SLOTS.length);
@@ -90,7 +97,7 @@ describe('Imágenes del landing (SCR-001)', () => {
     expect((await service.readPublicObject('captura-inventario', fileName)).equals(store.objects.get(`public/landing/captura-inventario/${fileName}`)!)).toBe(true);
 
     await service.restore('captura-inventario', admin);
-    expect((await service.readManifest()).slots['captura-inventario']).toBeUndefined();
+    expect((await service.readManifest()).collections['capturas-escritorio']).toBeUndefined();
   });
 
   it('rechaza archivos que no son imágenes, slots desconocidos y rutas públicas fuera del patrón', async () => {

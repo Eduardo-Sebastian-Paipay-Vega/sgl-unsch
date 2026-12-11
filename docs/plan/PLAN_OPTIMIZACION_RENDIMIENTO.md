@@ -41,7 +41,7 @@ Pendiente de medir en producción: Lighthouse móvil (LCP, INP, CLS, TBT) y tama
 - [x] **F2.1** Reemplazar el icono de 3,2 MB por `favicon.ico` (32/48 px), `icon.png` 192 px y `apple-icon.png` 180 px (< 30 KB en total) usando las convenciones de archivos de `app/`.
 - [x] **F2.2** Verificar que `next/image` optimiza en Cloudflare (binding `IMAGES` de OpenNext o `images.unoptimized` con WebP/AVIF pre-generados) y que el hero sea la única imagen `priority`.
 - [x] **F2.3** Precargar solo las variantes de fuente usadas (`display: swap`, subconjunto latino) y revisar que no se carguen pesos sin uso.
-- [ ] **F2.4** Diferir los componentes bajo el pliegue que necesitan JS (`CampusMap`, `LaptopShowcase`, `AreaGallery`, `PublicLabDirectorySection`) con `next/dynamic` + carga al entrar en viewport.
+- [x] **F2.4** Diferir los componentes bajo el pliegue que necesitan JS (`CampusMap`, `LaptopShowcase`, `AreaGallery`, `PublicLabDirectorySection`) con `next/dynamic` + carga al entrar en viewport.
 - **Criterio:** LCP móvil < 2,5 s, peso total de la primera carga de `/` < 600 KB.
 
 ### Avance F1–F2 (11-dic-2026)
@@ -55,7 +55,7 @@ Pendiente de medir en producción: Lighthouse móvil (LCP, INP, CLS, TBT) y tama
 | F2.1 | Hecho | Iconos en `public/icons/` (favicon 32, 192 y apple 180 sobre borgoña; < 40 KB). `emblema-unsch.png` pasa de 3,2 MB a 125 KB (480 px de alto). |
 | F2.2 | Hecho | En Cloudflare `/_next/image` no redimensiona (OpenNext sin binding `IMAGES`) y con escala 125 % el preload y la imagen pedían anchos distintos: descargas duplicadas. `images.unoptimized: true`. |
 | F2.3 | Hecho | Geist Mono (solo el modal de `HeroVideo`) deja de precargarse. |
-| F2.4 | Hecho (F3) | El directorio público (única sección con PrimeReact) se carga diferido con `LazyLabDirectory` (marcador con el mismo `id`, carga a ~1,5 pantallas o con `#directorio-publico`). |
+| F2.4 | Hecho (F3 + 11-dic) | `LandingPage` carga `CampusMap`, `LaptopShowcase`, `AreaGallery` y `PhoneShowcase` con `next/dynamic` **con SSR** (sin `ssr: false`: mantiene el HTML y la altura de las secuencias de scroll, sin salto de layout; solo separa su JS en chunks). El directorio público (única sección con PrimeReact) se carga diferido con `LazyLabDirectory` (marcador con el mismo `id`, carga a ~1,5 pantallas o con `#directorio-publico`). |
 
 **Medición A/B (dev server, mismo guion de scroll de 4,5 pantallas):** p95 por fotograma 32,6 ms → **16,8 ms**; fotogramas > 17,5 ms: 13 → 1–3; *long animation frames*: 1 → 0.
 **Peso de la primera carga en producción antes del cambio:** 829 KB (hero y logo descargados dos veces, emblema de 3,2 MB fuera del primer render).

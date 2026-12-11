@@ -36,7 +36,7 @@ export interface LandingMedia {
   collections: Record<LandingMediaCollectionId, LandingCarouselImage[]>;
 }
 
-/** Vista por slots únicos que usa el landing actual (se retira cuando los carruseles lleguen al portal, F3). */
+/** Vista por slots únicos (heredada): el portal ya usa `LandingMedia`; se conserva por compatibilidad hasta retirar los slots v1 en F4. */
 export type LandingImages = Record<LandingMediaSlotId, LandingImage>;
 
 /**
@@ -119,3 +119,6 @@ export function resolveLandingImages(manifest: unknown, origin = landingMediaOri
 }
 
 export const DEFAULT_LANDING_IMAGES: LandingImages = resolveLandingImages(null, '');
+
+/** Medios por defecto (sin manifiesto): imágenes empaquetadas en `public/brand/`. */
+export const DEFAULT_LANDING_MEDIA: LandingMedia = resolveLandingMedia(null, '');

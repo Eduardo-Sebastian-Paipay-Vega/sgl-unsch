@@ -1,17 +1,24 @@
 import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { ArrowDown, ArrowRight, Boxes, FlaskConical, ScanLine, ShieldCheck } from 'lucide-react';
 import { getInstitutionConfig } from '@/shared/config/institution';
 import { LazyLabDirectory } from './components/LazyLabDirectory';
-import { AreaGallery } from './components/AreaGallery';
-import { CampusMap } from './components/CampusMap';
+import { HeroBackdrop } from './components/HeroBackdrop';
 import { PixelTransition } from './components/PixelTransition';
 import { HeroStory } from './components/HeroStory';
-import { LaptopShowcase } from './components/LaptopShowcase';
+
 import { landingSans } from './fonts';
-import { DEFAULT_LANDING_IMAGES, type LandingImages } from './media';
+import { DEFAULT_LANDING_MEDIA, type LandingMedia } from './media';
 import s from './alike.module.css';
+
+/* F2.4: las secciones bajo el pliegue con JS propio van en chunks aparte. Siguen renderizándose en el
+   servidor (sin `ssr: false`), así el HTML y la altura de las secuencias de scroll no cambian. */
+const CampusMap = dynamic(() => import('./components/CampusMap').then((m) => m.CampusMap));
+const LaptopShowcase = dynamic(() => import('./components/LaptopShowcase').then((m) => m.LaptopShowcase));
+const AreaGallery = dynamic(() => import('./components/AreaGallery').then((m) => m.AreaGallery));
+const PhoneShowcase = dynamic(() => import('./components/PhoneShowcase').then((m) => m.PhoneShowcase));
 
 const questions = [
   ['¿Qué es UNSCH Labs?', 'Es el portal del Sistema de Gestión Integral de Laboratorios de la Universidad Nacional de San Cristóbal de Huamanga.'],
@@ -21,19 +28,17 @@ const questions = [
 ];
 
 /** Patrón andino reemplazado: sobrescribe `--public-pattern` (globals.css) solo en la raíz del landing. */
-function patternStyle(images: LandingImages): CSSProperties | undefined {
-  const pattern = images['patron-andino'];
+function patternStyle(media: LandingMedia): CSSProperties | undefined {
+  const pattern = media.slots['patron-andino'];
   return pattern.managed ? ({ '--public-pattern': `url("${pattern.src}")` } as CSSProperties) : undefined;
 }
 
-/** `images`: imágenes reemplazadas por el ADMIN (manifiesto de R2) con respaldo en public/brand/. */
-export function LandingPage({ images = DEFAULT_LANDING_IMAGES }: { images?: LandingImages } = {}) {
+/** `media`: slots y colecciones (carruseles) reemplazados por el ADMIN (manifiesto de R2) con respaldo en public/brand/. */
+export function LandingPage({ media = DEFAULT_LANDING_MEDIA }: { media?: LandingMedia } = {}) {
   const config = getInstitutionConfig();
   const contact = 'mailto:' + config.contactEmail;
-  const logo = images.logo;
-  const hero = images.hero;
-  const phone = images['captura-movil-incidencias'];
-  return <div className={`${s.root} ${landingSans.variable}`} style={patternStyle(images)}>
+  const logo = media.slots.logo;
+  return <div className={`${s.root} ${landingSans.variable}`} style={patternStyle(media)}>
     <a className={s.skip} href="#contenido">Saltar al contenido</a>
     <header className={s.header} data-story-header>
       <nav className={s.nav} aria-label="Navegación principal" data-story-pill>
@@ -44,7 +49,7 @@ export function LandingPage({ images = DEFAULT_LANDING_IMAGES }: { images?: Land
     <main id="contenido">
       <HeroStory>
       <section className={`${s.hero} ${s.stage}`}>
-        <div className={s.storyPhoto} data-story-photo><Image className={s.heroImage} src={hero.src} unoptimized={hero.managed} alt="" fill priority sizes="100vw" /></div>
+        <div className={s.storyPhoto} data-story-photo><HeroBackdrop images={media.collections.hero} imageClassName={s.heroImage} /></div>
         <div className={s.heroShade} />
         <div className={s.storyTint} data-story-tint aria-hidden="true" />
         <div className={s.heroContent}><p className={s.heroEyebrow} data-story-item>Para quienes hacen posible aprender.</p><h1 data-story-item>Conoce, cuida y conecta tus laboratorios.</h1><p className={s.heroDescription} data-story-item>Una visión integral de los espacios, equipos y servicios que acompañan la enseñanza y la investigación en la UNSCH.</p><div className={s.heroActions} data-story-item><span>UNSCH Labs <span aria-hidden="true">/</span> Gestión de laboratorios</span><a href="#directorio-publico">Explorar el directorio <ArrowRight size={19} aria-hidden="true" /></a></div><small data-story-item>Universidad Nacional de San Cristóbal de Huamanga</small></div>
@@ -52,8 +57,8 @@ export function LandingPage({ images = DEFAULT_LANDING_IMAGES }: { images?: Land
       </HeroStory>
       <PixelTransition />
       <CampusMap />
-      <section id="modulos" className={s.showcase}><LaptopShowcase images={images} /><p className={s.overline}>Un sistema, múltiples espacios</p><h2>Todo lo que un laboratorio necesita, en un solo lugar.</h2><AreaGallery images={images} /></section>
-      <section id="gestion" className={`${s.panel} ${s.lightPanel}`}><div className={s.panelHeader}><span className={s.tag}>UNSCH Labs <b>Gestión</b></span><h2>Más que información.<br />Una visión de cada espacio.</h2><p>Conoce los recursos y procesos que apoyan el cuidado de los laboratorios universitarios.</p></div><div className={s.panelGrid}><div className={s.steps}><div><strong>Inventario y activos</strong><p>Trazabilidad de equipos, instrumental y bienes de laboratorio.</p></div><div><strong>Soporte y mantenimiento</strong><p>Seguimiento de incidencias y actividades de mantenimiento.</p></div><div><strong>Gestión académica</strong><p>Información para la gestión de los espacios de laboratorio.</p></div><div><strong>Reportes y calidad</strong><p>Información para el seguimiento y la toma de decisiones.</p></div></div><div className={s.deviceArt}><div className={s.phone}><div className={s.phoneScreen}><div className={s.phoneStatus} aria-hidden="true"><span>9:41</span><i className={s.phoneIsland} /><span className={s.phoneSignal}><b /><b /><b /><em /></span></div><div className={s.phoneShot}><Image src={phone.src} unoptimized={phone.managed} alt="Bandeja de incidencias del SGL en un teléfono, con indicadores de incidencias registradas, en atención y críticas" fill sizes="(max-width: 768px) 230px, 270px" className={s.phoneShotImage} /></div></div></div><a className={s.deviceChip} href="#directorio-publico"><span className={s.deviceChipIcon}><FlaskConical size={20} aria-hidden="true" /></span><span><strong>Un lugar para cada laboratorio.</strong><small>Explorar directorio <ArrowRight size={14} aria-hidden="true" /></small></span></a></div></div></section>
+      <section id="modulos" className={s.showcase}><LaptopShowcase shots={media.collections['capturas-escritorio']} /><p className={s.overline}>Un sistema, múltiples espacios</p><h2>Todo lo que un laboratorio necesita, en un solo lugar.</h2><AreaGallery shots={media.collections['capturas-escritorio']} /></section>
+      <section id="gestion" className={`${s.panel} ${s.lightPanel}`}><div className={s.panelHeader}><span className={s.tag}>UNSCH Labs <b>Gestión</b></span><h2>Más que información.<br />Una visión de cada espacio.</h2><p>Conoce los recursos y procesos que apoyan el cuidado de los laboratorios universitarios.</p></div><div className={s.panelGrid}><div className={s.steps}><div><strong>Inventario y activos</strong><p>Trazabilidad de equipos, instrumental y bienes de laboratorio.</p></div><div><strong>Soporte y mantenimiento</strong><p>Seguimiento de incidencias y actividades de mantenimiento.</p></div><div><strong>Gestión académica</strong><p>Información para la gestión de los espacios de laboratorio.</p></div><div><strong>Reportes y calidad</strong><p>Información para el seguimiento y la toma de decisiones.</p></div></div><PhoneShowcase shots={media.collections['capturas-movil']} /></div></section>
       <section className={`${s.panel} ${s.darkPanel}`}><div className={s.panelHeader}><span className={s.tag}>UNSCH Labs <b>Soporte</b></span><h2>Cuidar nuestros espacios<br />es avanzar juntos.</h2><p>La gestión de activos y el soporte acompañan la continuidad de las actividades en los laboratorios.</p></div><div className={s.panelGrid}><div className={s.supportArt}><ScanLine size={65} strokeWidth={1} aria-hidden="true" /><span>UNA VISIÓN CONECTADA</span><strong>Equipos, espacios<br />y personas.</strong></div><div className={s.steps}><div><strong>Identificar</strong><p>Información para conocer los bienes de cada laboratorio.</p></div><div><strong>Dar seguimiento</strong><p>Incidencias y mantenimiento como parte de la gestión.</p></div><div><strong>Consultar</strong><p>Accede al directorio público de laboratorios de la universidad.</p></div><a className={s.panelButton} href="#directorio-publico">Ver directorio <ArrowRight size={17} /></a></div></div></section>
       <section className={`${s.panel} ${s.growPanel}`}><div className={s.center}><span className={s.tag}>UNSCH Labs <b>Comunidad</b></span><h2>Información para<br />construir juntos.</h2><p>Explora los espacios de la universidad y descubre cómo se conectan sus áreas de gestión.</p></div><div className={s.infoGrid}><article><div><FlaskConical size={45} aria-hidden="true" /></div><h3>Laboratorios</h3><p>Consulta la información pública de los espacios disponibles.</p></article><article><div><Boxes size={45} aria-hidden="true" /></div><h3>Recursos</h3><p>Conoce las áreas que apoyan la gestión de los bienes universitarios.</p></article><article><div><ShieldCheck size={45} aria-hidden="true" /></div><h3>Comunidad</h3><p>Un punto de encuentro para el cuidado de nuestros laboratorios.</p></article></div></section>
       <LazyLabDirectory contactEmail={config.contactEmail} />

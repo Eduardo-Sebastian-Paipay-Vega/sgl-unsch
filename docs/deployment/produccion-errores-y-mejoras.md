@@ -30,9 +30,9 @@ Leyenda de prioridad: 🔴 alta (afecta a usuarios o seguridad) · 🟠 media ·
 | S-01 | 🔴 | **Contraseña del superadministrador expuesta** en una captura de pantalla | Cambiar `ADMIN_INICIAL_PASSWORD` en `.env.production` y ejecutar `node --env-file=.env.production scripts/create-admin.mjs` |
 | S-02 | 🔴 | Contraseña del rol `sgl_app` de Neon quedó visible al crearlo | `ALTER ROLE sgl_app PASSWORD '<aleatoria>'`; actualizar la Hyperdrive `sgl-unsch-db-production-neon` y el secreto `APP_DATABASE_URL` |
 | S-03 | 🟠 | El secreto `APP_DATABASE_URL` sigue guardado con el host `-pooler` (el deploy lo corrige al vuelo) | Reemplazarlo por la URL directa para no depender de la normalización |
-| S-04 | 🟠 | Bots escanean `api.paipay.org` (`/.ssh/id_rsa`, `/backup.sql`, `/wp-admin/...`) y despiertan el Container | Regla WAF que bloquee esas rutas y deje pasar solo `/api/v1/*`, `/health/*` e `/internal/*` |
-| S-05 | 🟠 | Sin límite de intentos en el borde para `/api/v1/auth/login` | Regla de Rate Limiting de Cloudflare (el bloqueo por cuenta ya existe en SessionDO) |
-| S-06 | 🟠 | Zona sin *Always Use HTTPS*, HSTS ni SSL *Full (strict)* | Activarlos en el panel de `paipay.org` (el token OAuth actual no puede cambiar la zona) |
+| S-04 | 🟠 | 📝 Propuesta lista, **no aplicada** ([reglas](../../infra/cloudflare/security/waf-rate-limiting.json), [guía](cloudflare-seguridad-borde.md)). Bots escanean `api.paipay.org` (`/.ssh/id_rsa`, `/backup.sql`, `/wp-admin/...`) y despiertan el Container | Regla WAF que bloquee esas rutas y deje pasar solo `/api/v1/*`, `/health/*` e `/internal/*` |
+| S-05 | 🟠 | 📝 Propuesta lista, **no aplicada** (mismos archivos). Sin límite de intentos en el borde para `/api/v1/auth/login` | Regla de Rate Limiting de Cloudflare (el bloqueo por cuenta ya existe en SessionDO) |
+| S-06 | 🟠 | 📝 Guía paso a paso en [cloudflare-seguridad-borde.md](cloudflare-seguridad-borde.md); **pendiente de aplicar en el panel**. Zona sin *Always Use HTTPS*, HSTS ni SSL *Full (strict)* | Activarlos en el panel de `paipay.org` (el token OAuth actual no puede cambiar la zona) |
 | S-07 | 🟢 | El Worker `paipay` anterior sigue existiendo sin dominio | Decidir si se elimina |
 | S-08 | 🟢 | El environment `staging` de GitHub no tiene `CLOUDFLARE_API_TOKEN`: el deploy de `dev` siempre se omite | Crear el token o documentar que staging no se publica |
 
@@ -42,13 +42,13 @@ Leyenda de prioridad: 🔴 alta (afecta a usuarios o seguridad) · 🟠 media ·
 
 | # | Prioridad | Riesgo | Evidencia | Propuesta |
 |---|---|---|---|---|
-| T-01 | 🔴 | La salida (stdout) del Container no se puede leer: si NestJS se cae al arrancar solo se ve `exited during startup` | E-01 y E-02 se diagnosticaron por descarte | Volcar el error de arranque a un endpoint o KV de diagnóstico, o revisar los logs del Container en el panel |
-| T-02 | 🟠 | La API carga en silencio el `.env` de la raíz del monorepo (`load-env-file.ts`): las pruebas locales "en modo producción" heredan variables que en Cloudflare no existen | Diagnóstico de E-01 | No cargar `.env` cuando `NODE_ENV=production`, o avisar en el log qué archivo se cargó |
+| T-01 | 🔴 | 🟡 Mitigado en código (sin desplegar): `ApiContainer` registra la salida del proceso (`monitor()`) en Workers Logs y la añade al error `exited during startup`. El stdout completo sigue sin poder leerse. La salida (stdout) (stdout) del Container no se puede leer: si NestJS se cae al arrancar solo se ve `exited during startup` | E-01 y E-02 se diagnosticaron por descarte | Volcar el error de arranque a un endpoint o KV de diagnóstico, o revisar los logs del Container en el panel |
+| T-02 | 🟠 | ✅ En código (sin commit): con `NODE_ENV=production` no se carga `.env` (salvo `SGL_LOAD_ENV_FILE=1`) y siempre se avisa del archivo cargado; prueba `load-env-file.spec.ts`. La API carga en silencio el `.env` de la raíz del monorepo (`load-env-file.ts`): las pruebas locales "en modo producción" heredan variables que en Cloudflare no existen | Diagnóstico de E-01 | No cargar `.env` cuando `NODE_ENV=production`, o avisar en el log qué archivo se cargó |
 | T-03 | 🟠 | La sesión se valida llamando a `https://api.paipay.org/internal/session-do/...` por internet desde el Container | `session-store.service.ts` | Usar un *service binding* o una ruta interna para ahorrar un viaje de red por petición |
 | T-04 | 🟠 | Container `basic` (1/4 vCPU, 1 GiB): arranque lento y poco margen con carga | Arranque de 13–15 s | Medir con usuarios reales; subir a `standard` si la latencia lo justifica |
 | T-05 | 🟠 | Neon (plan gratuito) se apaga tras 5 min sin consultas: ~1 s extra en la primera consulta | Medición de latencias | Aceptarlo o pasar a un plan con cómputo siempre activo |
 | T-06 | 🟢 | Otras pantallas que dependan de seleccionar un laboratorio podrían repetir el esqueleto infinito de E-04 | Patrón `enabled: !!labId` | Revisar al cargar los primeros datos reales |
-| T-07 | 🟢 | `pnpm typecheck` local da `TS2578` en `apps/web/cloudflare-worker.ts` si existe una carpeta `.open-next` antigua | Solo local; CI pasa | Borrar `.open-next` antes del typecheck o ajustar el `@ts-expect-error` |
+| T-07 | 🟢 | ✅ En código (sin commit): `@ts-ignore` con `eslint-disable` en lugar de `@ts-expect-error`; `tsc` pasa con y sin `.open-next`. `pnpm typecheck` local da `TS2578` en `apps/web/cloudflare-worker.ts` si existe una carpeta `.open-next` antigua | Solo local; CI pasa | Borrar `.open-next` antes del typecheck o ajustar el `@ts-expect-error` |
 | T-08 | 🟢 | El build de OpenNext falla en Windows (`Access is denied` en `.open-next`) | `deploy-cloudflare.mjs` en modo dry-run | Usar WSL o confiar en CI para el paquete web |
 
 ---

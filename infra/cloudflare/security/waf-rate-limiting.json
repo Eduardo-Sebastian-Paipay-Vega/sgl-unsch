@@ -1,0 +1,45 @@
+{
+  "_comentario": "Reglas PROPUESTAS (S-04 y S-05). NO están aplicadas. Revisar y aplicar siguiendo docs/deployment/cloudflare-seguridad-borde.md. Zona: paipay.org.",
+  "zone": "paipay.org",
+  "rulesets": [
+    {
+      "phase": "http_request_firewall_custom",
+      "name": "sgl-api-solo-rutas-conocidas",
+      "rules": [
+        {
+          "ref": "s04-bloquear-rutas-no-api",
+          "description": "S-04: api.paipay.org solo atiende /api/v1/*, /ws/v1/*, /health/* e /internal/*; lo demas se bloquea antes de despertar el Container",
+          "action": "block",
+          "expression": "(http.host eq \"api.paipay.org\" and not starts_with(http.request.uri.path, \"/api/v1/\") and not starts_with(http.request.uri.path, \"/ws/v1/\") and not starts_with(http.request.uri.path, \"/health/\") and not starts_with(http.request.uri.path, \"/internal/\"))",
+          "enabled": true
+        },
+        {
+          "ref": "s04-bloquear-escaneos-conocidos",
+          "description": "S-04: rutas tipicas de escaneo en cualquier host de la zona",
+          "action": "block",
+          "expression": "(lower(http.request.uri.path) contains \"/.ssh\" or lower(http.request.uri.path) contains \"/.git\" or lower(http.request.uri.path) contains \"/.env\" or lower(http.request.uri.path) contains \"/wp-admin\" or lower(http.request.uri.path) contains \"/wp-login\" or lower(http.request.uri.path) contains \"/phpmyadmin\" or lower(http.request.uri.path) contains \"/backup.sql\" or lower(http.request.uri.path) contains \"/id_rsa\")",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "phase": "http_ratelimit",
+      "name": "sgl-login-rate-limit",
+      "rules": [
+        {
+          "ref": "s05-login-por-ip",
+          "description": "S-05: maximo 10 intentos de login por minuto y por IP; luego se bloquea 10 minutos (el bloqueo por cuenta ya existe en SessionDO)",
+          "action": "block",
+          "expression": "(http.host eq \"api.paipay.org\" and http.request.method eq \"POST\" and http.request.uri.path eq \"/api/v1/auth/login\")",
+          "ratelimit": {
+            "characteristics": ["ip.src", "cf.colo.id"],
+            "period": 60,
+            "requests_per_period": 10,
+            "mitigation_timeout": 600
+          },
+          "enabled": true
+        }
+      ]
+    }
+  ]
+}

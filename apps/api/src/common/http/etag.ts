@@ -35,3 +35,25 @@ export function parseIfMatchVersion(ifMatchHeader: string | undefined, required 
 export function formatEtag(version: number): string {
   return `"${version}"`;
 }
+
+/**
+ * Como `parseIfMatchVersion`, pero admite 0: recursos cuyo contador de revisión empieza en 0 (manifiesto de imágenes
+ * del portal). Sin cabecera lanza 400; con un valor que no es un entero ≥ 0, 412.
+ */
+export function parseIfMatchRevision(ifMatchHeader: string | undefined): number {
+  if (!ifMatchHeader || ifMatchHeader.trim() === '') {
+    throw new BadRequestException({
+      code: 'MISSING_IF_MATCH',
+      message: 'La cabecera If-Match con la revisión vigente es obligatoria'
+    });
+  }
+  const normalized = ifMatchHeader.trim().replace(/^W\//i, '').replace(/^"|"$/g, '');
+  const revision = /^\d{1,9}$/.test(normalized) ? Number.parseInt(normalized, 10) : Number.NaN;
+  if (!Number.isSafeInteger(revision)) {
+    throw new PreconditionFailedException({
+      code: 'INVALID_IF_MATCH',
+      message: 'El valor de If-Match no corresponde a una revisión entera válida'
+    });
+  }
+  return revision;
+}

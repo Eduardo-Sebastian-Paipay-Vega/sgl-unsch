@@ -209,6 +209,16 @@ export interface CreateLandingMediaItemDto {
 
 export type UpdateLandingMediaItemDto = Partial<CreateLandingMediaItemDto>;
 
+/** Resultado de agregar o reemplazar el archivo de un item: incluye el ahorro de peso y la colección ya actualizada. */
+export interface LandingMediaItemUploadResultDto {
+  item: LandingMediaItem;
+  collection: LandingMediaCollectionStatusDto;
+  originalBytes: number;
+  optimizedBytes: number;
+  /** Porcentaje de ahorro respecto del original (0–100, puede ser negativo). */
+  savingsPercent: number;
+}
+
 export interface ReorderLandingMediaItemsDto {
   /** Todos los ids de la colección, en el orden nuevo (permutación exacta). */
   ids: string[];
@@ -217,10 +227,12 @@ export interface ReorderLandingMediaItemsDto {
 /** Ruta pública válida de una imagen gestionada; cualquier otra se descarta. */
 export const LANDING_MEDIA_MANAGED_SRC_RE = /^\/api\/v1\/public\/landing-media\/[a-z0-9-]+\/[a-f0-9]{16}\.webp$/;
 
-/** Dónde termina cada slot del manifiesto v1 al migrarlo a v2. */
-const V1_SLOT_MIGRATION: Readonly<
-  Record<string, { collection: LandingMediaCollectionId; defaultIndex: number } | { slot: LandingMediaFixedSlotId }>
-> = {
+export type LandingMediaLegacySlotTarget =
+  | { collection: LandingMediaCollectionId; defaultIndex: number }
+  | { slot: LandingMediaFixedSlotId };
+
+/** Dónde termina cada slot del manifiesto v1 al migrarlo a v2 (y a dónde apuntan los endpoints por slot). */
+export const LANDING_MEDIA_LEGACY_SLOT_TARGETS: Readonly<Record<string, LandingMediaLegacySlotTarget>> = {
   hero: { collection: 'hero', defaultIndex: 0 },
   'patron-andino': { slot: 'patron-andino' },
   logo: { slot: 'logo' },
@@ -342,7 +354,7 @@ function migrateV1(raw: UnknownRecord): LandingMediaManifestV2 {
   const manifest = emptyLandingMediaManifest();
   manifest.updatedAt = toIso(raw.updatedAt);
   const slots = isRecord(raw.slots) ? raw.slots : {};
-  for (const [slotId, target] of Object.entries(V1_SLOT_MIGRATION)) {
+  for (const [slotId, target] of Object.entries(LANDING_MEDIA_LEGACY_SLOT_TARGETS)) {
     const value = slots[slotId];
     if (!isRecord(value) || !hasValidImage(value)) continue;
     if ('slot' in target) {
