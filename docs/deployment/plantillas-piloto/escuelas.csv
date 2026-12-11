@@ -1,0 +1,3 @@
+facultad_codigo,codigo_oficial,nombre
+# facultad_codigo debe existir (oficial o de facultades.csv). codigo_oficial: único, 2-20 caracteres.
+FIMGC,EPIS,Escuela Profesional de Ingeniería de Sistemas

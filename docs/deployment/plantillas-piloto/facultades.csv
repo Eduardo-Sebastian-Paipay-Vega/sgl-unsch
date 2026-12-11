@@ -1,0 +1,3 @@
+codigo_oficial,nombre
+# Las 9 facultades oficiales ya vienen en database/seeds/01_catalogo_institucional.sql. Solo agregue aquí las que falten.
+EJEMPLO-FAC,Facultad de Ejemplo (borrar esta fila)

@@ -1,0 +1,6 @@
+email,nombre_completo,dni,codigo_universitario,rol,facultad_codigos,laboratorio_codigos,documento_designacion
+# rol: RESPONSABLE_FACULTAD (requiere facultad_codigos) | RESPONSABLE_LAB | TECNICO (requieren laboratorio_codigos). Varios códigos se separan con |
+# documento_designacion: solo RESPONSABLE_LAB; registra la designación de custodio (RF-006). Datos de EJEMPLO ficticios: reemplace por los reales.
+ejemplo.facultad@unsch.edu.pe,Responsable Facultad Ejemplo,,,RESPONSABLE_FACULTAD,FIMGC,,
+ejemplo.laboratorio@unsch.edu.pe,Responsable Laboratorio Ejemplo,,,RESPONSABLE_LAB,,LAB-PILOTO-01|DEP-PILOTO-01,RD-0000-2026-EJEMPLO
+ejemplo.tecnico@unsch.edu.pe,Técnico Soporte Ejemplo,,,TECNICO,,LAB-PILOTO-01|DEP-PILOTO-01,

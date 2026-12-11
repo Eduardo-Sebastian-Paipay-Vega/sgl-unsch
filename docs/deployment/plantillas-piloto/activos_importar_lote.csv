@@ -1,0 +1,5 @@
+codigoInstitucional,codigoPatrimonialSbn,categoria,marca,modelo,numeroSerie,posicionFisica,fechaAdquisicion
+EJEMPLO-PC-001,,COMPUTADORA,Lenovo,ThinkCentre M70q,SN-EJEMPLO-0001,Mesa 1,2024-03-15
+EJEMPLO-PC-002,,COMPUTADORA,Lenovo,ThinkCentre M70q,SN-EJEMPLO-0002,Mesa 2,2024-03-15
+EJEMPLO-SW-001,,SWITCH,Cisco,Catalyst 2960-X 48P,SN-EJEMPLO-0003,Rack 1,2023-11-02
+EJEMPLO-PR-001,,PROYECTOR,Epson,PowerLite X51,SN-EJEMPLO-0004,Techo,2022-08-20
