@@ -32,7 +32,7 @@ import type {
 } from '../adapters/supplies-kardex.types';
 import { TIPOS_MOVIMIENTO } from '../adapters/supplies-kardex.types';
 import { useAsyncQuery, useDebouncedValue, useOpsSession } from '../ops-shared/hooks';
-import { ErrorPanel, OpsPageHeader, ReleaseNote, formatQty, showSuccessToast } from '../ops-shared/components';
+import { EmptyPanel, ErrorPanel, OpsPageHeader, ReleaseNote, formatQty, showSuccessToast } from '../ops-shared/components';
 import { StockAlertsBanner, type StockFilter } from './StockAlertsBanner';
 import { CustodiaTable, KardexTable, ResiduosTable, StockTable } from './SuppliesTables';
 import { KardexMovementDialog, type KardexMovementPreset } from './KardexMovementDialog';
@@ -304,6 +304,20 @@ export function SuppliesScreen() {
       {release ? <span className="rounded-full border border-border px-1.5 text-[11px] font-semibold text-muted-foreground">{release}</span> : null}
     </span>
   );
+
+  // Sin laboratorios registrados no hay ámbito que consultar: estado vacío en vez de esqueletos infinitos.
+  if (labs.status === 'success' && labs.data && labs.data.length === 0) {
+    return (
+      <PageShell>
+        {header}
+        <EmptyPanel
+          variant="first-use"
+          title="Aún no hay laboratorios registrados"
+          description="Registre un laboratorio en el módulo Laboratorios para gestionar su stock de insumos y Kardex."
+        />
+      </PageShell>
+    );
+  }
 
   return (
     <PageShell>
