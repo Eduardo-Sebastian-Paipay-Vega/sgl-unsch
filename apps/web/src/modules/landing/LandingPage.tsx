@@ -8,6 +8,7 @@ import { LazyLabDirectory } from './components/LazyLabDirectory';
 import { HeroBackdrop } from './components/HeroBackdrop';
 import { PixelTransition } from './components/PixelTransition';
 import { HeroStory } from './components/HeroStory';
+import { WamanAssistant } from './components/WamanAssistant';
 
 import { landingSans } from './fonts';
 import { DEFAULT_LANDING_MEDIA, type LandingMedia } from './media';
@@ -65,5 +66,6 @@ export function LandingPage({ media = DEFAULT_LANDING_MEDIA }: { media?: Landing
       <section id="preguntas" className={s.faq}><div><h2>Preguntas<br />frecuentes</h2><p>¿Necesitas ayuda?<br /><a href={contact}>Contacta con nosotros</a></p></div><div>{questions.map(([q,a])=><details key={q}><summary><span><ArrowDown size={16} /></span>{q}</summary><p>{a}</p></details>)}</div></section>
     </main>
     <footer className={s.footer}><div className={s.footerWord}>UNSCH<br /><span>Labs.</span></div><div className={s.footerNav}><div><span>Explorar</span><a href="#modulos">Módulos</a><a href="#directorio-publico">Directorio</a></div><div><span>Ayuda</span><a href="#preguntas">Preguntas frecuentes</a><a href={contact}>Contacto</a></div><div><span>Acceso</span><Link href="/login">Ingresar al sistema</Link></div></div><div className={s.footerBottom}><span>© {new Date().getFullYear()} UNSCH Labs</span><span>Universidad Nacional de San Cristóbal de Huamanga</span></div></footer>
+    <WamanAssistant />
   </div>;
 }
