@@ -325,6 +325,57 @@
       "repoSync": false
     },
     {
+      "id": "CHG-0008",
+      "title": "Cloudflare Email Service (avisos y recuperación de contraseña) y Browser Rendering (PDF de evidencias)",
+      "date": "2026-12-11",
+      "type": "FEATURE",
+      "criticality": "C3",
+      "status": "PROPOSED",
+      "requester": "Líder de proyecto",
+      "owner": "Claude",
+      "approver": null,
+      "dimensions": [
+        "funcional",
+        "arquitectura",
+        "backend",
+        "seguridad",
+        "datos",
+        "infraestructura",
+        "costos",
+        "documentacion"
+      ],
+      "modules": [
+        "identity",
+        "assets",
+        "support",
+        "analytics",
+        "integrity",
+        "edge-gateway",
+        "workflows"
+      ],
+      "refs": [
+        "RF-001",
+        "RF-066",
+        "RF-061",
+        "RF-075",
+        "RF-029",
+        "RF-068",
+        "RF-087",
+        "ADR-004"
+      ],
+      "breakingChange": false,
+      "impactSummary": "Workers notifications (Email Service) y evidence-pdf (Browser Rendering), cola de avisos y endpoints de recuperación de contraseña con la migración 009; sin roles ni estados nuevos.",
+      "rollbackPlan": "Retirar los Workers notifications y evidence-pdf y sus bindings, desactivar los endpoints de recuperación y conservar la migración 009 sin uso; el dossier vuelve a terminar en el manifiesto JSON de R2.",
+      "evidences": [],
+      "git": {
+        "branch": "claude/cloudflare-email-pdf-57e540",
+        "commitPrefix": "feat(CHG-0008): ",
+        "pr": null
+      },
+      "docSync": true,
+      "repoSync": false
+    },
+    {
       "id": "CHG-0009",
       "title": "Cloudflare Access para proteger las pantallas de administración (C-03)",
       "date": "2026-12-11",
