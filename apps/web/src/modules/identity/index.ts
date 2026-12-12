@@ -9,6 +9,8 @@ export const IDENTITY_FEATURE_CONFIG = {
 
 export * from './adapters/identity.adapter';
 export * from './screens/LoginScreen';
+export * from './screens/ForgotPasswordScreen';
+export * from './screens/ResetPasswordScreen';
 export * from './screens/LaboratoriosScreen';
 export * from './screens/OrganizacionScreen';
 export * from './screens/UsuariosScreen';

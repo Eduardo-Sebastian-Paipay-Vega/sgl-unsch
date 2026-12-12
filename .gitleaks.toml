@@ -19,6 +19,8 @@ regexes = [
   '''test-r2-signing-secret-2026-min32''',
   '''secret-test-r2-unsch-2026-min32''',
   '''env\.R2_SIGNING_SECRET''',
+  # Token ficticio de las pruebas de recuperación de contraseña (alfabeto en orden, sin valor real).
+  '''abcdefghijklmnopqrstuvwxyz0123456789_-AB''',
 ]
 paths = [
   '''pnpm-lock\.yaml''',
