@@ -48,6 +48,8 @@ export function extractTenantSubdomain(
 /** Rutas públicas o de sistema que nunca exigen sesión (evita bucles 401 ↔ /login). */
 const PUBLIC_PREFIXES = [
   '/login',
+  '/recuperar-contrasena',
+  '/restablecer-contrasena',
   '/qr/',
   '/400',
   '/401',

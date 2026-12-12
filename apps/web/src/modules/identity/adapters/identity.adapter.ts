@@ -693,6 +693,39 @@ export const identityAdapter = {
     });
   },
 
+  /**
+   * `POST /api/v1/auth/recuperar-contrasena` (RF-001, CHG-0008). Responde 202 igual exista o no la cuenta;
+   * 429 si se supera el límite, 503 si el correo no está configurado en el servidor.
+   */
+  async solicitarRecuperacion(input: { email: string; turnstileToken?: string }): Promise<void> {
+    return guarded(async () => {
+      await apiFetch('/auth/recuperar-contrasena', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: input.email.trim().toLowerCase(),
+          ...(input.turnstileToken ? { turnstileToken: input.turnstileToken } : {})
+        }),
+        skipAuthRedirect: true,
+        skipSystemRedirect: true
+      });
+    });
+  },
+
+  /**
+   * `POST /api/v1/auth/restablecer-contrasena` (RF-001, CHG-0008). 204 al cambiar la contraseña y cerrar las
+   * sesiones; 400 `RESET_TOKEN_INVALID` si el enlace no existe, venció o ya se usó.
+   */
+  async restablecerContrasena(input: { token: string; newPassword: string }): Promise<void> {
+    return guarded(async () => {
+      await apiFetch('/auth/restablecer-contrasena', {
+        method: 'POST',
+        body: JSON.stringify({ token: input.token, newPassword: input.newPassword }),
+        skipAuthRedirect: true,
+        skipSystemRedirect: true
+      });
+    });
+  },
+
   /** R03: `GET /api/v1/auth/me` — perfil de la sesión activa (RF-001, RF-002). */
   async obtenerPerfil(options?: { signal?: AbortSignal }): Promise<UsuarioRbacDTO> {
     return guarded(async () => {

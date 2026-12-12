@@ -2,6 +2,7 @@
 
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { PrimeIcon, primeIcon } from '@/shared/components/prime-icon';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Card } from 'primereact/card';
 import { InputText } from 'primereact/inputtext';
@@ -401,6 +402,14 @@ function LoginContent() {
               >
                 ¿Problemas para ingresar?
               </a>
+            </div>
+            <div className="-mt-3">
+              <Link
+                href="/recuperar-contrasena"
+                className="inline-flex items-center min-h-[44px] text-xs font-semibold text-brand-primary hover:underline"
+              >
+                ¿Olvidaste tu contraseña?
+              </Link>
             </div>
 
             {/* Verificación anti-bots de Cloudflare Turnstile; el servidor valida el token con Siteverify */}
