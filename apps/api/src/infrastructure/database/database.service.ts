@@ -104,10 +104,12 @@ class TenantAwareDriver implements Driver {
 export class DatabaseService implements OnModuleDestroy {
   private readonly logger = new Logger(DatabaseService.name);
   private readonly kysely: Kysely<Database> | null;
+  private readonly pool: Pool | null;
 
   constructor(@Inject(APP_CONFIG) config: AppConfig) {
     if (!config.DATABASE_URL) {
       this.kysely = null;
+      this.pool = null;
       return;
     }
     const pool = new Pool({
@@ -116,6 +118,7 @@ export class DatabaseService implements OnModuleDestroy {
       connectionTimeoutMillis: 2_000,
       idleTimeoutMillis: 30_000
     });
+    this.pool = pool;
     pool.on('error', (error) => this.logger.error(`Error en el pool de PostgreSQL: ${error.message}`));
 
     const baseDialect = new PostgresDialect({ pool });
@@ -127,6 +130,12 @@ export class DatabaseService implements OnModuleDestroy {
     };
 
     this.kysely = new Kysely<Database>({ dialect: tenantDialect });
+  }
+
+  /** Conexiones del pool (T-05): solo contadores, sin consultas ni parámetros de conexión. */
+  poolStats(): { total: number; idle: number; waiting: number; max: number } | null {
+    if (!this.pool) return null;
+    return { total: this.pool.totalCount, idle: this.pool.idleCount, waiting: this.pool.waitingCount, max: 10 };
   }
 
   get isConfigured(): boolean {

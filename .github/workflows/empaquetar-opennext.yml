@@ -1,0 +1,64 @@
+name: Empaquetar OpenNext (sin despliegue)
+
+# T-08 y medición de tamaño de bundle (P8): el build de OpenNext falla en Windows
+# (`Access is denied` en `.open-next`), así que el paquete web se verifica en Linux.
+# No usa secretos ni publica nada: `wrangler deploy --dry-run` solo empaqueta y mide.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [dev, main]
+    paths:
+      - 'apps/web/**'
+      - 'packages/contracts/**'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/empaquetar-opennext.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  empaquetar:
+    name: Build OpenNext y tamaño del Worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: empaquetar-opennext-${{ github.ref }}
+      cancel-in-progress: true
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.3.0
+          run_install: false
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Compilar contratos
+        run: pnpm --filter @sgl-unsch/contracts run build
+
+      - name: Empaquetar con OpenNext
+        run: pnpm --filter @sgl-unsch/web run build:cloudflare
+
+      - name: Medir el paquete (wrangler --dry-run, no publica)
+        working-directory: apps/web
+        run: |
+          pnpm exec wrangler deploy --dry-run --outdir ../../opennext-dryrun 2>&1 | tee ../../dryrun.log
+          {
+            echo "### Paquete OpenNext (dry-run)"
+            echo '```'
+            grep -E "Total Upload|gzip" ../../dryrun.log || echo "wrangler no informó el tamaño"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: opennext-dryrun-log
+          path: dryrun.log
+          if-no-files-found: error

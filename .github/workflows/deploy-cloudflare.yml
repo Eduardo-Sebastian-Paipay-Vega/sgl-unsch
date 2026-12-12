@@ -78,6 +78,7 @@ jobs:
           APP_JWT_SECRET: ${{ secrets.APP_JWT_SECRET }}
           APP_CORS_ORIGIN: ${{ vars.APP_CORS_ORIGIN }}
           EDGE_INTERNAL_SECRET: ${{ secrets.EDGE_INTERNAL_SECRET }}
+          APP_METRICS_TOKEN: ${{ secrets.APP_METRICS_TOKEN }}
           R2_SIGNING_SECRET: ${{ secrets.R2_SIGNING_SECRET }}
           TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET }}
           TURNSTILE_HOSTNAMES: ${{ vars.TURNSTILE_HOSTNAMES }}

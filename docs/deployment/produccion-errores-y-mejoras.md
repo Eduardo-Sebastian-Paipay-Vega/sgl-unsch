@@ -57,6 +57,13 @@ Leyenda de prioridad: 🔴 alta (afecta a usuarios o seguridad) · 🟠 media ·
 - **T-05 (Neon Free se suspende a los 5 min).** Medir la primera consulta tras inactividad frente a una consulta caliente (`/health/ready` dos veces, con >5 min entre medidas) y mirar en el panel de Neon cuántas activaciones por día hay. Aceptarlo si las activaciones ocurren fuera del horario de uso o el extra (~1 s) es tolerable; pasar a un plan con cómputo siempre activo (o desactivar la suspensión) si los usuarios lo notan en horario académico. Decisión de costo: líder del proyecto.
 - **T-08 (build OpenNext en Windows).** Es una limitación de `.open-next` en Windows (`Access is denied`): usar WSL o el CI (`deploy-cloudflare.yml`) para empaquetar la web; en local basta `CF_SKIP_OPENNEXT_BUILD=true` con `--dry-run`. No hay cambio de código previsto; aceptar el riesgo si el CI es el único camino de despliegue.
 
+#### Herramientas de medición (en código, sin ejecutar contra producción)
+
+- **Script externo** `scripts/medir-latencia.mjs`: `node scripts/medir-latencia.mjs --base-url https://api.paipay.org --muestras 30 --espera-minutos 6`. Mide `/health/ready` en caliente (p50/p95/máx) y la primera consulta tras N minutos de inactividad (T-05), y aplica los criterios de arriba como «lectura» (la decisión de costo es del líder). Solo hace GET; no envía credenciales de usuario.
+- **Endpoint agregado** `GET /api/v1/health/metrics` con cabecera `X-Metrics-Token`: latencia p50/p95/máx de las últimas 1000 peticiones de negocio (las sondas `/health` no cuentan), errores 4xx/5xx, `uptimeSeconds` (un valor bajo delata un arranque en frío), memoria y conexiones del pool hacia Neon (`total/idle/waiting/max`). No guarda rutas, usuarios ni cabeceras. Se habilita definiendo el secreto `APP_METRICS_TOKEN` (>= 24 caracteres) en el GitHub Environment; sin él responde 404. Con el token en el entorno, el script lo consulta: `METRICS_TOKEN=... node scripts/medir-latencia.mjs --base-url ...`.
+- **T-08**: `.github/workflows/empaquetar-opennext.yml` (manual y en PR que toquen `apps/web`) compila OpenNext en Linux y mide el Worker con `wrangler deploy --dry-run`, sin secretos ni despliegue. En local: `wsl bash scripts/empaquetar-opennext-wsl.sh`.
+- **T-06**: Insumos (`SuppliesScreen`) ya no deja esqueletos infinitos si falla la carga de laboratorios (prueba `SuppliesScreen.test.tsx`).
+
 ---
 
 ## 4. Datos y puesta en marcha

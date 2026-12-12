@@ -118,3 +118,8 @@ toolkit.config.json
 
 # Credenciales temporales de la carga piloto (generadas por scripts/cargar-piloto.mjs)
 credenciales-piloto*.csv
+
+# Salida de scripts/lighthouse-movil.mjs
+lighthouse-out/
+opennext-dryrun/
+dryrun.log

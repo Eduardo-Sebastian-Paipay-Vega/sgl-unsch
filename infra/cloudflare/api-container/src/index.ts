@@ -19,6 +19,7 @@ interface Env {
   CORS_ORIGIN: string;
   SESSION_DO_BASE_URL?: string;
   EDGE_INTERNAL_SECRET?: string;
+  METRICS_TOKEN?: string;
   R2_PUBLIC_EDGE_URL?: string;
   R2_SIGNING_SECRET?: string;
   QUEUE_INGEST_URL?: string;
@@ -76,6 +77,7 @@ export class ApiContainer extends DurableObject<Env> {
       for (const key of [
         'SESSION_DO_BASE_URL',
         'EDGE_INTERNAL_SECRET',
+        'METRICS_TOKEN',
         'R2_PUBLIC_EDGE_URL',
         'R2_SIGNING_SECRET',
         'QUEUE_INGEST_URL',
