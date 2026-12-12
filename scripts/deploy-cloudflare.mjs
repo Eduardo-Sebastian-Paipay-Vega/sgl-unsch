@@ -139,16 +139,13 @@ try {
         });
       for (const binding of config.kv_namespaces ?? []) binding.id = process.env.CF_CONFIG_KV_ID;
       for (const binding of config.r2_buckets ?? []) binding.bucket_name = 'sgl-unsch-evidencias-production';
-      if (relative === 'infra/cloudflare/workers/notifications/wrangler.jsonc') {
-        // Cola propia de notificaciones (no la de eventos de dominio).
-        for (const producer of config.queues?.producers ?? []) producer.queue = producer.queue.replace(/-staging$/, '-production');
-        for (const consumer of config.queues?.consumers ?? []) {
-          consumer.queue = consumer.queue.replace(/-staging$/, '-production');
-          consumer.dead_letter_queue = consumer.dead_letter_queue?.replace(/-staging$/, '-production');
-        }
-      } else {
-        for (const producer of config.queues?.producers ?? []) producer.queue = 'sgl-unsch-domain-events-production';
-        for (const consumer of config.queues?.consumers ?? []) consumer.queue = 'sgl-unsch-domain-events-production';
+      // Cada cola pasa de -staging a -production por su propio nombre. Antes todas apuntaban a la cola
+      // de eventos de dominio y el Gateway encolaba los correos de recuperación en la cola equivocada.
+      const toProduction = (name) => name?.replace(/-staging$/, '-production');
+      for (const producer of config.queues?.producers ?? []) producer.queue = toProduction(producer.queue);
+      for (const consumer of config.queues?.consumers ?? []) {
+        consumer.queue = toProduction(consumer.queue);
+        if (consumer.dead_letter_queue) consumer.dead_letter_queue = toProduction(consumer.dead_letter_queue);
       }
       for (const dataset of config.analytics_engine_datasets ?? [])
         dataset.dataset = 'sgl_unsch_edge_metrics_production';
