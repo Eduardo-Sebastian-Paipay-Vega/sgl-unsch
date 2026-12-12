@@ -45,6 +45,8 @@ export const envSchema = z
     NOTIFICATIONS_INGEST_URL: optional(z.string().url()),
     PASSWORD_RESET_BASE_URL: optional(z.string().url()),
     EDGE_INTERNAL_SECRET: optional(z.string().min(16)),
+    // Token de /health/metrics (T-04/T-05). Sin él, el endpoint responde 404.
+    METRICS_TOKEN: optional(z.string().min(24)),
     R2_PUBLIC_EDGE_URL: optional(z.string().url()),
     R2_SIGNING_SECRET: optional(z.string().min(16)),
     TURNSTILE_SECRET: optional(z.string()),

@@ -319,6 +319,17 @@ export function SuppliesScreen() {
     );
   }
 
+  // Si los laboratorios no cargan no hay ámbito (`labId`) y las consultas dependientes nunca se habilitan:
+  // queda solo la cabecera (su selector ya muestra el error con «Reintentar») en lugar de esqueletos infinitos (T-06).
+  if (canView && labs.status === 'error' && !labs.data) {
+    return (
+      <PageShell>
+        <Toast ref={toast} position="top-right" />
+        {header}
+      </PageShell>
+    );
+  }
+
   return (
     <PageShell>
       <Toast ref={toast} position="top-right" />

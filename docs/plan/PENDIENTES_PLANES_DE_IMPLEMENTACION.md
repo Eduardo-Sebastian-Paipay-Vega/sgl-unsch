@@ -68,9 +68,9 @@ Fuente de los pendientes: `docs/deployment/produccion-errores-y-mejoras.md`, `do
 **Contexto:** `docs/deployment/produccion-errores-y-mejoras.md` §3; `apps/api/src/.../session-store.service.ts`; `infra/cloudflare/api-container/`.
 **Plan:**
 - T-03: 🟡 hecho en código, sin desplegar: Service Binding `EDGE_GATEWAY` + intercepción de `session-do.internal` en el Container (`infra/cloudflare/api-container/src/`), binding añadido por `scripts/deploy-cloudflare.mjs` cuando el Gateway existe. Falta desplegar y verificar login/`/health/ready`.
-- T-04 y T-05: (método de medición en `produccion-errores-y-mejoras.md` §3.1) medir con usuarios reales antes de subir el Container a `standard` o cambiar el plan de Neon.
-- T-06: 🟡 revisado en código (inventario móvil corregido); confirmar con datos reales. Pantallas a revisar que dependen de seleccionar laboratorio (patrón `enabled: !!labId`) con datos reales.
-- T-08: usar WSL o CI para el paquete OpenNext.
+- T-04 y T-05: 🟡 instrumentación lista en código (`scripts/medir-latencia.mjs`, `GET /api/v1/health/metrics` con `APP_METRICS_TOKEN`); falta desplegar y medir (método en `produccion-errores-y-mejoras.md` §3.1) con usuarios reales antes de subir el Container a `standard` o cambiar el plan de Neon.
+- T-06: 🟡 revisado en código (inventario móvil e Insumos con error de laboratorios corregidos, con prueba); confirmar con datos reales. Pantallas a revisar que dependen de seleccionar laboratorio (patrón `enabled: !!labId`) con datos reales.
+- T-08: 🟡 workflow `empaquetar-opennext.yml` y `scripts/empaquetar-opennext-wsl.sh` listos; falta ejecutarlos una vez (CI o WSL).
 
 ## P6. Datos y puesta en marcha piloto
 
@@ -90,7 +90,7 @@ Fuente de los pendientes: `docs/deployment/produccion-errores-y-mejoras.md`, `do
 
 ## P8. Rendimiento del portal (resto)
 
-**Contexto:** `docs/plan/PLAN_OPTIMIZACION_RENDIMIENTO.md`. Hay un agente trabajando F2.4; lo que quede tras su reporte se retoma aquí, más la medición con Lighthouse en producción.
+**Contexto:** `docs/plan/PLAN_OPTIMIZACION_RENDIMIENTO.md`. Hay un agente trabajando F2.4; lo que quede tras su reporte se retoma aquí, más la medición con Lighthouse en producción: 🟡 `scripts/lighthouse-movil.mjs` (5 corridas, versión fija, mediana LCP/CLS/TBT) y tamaño del bundle en `empaquetar-opennext.yml`; falta ejecutarlos contra `paipay.org`.
 
 ## P9. «Matrículas»
 

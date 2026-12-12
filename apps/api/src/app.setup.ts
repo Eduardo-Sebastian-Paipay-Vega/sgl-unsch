@@ -6,9 +6,21 @@ import { Logger } from 'nestjs-pino';
 import { APP_CONFIG } from './config/config.module';
 import type { AppConfig } from './config/env.schema';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
+import { OperationalMetricsService } from './modules/health/operational-metrics.service';
 import { TransformInterceptor } from './common/interceptors/transform.interceptor';
 
 export const DOCS_PATH = 'api/docs';
+
+/** Middleware que registra duración y clase de estado; no guarda rutas ni cabeceras. */
+export function createRequestMetricsMiddleware(metrics: Pick<OperationalMetricsService, 'record'>) {
+  return (req: { originalUrl?: string; url?: string }, res: { statusCode: number; on(event: 'finish', cb: () => void): unknown }, next: () => void): void => {
+    const path = req.originalUrl ?? req.url ?? '';
+    if (/(^|\/)health(\/|\?|$)/.test(path)) return next();
+    const start = process.hrtime.bigint();
+    res.on('finish', () => metrics.record(Number(process.hrtime.bigint() - start) / 1e6, res.statusCode));
+    next();
+  };
+}
 
 /**
  * Configuración HTTP común a main.ts, a la exportación de OpenAPI y a las pruebas e2e,
@@ -27,6 +39,10 @@ export function configureApp(app: INestApplication): AppConfig {
       { path: 'health/ready', method: RequestMethod.GET }
     ]
   });
+
+  // Latencia por petición para decidir T-04/T-05; las sondas /health no cuentan (las dispara el calentamiento).
+  const metrics = app.get(OperationalMetricsService, { strict: false });
+  app.use(createRequestMetricsMiddleware(metrics));
 
   // Cabeceras de seguridad. La CSP admite los estilos y scripts en línea de Swagger UI.
   app.use(
