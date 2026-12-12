@@ -48,14 +48,50 @@ function dueSentence(dias: number): string {
   return `vence en ${dias} ${plural(dias, 'día', 'días')}`;
 }
 
-function layout(title: string, bodyHtml: string, footer: string): string {
-  return `<!doctype html><html lang="es"><body style="margin:0;background:#FAF7F3;font-family:Arial,Helvetica,sans-serif;color:#222">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:6px;overflow:hidden">
-<tr><td style="background:#4F000B;color:#fff;padding:16px 24px;font-size:16px;font-weight:bold">SGL-UNSCH · Laboratorios</td></tr>
-<tr><td style="padding:24px"><h1 style="margin:0 0 16px;font-size:18px;color:#4F000B">${escapeHtml(title)}</h1>${bodyHtml}</td></tr>
-<tr><td style="padding:12px 24px;background:#f3eee8;font-size:12px;color:#555">${escapeHtml(footer)}</td></tr>
-</table></td></tr></table></body></html>`;
+const FONT = "'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+
+/** Origen público (https) del que se sirven los logos; se deriva del enlace del propio aviso. */
+function assetOrigin(data: NotificationData): string {
+  try {
+    return new URL(String(data.enlace)).origin;
+  } catch {
+    return 'https://paipay.org';
+  }
+}
+
+function layout(title: string, bodyHtml: string, footer: string, origin: string, preheader = ''): string {
+  const logo = `${origin}/emblema-unsch.png`;
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escapeHtml(title)}</title></head>
+<body style="margin:0;padding:0;background:#FAF7F3;font-family:${FONT};color:#2b2b2b;-webkit-text-size-adjust:100%">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${escapeHtml(preheader)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FAF7F3"><tr><td align="center" style="padding:28px 12px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:10px;overflow:hidden;border:1px solid #eadfd3">
+<tr><td style="background:#4F000B;padding:22px 28px;border-bottom:4px solid #AF8846">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td width="56" valign="middle"><img src="${escapeHtml(logo)}" width="46" height="55" alt="Emblema UNSCH" style="display:block;border:0;outline:none;height:55px;width:46px"></td>
+<td valign="middle" style="padding-left:14px;font-family:${FONT}">
+<div style="font-size:19px;line-height:23px;font-weight:700;color:#ffffff;letter-spacing:.2px">SGL-UNSCH</div>
+<div style="font-size:12px;line-height:17px;color:#e9d9b8">Sistema de Gestión Integral de Laboratorios</div>
+</td></tr></table></td></tr>
+<tr><td style="padding:32px 32px 8px"><h1 style="margin:0 0 18px;font-size:22px;line-height:28px;color:#4F000B;font-family:${FONT}">${escapeHtml(title)}</h1>
+<div style="font-size:15px;line-height:23px;color:#2b2b2b">${bodyHtml}</div></td></tr>
+<tr><td style="padding:16px 32px 28px"></td></tr>
+<tr><td style="background:#f3eee8;padding:20px 32px;border-top:1px solid #eadfd3;font-size:12px;line-height:18px;color:#6b6258">
+<strong style="color:#4F000B">Universidad Nacional de San Cristóbal de Huamanga</strong><br>
+Oficina de Tecnologías de la Información y Comunicaciones (OTIC) · Ayacucho, Perú<br>
+<span style="display:block;margin-top:8px">${escapeHtml(footer)}</span></td></tr>
+</table>
+<div style="padding:14px 0 0;font-size:11px;color:#9a8f84;font-family:${FONT}">© ${new Date().getUTCFullYear()} UNSCH · SGL-UNSCH</div>
+</td></tr></table></body></html>`;
+}
+
+function button(href: string, label: string): string {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0"><tr><td style="background:#7A1E30;border-radius:6px"><a href="${escapeHtml(href)}" style="display:inline-block;padding:13px 28px;font-family:${FONT};font-size:15px;font-weight:700;color:#ffffff;text-decoration:none">${escapeHtml(label)}</a></td></tr></table>`;
+}
+
+function notice(html: string, tone: 'info' | 'warn' = 'info'): string {
+  const [bg, bar] = tone === 'warn' ? ['#fdf3e3', '#AF8846'] : ['#f7f1ea', '#7A1E30'];
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0"><tr><td style="background:${bg};border-left:4px solid ${bar};padding:12px 16px;font-size:13px;line-height:20px;color:#3d352e">${html}</td></tr></table>`;
 }
 
 const FOOTER_AUTO = 'Mensaje automático del Sistema de Gestión Integral de Laboratorios de la UNSCH. No responda a este correo.';
@@ -79,14 +115,23 @@ export function renderNotification(message: Pick<NotificationMessage, 'kind' | '
         '',
         FOOTER_AUTO
       ].join('\n');
+      const enlace = String(data.enlace);
       const html = layout(
-        'Restablecer contraseña',
-        `<p>Hola ${escapeHtml(data.nombre!)},</p>
-<p>Recibimos una solicitud para restablecer la contraseña de su cuenta del SGL-UNSCH.</p>
-<p><a href="${escapeHtml(data.enlace!)}" style="display:inline-block;background:#7A1E30;color:#fff;padding:10px 18px;border-radius:4px;text-decoration:none">Crear nueva contraseña</a></p>
-<p style="font-size:13px">El enlace vale ${escapeHtml(min)} minutos y sirve una sola vez. Si el botón no funciona, copie esta dirección en el navegador:<br>${escapeHtml(data.enlace!)}</p>
-<p style="font-size:13px">Si usted no lo solicitó, ignore este mensaje: su contraseña actual no cambia.</p>`,
-        FOOTER_AUTO
+        'Restablezca su contraseña',
+        `<p style="margin:0 0 14px">Hola <strong>${escapeHtml(data.nombre!)}</strong>,</p>
+<p style="margin:0 0 6px">Recibimos una solicitud para restablecer la contraseña de su cuenta del SGL-UNSCH. Para continuar:</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:10px 0 0;font-size:14px;line-height:21px">
+<tr><td valign="top" style="padding:3px 10px 3px 0;color:#7A1E30;font-weight:700">1.</td><td style="padding:3px 0">Pulse el botón <strong>Crear nueva contraseña</strong>.</td></tr>
+<tr><td valign="top" style="padding:3px 10px 3px 0;color:#7A1E30;font-weight:700">2.</td><td style="padding:3px 0">Escriba y confirme su nueva contraseña.</td></tr>
+<tr><td valign="top" style="padding:3px 10px 3px 0;color:#7A1E30;font-weight:700">3.</td><td style="padding:3px 0">Inicie sesión con ella.</td></tr></table>
+${button(enlace, 'Crear nueva contraseña')}
+${notice(`<strong>Vigencia:</strong> el enlace vale <strong>${escapeHtml(min)} minutos</strong> y sirve <strong>una sola vez</strong>.`)}
+<p style="margin:0 0 4px;font-size:13px;color:#6b6258">Si el botón no funciona, copie esta dirección en su navegador:</p>
+<p style="margin:0 0 18px;font-size:12px;line-height:18px;word-break:break-all"><a href="${escapeHtml(enlace)}" style="color:#7A1E30">${escapeHtml(enlace)}</a></p>
+${notice('<strong>¿No fue usted?</strong> Ignore este mensaje: su contraseña actual no cambia. Nunca comparta este enlace; el personal de la UNSCH no se lo pedirá.', 'warn')}`,
+        FOOTER_AUTO,
+        assetOrigin(data),
+        `Cree su nueva contraseña del SGL-UNSCH. El enlace vale ${min} minutos.`
       );
       return { subject: 'Restablecer su contraseña — SGL-UNSCH', text, html };
     }
@@ -105,7 +150,8 @@ export function renderNotification(message: Pick<NotificationMessage, 'kind' | '
         html: layout(
           'Garantía por vencer',
           `<p>La garantía del activo <strong>${escapeHtml(data.activoCodigo!)}</strong> ${escapeHtml(frase)}.</p>${table(lines)}<p style="font-size:13px">Gestione el reclamo o la renovación antes del vencimiento.</p>`,
-          FOOTER_AUTO
+          FOOTER_AUTO,
+          assetOrigin(data)
         )
       };
     }
@@ -122,7 +168,8 @@ export function renderNotification(message: Pick<NotificationMessage, 'kind' | '
         html: layout(
           'Calibración próxima',
           `<p>La calibración del instrumento <strong>${escapeHtml(data.activoCodigo!)}</strong> ${escapeHtml(frase)}.</p>${table(lines)}<p style="font-size:13px">Un instrumento con calibración vencida no debe usarse para mediciones con valor de evidencia.</p>`,
-          FOOTER_AUTO
+          FOOTER_AUTO,
+          assetOrigin(data)
         )
       };
     }
@@ -138,7 +185,8 @@ export function renderNotification(message: Pick<NotificationMessage, 'kind' | '
         html: layout(
           'Stock en el mínimo',
           `<p>El repuesto <strong>${escapeHtml(data.codigo!)}</strong> (${escapeHtml(data.nombre!)}) llegó al stock mínimo.</p>${table(lines)}<p style="font-size:13px">Solicite la reposición.</p>`,
-          FOOTER_AUTO
+          FOOTER_AUTO,
+          assetOrigin(data)
         )
       };
     }
