@@ -167,10 +167,42 @@ jobs:
       environment: staging
     secrets: inherit
 
+  # Promoción automática (decisión del líder, 12-dic-2026): todo push a `dev` que pase las tres
+  # validaciones avanza `main` al mismo commit. Solo avance rápido: si `main` tiene commits que no
+  # están en `dev`, el job falla a la vista en lugar de mezclar historias. Un push hecho con
+  # GITHUB_TOKEN no dispara otro CI, por eso producción se despliega desde este mismo run.
+  promover-main:
+    name: Promover dev → main
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    needs: [validate, seguridad, migraciones]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: promover-main
+      cancel-in-progress: false
+    steps:
+      - name: Checkout con historial completo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Avanzar main a este commit (solo fast-forward)
+        run: |
+          git fetch origin main
+          if ! git merge-base --is-ancestor origin/main "$GITHUB_SHA"; then
+            echo "::error::main tiene commits que no están en dev; intégralos en dev antes de promover."
+            exit 1
+          fi
+          git push origin "$GITHUB_SHA:refs/heads/main"
+
   desplegar-produccion:
     name: Desplegar producción (Cloudflare)
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [validate, seguridad, migraciones]
+    if: >-
+      always() && github.event_name == 'push' &&
+      needs.validate.result == 'success' && needs.seguridad.result == 'success' && needs.migraciones.result == 'success' &&
+      (github.ref == 'refs/heads/main' || needs.promover-main.result == 'success')
+    needs: [validate, seguridad, migraciones, promover-main]
     uses: ./.github/workflows/deploy-cloudflare.yml
     with:
       environment: production

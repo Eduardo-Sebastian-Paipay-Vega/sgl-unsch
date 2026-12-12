@@ -6,7 +6,7 @@ Documento para retomar el trabajo en **otra sesión / otra cuenta de Claude**. C
 
 1. Leer `AGENTS.md` y `docs/plan/PLAN_MAESTRO.md` (secciones VI y VI.4).
 2. Leer este archivo y luego el plan del pendiente elegido en `PENDIENTES_PLANES_DE_IMPLEMENTACION.md`.
-3. Trabajar en `dev`. `main` está blindada: solo PR dev → main con merge commit (como los PR #30–#36). Nunca push directo a `main`.
+3. Trabajar en `dev`. Desde el 12-dic-2026 `main` es espejo de `dev`: el job `promover-main` del CI la avanza sola tras un push a `dev` en verde (AGENTS.md §4). Nunca push directo a `main`.
 4. Antes de integrar: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` (desde la raíz) y `node scripts/requirements/check-matriz.mjs` si se tocó documentación de requisitos.
 
 ### Trampas conocidas del entorno (Windows)

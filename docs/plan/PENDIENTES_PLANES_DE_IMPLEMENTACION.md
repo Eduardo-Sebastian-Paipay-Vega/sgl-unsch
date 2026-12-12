@@ -1,7 +1,7 @@
 # Pendientes sin empezar: planes de implementación y ruta de contexto
 
 **Fecha:** 11-dic-2026 · **Uso:** cada bloque se puede entregar a una sesión nueva. Se le da primero la lista «Contexto a leer» (en ese orden) y luego el plan.
-**Regla común a todas las sesiones:** leer `AGENTS.md`; trabajar en `dev`; verificar con `pnpm lint`, `pnpm typecheck`, `pnpm test` y `pnpm build`; no hacer push a `main` sin orden del líder; no tocar roles, estados ni tablas fuera de lo aprobado.
+**Regla común a todas las sesiones:** leer `AGENTS.md`; trabajar en `dev`; verificar con `pnpm lint`, `pnpm typecheck`, `pnpm test` y `pnpm build`; no hacer push directo a `main` (se promueve sola desde `dev`, AGENTS.md §4); no tocar roles, estados ni tablas fuera de lo aprobado.
 
 Fuente de los pendientes: `docs/deployment/produccion-errores-y-mejoras.md`, `docs/plan/PLAN_CARRUSELES_IMAGENES_PORTAL.md`, `docs/plan/PLAN_ASISTENTE_IA_BUSQUEDA.md`.
 

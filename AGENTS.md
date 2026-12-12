@@ -81,9 +81,9 @@ Cuando se solicite crear, estructurar o revisar un **SDD (Documento de Diseño d
 
 ## 4. Política de Ramas Git (GitFlow Ligero)
 
-1. **`main` (Blindada / Producción):**
-   * Contiene únicamente versiones cerradas, probadas y listas para sustentaciones, demos o despliegue oficial.
-   * Prohibido hacer push directo a `main`. Solo recibe merges desde `dev` tras alcanzar hitos validados por el líder.
+1. **`main` (Producción, espejo de `dev`):**
+   * Decisión del líder (12-dic-2026): todo lo que entra en `dev` pasa también a `main`. Lo hace el job `promover-main` de `.github/workflows/ci.yml`: si el push a `dev` supera `validate`, `seguridad` y `migraciones`, avanza `main` al mismo commit (solo *fast-forward*) y despliega producción en el mismo run.
+   * Nadie (persona ni agente) hace push directo a `main`: se sube a `dev` y la promoción es automática. Si `main` llegara a tener commits que no están en `dev`, el job falla; se integran primero en `dev`.
 2. **`dev` (Desarrollo Activo e Integración Continua):**
    * Rama principal de trabajo donde convergen los módulos M1–M6.
    * Todo avance se prueba (`pnpm lint`, `pnpm typecheck`, `pnpm test` y `pnpm build`) y se integra directamente en `dev`.

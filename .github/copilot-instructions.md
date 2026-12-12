@@ -14,7 +14,7 @@ Consulte las directivas maestras en [AGENTS.md](../AGENTS.md) y [CODEX.md](../CO
 - **Backend (`apps/api`):** NestJS 10 (monolito modular) + TypeScript; un módulo por dominio en `apps/api/src/modules/<modulo>/`. PostgreSQL 16 y Redis 7 (aún sin conectar).
 - **Contratos:** DTOs y enums compartidos solo en `packages/contracts/src/`. **Base de datos:** migraciones SQL en `database/migrations/`.
 - **Verificación:** `pnpm build` y `pnpm typecheck` sin errores. `pnpm lint` es un `echo` hasta la tarea F2-03.
-- **GitFlow:** la rama activa de trabajo es `dev`. `main` está blindada para releases y sustentaciones.
+- **GitFlow:** la rama activa de trabajo es `dev`. `main` es espejo de `dev`: el CI la promueve automáticamente tras cada push a `dev` en verde (AGENTS.md §4).
 
 ## 2. Los 6 Módulos de Negocio
 Requisitos canónicos: 89 fichas en `docs/fase de rfh/fichas_rf/` (`RF-001` a `RF-089`). MVP = 47 RF Esenciales.
