@@ -107,11 +107,11 @@ El estado inicial de cada activo es el por defecto (`OPERATIVO`, `DISPONIBLE`, `
    (si vence, volver a prevalidar; confirmar dos veces el mismo hash no duplica, RN-ACT-61).
 4. Confirmar en *Activos TI* que el conteo coincide y que cada activo tiene su QR.
 
-> ⚠️ **Hallazgo (no corregido aquí):** `prevalidateImport` en `assets.service.ts` solo guarda las filas y devuelve el
-> hash; **no** valida categoría, duplicados ni SBN (RF-041 y la ficha de pantalla sí lo exigen, con respuesta 422 por
-> fila). Esos errores salen recién al confirmar, como error de base de datos, y la transacción revierte **todo** el
-> lote (no quedan activos parciales). Por eso el paso 2 es obligatorio. Corregirlo es trabajo de código aparte
-> (validar en servidor y devolver 422 con fila/columna).
+> ✅ **Corregido (RF-041, 11-dic-2026):** `prevalidateImport` valida ahora cada fila en el servidor (categoría activa,
+> formato de código y SBN, fecha, obligatorios, duplicados dentro del archivo y contra los activos ya registrados) y
+> responde **422 `IMPORT_ROW_ERRORS`** con fila, columna y mensaje; no guarda el lote ni entrega hash. Al confirmar se
+> repite la verificación de duplicados dentro de la transacción (RN-ACT-62). El verificador del paso 2 sigue siendo útil
+> para corregir el archivo antes de subirlo, pero ya no es la única defensa.
 
 Para activos sueltos use **Activos TI → Nuevo Activo** (`POST /activos`).
 

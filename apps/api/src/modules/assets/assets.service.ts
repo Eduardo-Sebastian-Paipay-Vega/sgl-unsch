@@ -14,6 +14,7 @@ import {
   AssetTechnicalCondition,
   UserRole,
   type AssetCategoryDto,
+  type ImportRowErrorDto,
   type AssetDetailDto,
   type AssetSummaryDto,
   type PaginatedResult,
@@ -34,6 +35,7 @@ import {
   validateAssetStateTransition,
   type AssetAxis
 } from './domain/asset-state-machine';
+import { collisionErrors, validateImportRows } from './domain/import-row-validation';
 import { KyselyAssetsRepository } from './infrastructure/kysely-assets.repository';
 import type {
   CreateAssetBodyDto,
@@ -406,20 +408,34 @@ export class AssetsService {
     };
   }
 
+  /**
+   * RF-041 paso 2–3: valida cada fila sin escribir en `activos`. Si alguna fila falla responde 422 con
+   * el detalle por fila y no guarda el lote (EX-01, RN-ACT-57). Solo un lote sin errores obtiene hash.
+   */
   async prevalidateImport(actor: AuthenticatedSessionUser, dto: PrevalidateImportBodyDto) {
+    const filas = dto.filas.map((f) => ({ ...f, codigoInstitucional: normalizeAssetCode(f.codigoInstitucional ?? '') }));
     const hashLote = createHash('sha256')
       .update(JSON.stringify({ lab: dto.laboratorioId, filas: dto.filas, ts: Date.now() }))
       .digest('hex');
     const expiraEn = new Date(Date.now() + IMPORT_TTL_MS);
 
     return this.dbService.transaction(async (trx) => {
+      const categorias = await this.repo.activeCategoryCodes(
+        trx,
+        [...new Set(filas.map((f) => (f.categoria ?? '').trim().toUpperCase()).filter(Boolean))]
+      );
+      const errores = validateImportRows(filas, categorias);
+      const colisiones = await this.repo.findImportCollisions(trx, filas);
+      errores.push(...collisionErrors(filas, colisiones));
+      this.assertNoImportErrors(errores, filas.length);
+
       const batch = await this.repo.insertImportBatch(trx, {
         hashLote,
         laboratorioId: dto.laboratorioId,
         usuarioId: actor.id,
         nombreArchivo: dto.nombreArchivo,
-        totalFilas: dto.filas.length,
-        filasValidadas: dto.filas.map((f) => ({ ...f, codigoInstitucional: normalizeAssetCode(f.codigoInstitucional) })),
+        totalFilas: filas.length,
+        filasValidadas: filas,
         expiraEn
       });
       return {
@@ -427,6 +443,18 @@ export class AssetsService {
         totalFilas: batch.total_filas,
         expiraEn: batch.expira_en instanceof Date ? batch.expira_en.toISOString() : String(batch.expira_en)
       };
+    });
+  }
+
+  /** 422 con el informe por fila, ordenado por fila y columna (RF-041, SAL-03). */
+  private assertNoImportErrors(errores: ImportRowErrorDto[], totalFilas: number): void {
+    if (errores.length === 0) return;
+    errores.sort((a, b) => a.fila - b.fila || a.columna.localeCompare(b.columna));
+    throw new UnprocessableEntityException({
+      code: 'IMPORT_ROW_ERRORS',
+      message: `El lote tiene ${errores.length} error(es) en sus filas y no se importó ningún activo.`,
+      totalFilas,
+      errores
     });
   }
 
@@ -448,6 +476,9 @@ export class AssetsService {
             });
           }
           const rows = batch.filas_validadas as unknown as CreateAssetBodyDto[];
+          // RN-ACT-62: otro usuario pudo registrar un código, SBN o serie después de la prevalidación.
+          const colisiones = await this.repo.findImportCollisions(trx, rows);
+          this.assertNoImportErrors(collisionErrors(rows, colisiones), rows.length);
           const createdIds: string[] = [];
           for (const f of rows) {
             const created = await this.repo.insertAsset(trx, {

@@ -16,6 +16,14 @@ export interface ApiResponse<T> {
  * Conserva `statusCode`, `message`, `path`, `timestamp` y `correlationId` para los clientes
  * que ya los leen (apps/web/src/shared/api/client.ts).
  */
+/** Error de una fila de un lote de importación (RF-041, EX-01). `fila` cuenta la cabecera como fila 1. */
+export interface ImportRowErrorDto {
+  fila: number;
+  columna: string;
+  codigo: string;
+  mensaje: string;
+}
+
 export interface ProblemDetails {
   /** URI que identifica el tipo de problema; `about:blank` si no hay uno específico. */
   type: string;
@@ -31,6 +39,10 @@ export interface ProblemDetails {
   code?: string;
   /** Errores de validación campo a campo. */
   errors?: string[];
+  /** Errores por fila de un lote de importación rechazado con HTTP 422 (RF-041). */
+  errores?: ImportRowErrorDto[];
+  /** Total de filas del lote rechazado (RF-041). */
+  totalFilas?: number;
   /** Igual que `status`; se mantiene por compatibilidad. */
   statusCode: number;
   /** Igual que `detail` (o la lista de `errors`); se mantiene por compatibilidad. */

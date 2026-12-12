@@ -2,6 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { sql, type Transaction } from 'kysely';
 import { DatabaseService } from '../../../infrastructure/database/database.service';
 import type { Database } from '../../../infrastructure/database/database.types';
+import {
+  brandSerialKey,
+  normalizeSerial,
+  type ImportCollisions,
+  type ImportRowInput
+} from '../domain/import-row-validation';
 
 export interface ListAssetsFilter {
   q?: string;
@@ -127,6 +133,58 @@ export class KyselyAssetsRepository {
       .where('esta_activa', '=', true)
       .executeTakeFirst();
     return Boolean(row);
+  }
+
+  /** Códigos de categoría activos entre los que pide el lote (una sola consulta por lote, RF-041). */
+  async activeCategoryCodes(trx: Transaction<Database>, codigos: string[]): Promise<Set<string>> {
+    if (codigos.length === 0) return new Set();
+    const rows = await trx
+      .selectFrom('categorias_activo')
+      .select('codigo')
+      .where('codigo', 'in', codigos)
+      .where('esta_activa', '=', true)
+      .execute();
+    return new Set(rows.map((r) => r.codigo));
+  }
+
+  /**
+   * Busca los códigos, SBN y series (por marca) del lote que ya existen en `activos`.
+   * Se usa al prevalidar y de nuevo al confirmar dentro de la transacción (RN-ACT-62).
+   */
+  async findImportCollisions(trx: Transaction<Database>, rows: readonly ImportRowInput[]): Promise<ImportCollisions> {
+    const codigos = [...new Set(rows.map((r) => (r.codigoInstitucional ?? '').trim().toUpperCase()).filter(Boolean))];
+    const sbns = [...new Set(rows.map((r) => (r.codigoPatrimonialSbn ?? '').trim()).filter(Boolean))];
+    const pares = new Map<string, { marca: string; serie: string }>();
+    for (const r of rows) {
+      const serie = normalizeSerial(r.numeroSerie);
+      const marca = (r.marca ?? '').trim().toUpperCase();
+      if (serie && marca) pares.set(brandSerialKey(marca, serie), { marca, serie });
+    }
+
+    const codigosExistentes = new Set<string>();
+    const sbnsExistentes = new Set<string>();
+    const seriesExistentes = new Set<string>();
+
+    if (codigos.length > 0) {
+      const found = await trx.selectFrom('activos').select('codigo_institucional').where('codigo_institucional', 'in', codigos).execute();
+      found.forEach((r) => codigosExistentes.add(r.codigo_institucional));
+    }
+    if (sbns.length > 0) {
+      const found = await trx.selectFrom('activos').select('codigo_patrimonial_sbn').where('codigo_patrimonial_sbn', 'in', sbns).execute();
+      found.forEach((r) => r.codigo_patrimonial_sbn && sbnsExistentes.add(r.codigo_patrimonial_sbn.trim()));
+    }
+    if (pares.size > 0) {
+      const series = [...new Set([...pares.values()].map((p) => p.serie))];
+      const found = await trx
+        .selectFrom('activos')
+        .select([sql<string>`upper(btrim(marca))`.as('marca'), 'serie_normalizada'])
+        .where('serie_normalizada', 'in', series)
+        .execute();
+      for (const r of found) {
+        if (r.serie_normalizada) seriesExistentes.add(brandSerialKey(r.marca, r.serie_normalizada));
+      }
+    }
+    return { codigos: codigosExistentes, sbns: sbnsExistentes, series: seriesExistentes };
   }
 
   async insertAsset(
