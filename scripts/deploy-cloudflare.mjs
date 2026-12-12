@@ -221,6 +221,10 @@ try {
       EDGE_INTERNAL_SECRET: process.env.EDGE_INTERNAL_SECRET,
       // Opcional (T-04/T-05): habilita GET /api/v1/health/metrics; sin él responde 404.
       METRICS_TOKEN: process.env.APP_METRICS_TOKEN || undefined,
+      // Recuperación de contraseña (CHG-0008). Sin ambas, POST /auth/recuperar-contrasena responde 503.
+      // Se suben vacías (no se omiten) para que quitar la variable en GitHub también la quite del Worker.
+      NOTIFICATIONS_INGEST_URL: process.env.APP_NOTIFICATIONS_INGEST_URL || '',
+      PASSWORD_RESET_BASE_URL: process.env.APP_PASSWORD_RESET_BASE_URL || '',
       R2_SIGNING_SECRET: process.env.R2_SIGNING_SECRET,
       // Base pública del edge-gateway con la que el Container firma las URLs de R2 (evidencias e imágenes del landing).
       R2_PUBLIC_EDGE_URL: process.env.R2_PUBLIC_EDGE_URL || `https://${webHostname}`,
