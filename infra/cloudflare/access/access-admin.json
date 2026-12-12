@@ -1,0 +1,36 @@
+{
+  "_comentario": "PROPUESTA (CHG-0009, C-03). NO esta aplicada: nada de este archivo crea recursos. Aplicar solo tras aprobar el CHG, siguiendo docs/deployment/cloudflare-access.md. Los marcadores REPLACE_* los completa el lider.",
+  "account_id": "REPLACE_WITH_ACCOUNT_ID",
+  "team_domain": "REPLACE_WITH_TEAM.cloudflareaccess.com",
+  "application": {
+    "name": "sgl-unsch-administracion",
+    "type": "self_hosted",
+    "domain": "paipay.org",
+    "destinations": [
+      { "type": "public", "uri": "paipay.org/usuarios" },
+      { "type": "public", "uri": "paipay.org/organizacion" },
+      { "type": "public", "uri": "paipay.org/auditoria" },
+      { "type": "public", "uri": "paipay.org/activos/conciliacion" },
+      { "type": "public", "uri": "paipay.org/imagenes-portal" }
+    ],
+    "_destinos_nota": "No existe una ruta /admin: la administracion son estas pantallas (rutas ADMIN de routes-map.json). Access NO cubre /api/v1/*, que sigue protegida por JWT/RBAC; agregarla rompe el login y el kiosco.",
+    "session_duration": "8h",
+    "app_launcher_visible": false,
+    "auto_redirect_to_identity": true,
+    "allowed_idps": ["REPLACE_WITH_IDP_ID"],
+    "policies": [
+      {
+        "name": "admin-institucional",
+        "decision": "allow",
+        "include": [{ "email_domain": { "domain": "unsch.edu.pe" } }],
+        "require": [{ "email": { "email": "REPLACE_WITH_LEADER_EMAIL" } }],
+        "_nota": "Sustituir require por un grupo de Access con los correos de los ADMIN; los roles reales siguen decididos por el sistema, no por Access."
+      }
+    ]
+  },
+  "staging": {
+    "_nota": "Opcional: proteger un futuro staging completo con una segunda aplicacion.",
+    "domain": "staging.paipay.org",
+    "policies": [{ "name": "equipo-staging", "decision": "allow", "include": [{ "email_domain": { "domain": "unsch.edu.pe" } }] }]
+  }
+}
