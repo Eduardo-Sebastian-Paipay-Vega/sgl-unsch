@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { LandingPage } from '@/modules/landing';
 import { resolveLandingMedia } from '@/modules/landing/media';
 import { fetchLandingMediaManifest } from '@/modules/landing/media.server';
+import { WebAnalyticsBeacon } from '@/shared/analytics/WebAnalyticsBeacon';
 
 /**
  * Se renderiza por petición: lee el manifiesto de imágenes que el ADMIN reemplaza desde `/imagenes-portal`
@@ -31,6 +32,12 @@ export const metadata: Metadata = {
 
 export default async function HomePage() {
   const media = resolveLandingMedia(await fetchLandingMediaManifest());
-  return <LandingPage media={media} />;
+  return (
+    <>
+      <LandingPage media={media} />
+      {/* C-06 (CHG-0011): solo se emite si NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN está definido. */}
+      <WebAnalyticsBeacon />
+    </>
+  );
 }
 

@@ -323,6 +323,119 @@
       },
       "docSync": false,
       "repoSync": false
+    },
+    {
+      "id": "CHG-0009",
+      "title": "Cloudflare Access para proteger las pantallas de administración (C-03)",
+      "date": "2026-12-11",
+      "type": "CONFIG",
+      "criticality": "C3",
+      "status": "PROPOSED",
+      "requester": "Líder de proyecto",
+      "owner": "Por asignar",
+      "approver": null,
+      "dimensions": [
+        "seguridad",
+        "infraestructura",
+        "operacion",
+        "costos",
+        "documentacion"
+      ],
+      "modules": [
+        "edge-gateway",
+        "web",
+        "deployment"
+      ],
+      "refs": [
+        "ADR-004",
+        "docs/deployment/cloudflare-access.md",
+        "PENDIENTES P7 C-03"
+      ],
+      "breakingChange": false,
+      "impactSummary": "Añade una capa Zero Trust previa al login en las rutas ADMIN; declarativo, sin código de aplicación ni cambio de roles.",
+      "rollbackPlan": "Eliminar la aplicación en Zero Trust o pasarla a bypass; sin cambios de código ni de datos.",
+      "evidences": [],
+      "git": {
+        "branch": "feature/CHG-0009-cloudflare-access-administracion",
+        "commitPrefix": "feat(CHG-0009): ",
+        "pr": null
+      },
+      "docSync": false,
+      "repoSync": false
+    },
+    {
+      "id": "CHG-0010",
+      "title": "Transformación de imágenes en el borde con /cdn-cgi/image (C-05)",
+      "date": "2026-12-11",
+      "type": "FEATURE",
+      "criticality": "C2",
+      "status": "PROPOSED",
+      "requester": "Líder de proyecto",
+      "owner": "Por asignar",
+      "approver": null,
+      "dimensions": [
+        "frontend",
+        "rendimiento",
+        "infraestructura",
+        "costos"
+      ],
+      "modules": [
+        "web",
+        "landing",
+        "assets"
+      ],
+      "refs": [
+        "ADR-004",
+        "ADR-001",
+        "PENDIENTES P7 C-05"
+      ],
+      "breakingChange": false,
+      "impactSummary": "Helper opcional de URLs de imagen; apagado por defecto, por lo que no cambia el comportamiento actual.",
+      "rollbackPlan": "Poner `NEXT_PUBLIC_CF_IMAGES_ENABLED=false` (o quitarla) y reconstruir; retirar `apps/web/src/shared/images/` si se desea.",
+      "evidences": [],
+      "git": {
+        "branch": "feature/CHG-0010-cloudflare-images-transformacion",
+        "commitPrefix": "feat(CHG-0010): ",
+        "pr": null
+      },
+      "docSync": false,
+      "repoSync": false
+    },
+    {
+      "id": "CHG-0011",
+      "title": "Cloudflare Web Analytics sin cookies para el portal público (C-06)",
+      "date": "2026-12-11",
+      "type": "FEATURE",
+      "criticality": "C2",
+      "status": "PROPOSED",
+      "requester": "Líder de proyecto",
+      "owner": "Por asignar",
+      "approver": null,
+      "dimensions": [
+        "frontend",
+        "privacidad",
+        "seguridad",
+        "operacion"
+      ],
+      "modules": [
+        "web",
+        "landing"
+      ],
+      "refs": [
+        "ADR-004",
+        "PENDIENTES P7 C-06"
+      ],
+      "breakingChange": false,
+      "impactSummary": "Beacon opcional solo en el landing `/`; apagado por defecto, sin cookies.",
+      "rollbackPlan": "Vaciar `NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN` y reconstruir; no se emite ningún script.",
+      "evidences": [],
+      "git": {
+        "branch": "feature/CHG-0011-cloudflare-web-analytics-sin-cookies",
+        "commitPrefix": "feat(CHG-0011): ",
+        "pr": null
+      },
+      "docSync": false,
+      "repoSync": false
     }
   ]
 }
