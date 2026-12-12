@@ -22,7 +22,14 @@ export const SEARCH_OPERATIONS: readonly SearchOperation[] = [
     descripcion: 'Da de alta un equipo o bien de laboratorio con su código patrimonial.',
     ruta: '/activos/nuevo',
     palabrasClave: ['crear activo', 'agregar equipo', 'alta de bien', 'computadora', 'sbn', 'patrimonio'],
-    pasos: ['Abre Activos TI → Nuevo Activo.', 'Completa código, categoría, marca, modelo y serie.', 'Guarda: el activo queda en el catálogo.']
+    pasos: [
+      'Abre Activos TI → Nuevo Activo (pantalla «Registrar nuevo activo»).',
+      'En «Identidad del bien» escribe el código institucional y, si lo tiene, el código patrimonial SBN.',
+      'En «Categoría» elige la clasificación oficial del bien.',
+      'En «Ubicación física» elige la sala y el puesto de trabajo.',
+      'En «Datos patrimoniales» indica la fecha de adquisición y completa las «Especificaciones técnicas» que pide el tipo de laboratorio.',
+      'Pulsa «Guardar y Registrar Activo». El estado inicial lo asigna el sistema y no se puede editar.'
+    ]
   },
   {
     id: 'op-activos-importar',
@@ -49,7 +56,14 @@ export const SEARCH_OPERATIONS: readonly SearchOperation[] = [
     titulo: 'Trasladar o dar de baja un activo',
     descripcion: 'Registra movimientos entre laboratorios y bajas patrimoniales.',
     ruta: '/activos/movimientos',
-    palabrasClave: ['baja', 'traslado', 'mover equipo', 'transferir', 'retirar activo']
+    palabrasClave: ['baja', 'traslado', 'mover equipo', 'transferir', 'retirar activo'],
+    pasos: [
+      'Abre Activos TI → Movimientos y Bajas y pulsa «Registrar movimiento».',
+      'Elige el tipo: Traslado, Solicitud de baja o Préstamo externo, y selecciona el activo.',
+      'Traslado: indica el laboratorio de destino y el motivo. Préstamo externo: indica la entidad prestataria y la devolución prevista. Solicitud de baja: indica el motivo y adjunta el documento de sustento (PDF).',
+      'Envía la solicitud: el movimiento aparece en la lista y sigue un trámite de aprobación y, en los traslados, de recepción.',
+      'Para seguir un trámite usa las pestañas por tipo y los filtros de estado (por ejemplo Pendiente de aprobación, Pendiente de recepción, Aplicado, Rechazado, Cancelado).'
+    ]
   },
   {
     id: 'op-conciliacion',
@@ -84,7 +98,13 @@ export const SEARCH_OPERATIONS: readonly SearchOperation[] = [
     titulo: 'Atender o dar seguimiento a una incidencia',
     descripcion: 'Revisa los reportes de falla, asigna técnico y avanza su estado hasta cerrarla.',
     ruta: '/incidencias',
-    palabrasClave: ['falla', 'avería', 'reporte', 'ticket', 'mesa de ayuda', 'problema', 'soporte']
+    palabrasClave: ['falla', 'avería', 'reporte', 'ticket', 'mesa de ayuda', 'problema', 'soporte'],
+    pasos: [
+      'Abre Soporte y Operaciones → Mesa de Incidencias (Bandeja de Incidencias).',
+      'Para reportar una falla pulsa «Registrar Incidencia» y completa activo patrimonial afectado, laboratorio, categoría de falla, severidad, título y descripción técnica con los síntomas; luego «Registrar incidencia».',
+      'Para dar seguimiento, ubícala con el buscador o los filtros (estado, prioridad, categoría, laboratorio) y ábrela.',
+      'La incidencia avanza por los estados Registrada → Asignada → En diagnóstico → En atención → Resuelta → Cerrada; también puede quedar Cancelada con su motivo.'
+    ]
   },
   {
     id: 'op-mantenimiento',
