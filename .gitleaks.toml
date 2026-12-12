@@ -21,6 +21,8 @@ regexes = [
   '''env\.R2_SIGNING_SECRET''',
   # Token ficticio de las pruebas de recuperación de contraseña (alfabeto en orden, sin valor real).
   '''abcdefghijklmnopqrstuvwxyz0123456789_-AB''',
+  # Token ficticio de las pruebas de Cloudflare Web Analytics (hex en orden, CHG-0011).
+  '''0123456789abcdef0123456789abcdef''',
 ]
 paths = [
   '''pnpm-lock\.yaml''',
