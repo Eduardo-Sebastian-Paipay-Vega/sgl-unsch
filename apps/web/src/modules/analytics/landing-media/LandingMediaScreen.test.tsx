@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   LANDING_MEDIA_COLLECTIONS,
   LANDING_MEDIA_SLOTS,
+  isLandingMediaFixedSlotId,
+  type LandingMediaFixedSlotId,
   type LandingMediaCollectionId,
   type LandingMediaCollectionStatusDto,
   type LandingMediaItem,
@@ -65,7 +67,11 @@ function collections(heroItems: LandingMediaItem[] = [item('aaaa'), item('bbbb')
 }
 
 function slots(): LandingMediaSlotStatusDto[] {
-  return LANDING_MEDIA_SLOTS.map((s) => ({ ...s, current: null }));
+  return LANDING_MEDIA_SLOTS.filter((s) => isLandingMediaFixedSlotId(s.id)).map((s) => ({
+    ...s,
+    id: s.id as LandingMediaFixedSlotId,
+    current: null
+  }));
 }
 
 function conflict() {

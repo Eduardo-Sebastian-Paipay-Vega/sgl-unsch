@@ -43,7 +43,7 @@ Fuente de los pendientes: `docs/deployment/produccion-errores-y-mejoras.md`, `do
 
 ## P3. Carruseles: limpieza posterior (A6 y retiro de v1)
 
-> **Estado (11-dic-2026):** A6 queda como propuesta (§9.2 del plan, sin implementar). Endpoints por slot restringidos a patrón andino y logo; `LANDING_MEDIA_SLOT_IDS` y el manifiesto v1 se conservan como lectura de compatibilidad hasta confirmar que producción ya es v2 (§9.3).
+> **Estado (11-dic-2026):** A6 queda como propuesta (§9.2 del plan, sin implementar; espera decisión del líder). Patrón andino y logo se quedan como **slots fijos** (decisión en §9.4): endpoints por slot restringidos a ellos y con tipos `LandingMediaFixedSlotId`. `LANDING_MEDIA_SLOT_IDS` y el manifiesto v1 siguen como lectura de compatibilidad (`@deprecated`) hasta confirmar que `manifest.json` de producción ya es v2 (§9.3, §9.4); es lo único que falta del punto 2.
 
 **Contexto:** mismo plan, §3, §4 (A6) y §8; `packages/contracts/src/analytics/landing-media-collections.ts`.
 **Plan:**

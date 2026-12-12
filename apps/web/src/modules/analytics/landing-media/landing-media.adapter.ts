@@ -6,7 +6,7 @@ import {
   type LandingMediaCollectionStatusDto,
   type LandingMediaItem,
   type LandingMediaItemUploadResultDto,
-  type LandingMediaSlotId,
+  type LandingMediaFixedSlotId,
   type LandingMediaSlotStatusDto,
   type LandingMediaUploadResultDto
 } from '@sgl-unsch/contracts';
@@ -68,7 +68,7 @@ export const landingMediaAdapter = {
     return res.data ?? [];
   },
 
-  async reemplazar(slot: LandingMediaSlotId, file: File): Promise<LandingMediaUploadResultDto> {
+  async reemplazar(slot: LandingMediaFixedSlotId, file: File): Promise<LandingMediaUploadResultDto> {
     const body = new FormData();
     body.append('archivo', file, file.name);
     const res = await apiFetch<LandingMediaUploadResultDto>(`/landing/imagenes/${encodeURIComponent(slot)}`, {
@@ -80,7 +80,7 @@ export const landingMediaAdapter = {
     return res.data;
   },
 
-  async restaurar(slot: LandingMediaSlotId): Promise<LandingMediaSlotStatusDto> {
+  async restaurar(slot: LandingMediaFixedSlotId): Promise<LandingMediaSlotStatusDto> {
     const res = await apiFetch<LandingMediaSlotStatusDto>(`/landing/imagenes/${encodeURIComponent(slot)}`, {
       method: 'DELETE',
       skipSystemRedirect: true
