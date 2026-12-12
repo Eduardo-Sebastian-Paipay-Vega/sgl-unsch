@@ -21,11 +21,11 @@ El catálogo vive **en el código** (TypeScript tipado y probado), no en archivo
 
 1. Pantalla nueva: se agrega al menú (`navigation.config.ts`) y ya es buscable.
 2. Operación nueva: una entrada en `SEARCH_OPERATIONS` con una `ruta` que exista en el menú y los sinónimos con que la gente la nombra.
-3. `pasos` solo donde se conozcan con certeza; describen lo que la pantalla realmente hace. Hoy tienen pasos: importar lote, crear usuario y restablecer contraseña.
+3. `pasos` solo donde se conozcan con certeza; describen lo que la pantalla realmente hace. Hoy tienen pasos 26 de las 30 operaciones, escritos leyendo los botones y campos reales de cada pantalla. Sin pasos: indicadores (`op-kpis`), reportes SUNEDU, laboratorios y organización.
 
 ## Hacia la IA (siguiente fase)
 
-- Fuente de conocimiento: `SearchEntry.pasos` (cómo hacerlo) + `descripcion` + `palabrasClave`, ya filtrados por rol. Falta completar `pasos` de las demás operaciones (revisión de un técnico, B-9 del plan de cierre) antes de indexarlas.
+- Fuente de conocimiento: `SearchEntry.pasos` (cómo hacerlo) + `descripcion` + `palabrasClave`, ya filtrados por rol. Falta completar las 4 operaciones restantes y que un técnico revise todos los pasos (B-9 del plan de cierre) antes de indexarlos: los pasos describen lo que dicen las pantallas, no se probaron uno por uno en producción.
 - El asistente no necesita saltarse permisos: reutiliza `searchEntries(catalog, query, rol)`.
 - Las decisiones D-IA-05, D-IA-06 y D-IA-08 de CHG-0007 siguen abiertas.
 
