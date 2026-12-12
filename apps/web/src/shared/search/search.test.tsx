@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { NAVIGATION_SECTIONS } from '@/shared/components/sidebar/navigation.config';
 import { GlobalSearch } from '@/shared/components/layout/GlobalSearch';
-import { AppTopbar } from '@/shared/components/layout/AppTopbar';
+import { DashboardHeader } from '@/shared/components/layout/DashboardHeader';
 import { SEARCH_CATALOG, buildSearchCatalog } from './search-catalog';
 import { SEARCH_OPERATIONS } from './search-operations';
 import { normalizeText, searchEntries } from './search-engine';
@@ -82,12 +82,14 @@ describe('GlobalSearch', () => {
   });
 });
 
-describe('AppTopbar', () => {
+describe('DashboardHeader (cabezal real del área autenticada)', () => {
   afterEach(() => cleanup());
 
-  it('muestra el buscador global junto al breadcrumb', () => {
-    render(<AppTopbar institutionCode="UNSCH" currentRole="ADMIN" onOpenMobileMenu={() => {}} />);
-    expect(screen.getByRole('combobox', { name: /Buscar una función u operación/ })).toBeTruthy();
-    expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toBeTruthy();
+  it('muestra un único buscador global y el botón del menú móvil', () => {
+    const open = vi.fn();
+    render(<DashboardHeader institutionCode="UNSCH" currentRole="ADMIN" onOpenMobileMenu={open} />);
+    expect(screen.getAllByRole('combobox', { name: /Buscar una función u operación/ })).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir menú de navegación' }));
+    expect(open).toHaveBeenCalled();
   });
 });

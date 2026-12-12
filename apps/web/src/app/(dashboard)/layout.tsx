@@ -1,12 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Menu } from 'lucide-react';
 import { useInstitution } from '@/shared/providers/institution-provider';
 import { SessionProvider, useSession } from '@/shared/providers/session-provider';
 import { AppSidebar } from '@/shared/components/sidebar';
-import { InstitutionEmblem } from '@/shared/components/institution-emblem';
-import { ThemeToggle } from '@/shared/components/theme-toggle';
+import { DashboardHeader } from '@/shared/components/layout/DashboardHeader';
 import { SkeletonScreen } from '@/shared/system-states';
 import { PrimeShell } from '@/shared/prime/PrimeShell';
 
@@ -69,27 +67,12 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
 
       {/* Área Principal de Contenido */}
       <div className="flex-1 min-w-0 flex flex-col min-h-screen">
-        {/* Barra mínima solo en móvil (<768px) para abrir el drawer */}
-        <div className="md:hidden h-14 px-4 flex items-center justify-between bg-card border-b border-border sticky top-0 z-20">
-          <button
-            type="button"
-            onClick={() => setIsMobileNavOpen(true)}
-            className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-            aria-label="Abrir menú de navegación"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
-          <div className="flex items-center gap-2">
-            <span
-              aria-hidden="true"
-              className="w-7 h-8 flex items-center justify-center text-[9px] font-bold text-foreground shrink-0"
-            >
-              <InstitutionEmblem />
-            </span>
-            <span className="text-sm font-semibold text-foreground">SGL {config.code}</span>
-          </div>
-          <ThemeToggle variant="icon" />
-        </div>
+        {/* Cabezal: buscador global de funciones y operaciones, tema y, en móvil, el menú */}
+        <DashboardHeader
+          institutionCode={config.code}
+          currentRole={session.rol}
+          onOpenMobileMenu={() => setIsMobileNavOpen(true)}
+        />
 
         {/* Vista Principal */}
         <main className="flex-1 px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 pb-8 lg:pb-10 max-w-[1440px] w-full mx-auto">
