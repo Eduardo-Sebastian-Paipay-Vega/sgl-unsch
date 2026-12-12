@@ -33,7 +33,7 @@ import type {
   LaboratoryDto,
   PaginatedResult
 } from '@sgl-unsch/contracts';
-import { apiFetch, apiFetchWithMeta, toQuery } from '@/shared/api/client';
+import { ApiClientError, apiFetch, apiFetchWithMeta, toQuery } from '@/shared/api/client';
 import { getCurrentSession } from '@/shared/session/session-store';
 import {
   AdapterError,
@@ -133,6 +133,47 @@ const ASSET_ERRORS: ErrorOverrides = {
 
 /** BOM para que Excel abra el CSV como UTF-8. */
 const UTF8_BOM = String.fromCharCode(0xfeff);
+
+/**
+ * Convierte el 422 `IMPORT_ROW_ERRORS` de la prevalidación en un lote con errores (sin hash: no se puede
+ * confirmar). Devuelve `null` si el error es de otra clase.
+ */
+function loteRechazado(
+  error: unknown,
+  filas: Array<{ codigoInstitucional: string; categoria: string; marca: string; modelo: string; numeroSerie: string | null }>,
+  nombreArchivo: string,
+  laboratorioId: string
+): PrevalidacionLoteDTO | null {
+  if (!(error instanceof ApiClientError) || error.statusCode !== 422) return null;
+  const detalle = error.errorDetails.errores;
+  if (error.errorDetails.code !== 'IMPORT_ROW_ERRORS' || !Array.isArray(detalle)) return null;
+  const errores = detalle.map((e) => ({ fila: e.fila, columna: e.columna, mensaje: e.mensaje }));
+  const porFila = new Map<number, typeof errores>();
+  for (const e of errores) porFila.set(e.fila, [...(porFila.get(e.fila) ?? []), e]);
+  const filasDto: FilaPrevalidadaDTO[] = filas.map((f, i) => {
+    const erroresFila = porFila.get(i + 2) ?? [];
+    return {
+      fila: i + 2,
+      codigo_institucional: f.codigoInstitucional,
+      categoria: f.categoria,
+      marca: f.marca,
+      modelo: f.modelo,
+      numero_serie: f.numeroSerie,
+      valida: erroresFila.length === 0,
+      errores: erroresFila
+    };
+  });
+  return {
+    hash_lote: '',
+    nombre_archivo: nombreArchivo,
+    total_filas: filas.length,
+    filas_validas: filasDto.filter((f) => f.valida).length,
+    filas: filasDto,
+    errores,
+    expira_en: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
+    laboratorio_id: laboratorioId
+  };
+}
 
 async function call<T>(fn: () => Promise<T>, overrides?: ErrorOverrides): Promise<T> {
   try {
@@ -728,13 +769,22 @@ export function createHttpAssetsAdapter(): AssetsAdapter {
         };
       });
       opts?.onProgress?.(0);
-      const res = await call(() =>
-        apiFetch<{ hashLote: string; totalFilas: number; expiraEn: string }>('/activos/importar/prevalidar', {
+      let res: { data: { hashLote: string; totalFilas: number; expiraEn: string } };
+      try {
+        res = await apiFetch<{ hashLote: string; totalFilas: number; expiraEn: string }>('/activos/importar/prevalidar', {
           method: 'POST',
           body: JSON.stringify({ laboratorioId: laboratorio_id, nombreArchivo: archivo.name, filas }),
           signal: opts?.signal
-        })
-      );
+        });
+      } catch (error) {
+        // RF-041 EX-01: la API rechaza el lote con 422 y el detalle por fila; se muestra en la grilla de errores.
+        const rechazo = loteRechazado(error, filas, archivo.name, laboratorio_id);
+        if (rechazo) {
+          opts?.onProgress?.(100);
+          return rechazo;
+        }
+        throw toAdapterError(error);
+      }
       opts?.onProgress?.(100);
       const filasDto: FilaPrevalidadaDTO[] = filas.map((f, i) => ({
         fila: i + 2,

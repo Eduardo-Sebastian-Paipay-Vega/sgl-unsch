@@ -43,6 +43,8 @@ export function toProblemDetails(exception: unknown, instance: string, correlati
   let errors: string[] | undefined;
   let code: string | undefined;
   let type = 'about:blank';
+  let errores: ProblemDetails['errores'];
+  let totalFilas: number | undefined;
 
   if (typeof body === 'string') {
     detail = body;
@@ -56,6 +58,11 @@ export function toProblemDetails(exception: unknown, instance: string, correlati
     }
     if (typeof fields.code === 'string') code = fields.code;
     if (typeof fields.type === 'string') type = fields.type;
+    // Solo un 422 de importación (RF-041) puede adjuntar el detalle por fila.
+    if (status === HttpStatus.UNPROCESSABLE_ENTITY && Array.isArray(fields.errores)) {
+      errores = (fields.errores as ProblemDetails['errores'])!.slice(0, 500);
+      if (typeof fields.totalFilas === 'number') totalFilas = fields.totalFilas;
+    }
   }
 
   // Un 5xx inesperado nunca filtra el mensaje interno al cliente.
@@ -69,6 +76,8 @@ export function toProblemDetails(exception: unknown, instance: string, correlati
     instance,
     ...(code ? { code } : {}),
     ...(errors ? { errors } : {}),
+    ...(errores ? { errores } : {}),
+    ...(totalFilas !== undefined ? { totalFilas } : {}),
     statusCode: status,
     message: errors ?? detail,
     path: instance,

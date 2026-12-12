@@ -1,4 +1,6 @@
 import {
+  ArrayMaxSize,
+  ArrayMinSize,
   IsArray,
   IsBoolean,
   IsEnum,
@@ -11,6 +13,7 @@ import {
   IsString,
   IsUUID,
   Max,
+  MaxLength,
   Min,
   MinLength,
   ValidateNested
@@ -110,6 +113,22 @@ export class UpdateAssetStateBodyDto {
   motivo!: string;
 }
 
+/**
+ * Fila cruda de un lote de importación (RF-041). Todos los campos son opcionales a propósito: el
+ * contenido de cada fila lo revisa el servicio y devuelve un 422 con el detalle por fila, en lugar
+ * de un 400 genérico que rechace el lote entero sin decir cuál fila falló.
+ */
+export class ImportAssetRowDto {
+  @IsOptional() @IsString() @MaxLength(100) codigoInstitucional?: string | null;
+  @IsOptional() @IsString() @MaxLength(50) codigoPatrimonialSbn?: string | null;
+  @IsOptional() @IsString() @MaxLength(100) categoria?: string | null;
+  @IsOptional() @IsString() @MaxLength(150) marca?: string | null;
+  @IsOptional() @IsString() @MaxLength(150) modelo?: string | null;
+  @IsOptional() @IsString() @MaxLength(150) numeroSerie?: string | null;
+  @IsOptional() @IsString() @MaxLength(100) posicionFisica?: string | null;
+  @IsOptional() @IsString() @MaxLength(20) fechaAdquisicion?: string | null;
+}
+
 export class PrevalidateImportBodyDto {
   @IsUUID()
   laboratorioId!: string;
@@ -118,9 +137,11 @@ export class PrevalidateImportBodyDto {
   nombreArchivo!: string;
 
   @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(1000)
   @ValidateNested({ each: true })
-  @Type(() => CreateAssetBodyDto)
-  filas!: CreateAssetBodyDto[];
+  @Type(() => ImportAssetRowDto)
+  filas!: ImportAssetRowDto[];
 }
 
 export class ConfirmImportBodyDto {
