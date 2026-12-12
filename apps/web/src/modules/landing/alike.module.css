@@ -54,3 +54,5 @@
 
 /* Contenedor del teléfono: la pantalla recortada va dentro de .deviceArt; los puntos y el pie quedan debajo (PhoneShowcase). */
 .deviceWrap{min-width:0}
+
+.devNod{display:flex;align-items:flex-end;justify-content:flex-end;gap:14px;margin-top:40px;color:#ae9fa3;font-size:12px}.devNod img{width:72px;height:auto;image-rendering:pixelated;opacity:.92;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}.devNod:hover img{transform:translateY(-4px)}.devNod span{padding-bottom:6px}@media (prefers-reduced-motion:reduce){.devNod img{transition:none}}
