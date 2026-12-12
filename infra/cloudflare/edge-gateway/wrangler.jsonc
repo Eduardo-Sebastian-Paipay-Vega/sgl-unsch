@@ -12,7 +12,11 @@
   "vars": {
     "APP_ENV": "staging",
     "DEFAULT_TENANT_ID": "00000000-0000-4000-8000-000000000001",
-    "ALLOWED_JIT_DOMAIN": "unsch.edu.pe"
+    "ALLOWED_JIT_DOMAIN": "unsch.edu.pe",
+    "LANDING_PURGE_MODE": "dry-run"
+  },
+  "triggers": {
+    "crons": ["30 7 * * *"]
   },
   "hyperdrive": [
     {

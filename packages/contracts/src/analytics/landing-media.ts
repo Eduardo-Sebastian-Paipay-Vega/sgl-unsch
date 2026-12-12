@@ -8,12 +8,7 @@
 
 import type { LandingMediaFixedSlotId } from './landing-media-collections.js';
 
-/**
- * @deprecated Catálogo del manifiesto v1 (un slot = una imagen). Solo se conserva como lectura de compatibilidad:
- * `parseLandingMediaManifest` lo necesita para migrar el `manifest.json` v1 que sigue en producción hasta la primera
- * escritura v2, y el portal lo usa para servir los prefijos antiguos. La gestión actual usa
- * `LANDING_MEDIA_FIXED_SLOT_IDS` (patrón andino y logotipo) y `LANDING_MEDIA_COLLECTION_IDS`.
- */
+/** Catálogo de slots definidos (cada uno con su imagen por defecto). La gestión usa `LANDING_MEDIA_FIXED_SLOT_IDS` y `LANDING_MEDIA_COLLECTION_IDS`. */
 export const LANDING_MEDIA_SLOT_IDS = [
   'hero',
   'patron-andino',
@@ -157,13 +152,6 @@ export interface LandingMediaEntry {
   originalMime: string;
   updatedAt: string;
   updatedBy?: string;
-}
-
-/** @deprecated Manifiesto v1: solo lectura de compatibilidad (se migra a `LandingMediaManifestV2` al leer). */
-export interface LandingMediaManifest {
-  version: 1;
-  updatedAt: string;
-  slots: Partial<Record<LandingMediaSlotId, LandingMediaEntry>>;
 }
 
 /**

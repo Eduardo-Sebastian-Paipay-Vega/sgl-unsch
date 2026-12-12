@@ -156,7 +156,11 @@ Cada fase se integra en `dev` con `pnpm lint`, `pnpm typecheck`, `pnpm test` y `
 - **Defectos corregidos:** botones Subir/Bajar de la tarjeta parecían deshabilitados (texto tenue) → ahora con borde y objetivo mínimo de 44 px; contraste de textos secundarios del portal (`#777`/`#858585` → `#5f5d5b`/`#6d6b69`, Lighthouse `color-contrast`).
 - **WCAG 2.2.2 (decisión):** el fondo del hero cambia solo cada 7 s junto a texto, así que **sí lleva botón Pausar/Reanudar** (`HeroBackdrop`, 44 px, abajo a la derecha). No aparece con una sola imagen ni con movimiento reducido (allí no hay rotación). Prueba: `HeroBackdrop.test.tsx`.
 
-### 9.2 A6 (purga de objetos huérfanos de R2): propuesta, no implementada
+### 9.2 A6 (purga de objetos huérfanos de R2): implementada en `dry-run` (12-dic-2026)
+
+> **Estado:** el líder pidió implementarla. `infra/cloudflare/edge-gateway/src/landing-media-purge.ts` corre en el cron diario `30 7 * * *` del Gateway con N = 30 días y tope de 200 borrados por barrido. Se despliega en modo `LANDING_PURGE_MODE=dry-run` (solo registra en los logs del Worker `sgl-unsch-edge-gateway-*`); para borrar de verdad, cambiar la variable a `apply` tras revisar un par de barridos. Aborta sin borrar si el manifiesto no se lee, no es v1/v2 o no referencia ninguna imagen. Pruebas: `scripts/test-landing-purge.mjs`.
+
+Propuesta original:
 
 Al eliminar o reemplazar un item, el objeto WebP queda en R2 (cachés y páginas abiertas aún lo piden). Propuesta para decisión del líder:
 
@@ -165,7 +169,11 @@ Al eliminar o reemplazar un item, el objeto WebP queda en R2 (cachés y páginas
 3. Riesgo: un manifiesto ilegible/vacío por error de lectura no debe disparar la purga (abortar si la lectura falla o devuelve v2 sin ninguna imagen cuando hay > 0 objetos recientes).
 4. Coste hoy: despreciable (≈ 9 KB por imagen WebP). Recomendación: **no purgar aún**; revisar cuando el bucket supere ~100 MB.
 
-### 9.3 Retiro de v1 (decisión con evidencia)
+### 9.3 Retiro de v1 (hecho el 12-dic-2026)
+
+> **Estado:** producción ya es `version: 2` (revisión 4, solo colección `hero`, sin prefijos de slot v1). Se retiraron `migrateV1`, `LANDING_MEDIA_LEGACY_SLOT_TARGETS`, la interfaz `LandingMediaManifest` (v1), `resolveLandingImages`/`DEFAULT_LANDING_IMAGES` y la lectura pública por prefijo de slot no fijo. Un manifiesto v1 se lee ahora como vacío (el portal usa sus imágenes por defecto) y la primera escritura lo reemplaza por un v2. `LANDING_MEDIA_SLOT_IDS` se conserva solo como catálogo de slots con su imagen por defecto.
+
+Análisis previo:
 
 - La pantalla ADMIN solo usa `/landing/imagenes` y `/landing/imagenes/{slot}` para **patrón andino y logotipo** (Identidad); portada y capturas usan solo colecciones. Hecho: esos endpoints **solo aceptan los slots fijos** (portada/capturas → 404 `LANDING_MEDIA_SLOT_NOT_FOUND`) y `listSlots` devuelve solo los dos fijos; se eliminó el código de `legacy-<slot>` en el servicio.
 - **Se conservan** `LANDING_MEDIA_SLOT_IDS`, `LandingMediaManifest` (v1) y `LANDING_MEDIA_LEGACY_SLOT_TARGETS`: el migrador `parseLandingMediaManifest` los necesita para leer el manifiesto v1 que sigue en producción hasta la primera escritura, y `readPublicObject` sirve los prefijos antiguos de items migrados (`hero/…`, `captura-*/…`). Retirarlos es posible **después** de comprobar que `manifest.json` de producción ya es v2 y que no quedan `src` con prefijo de slot v1.

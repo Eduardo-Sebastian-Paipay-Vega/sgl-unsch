@@ -5,6 +5,7 @@ import { SessionDO, type StoredSession } from './durable-objects/session-do';
 import { handleR2StorageRequest, type R2BucketLike } from './r2-handler';
 import { eventToNotification, parseNotificationMessage } from '../../workers/notifications/src/rules';
 import { handleLandingMediaRequest, LANDING_MEDIA_PATH_PREFIX } from './landing-media-handler';
+import { runLandingPurge, type PurgeBucket } from './landing-media-purge';
 
 export { LabRoomDO, SessionDO };
 
@@ -28,7 +29,10 @@ export interface Env {
   R2_SIGNING_SECRET?: string;
   SESSION_DO: DoNamespaceLike;
   LAB_ROOM_DO: DoNamespaceLike;
-  EVIDENCE_R2?: R2BucketLike;
+  EVIDENCE_R2?: R2BucketLike & Partial<PurgeBucket>;
+  /** `apply` borra los huérfanos del landing; por defecto solo registra (dry-run). */
+  LANDING_PURGE_MODE?: string;
+  LANDING_PURGE_MIN_AGE_DAYS?: string;
   CONFIG_KV?: {
     get(key: string): Promise<string | null>;
     put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
@@ -385,6 +389,13 @@ const worker = {
   },
 
   /** Consumidor idempotente de Cloudflare Queues (entrega at-least-once, IMP-09). */
+  /** Cron diario: purga diferida de imágenes huérfanas del landing (A6). */
+  async scheduled(_event: unknown, env: Env): Promise<void> {
+    const bucket = env.EVIDENCE_R2 as PurgeBucket | undefined;
+    if (!bucket?.list || !bucket.delete) return;
+    await runLandingPurge({ ...env, EVIDENCE_R2: bucket });
+  },
+
   async queue(batch: { messages: QueueMessage[] }, env: Env): Promise<void> {
     for (const msg of batch.messages) {
       try {

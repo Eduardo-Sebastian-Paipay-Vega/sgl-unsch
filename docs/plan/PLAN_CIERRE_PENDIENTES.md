@@ -50,8 +50,8 @@ Cada paso desbloquea los siguientes; no se puede delegar a un agente porque usa 
 | :-- | :-- | :-- |
 | C-1 | B-7, B-9 | P1 por fases F1–F5 de `PLAN_ASISTENTE_IA_BUSQUEDA.md` (Vectorize, AI Gateway, `POST /api/v1/public/asistente`, búsqueda con filtro por permisos, evaluación de inyección) |
 | C-2 | B-8 | Conectar `cdnImageUrl` a las imágenes del landing y de activos; añadir CSP con `static.cloudflareinsights.com` si se activa Web Analytics; aplicar `infra/cloudflare/access/access-admin.json` probando primero `/auditoria` |
-| C-3 | B-10 | Cron del Worker que borra objetos de R2 sin referencia en el manifiesto con más de N días |
-| C-4 | `manifest.json` de producción en `version: 2` | Retirar `LANDING_MEDIA_SLOT_IDS`, `LandingMediaManifest` v1 y los prefijos de slot (PLAN_CARRUSELES §9.4); regenerar `routes-map.json` a mano y `matriz-rol-operacion.md` |
+| C-3 ✅ (dry-run) | B-10 | Cron del Worker que borra objetos de R2 sin referencia en el manifiesto con más de N días |
+| C-4 ✅ | `manifest.json` de producción en `version: 2` | Retirar `LANDING_MEDIA_SLOT_IDS`, `LandingMediaManifest` v1 y los prefijos de slot (PLAN_CARRUSELES §9.4); regenerar `routes-map.json` a mano y `matriz-rol-operacion.md` |
 | C-5 | B-11 | Plan y fichas de P9, probablemente en M6 |
 | C-6 | B-5 | Pantallas de descarga del PDF del dossier (nuevo endpoint y CHG propio, excluido de CHG-0008) |
 

@@ -34,55 +34,9 @@ describe('parseLandingMediaManifest (manifiesto de imágenes del portal)', () =>
     }
   );
 
-  it('migra el v1 vacío que hoy publica producción', () => {
-    const migrated = parseLandingMediaManifest({ version: 1, updatedAt: '1970-01-01T00:00:00.000Z', slots: {} });
-    expect(migrated).toMatchObject({ version: 2, revision: 0, slots: {}, collections: {} });
-  });
-
-  it('migra cada slot v1 a su colección o slot fijo, con el texto de la imagen que sustituía', () => {
-    const migrated = parseLandingMediaManifest({
-      version: 1,
-      updatedAt: '2026-12-11T10:00:00.000Z',
-      slots: {
-        hero: image('hero', { slot: 'hero' }),
-        logo: image('logo', { slot: 'logo', updatedBy: 'admin@unsch.edu.pe' }),
-        'patron-andino': image('patron-andino', { slot: 'patron-andino' }),
-        'captura-analitica': image('captura-analitica', { slot: 'captura-analitica' }),
-        'captura-inventario': image('captura-inventario', { slot: 'captura-inventario' }),
-        'captura-movil-incidencias': image('captura-movil-incidencias', { slot: 'captura-movil-incidencias' })
-      }
-    });
-
-    expect(migrated.updatedAt).toBe('2026-12-11T10:00:00.000Z');
-    expect(migrated.slots.logo).toMatchObject({ slot: 'logo', updatedBy: 'admin@unsch.edu.pe' });
-    expect(migrated.slots['patron-andino']?.src).toBe(`/api/v1/public/landing-media/patron-andino/${HASH}.webp`);
-
-    expect(migrated.collections.hero).toEqual([
-      expect.objectContaining({ id: 'legacy-hero', alt: 'Laboratorio de la UNSCH', src: image('hero').src })
-    ]);
-
-    const escritorio = getLandingMediaCollection('capturas-escritorio');
-    // El orden sigue el de las pestañas (inventario antes que analítica), no el de las claves del JSON.
-    expect(migrated.collections['capturas-escritorio']).toEqual([
-      expect.objectContaining({ id: 'legacy-captura-inventario', area: 'inventario', alt: escritorio.defaults[0]?.alt, pie: escritorio.defaults[0]?.pie }),
-      expect.objectContaining({ id: 'legacy-captura-analitica', area: 'analitica', pie: escritorio.defaults[3]?.pie })
-    ]);
-    expect(migrated.collections['capturas-movil']).toEqual([
-      expect.objectContaining({ id: 'legacy-captura-movil-incidencias', area: 'soporte' })
-    ]);
-  });
-
-  it('v1: descarta rutas fuera del prefijo público y slots desconocidos', () => {
-    const migrated = parseLandingMediaManifest({
-      version: 1,
-      slots: {
-        hero: image('hero', { src: 'https://evil.example/x.webp' }),
-        favicon: image('favicon'),
-        'captura-soporte': image('captura-soporte', { width: 0 })
-      }
-    });
-    expect(migrated.collections).toEqual({});
-    expect(migrated.slots).toEqual({});
+  it('un manifiesto v1 ya no se migra (producción es v2 desde el 12-dic-2026): queda vacío', () => {
+    const parsed = parseLandingMediaManifest({ version: 1, updatedAt: '2026-12-11T10:00:00.000Z', slots: { hero: image('hero', { slot: 'hero' }) } });
+    expect(parsed).toMatchObject({ version: 2, revision: 0, slots: {}, collections: {} });
   });
 
   it('v2: conserva revisión, orden y metadatos válidos', () => {

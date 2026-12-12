@@ -25,7 +25,6 @@ import {
   isLandingMediaArea,
   isLandingMediaCollectionId,
   isLandingMediaFixedSlotId,
-  isLandingMediaSlotId,
   parseLandingMediaManifest,
   type CreateLandingMediaItemDto,
   type LandingMediaCollectionDefinition,
@@ -329,7 +328,7 @@ export class LandingMediaService {
 
   /** Lectura de objetos públicos (solo en desarrollo local: en Cloudflare los sirve el edge-gateway). */
   async readPublicObject(prefix: string, fileName: string): Promise<Buffer> {
-    if (!(isLandingMediaCollectionId(prefix) || isLandingMediaSlotId(prefix)) || !PUBLIC_FILE_RE.test(fileName)) {
+    if (!(isLandingMediaCollectionId(prefix) || isLandingMediaFixedSlotId(prefix)) || !PUBLIC_FILE_RE.test(fileName)) {
       throw new NotFoundException({ code: 'LANDING_MEDIA_NOT_FOUND', message: 'Imagen no encontrada' });
     }
     const obj = await this.store.get(`${LANDING_MEDIA_R2_PREFIX}/${prefix}/${fileName}`);

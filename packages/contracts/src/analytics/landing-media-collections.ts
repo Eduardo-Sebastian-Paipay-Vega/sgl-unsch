@@ -227,22 +227,6 @@ export interface ReorderLandingMediaItemsDto {
 /** Ruta pública válida de una imagen gestionada; cualquier otra se descarta. */
 export const LANDING_MEDIA_MANAGED_SRC_RE = /^\/api\/v1\/public\/landing-media\/[a-z0-9-]+\/[a-f0-9]{16}\.webp$/;
 
-export type LandingMediaLegacySlotTarget =
-  | { collection: LandingMediaCollectionId; defaultIndex: number }
-  | { slot: LandingMediaFixedSlotId };
-
-/** Dónde termina cada slot del manifiesto v1 al migrarlo a v2 (y a dónde apuntan los endpoints por slot). */
-export const LANDING_MEDIA_LEGACY_SLOT_TARGETS: Readonly<Record<string, LandingMediaLegacySlotTarget>> = {
-  hero: { collection: 'hero', defaultIndex: 0 },
-  'patron-andino': { slot: 'patron-andino' },
-  logo: { slot: 'logo' },
-  'captura-inventario': { collection: 'capturas-escritorio', defaultIndex: 0 },
-  'captura-soporte': { collection: 'capturas-escritorio', defaultIndex: 1 },
-  'captura-laboratorios': { collection: 'capturas-escritorio', defaultIndex: 2 },
-  'captura-analitica': { collection: 'capturas-escritorio', defaultIndex: 3 },
-  'captura-movil-incidencias': { collection: 'capturas-movil', defaultIndex: 0 }
-};
-
 export function emptyLandingMediaManifest(): LandingMediaManifestV2 {
   return { version: 2, revision: 0, updatedAt: new Date(0).toISOString(), slots: {}, collections: {} };
 }
@@ -349,39 +333,13 @@ function parseV2(raw: UnknownRecord): LandingMediaManifestV2 {
   return manifest;
 }
 
-/** v1 → v2: cada slot reemplazado pasa a su colección con el texto por defecto de la imagen que sustituía. */
-function migrateV1(raw: UnknownRecord): LandingMediaManifestV2 {
-  const manifest = emptyLandingMediaManifest();
-  manifest.updatedAt = toIso(raw.updatedAt);
-  const slots = isRecord(raw.slots) ? raw.slots : {};
-  for (const [slotId, target] of Object.entries(LANDING_MEDIA_LEGACY_SLOT_TARGETS)) {
-    const value = slots[slotId];
-    if (!isRecord(value) || !hasValidImage(value)) continue;
-    if ('slot' in target) {
-      const entry = parseEntry(value, target.slot);
-      if (entry) manifest.slots[target.slot] = entry;
-      continue;
-    }
-    const definition = getLandingMediaCollection(target.collection);
-    const fallback = definition.defaults[target.defaultIndex];
-    const item = parseItem(
-      { ...value, id: `legacy-${slotId}`, alt: fallback?.alt, pie: fallback?.pie, area: fallback?.area },
-      definition
-    );
-    if (!item) continue;
-    (manifest.collections[target.collection] ??= []).push(item);
-  }
-  return manifest;
-}
-
 /**
- * Lee un manifiesto en cualquier versión y devuelve un v2 saneado: descarta slots, colecciones e items desconocidos
+ * Lee un manifiesto v2 y devuelve uno saneado (un v1 ya no se migra: producción es v2 desde 12-dic-2026): descarta slots, colecciones e items desconocidos
  * o inválidos (rutas fuera del prefijo público, sin alt, sin área cuando se exige), ids repetidos y excedentes.
  * Nunca lanza: ante un contenido ilegible devuelve un manifiesto vacío y el portal usa sus imágenes por defecto.
  */
 export function parseLandingMediaManifest(raw: unknown): LandingMediaManifestV2 {
   if (!isRecord(raw)) return emptyLandingMediaManifest();
   if (raw.version === 2) return parseV2(raw);
-  if (raw.version === 1) return migrateV1(raw);
   return emptyLandingMediaManifest();
 }

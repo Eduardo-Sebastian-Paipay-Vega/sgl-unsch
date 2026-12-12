@@ -208,7 +208,7 @@ describe('Colecciones de imágenes del portal (F2 carruseles)', () => {
     });
   });
 
-  describe('compatibilidad con el manifiesto v1 y los endpoints por slot', () => {
+  describe('manifiesto v1 retirado y endpoints por slot', () => {
     const v1 = (slots: Record<string, unknown>) =>
       Buffer.from(JSON.stringify({ version: 1, updatedAt: '2026-12-11T10:00:00.000Z', slots }), 'utf8');
     const v1Entry = (slot: string) => ({
@@ -222,22 +222,17 @@ describe('Colecciones de imágenes del portal (F2 carruseles)', () => {
       updatedAt: '2026-12-11T10:00:00.000Z'
     });
 
-    it('lee un manifiesto v1 como colecciones y lo persiste como v2 en la primera escritura', async () => {
+    it('un manifiesto v1 ya no se migra: se lee vacío y la primera escritura lo reemplaza por un v2', async () => {
       const store = new MemoryStore();
       store.objects.set(LANDING_MEDIA_MANIFEST_KEY, v1({ hero: v1Entry('hero'), 'captura-soporte': v1Entry('captura-soporte') }));
       const service = new LandingMediaService(store);
 
       const collections = await service.listCollections();
-      expect(collections.find((c) => c.id === 'hero')?.items.map((i) => i.id)).toEqual(['legacy-hero']);
-      expect(collections.find((c) => c.id === 'capturas-escritorio')?.items[0]).toMatchObject({ id: 'legacy-captura-soporte', area: 'soporte' });
-      expect(collections.every((c) => c.revision === 0)).toBe(true);
-      // Aún no se escribió nada: el almacén conserva el v1 original.
-      expect(store.manifest().version).toBe(1);
+      expect(collections.every((c) => c.items.length === 0 && c.revision === 0)).toBe(true);
 
       await service.addItem('hero', await img(7), { alt: 'Nueva portada' }, 0, admin);
       expect(store.manifest()).toMatchObject({ version: 2, revision: 1 });
-      expect(store.manifest().collections.hero.map((i: { id: string }) => i.id)).toEqual(['legacy-hero', expect.any(String)]);
-      expect(store.manifest().collections['capturas-escritorio'][0].id).toBe('legacy-captura-soporte');
+      expect(store.manifest().collections.hero).toHaveLength(1);
     });
 
     it('replace/restore por slot solo atienden los slots fijos; portada y capturas son 404', async () => {
