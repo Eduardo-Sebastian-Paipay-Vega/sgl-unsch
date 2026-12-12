@@ -233,14 +233,14 @@
     },
     {
       "id": "CHG-0006",
-      "title": "API externa temporal Render + Neon con sesiones Cloudflare Durable Objects",
+      "title": "Adoptar Neon para staging y producción Cloudflare",
       "date": "2026-12-10",
       "type": "ARCHITECTURE",
       "criticality": "C4",
-      "status": "PROPOSED",
+      "status": "APPROVED",
       "requester": "Líder de proyecto",
       "owner": "Codex",
-      "approver": "Autorización explícita en conversación previa",
+      "approver": "Líder de proyecto (confirmación explícita del 10-dic-2026)",
       "dimensions": [
         "arquitectura",
         "infraestructura",
@@ -264,15 +264,15 @@
         "CHG-0004"
       ],
       "breakingChange": false,
-      "impactSummary": "Entorno alternativo temporal para hospedar NestJS/Neon; el staging canónico permanece Cloudflare según ADR-004 y producción queda abierta en D-CF-03.",
-      "rollbackPlan": "Retirar workflow y configuración opcionales de Render/Neon; preservar recursos Cloudflare, ADR-004 y flujos existentes.",
+      "impactSummary": "Neon sustituye a PlanetScale como base de staging y producción. NestJS en Cloudflare Container usa la URL directa de Neon (sin -pooler, que rompe el aislamiento RLS por sesión); Workers y Workflows acceden por Hyperdrive. Render queda fuera de la topología.",
+      "rollbackPlan": "Revertir la selección de proveedor mediante un nuevo ADR/CHG autorizado y cambiar los IDs y secretos de base e Hyperdrive; no borrar proyecto/branches Neon ni datos hasta confirmación del líder.",
       "evidences": [],
       "git": {
-        "branch": "architecture/CHG-0006-api-externa-temporal-render-neon-con-ses",
+        "branch": "architecture/CHG-0006-adoptar-neon-para-staging-cloudflare",
         "commitPrefix": "feat(CHG-0006): ",
         "pr": null
       },
-      "docSync": false,
+      "docSync": true,
       "repoSync": false
     },
     {
