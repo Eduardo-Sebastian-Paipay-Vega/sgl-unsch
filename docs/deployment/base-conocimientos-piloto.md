@@ -50,10 +50,29 @@ residuos), instalación/reinstalación estándar de imagen del laboratorio, pré
 traslado y baja de activos (flujo patrimonial), lectura de la etiqueta QR/SBN, y las preguntas que más se repitan en
 las incidencias del piloto (extraídas de `tickets_incidencia`, con autorización).
 
-## Carga
+## Semilla revisable y carga
 
-- `articulos_conocimiento.csv` + `scripts/cargar-piloto.mjs` (ver [`carga-inicial-piloto.md`](carga-inicial-piloto.md) §1): columnas
-  `titulo,categoria_falla,sintomas,solucion_pasos`. Es idempotente por título.
-- O uno a uno en `/base-conocimientos` como `ADMIN`/`TECNICO`.
-- La búsqueda actual (`GET /conocimiento/articulos?q=`) filtra solo por título (`ilike`); para el asistente se
-  necesitará búsqueda sobre síntomas/pasos (embeddings o texto completo) → alcance de P1, no de esta carga.
+La fuente revisable es [`database/seeds/conocimiento/articulos_piloto.json`](../../database/seeds/conocimiento/articulos_piloto.json):
+los 13 artículos con `estado_revision`, `revisado_por` y `fecha_revision`. Todos nacen en **`BORRADOR`**.
+
+Flujo de revisión (RN-MNT-27, fuera del sistema hasta que se implemente la aprobación):
+
+1. Un técnico de nivel superior lee cada artículo en el JSON (o en el pull request), lo corrige y lo adapta a los equipos reales.
+2. Si lo aprueba, cambia en el JSON `estado_revision` a `APROBADO` y completa `revisado_por` y `fecha_revision` (AAAA-MM-DD). El cargador rechaza un `APROBADO` sin esos datos.
+3. Se integra en `dev` por pull request (la revisión queda en el historial de Git).
+
+Cargador `scripts/cargar-articulos-conocimiento.mjs` (solo inserta los `APROBADO`; idempotente por título; autor = primer `ADMIN`):
+
+```powershell
+node scripts/cargar-articulos-conocimiento.mjs --listar                       # sin base de datos: estado de cada artículo
+node --env-file=.env scripts/cargar-articulos-conocimiento.mjs                # ensayo contra una base local: inserta y revierte
+node --env-file=.env scripts/cargar-articulos-conocimiento.mjs --apply        # confirma
+```
+
+Igual que `cargar-piloto.mjs`, se niega a ejecutar contra una base no local sin `--permitir-remoto`; cargar en producción requiere
+autorización del líder y la revisión completada. La carga de producción sigue **sin ejecutarse**.
+
+Alternativas: `articulos_conocimiento.csv` + `scripts/cargar-piloto.mjs` (misma plantilla, sin flujo de revisión; `pnpm test:piloto` comprueba que
+el CSV y el JSON tengan los mismos títulos y pasos, así que si edita uno, edite el otro) o uno a uno en `/base-conocimientos` como `ADMIN`/`TECNICO`.
+La búsqueda actual (`GET /conocimiento/articulos?q=`) filtra solo por título (`ilike`); para el asistente se
+necesitará búsqueda sobre síntomas/pasos (embeddings o texto completo) → alcance de P1, no de esta carga.

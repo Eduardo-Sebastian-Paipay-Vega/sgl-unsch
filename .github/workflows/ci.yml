@@ -65,6 +65,9 @@ jobs:
       - name: Pruebas de Workers y artefactos Cloudflare (sin despliegue)
         run: pnpm test:cloudflare
 
+      - name: Pruebas de la carga piloto (cliente pg simulado, sin base de datos)
+        run: pnpm test:piloto
+
       - name: Exportar el contrato OpenAPI
         run: pnpm --filter @sgl-unsch/api run openapi:export
 
