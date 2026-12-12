@@ -42,6 +42,8 @@ Ramas locales ya fusionadas en `dev` (se pueden descartar): `claude/carruseles-f
 
 ## 3. Pendientes de implementación (para una sesión de código)
 
+> **Actualizado el 12-dic-2026:** el orden de trabajo vigente está en [`PLAN_CIERRE_PENDIENTES.md`](PLAN_CIERRE_PENDIENTES.md). P3, P5, P6, P7 y P8 avanzaron en esa fecha; la lista siguiente queda como antecedente.
+
 Prioridad sugerida de arriba abajo. Cada uno tiene su plan detallado en `PENDIENTES_PLANES_DE_IMPLEMENTACION.md`.
 
 1. **P1 — Asistente IA y búsqueda con Cloudflare** (Workers AI + Vectorize, RAG). **Bloqueado** por H-1 y por el corpus de conocimiento vacío (hay un borrador en `docs/deployment/base-conocimientos-piloto.md`).
