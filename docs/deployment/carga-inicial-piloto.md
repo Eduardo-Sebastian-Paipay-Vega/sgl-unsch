@@ -13,6 +13,9 @@ Procedimiento para dejar la base con estructura organizacional, activos y usuari
 | Plantillas CSV (con filas de **ejemplo ficticias**) | [`plantillas-piloto/`](plantillas-piloto/) |
 | Cargador de estructura, usuarios y artículos (ensayo por defecto) | `scripts/cargar-piloto.mjs` |
 | Verificador previo del CSV de activos | `scripts/validar-activos-csv.mjs` |
+| CSV de ejemplo válidos y defectuosos para probar Importar Lote | [`ejemplos-importar-lote/`](ejemplos-importar-lote/) |
+| Semilla revisable de artículos y su cargador | `database/seeds/conocimiento/articulos_piloto.json`, `scripts/cargar-articulos-conocimiento.mjs` |
+| Pruebas automáticas de los cargadores (sin base real) | `pnpm test:piloto` (`scripts/test-piloto.mjs`) |
 | Artículos de conocimiento a cargar primero y su plantilla | [`base-conocimientos-piloto.md`](base-conocimientos-piloto.md) |
 | Datos de ejemplo para local/pruebas (ya existían) | `database/seeds/02_datos_demo.sql` vía `pnpm db:seed` |
 
@@ -99,10 +102,14 @@ El estado inicial de cada activo es el por defecto (`OPERATIVO`, `DISPONIBLE`, `
 
 1. Parta de `plantillas-piloto/activos_importar_lote.csv` (o del botón *Descargar plantilla*, que hoy trae solo 6
    columnas: sin SBN ni fecha, pero el asistente acepta las 8).
-2. **Verifique antes de subir:**
+2. **Verifique antes de subir** (mismos códigos de error que el servidor):
    ```powershell
    node scripts/validar-activos-csv.mjs C:\ruta\activos-lab-is-01.csv
    ```
+   Para ensayar la pantalla sin datos reales use [`ejemplos-importar-lote/`](ejemplos-importar-lote/):
+   `activos_validos.csv` y `activos_validos_punto_y_coma.csv` deben prevalidar sin errores;
+   `activos_defectuosos.csv` debe responder 422 con los 10 errores listados en `activos_defectuosos.esperado.json`
+   (fila, columna y código). Los ejemplos válidos usan códigos `PRUEBA-*`: **no los confirme en producción**.
 3. En la pantalla: elegir laboratorio → subir CSV → **Prevalidar** → **Confirmar** dentro de los **15 min** del hash
    (si vence, volver a prevalidar; confirmar dos veces el mismo hash no duplica, RN-ACT-61).
 4. Confirmar en *Activos TI* que el conteo coincide y que cada activo tiene su QR.
@@ -117,8 +124,10 @@ Para activos sueltos use **Activos TI → Nuevo Activo** (`POST /activos`).
 
 ## 4. Base de Conocimientos
 
-Ver [`base-conocimientos-piloto.md`](base-conocimientos-piloto.md). Con `articulos_conocimiento.csv` el cargador
-los inserta (autor = primer `ADMIN`); o publíquelos uno a uno en **Base Conocimientos** (`/base-conocimientos`, `ADMIN`/`TECNICO`).
+Ver [`base-conocimientos-piloto.md`](base-conocimientos-piloto.md). Dos caminos: la semilla revisable
+`database/seeds/conocimiento/articulos_piloto.json` con `scripts/cargar-articulos-conocimiento.mjs` (solo inserta artículos
+`APROBADO`; autor = primer `ADMIN`), o publicarlos uno a uno en **Base Conocimientos** (`/base-conocimientos`, `ADMIN`/`TECNICO`).
+`articulos_conocimiento.csv` sigue en las plantillas y `cargar-piloto.mjs` lo carga tal cual (sin flujo de revisión); evite usar ambos.
 
 ## 5. Datos de ejemplo para local y pruebas (opcional)
 
@@ -138,6 +147,8 @@ pnpm db:seed -- --base  # solo catálogo, laboratorios base y usuarios canónico
 
 ## 6. Verificación y reversa
 
+- Antes de tocar una base: `pnpm test:piloto` (22 pruebas con un `pg` simulado: ensayo revierte, `--apply` confirma, idempotencia,
+  rechazo de destino remoto y de CSV inválidos). Nunca se ha ejecutado `--apply` contra Neon desde estas pruebas.
 - Ensayo del cargador: imprime el resumen de lo que insertaría y revierte; sin `--apply` la base no cambia.
 - Tras aplicar: contar `laboratorios`, `activos`, `usuarios` y `articulos_conocimiento`, y entrar con cada rol.
 - Reversa: `usuarios`/`activos` tienen auditoría WORM y FK `RESTRICT`; no se borra, se **desactiva**

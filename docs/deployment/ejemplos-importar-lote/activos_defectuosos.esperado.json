@@ -1,0 +1,15 @@
+{
+  "_comentario": "Errores esperados por activos_defectuosos.csv (fila 1 = cabecera). Los verifican scripts/test-piloto.mjs y apps/api/test/unit/import-fixtures.spec.ts contra el validador del servidor.",
+  "errores": [
+    { "fila": 3, "columna": "codigoInstitucional", "codigo": "CODIGO_FORMATO" },
+    { "fila": 4, "columna": "codigoInstitucional", "codigo": "CODIGO_DUPLICADO_ARCHIVO" },
+    { "fila": 5, "columna": "categoria", "codigo": "CATEGORIA_INVALIDA" },
+    { "fila": 6, "columna": "marca", "codigo": "MARCA_VACIA" },
+    { "fila": 7, "columna": "modelo", "codigo": "MODELO_VACIO" },
+    { "fila": 8, "columna": "numeroSerie", "codigo": "SERIE_DUPLICADA_ARCHIVO" },
+    { "fila": 9, "columna": "codigoPatrimonialSbn", "codigo": "SBN_FORMATO" },
+    { "fila": 10, "columna": "codigoPatrimonialSbn", "codigo": "SBN_DUPLICADO_ARCHIVO" },
+    { "fila": 11, "columna": "fechaAdquisicion", "codigo": "FECHA_INVALIDA" },
+    { "fila": 12, "columna": "fechaAdquisicion", "codigo": "FECHA_INVALIDA" }
+  ]
+}

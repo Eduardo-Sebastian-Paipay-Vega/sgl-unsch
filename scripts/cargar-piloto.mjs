@@ -81,9 +81,11 @@ export function leerCsv(file) {
   const [header, ...data] = parseCsv(fs.readFileSync(file, 'utf8'));
   if (!header) return [];
   const keys = header.map((h) => h.trim().toLowerCase());
+  // `_fila` cuenta la cabecera como 1 y también las líneas de comentario, para que coincida con lo que ve el usuario.
   return data
-    .filter((cells) => !(cells[0] ?? '').startsWith('#'))
-    .map((cells, i) => ({ _fila: i + 2, ...Object.fromEntries(keys.map((k, j) => [k, cells[j] ?? ''])) }));
+    .map((cells, i) => ({ cells, fila: i + 2 }))
+    .filter(({ cells }) => !(cells[0] ?? '').startsWith('#'))
+    .map(({ cells, fila }) => ({ _fila: fila, ...Object.fromEntries(keys.map((k, j) => [k, cells[j] ?? ''])) }));
 }
 
 export function generarPassword() {
@@ -97,7 +99,7 @@ async function hashPassword(password) {
   return `scrypt$${salt}$${derived.toString('hex')}`; // mismo formato que password-hasher.ts
 }
 
-function arg(name) {
+export function arg(name) {
   const i = process.argv.indexOf(name);
   return i >= 0 ? process.argv[i + 1] : undefined;
 }
@@ -107,28 +109,39 @@ function csvEscape(v) {
   return /[",;\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
-async function main() {
-  const apply = process.argv.includes('--apply');
-  if (apply && !arg('--dir')) throw new Error('--apply exige --dir con la copia de las plantillas ya editada (las plantillas incluyen filas de ejemplo).');
-  const dir = path.resolve(arg('--dir') ?? path.join(rootDir, 'docs', 'deployment', 'plantillas-piloto'));
-  const dbUrl = process.env.DATABASE_URL;
-  if (!dbUrl) throw new Error('DATABASE_URL no está definida (use node --env-file=.env).');
+/** Lee las cinco plantillas de un directorio (los archivos ausentes equivalen a listas vacías). */
+export function leerPlantillas(dir) {
+  return {
+    facultades: leerCsv(path.join(dir, 'facultades.csv')),
+    escuelas: leerCsv(path.join(dir, 'escuelas.csv')),
+    labs: leerCsv(path.join(dir, 'laboratorios.csv')),
+    usuarios: leerCsv(path.join(dir, 'usuarios_piloto.csv')),
+    articulos: leerCsv(path.join(dir, 'articulos_conocimiento.csv'))
+  };
+}
 
-  const host = new URL(dbUrl).hostname;
-  const esLocal = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(host);
-  if (!esLocal && !process.argv.includes('--permitir-remoto')) {
-    throw new Error('DATABASE_URL no es local. Por seguridad se niega a ejecutar; use --permitir-remoto solo si es intencional.');
+/** Valida los artículos (RF-073 VAL-01/02). `archivo` solo se usa para el mensaje. */
+export function validarArticulos(articulos, archivo = 'articulos_conocimiento.csv') {
+  const errores = [];
+  const err = (fila, msg) => errores.push(`${archivo} fila ${fila}: ${msg}`);
+  const titulos = new Set();
+  for (const a of articulos) {
+    const titulo = a.titulo ?? '';
+    if (titulo.length <= 10) err(a._fila, 'titulo debe tener más de 10 caracteres (RF-073 VAL-01)');
+    if (titulo.length > 200) err(a._fila, 'titulo no puede superar 200 caracteres (VARCHAR(200))');
+    if (titulos.has(titulo.toLowerCase())) err(a._fila, `titulo repetido en el archivo: «${titulo}»`);
+    titulos.add(titulo.toLowerCase());
+    if (!CATEGORIAS_FALLA.includes(a.categoria_falla)) err(a._fila, `categoria_falla debe ser ${CATEGORIAS_FALLA.join(' | ')}`);
+    if (!a.sintomas || !a.solucion_pasos) err(a._fila, 'sintomas y solucion_pasos son obligatorios');
+    if (/(contraseña|password|token|clave)\s*[:=]/i.test(`${a.sintomas} ${a.solucion_pasos}`)) err(a._fila, 'no incluya contraseñas ni tokens (RF-073 VAL-02)');
   }
+  return errores;
+}
 
-  const facultades = leerCsv(path.join(dir, 'facultades.csv'));
-  const escuelas = leerCsv(path.join(dir, 'escuelas.csv'));
-  const labs = leerCsv(path.join(dir, 'laboratorios.csv'));
-  const usuarios = leerCsv(path.join(dir, 'usuarios_piloto.csv'));
-  const articulos = leerCsv(path.join(dir, 'articulos_conocimiento.csv'));
-
+/** Devuelve la lista de errores de validación de las plantillas (vacía si todo es correcto). */
+export function validarPlantillas({ facultades = [], escuelas = [], labs = [], usuarios = [], articulos = [] }) {
   const errores = [];
   const err = (archivo, fila, msg) => errores.push(`${archivo} fila ${fila}: ${msg}`);
-
   for (const f of facultades) if (f.codigo_oficial.length < 2 || f.nombre.length < 3) err('facultades.csv', f._fila, 'codigo_oficial (≥2) y nombre (≥3) son obligatorios');
   for (const e of escuelas) if (!e.facultad_codigo || e.codigo_oficial.length < 2 || e.nombre.length < 3) err('escuelas.csv', e._fila, 'facultad_codigo, codigo_oficial y nombre son obligatorios');
   for (const l of labs) {
@@ -144,28 +157,77 @@ async function main() {
     if (u.rol === 'RESPONSABLE_FACULTAD' && !u.facultad_codigos) err('usuarios_piloto.csv', u._fila, 'RESPONSABLE_FACULTAD requiere facultad_codigos');
     if (u.rol !== 'RESPONSABLE_FACULTAD' && !u.laboratorio_codigos) err('usuarios_piloto.csv', u._fila, `${u.rol} requiere laboratorio_codigos`);
   }
-  for (const a of articulos) {
-    if (a.titulo.length <= 10) err('articulos_conocimiento.csv', a._fila, 'titulo debe tener más de 10 caracteres (RF-073 VAL-01)');
-    if (!CATEGORIAS_FALLA.includes(a.categoria_falla)) err('articulos_conocimiento.csv', a._fila, `categoria_falla debe ser ${CATEGORIAS_FALLA.join(' | ')}`);
-    if (!a.sintomas || !a.solucion_pasos) err('articulos_conocimiento.csv', a._fila, 'sintomas y solucion_pasos son obligatorios');
-    if (/(contraseña|password|token|clave)\s*[:=]/i.test(`${a.sintomas} ${a.solucion_pasos}`)) err('articulos_conocimiento.csv', a._fila, 'no incluya contraseñas ni tokens (RF-073 VAL-02)');
-  }
-  if (errores.length) {
-    console.error(`✗ ${errores.length} error(es) en los CSV:\n  - ${errores.join('\n  - ')}`);
-    process.exit(1);
-  }
+  errores.push(...validarArticulos(articulos));
+  return errores;
+}
 
-  const client = new pg.Client({ connectionString: dbUrl });
-  await client.connect();
+/**
+ * Comprueba que el destino sea local. Devuelve el host; lanza si es remoto sin `permitirRemoto`.
+ * Nunca incluye la URL completa (ni credenciales) en el mensaje.
+ */
+export function verificarDestino(dbUrl, { permitirRemoto = false } = {}) {
+  if (!dbUrl) throw new Error('DATABASE_URL no está definida (use node --env-file=.env).');
+  let host;
+  try {
+    host = new URL(dbUrl).hostname;
+  } catch {
+    throw new Error('DATABASE_URL no es una URL válida.');
+  }
+  const esLocal = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(host);
+  if (!esLocal && !permitirRemoto) {
+    throw new Error('DATABASE_URL no es local. Por seguridad se niega a ejecutar; use --permitir-remoto solo si es intencional.');
+  }
+  return host;
+}
+
+const one = async (client, sql, params) => (await client.query(sql, params)).rows[0];
+
+/** Inserta artículos de forma idempotente por título; devuelve cuántos se insertaron. */
+export async function insertarArticulos(client, articulos, autorId) {
+  let n = 0;
+  for (const a of articulos) {
+    const r = await client.query(
+      `INSERT INTO articulos_conocimiento (tenant_id, titulo, categoria_falla, sintomas, solucion_pasos, autor_id)
+       SELECT $1::uuid, $2::text, $3::text, $4::text, $5::text, $6::uuid
+        WHERE NOT EXISTS (SELECT 1 FROM articulos_conocimiento WHERE tenant_id = $1 AND titulo = $2)`,
+      [TENANT_ID, a.titulo, a.categoria_falla, a.sintomas, a.solucion_pasos, autorId]
+    );
+    n += r.rowCount;
+  }
+  return n;
+}
+
+/** Primer usuario ADMIN del tenant (autor de los artículos). */
+export async function resolverAutorAdmin(client) {
+  const autor = await one(
+    client,
+    `SELECT u.id FROM usuarios u JOIN usuario_roles ur ON ur.usuario_id = u.id JOIN roles r ON r.id = ur.rol_id
+      WHERE r.codigo_rol = 'ADMIN' AND u.tenant_id = $1 ORDER BY u.creado_en LIMIT 1`,
+    [TENANT_ID]
+  );
+  if (!autor) throw new Error('No hay un usuario ADMIN que figure como autor de los artículos.');
+  return autor.id;
+}
+
+/** Abre la transacción y fija el tenant; verifica que exista el tenant institucional. */
+export async function iniciarTransaccionTenant(client) {
+  await client.query('BEGIN');
+  await client.query("SELECT set_config('app.tenant_id', $1, true)", [TENANT_ID]);
+  const tenant = await client.query('SELECT tipo_tenant FROM tenants WHERE id = $1', [TENANT_ID]);
+  if (tenant.rows[0]?.tipo_tenant !== 'INSTITUCION') throw new Error('No existe el tenant institucional: ¿migraciones aplicadas?');
+}
+
+/**
+ * Ejecuta la carga sobre un cliente `pg` ya conectado. Con `apply` confirma (COMMIT); sin él revierte (ROLLBACK).
+ * Devuelve `{ resumen, credenciales }`; las contraseñas viven solo en memoria hasta que el llamador las escriba.
+ */
+export async function cargarPiloto(client, datos, { apply = false } = {}) {
+  const { facultades = [], escuelas = [], labs = [], usuarios = [], articulos = [] } = datos;
   const resumen = { facultades: 0, escuelas: 0, laboratorios: 0, usuarios: 0, ambitos: 0, custodios: 0, articulos: 0 };
   const credenciales = [];
   try {
-    await client.query('BEGIN');
-    await client.query("SELECT set_config('app.tenant_id', $1, true)", [TENANT_ID]);
-    const tenant = await client.query('SELECT tipo_tenant FROM tenants WHERE id = $1', [TENANT_ID]);
-    if (tenant.rows[0]?.tipo_tenant !== 'INSTITUCION') throw new Error('No existe el tenant institucional: ¿migraciones aplicadas?');
-
-    const one = async (sql, params) => (await client.query(sql, params)).rows[0];
+    await iniciarTransaccionTenant(client);
+    const q = (sql, params) => one(client, sql, params);
 
     for (const f of facultades) {
       const r = await client.query(
@@ -176,7 +238,7 @@ async function main() {
       resumen.facultades += r.rowCount;
     }
     for (const e of escuelas) {
-      const fac = await one('SELECT id FROM facultades WHERE tenant_id = $1 AND codigo_oficial = $2', [TENANT_ID, e.facultad_codigo.toUpperCase()]);
+      const fac = await q('SELECT id FROM facultades WHERE tenant_id = $1 AND codigo_oficial = $2', [TENANT_ID, e.facultad_codigo.toUpperCase()]);
       if (!fac) throw new Error(`escuelas.csv fila ${e._fila}: facultad ${e.facultad_codigo} no existe`);
       const r = await client.query(
         `INSERT INTO escuelas (tenant_id, facultad_id, codigo_oficial, nombre)
@@ -186,7 +248,7 @@ async function main() {
       resumen.escuelas += r.rowCount;
     }
     for (const l of labs) {
-      const esc = await one('SELECT id FROM escuelas WHERE tenant_id = $1 AND codigo_oficial = $2', [TENANT_ID, l.escuela_codigo.toUpperCase()]);
+      const esc = await q('SELECT id FROM escuelas WHERE tenant_id = $1 AND codigo_oficial = $2', [TENANT_ID, l.escuela_codigo.toUpperCase()]);
       if (!esc) throw new Error(`laboratorios.csv fila ${l._fila}: escuela ${l.escuela_codigo} no existe`);
       const r = await client.query(
         `INSERT INTO laboratorios (tenant_id, escuela_id, codigo_sala, nombre_lab, pabellon, piso, capacidad_puestos,
@@ -201,12 +263,12 @@ async function main() {
 
     for (const u of usuarios) {
       const email = u.email.toLowerCase();
-      const rol = await one('SELECT id FROM roles WHERE codigo_rol = $1', [u.rol]);
+      const rol = await q('SELECT id FROM roles WHERE codigo_rol = $1', [u.rol]);
       if (!rol) throw new Error(`usuarios_piloto.csv fila ${u._fila}: el rol ${u.rol} no existe en la tabla roles`);
-      let usr = await one('SELECT id FROM usuarios WHERE email = $1', [email]);
+      let usr = await q('SELECT id FROM usuarios WHERE email = $1', [email]);
       if (!usr) {
         const password = generarPassword();
-        usr = await one(
+        usr = await q(
           `INSERT INTO usuarios (tenant_id, email, password_hash, nombre_completo, dni, codigo_universitario, estado_cuenta)
            VALUES ($1, $2, $3, $4, $5, $6, 'ACTIVO') RETURNING id`,
           [TENANT_ID, email, await hashPassword(password), u.nombre_completo, u.dni || null, u.codigo_universitario || null]
@@ -217,7 +279,7 @@ async function main() {
       await client.query('INSERT INTO usuario_roles (usuario_id, rol_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [usr.id, rol.id]);
 
       for (const cod of u.facultad_codigos.split('|').map((s) => s.trim().toUpperCase()).filter(Boolean)) {
-        const fac = await one('SELECT id FROM facultades WHERE tenant_id = $1 AND codigo_oficial = $2', [TENANT_ID, cod]);
+        const fac = await q('SELECT id FROM facultades WHERE tenant_id = $1 AND codigo_oficial = $2', [TENANT_ID, cod]);
         if (!fac) throw new Error(`usuarios_piloto.csv fila ${u._fila}: facultad ${cod} no existe`);
         const r = await client.query(
           `INSERT INTO ambitos_usuario (usuario_id, facultad_id) SELECT $1::uuid, $2::uuid
@@ -227,7 +289,7 @@ async function main() {
         resumen.ambitos += r.rowCount;
       }
       for (const cod of u.laboratorio_codigos.split('|').map((s) => s.trim().toUpperCase()).filter(Boolean)) {
-        const lab = await one('SELECT id FROM laboratorios WHERE tenant_id = $1 AND codigo_sala = $2', [TENANT_ID, cod]);
+        const lab = await q('SELECT id FROM laboratorios WHERE tenant_id = $1 AND codigo_sala = $2', [TENANT_ID, cod]);
         if (!lab) throw new Error(`usuarios_piloto.csv fila ${u._fila}: laboratorio ${cod} no existe`);
         const r = await client.query(
           `INSERT INTO ambitos_usuario (usuario_id, laboratorio_id) SELECT $1::uuid, $2::uuid
@@ -247,41 +309,51 @@ async function main() {
       }
     }
 
-    if (articulos.length) {
-      const autor = await one(
-        `SELECT u.id FROM usuarios u JOIN usuario_roles ur ON ur.usuario_id = u.id JOIN roles r ON r.id = ur.rol_id
-          WHERE r.codigo_rol = 'ADMIN' AND u.tenant_id = $1 ORDER BY u.creado_en LIMIT 1`,
-        [TENANT_ID]
-      );
-      if (!autor) throw new Error('No hay un usuario ADMIN que figure como autor de los artículos.');
-      for (const a of articulos) {
-        const r = await client.query(
-          `INSERT INTO articulos_conocimiento (tenant_id, titulo, categoria_falla, sintomas, solucion_pasos, autor_id)
-           SELECT $1::uuid, $2::text, $3::text, $4::text, $5::text, $6::uuid
-            WHERE NOT EXISTS (SELECT 1 FROM articulos_conocimiento WHERE tenant_id = $1 AND titulo = $2)`,
-          [TENANT_ID, a.titulo, a.categoria_falla, a.sintomas, a.solucion_pasos, autor.id]
-        );
-        resumen.articulos += r.rowCount;
-      }
-    }
+    if (articulos.length) resumen.articulos = await insertarArticulos(client, articulos, await resolverAutorAdmin(client));
 
+    await client.query(apply ? 'COMMIT' : 'ROLLBACK');
+    return { resumen, credenciales };
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => undefined);
+    throw error;
+  }
+}
+
+/** Escribe las credenciales temporales (modo 0600). Devuelve la ruta. */
+export function escribirCredenciales(credenciales, salida) {
+  const lines = ['email,rol,password_temporal', ...credenciales.map((c) => [c.email, c.rol, c.password].map(csvEscape).join(','))];
+  fs.writeFileSync(salida, `${lines.join('\n')}\n`, { mode: 0o600 });
+  return salida;
+}
+
+async function main() {
+  const apply = process.argv.includes('--apply');
+  if (apply && !arg('--dir')) throw new Error('--apply exige --dir con la copia de las plantillas ya editada (las plantillas incluyen filas de ejemplo).');
+  const dir = path.resolve(arg('--dir') ?? path.join(rootDir, 'docs', 'deployment', 'plantillas-piloto'));
+  const dbUrl = process.env.DATABASE_URL;
+  verificarDestino(dbUrl, { permitirRemoto: process.argv.includes('--permitir-remoto') });
+
+  const datos = leerPlantillas(dir);
+  const errores = validarPlantillas(datos);
+  if (errores.length) {
+    console.error(`✗ ${errores.length} error(es) en los CSV:\n  - ${errores.join('\n  - ')}`);
+    process.exit(1);
+  }
+
+  const client = new pg.Client({ connectionString: dbUrl });
+  await client.connect();
+  try {
+    const { resumen, credenciales } = await cargarPiloto(client, datos, { apply });
     if (apply) {
-      await client.query('COMMIT');
       if (credenciales.length) {
-        const salida = path.resolve(arg('--salida') ?? `credenciales-piloto-${new Date().toISOString().slice(0, 10)}.csv`);
-        const lines = ['email,rol,password_temporal', ...credenciales.map((c) => [c.email, c.rol, c.password].map(csvEscape).join(','))];
-        fs.writeFileSync(salida, `${lines.join('\n')}\n`, { mode: 0o600 });
+        const salida = escribirCredenciales(credenciales, path.resolve(arg('--salida') ?? `credenciales-piloto-${new Date().toISOString().slice(0, 10)}.csv`));
         console.log(`✓ Credenciales temporales escritas en ${salida} (no se versiona; entréguelas por canal seguro).`);
       }
       console.log('✓ Carga APLICADA:', JSON.stringify(resumen));
     } else {
-      await client.query('ROLLBACK');
       console.log('· ENSAYO (sin cambios; todo revertido). Se habría cargado:', JSON.stringify(resumen));
       console.log('  Repita con --apply para confirmar.');
     }
-  } catch (error) {
-    await client.query('ROLLBACK').catch(() => undefined);
-    throw error;
   } finally {
     await client.end();
   }
