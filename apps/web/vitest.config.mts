@@ -20,6 +20,10 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
     setupFiles: ['./vitest.setup.ts'],
-    restoreMocks: true
+    restoreMocks: true,
+    // Con la corrida completa en paralelo (jsdom + PrimeReact) algunas pantallas pesadas
+    // superaban los 5 s por defecto y pasan solas. Se amplía el margen; no se ocultan fallos.
+    testTimeout: 20000,
+    hookTimeout: 20000
   }
 });
