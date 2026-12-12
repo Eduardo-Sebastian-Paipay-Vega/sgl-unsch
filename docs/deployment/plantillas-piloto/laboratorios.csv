@@ -1,0 +1,4 @@
+escuela_codigo,codigo_sala,nombre_lab,pabellon,piso,capacidad_puestos,tipo_ambiente,tipo_laboratorio,es_multidisciplinario
+# tipo_ambiente: LABORATORIO | DEPOSITO. tipo_laboratorio: COMPUTO | BIOMEDICO | QUIMICA | FISICA | CIVIL (opcional). es_multidisciplinario: si | no
+EPIS,LAB-PILOTO-01,Laboratorio de Cómputo Piloto 1,H,2,30,LABORATORIO,COMPUTO,no
+EPIS,DEP-PILOTO-01,Depósito de Equipos Piloto,H,1,0,DEPOSITO,COMPUTO,no

@@ -21,6 +21,9 @@ export interface DossierWorkflowEnv {
   };
   DOMAIN_EVENTS_QUEUE: { send(msg: unknown): Promise<void> };
   DOSSIER_COLLECTOR?: DossierCollector;
+  /** Worker `evidence-pdf` (Browser Rendering, CHG-0008). Opcional: sin él solo se genera el JSON. */
+  EVIDENCE_PDF_SVC?: { fetch(req: Request): Promise<Response> };
+  EDGE_INTERNAL_SECRET?: string;
 }
 
 export interface DossierCollector {
@@ -35,7 +38,7 @@ export class AccreditationDossierWorkflow {
   async run(
     event: { payload: AccreditationDossierParams },
     step: DossierWorkflowStepLike
-  ): Promise<{ dossierId: string; manifestKey: string }> {
+  ): Promise<{ dossierId: string; manifestKey: string; pdfKey?: string }> {
     const { dossierId, tenantId, escuelaId, periodoAcademico, generadoPorId } = event.payload;
     if (!this.env.DOSSIER_COLLECTOR) {
       throw new Error('DOSSIER_COLLECTOR_NOT_CONFIGURED: no se generará un dossier sin datos reales');
@@ -69,15 +72,34 @@ export class AccreditationDossierWorkflow {
       });
     });
 
+    // El PDF es un complemento: si Browser Rendering falla, el dossier sigue válido con su JSON (D-EM-04).
+    const pdfKey = await step.do('render-pdf', async () => {
+      if (!this.env.EVIDENCE_PDF_SVC || !this.env.EDGE_INTERNAL_SECRET) return null;
+      try {
+        const res = await this.env.EVIDENCE_PDF_SVC.fetch(
+          new Request('https://evidence-pdf/internal/evidence-pdf', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', 'x-edge-secret': this.env.EDGE_INTERNAL_SECRET },
+            body: JSON.stringify({ tenantId, periodoAcademico, dossierId })
+          })
+        );
+        if (!res.ok) return null;
+        const out = (await res.json()) as { pdfKey?: string };
+        return out.pdfKey ?? null;
+      } catch {
+        return null;
+      }
+    });
+
     await step.do('notify-queue', async () => {
       await this.env.DOMAIN_EVENTS_QUEUE.send({
         eventId: `wf-dossier-${dossierId}`,
         tenantId,
         type: 'DOSSIER_ACREDITACION_GENERADO',
-        payload: { dossierId, escuelaId, periodoAcademico, manifestKey }
+        payload: { dossierId, escuelaId, periodoAcademico, manifestKey, ...(pdfKey ? { pdfKey } : {}) }
       });
     });
 
-    return { dossierId, manifestKey };
+    return pdfKey ? { dossierId, manifestKey, pdfKey } : { dossierId, manifestKey };
   }
 }

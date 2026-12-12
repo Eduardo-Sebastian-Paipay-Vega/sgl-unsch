@@ -57,6 +57,23 @@ describe('Fase 2 Serverless: SessionStore, OutboxDispatcher y R2Storage', () => 
     });
   });
 
+  describe('SessionStoreService con host interno (T-03)', () => {
+    it('acepta el host interno http://session-do.internal y aplica un tiempo máximo de espera', async () => {
+      const fetchSpy = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+        new Response(JSON.stringify({ locked: false }), { status: 200 })
+      );
+      const store = new SessionStoreService(
+        { SESSION_DO_BASE_URL: 'http://session-do.internal', EDGE_INTERNAL_SECRET: 'super-secret-edge-token-2026' } as never,
+        { isConfigured: false } as never
+      );
+      await expect(store.isAccountLocked('a@unsch.edu.pe')).resolves.toBe(false);
+      expect(fetchSpy).toHaveBeenCalledWith(
+        'http://session-do.internal/internal/session-do/lock%3Aa%40unsch.edu.pe/lock',
+        expect.objectContaining({ signal: expect.any(AbortSignal) })
+      );
+    });
+  });
+
   describe('OutboxDispatcherService (IMP-09)', () => {
     const sampleRow = {
       evento_id: 'evt-1',

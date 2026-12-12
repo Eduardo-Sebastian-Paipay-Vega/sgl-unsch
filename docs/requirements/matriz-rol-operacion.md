@@ -200,6 +200,8 @@ Columnas: ADM = `ADMIN` · R.FAC = `RESPONSABLE_FACULTAD` · R.LAB = `RESPONSABL
 | `GET` | `/api/health` | RF-040 | Pública |
 | `POST` | `/api/v1/auth/jit` | RF-001, RF-002 | Pública |
 | `POST` | `/api/v1/auth/login` | RF-001 | Pública |
+| `POST` | `/api/v1/auth/recuperar-contrasena` | RF-001 | Pública |
+| `POST` | `/api/v1/auth/restablecer-contrasena` | RF-001 | Pública |
 | `GET` | `/api/v1/auth/tenant` | RF-001 | Pública |
 | `POST` | `/api/v1/integracion/academica/sincronizar` | RF-077 | token-de-maquina |
 | `POST` | `/api/v1/iot/telemetria-ambiental/ingesta` | RF-089 | token-de-maquina |
@@ -213,4 +215,4 @@ Columnas: ADM = `ADMIN` · R.FAC = `RESPONSABLE_FACULTAD` · R.LAB = `RESPONSABL
 | `GET` | `/health/live` | RF-040 | Pública |
 | `GET` | `/health/ready` | RF-040 | Pública |
 
-**Totales:** 151 operaciones con rol (ADM 135 · R.FAC 44 · R.LAB 105 · TEC 71 · DOC 4 · EST 4); 16 sin rol de usuario.
+**Totales:** 151 operaciones con rol (ADM 135 · R.FAC 44 · R.LAB 105 · TEC 71 · DOC 4 · EST 4); 18 sin rol de usuario.

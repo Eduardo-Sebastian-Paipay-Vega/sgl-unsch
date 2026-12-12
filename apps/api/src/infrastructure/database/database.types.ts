@@ -509,6 +509,16 @@ export interface OutboxDespachoTable {
   publicado_en: OptionalTimestampCol;
 }
 
+export interface RecuperacionContrasenaTable {
+  id: Generated<string>;
+  usuario_id: string;
+  token_hash: string;
+  expira_en: TimestampCol;
+  usado_en: OptionalTimestampCol;
+  direccion_ip: string | null;
+  creado_en: Generated<Date>;
+}
+
 export interface CatalogoMarcasTable {
   id: Generated<string>;
   tenant_id: Generated<string>;
@@ -816,6 +826,7 @@ export interface Database {
   schema_migrations: SchemaMigrationsTable;
   tenants: TenantsTable;
   outbox_despacho: OutboxDespachoTable;
+  recuperacion_contrasena: RecuperacionContrasenaTable;
   catalogo_marcas: CatalogoMarcasTable;
   catalogo_modelos: CatalogoModelosTable;
   traslados_activos: TrasladosActivosTable;

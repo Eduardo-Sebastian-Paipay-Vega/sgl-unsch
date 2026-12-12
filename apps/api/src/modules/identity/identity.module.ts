@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AuthService } from './application/auth.service';
+import { PasswordResetService } from './application/password-reset.service';
 import { OrganizationService } from './application/organization.service';
 import { UsersService } from './application/users.service';
 import { IdentityService } from './identity.service';
@@ -12,7 +13,7 @@ import { UsuariosController } from './presentation/usuarios.controller';
 
 @Module({
   controllers: [AuthController, IntegracionController, OrganizacionController, UsuariosController],
-  providers: [KyselyIdentityRepository, TurnstileVerifierService, AuthService, OrganizationService, UsersService, IdentityService],
+  providers: [KyselyIdentityRepository, TurnstileVerifierService, AuthService, PasswordResetService, OrganizationService, UsersService, IdentityService],
   exports: [IdentityService, AuthService]
 })
 export class IdentityModule {}

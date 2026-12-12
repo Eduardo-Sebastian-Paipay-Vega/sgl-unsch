@@ -31,6 +31,8 @@ Fuente de los pendientes: `docs/deployment/produccion-errores-y-mejoras.md`, `do
 
 ## P2. Carruseles F5: verificación y salida a producción
 
+> **Estado (11-dic-2026):** pasos 1–4 hechos en local (resultado y defectos corregidos en `PLAN_CARRUSELES_IMAGENES_PORTAL.md` §9). Falta: probar con R2 real en staging, integrar en `dev` → `main` por orden del líder.
+
 **Contexto a leer:** `docs/plan/PLAN_CARRUSELES_IMAGENES_PORTAL.md` §6–§8; código en `apps/web/src/modules/landing/`, `apps/web/src/modules/analytics/landing-media/`, `apps/api/src/modules/analytics/landing-media/`; skills `primereact-guardian`, `web-perf`.
 **Plan:**
 1. Con la API local (ver memoria de Redis en WSL), abrir el portal y la pantalla ADMIN a 360, 768 y 1280 px; subir, reemplazar, reordenar y eliminar imágenes reales.
@@ -40,6 +42,8 @@ Fuente de los pendientes: `docs/deployment/produccion-errores-y-mejoras.md`, `do
 5. `pnpm build` en copia aislada; integrar en `dev` y luego `main` por orden del líder.
 
 ## P3. Carruseles: limpieza posterior (A6 y retiro de v1)
+
+> **Estado (11-dic-2026):** A6 queda como propuesta (§9.2 del plan, sin implementar). Endpoints por slot restringidos a patrón andino y logo; `LANDING_MEDIA_SLOT_IDS` y el manifiesto v1 se conservan como lectura de compatibilidad hasta confirmar que producción ya es v2 (§9.3).
 
 **Contexto:** mismo plan, §3, §4 (A6) y §8; `packages/contracts/src/analytics/landing-media-collections.ts`.
 **Plan:**
@@ -63,9 +67,9 @@ Fuente de los pendientes: `docs/deployment/produccion-errores-y-mejoras.md`, `do
 
 **Contexto:** `docs/deployment/produccion-errores-y-mejoras.md` §3; `apps/api/src/.../session-store.service.ts`; `infra/cloudflare/api-container/`.
 **Plan:**
-- T-03: sustituir la llamada por internet a `api.paipay.org/internal/session-do/...` por un service binding o ruta interna.
-- T-04 y T-05: medir con usuarios reales antes de subir el Container a `standard` o cambiar el plan de Neon.
-- T-06: revisar las pantallas que dependen de seleccionar laboratorio (patrón `enabled: !!labId`) con datos reales.
+- T-03: 🟡 hecho en código, sin desplegar: Service Binding `EDGE_GATEWAY` + intercepción de `session-do.internal` en el Container (`infra/cloudflare/api-container/src/`), binding añadido por `scripts/deploy-cloudflare.mjs` cuando el Gateway existe. Falta desplegar y verificar login/`/health/ready`.
+- T-04 y T-05: (método de medición en `produccion-errores-y-mejoras.md` §3.1) medir con usuarios reales antes de subir el Container a `standard` o cambiar el plan de Neon.
+- T-06: 🟡 revisado en código (inventario móvil corregido); confirmar con datos reales. Pantallas a revisar que dependen de seleccionar laboratorio (patrón `enabled: !!labId`) con datos reales.
 - T-08: usar WSL o CI para el paquete OpenNext.
 
 ## P6. Datos y puesta en marcha piloto

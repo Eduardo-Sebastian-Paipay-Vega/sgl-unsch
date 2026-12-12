@@ -1,0 +1,10 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "sgl-unsch-evidence-pdf-worker-staging",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true, "head_sampling_rate": 1, "logs": { "invocation_logs": true } },
+  "browser": { "binding": "BROWSER" },
+  "r2_buckets": [{ "binding": "EVIDENCE_R2", "bucket_name": "sgl-unsch-evidencias-staging" }]
+}

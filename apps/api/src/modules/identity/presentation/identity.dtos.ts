@@ -31,6 +31,29 @@ export class LoginBodyDto {
   password!: string;
 }
 
+export class RequestPasswordResetBodyDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(2048)
+  turnstileToken?: string;
+
+  @IsEmail()
+  @MaxLength(120)
+  email!: string;
+}
+
+export class ResetPasswordBodyDto {
+  @IsString()
+  @MinLength(20)
+  @MaxLength(100)
+  token!: string;
+
+  @IsString()
+  @MinLength(10)
+  @MaxLength(128)
+  newPassword!: string;
+}
+
 export class CreateFacultyBodyDto {
   @IsString()
   @MinLength(2)

@@ -8,7 +8,8 @@ import { Public } from '../../../common/decorators/public.decorator';
 import { Roles } from '../../../common/guards/dynamic-rbac.guard';
 import { extractTenantSubdomain } from '../../../infrastructure/database/tenant-context';
 import { AuthService } from '../application/auth.service';
-import { JitProvisionBodyDto, LoginBodyDto } from './identity.dtos';
+import { PasswordResetService } from '../application/password-reset.service';
+import { JitProvisionBodyDto, LoginBodyDto, RequestPasswordResetBodyDto, ResetPasswordBodyDto } from './identity.dtos';
 import { TurnstileVerifierService } from '../infrastructure/turnstile-verifier.service';
 
 @ApiTags('M1: Identidad y Gobierno UNSCH')
@@ -16,6 +17,7 @@ import { TurnstileVerifierService } from '../infrastructure/turnstile-verifier.s
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
+    private readonly passwordReset: PasswordResetService,
     private readonly turnstile: TurnstileVerifierService
   ) {}
 
@@ -60,6 +62,37 @@ export class AuthController {
         req.header('x-forwarded-host') ?? req.header('host'),
         req.header('x-tenant-subdomain')
       )
+    });
+  }
+
+  @Post('recuperar-contrasena')
+  @Public()
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @HttpCode(HttpStatus.ACCEPTED)
+  @ApiOperation({ summary: 'Solicitar enlace de recuperación de contraseña; responde igual exista o no la cuenta (RF-001, CHG-0008)' })
+  async requestPasswordReset(
+    @Body() dto: RequestPasswordResetBodyDto,
+    @Req() req: Request & { id?: unknown }
+  ): Promise<{ accepted: true }> {
+    await this.turnstile.verify(dto.turnstileToken, 'password-reset', req.ip);
+    await this.passwordReset.requestReset(dto.email, {
+      ip: req.ip ?? null,
+      userAgent: req.header('user-agent') ?? null,
+      correlationId: req.id ? String(req.id) : null
+    });
+    return { accepted: true };
+  }
+
+  @Post('restablecer-contrasena')
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Fijar una contraseña nueva con el token recibido por correo; cierra todas las sesiones (RF-001, CHG-0008)' })
+  async resetPassword(@Body() dto: ResetPasswordBodyDto, @Req() req: Request & { id?: unknown }): Promise<void> {
+    await this.passwordReset.resetPassword(dto.token, dto.newPassword, {
+      ip: req.ip ?? null,
+      userAgent: req.header('user-agent') ?? null,
+      correlationId: req.id ? String(req.id) : null
     });
   }
 

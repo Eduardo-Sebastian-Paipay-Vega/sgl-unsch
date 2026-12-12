@@ -43,6 +43,10 @@ Orden de implementación: (1) base de datos y Hyperdrive, (2) despliegue de Gate
   - Containers tiene arranque en frío y disco efímero: NestJS no debe guardar estado local.
 - **Reversión:** volver al esquema híbrido de CHG-0003 cambiando `ORIGIN_API_URL`/`ORIGIN_WEB_URL` y la configuración Hyperdrive; el código de Workers no cambia.
 
+## 3.1 Adenda CHG-0008 (PROPOSED, 11-dic-2026)
+
+Se añaden dos servicios de plataforma sin cambiar la decisión: **Cloudflare Email Service** (binding `send_email`, Worker `notifications` con cola propia) y **Browser Rendering** (binding `BROWSER`, Worker `evidence-pdf`). Requieren plan Workers Paid y aprobación del líder; ver `.change-management/changes/CHG-0008.md`.
+
 ## 4. Decisiones abiertas
 
 - **D-CF-01:** sustituto de Redis (ver tabla).
