@@ -82,7 +82,10 @@ const configs = [
   'infra/cloudflare/workers/academic/wrangler.jsonc',
   'infra/cloudflare/workers/integrity/wrangler.jsonc',
   'infra/cloudflare/workflows/wrangler.jsonc',
-  'apps/web/wrangler.jsonc'
+  'apps/web/wrangler.jsonc',
+  // Workers de apoyo (CHG-0008): `workflows` los enlaza por Service Binding, así que se publican antes.
+  'infra/cloudflare/workers/notifications/wrangler.jsonc',
+  'infra/cloudflare/workers/evidence-pdf/wrangler.jsonc'
 ];
 
 const generated = [];
@@ -136,8 +139,17 @@ try {
         });
       for (const binding of config.kv_namespaces ?? []) binding.id = process.env.CF_CONFIG_KV_ID;
       for (const binding of config.r2_buckets ?? []) binding.bucket_name = 'sgl-unsch-evidencias-production';
-      for (const producer of config.queues?.producers ?? []) producer.queue = 'sgl-unsch-domain-events-production';
-      for (const consumer of config.queues?.consumers ?? []) consumer.queue = 'sgl-unsch-domain-events-production';
+      if (relative === 'infra/cloudflare/workers/notifications/wrangler.jsonc') {
+        // Cola propia de notificaciones (no la de eventos de dominio).
+        for (const producer of config.queues?.producers ?? []) producer.queue = producer.queue.replace(/-staging$/, '-production');
+        for (const consumer of config.queues?.consumers ?? []) {
+          consumer.queue = consumer.queue.replace(/-staging$/, '-production');
+          consumer.dead_letter_queue = consumer.dead_letter_queue?.replace(/-staging$/, '-production');
+        }
+      } else {
+        for (const producer of config.queues?.producers ?? []) producer.queue = 'sgl-unsch-domain-events-production';
+        for (const consumer of config.queues?.consumers ?? []) consumer.queue = 'sgl-unsch-domain-events-production';
+      }
       for (const dataset of config.analytics_engine_datasets ?? [])
         dataset.dataset = 'sgl_unsch_edge_metrics_production';
       for (const workflow of config.workflows ?? []) workflow.name = workflow.name.replace(/-staging$/, '-production');
@@ -196,6 +208,7 @@ try {
   const [apiConfig, gatewayConfig, ...rest] = generated;
   const domainAndWorkflowConfigs = rest.slice(0, 7);
   const webConfig = rest[7];
+  const supportWorkerConfigs = rest.slice(8);
 
   // T-03: el Container valida la sesión por Service Binding al Gateway (sin internet) cuando el Gateway ya
   // existe. En el primer despliegue de un entorno no existe todavía: se usa la URL pública y el siguiente
@@ -243,6 +256,9 @@ try {
     generated.push(bootstrapConfig);
     run([...deployArgs, '--config', bootstrapConfig]);
   }
+
+  // notifications y evidence-pdf primero: `workflows` (en domainAndWorkflowConfigs) los referencia.
+  for (const config of supportWorkerConfigs) run([...deployArgs, '--config', config]);
 
   for (const config of domainAndWorkflowConfigs) {
     run([...deployArgs, '--config', config]);
