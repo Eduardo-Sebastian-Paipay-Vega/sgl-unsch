@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto';
 import {
   ConflictException,
-  GoneException,
   Injectable,
   NotFoundException,
   PreconditionFailedException,
@@ -49,6 +48,8 @@ import type {
 } from './presentation/assets.dtos';
 
 const IMPORT_TTL_MS = 15 * 60 * 1000;
+
+const loteExpirado = (message: string) => new UnprocessableEntityException({ code: 'LOTE_EXPIRADO', message });
 
 @Injectable()
 export class AssetsService {
@@ -465,15 +466,13 @@ export class AssetsService {
         { key: idempotencyKey, usuarioId: actor.id, operacion: 'CONFIRM_BULK_IMPORT', payload: { hashLote } },
         async () => {
           const batch = await this.repo.findImportBatchByHash(trx, hashLote);
-          if (!batch) throw new NotFoundException({ code: 'IMPORT_BATCH_NOT_FOUND', message: 'Lote no encontrado' });
+          // RF-041 EX-02: un hash inexistente o vencido se trata igual (422 LOTE_EXPIRADO) y exige prevalidar de nuevo.
+          if (!batch) throw loteExpirado('El lote no existe o ya venció; vuelve a prevalidar el archivo');
           if (batch.estado === 'CONFIRMADO' && batch.resultado) {
             return batch.resultado;
           }
           if (new Date(batch.expira_en).getTime() < Date.now()) {
-            throw new GoneException({
-              code: 'IMPORT_BATCH_EXPIRED',
-              message: 'El lote de prevalidación expiró (> 15 min, RN-ACT-58)'
-            });
+            throw loteExpirado('El lote de prevalidación expiró (> 15 min, RN-ACT-58); vuelve a prevalidar el archivo');
           }
           const rows = batch.filas_validadas as unknown as CreateAssetBodyDto[];
           // RN-ACT-62: otro usuario pudo registrar un código, SBN o serie después de la prevalidación.

@@ -58,4 +58,6 @@ export interface ImportErrorInfo {
   status: number;
   message: string;
   traceId?: string;
+  /** Código de negocio de la API (por ejemplo `LOTE_EXPIRADO`). */
+  code?: string;
 }

@@ -58,4 +58,13 @@ describe('RF-041 · prevalidación en el adaptador', () => {
     expect(lote.hash_lote).toHaveLength(64);
     expect(lote.errores).toEqual([]);
   });
+
+  it('confirmar con un lote vencido propaga el código LOTE_EXPIRADO (422)', async () => {
+    apiFetch.mockImplementation(async () => {
+      throw new ApiClientError(422, problema(422, { code: 'LOTE_EXPIRADO', detail: 'El lote venció' }));
+    });
+    await expect(
+      createHttpAssetsAdapter().confirmarLote('h'.repeat(64), { idempotencyKey: 'k-1' })
+    ).rejects.toMatchObject({ status: 422, code: 'LOTE_EXPIRADO' });
+  });
 });

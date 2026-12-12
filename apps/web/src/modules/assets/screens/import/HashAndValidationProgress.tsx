@@ -93,7 +93,7 @@ export function LoteVigencia({ secondsLeft, expired, onRestart }: LoteVigenciaPr
               <div className="flex items-start gap-2">
                 <PrimeIcon name="pi-hourglass" className="w-4 h-4 mt-1" />
                 <p>
-                  <strong>El lote expiró (Error 410).</strong> La vigencia de 15 minutos terminó y ya no puede confirmarse. Vuelve
+                  <strong>El lote expiró.</strong> La vigencia de 15 minutos terminó y ya no puede confirmarse. Vuelve
                   al Paso 1 y prevalida el archivo otra vez.
                 </p>
               </div>

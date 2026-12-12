@@ -8,7 +8,7 @@ import { PrimeIcon, primeIcon } from '@/shared/components/prime-icon';
  * Orquesta CMP-001 WizardStepperHeader, CMP-002 TemplateAndUploadStep, CMP-003
  * HashAndValidationProgress, CMP-004 PrevalidationResultGrid, CMP-005
  * AtomicConfirmAndQrResult y CMP-006 ImportStatesFeedback:
- *  - 413 → "supera 15 MB" inline + Toast · 410 GONE → Message con "Volver al Paso 1" ·
+ *  - 413 → "supera 15 MB" inline + Toast · 422 LOTE_EXPIRADO (antes 410) → Message con "Volver al Paso 1" ·
  *    422 → grilla de errores con la confirmación bloqueada (todo-o-nada, RN-ACT-56) ·
  *    red/5xx → Toast sticky con traceId (los datos del wizard se conservan).
  *  - Unsaved Changes Guard (beforeunload + confirmDialog) con archivo cargado o lote
@@ -44,7 +44,7 @@ type Step = 0 | 1 | 2;
 type SessionState = { kind: 'loading' } | { kind: 'ready'; rol: string } | { kind: 'error'; info: ImportErrorInfo };
 
 function toInfo(err: unknown, fallback: string): ImportErrorInfo {
-  if (isAdapterError(err)) return { status: err.status, message: err.message, traceId: err.traceId };
+  if (isAdapterError(err)) return { status: err.status, message: err.message, traceId: err.traceId, code: String(err.code) };
   return { status: 0, message: err instanceof Error ? err.message : fallback };
 }
 
@@ -330,7 +330,8 @@ export function ImportWizardScreen() {
     } catch (err) {
       if (controller.signal.aborted || isAbort(err)) return;
       const info = toInfo(err, 'No se pudo confirmar la importación.');
-      if (info.status === 410) {
+      // RF-041 EX-02: 422 LOTE_EXPIRADO (se acepta 410 de versiones anteriores de la API).
+      if (info.code === 'LOTE_EXPIRADO' || info.status === 410) {
         setExpired410(true);
         showErrorToast('El lote expiró', info);
         return;
@@ -564,7 +565,7 @@ export function ImportWizardScreen() {
                     {confirmError.traceId && <span className="ml-1 font-mono text-xs">(traceId: {confirmError.traceId})</span>}
                     {(confirmError.status === 0 || confirmError.status >= 500) && ' Puedes reintentar: la operación es idempotente.'}
                   </span>
-                  {confirmError.status === 422 && (
+                  {confirmError.status === 422 && confirmError.code !== 'LOTE_EXPIRADO' && (
                     <Button type="button" label="Ver errores del lote" icon={primeIcon('pi pi-table')} size="small" outlined severity="danger" onClick={() => setStep(1)} className="min-h-11 shrink-0" />
                   )}
                 </div>
