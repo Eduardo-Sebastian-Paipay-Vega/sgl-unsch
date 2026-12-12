@@ -115,10 +115,10 @@ export class LandingMediaService {
   /** Slots fijos (patrón andino y logotipo). Portada y capturas se gestionan por colección. */
   async listSlots(): Promise<LandingMediaSlotStatusDto[]> {
     const manifest = await this.readManifest();
-    return LANDING_MEDIA_SLOTS.filter((slot) => isLandingMediaFixedSlotId(slot.id)).map((slot) => ({
-      ...slot,
-      current: manifest.slots[slot.id as LandingMediaFixedSlotId] ?? null
-    }));
+    return LANDING_MEDIA_SLOTS.filter((slot) => isLandingMediaFixedSlotId(slot.id)).map((slot) => {
+      const id = slot.id as LandingMediaFixedSlotId;
+      return { ...slot, id, current: manifest.slots[id] ?? null };
+    });
   }
 
   // ── Colecciones ────────────────────────────────────────────────────────────
@@ -324,7 +324,7 @@ export class LandingMediaService {
       delete m.slots[slot.id as LandingMediaFixedSlotId];
     });
     await this.recordAudit('LANDING_IMAGEN_RESTAURADA', slot.id, actor, {});
-    return { ...slot, current: null };
+    return { ...slot, id: slot.id as LandingMediaFixedSlotId, current: null };
   }
 
   /** Lectura de objetos públicos (solo en desarrollo local: en Cloudflare los sirve el edge-gateway). */
