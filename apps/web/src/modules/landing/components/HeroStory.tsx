@@ -34,6 +34,8 @@ export function HeroStory({ children }: { children: ReactNode }) {
     const items = Array.from(node.querySelectorAll<HTMLElement>('[data-story-item]'));
     const photo = node.querySelector<HTMLElement>('[data-story-photo]');
     const tint = node.querySelector<HTMLElement>('[data-story-tint]');
+    /* Controles del carrusel de portada: se apagan junto con el texto para no quedar sobre él. */
+    const controls = node.querySelector<HTMLElement>('[data-story-controls]');
     node.dataset.cinematic = 'on';
 
     /* El encabezado vive fuera de este componente y puede volver a montarse
@@ -149,6 +151,12 @@ export function HeroStory({ children }: { children: ReactNode }) {
       /* Escena 3: acercamiento de la foto y tinte borgoña. */
       if (photo) photo.style.transform = `scale(${1 + 0.18 * ease(seg(0.1, 0.8))})`;
       if (tint) tint.style.opacity = String(ease(seg(0.28, 0.6)));
+      if (controls) {
+        const out = ease(seg(0.04, 0.2));
+        controls.style.opacity = String(1 - out);
+        controls.style.pointerEvents = out > 0.5 ? 'none' : '';
+        controls.style.visibility = out >= 1 ? 'hidden' : '';
+      }
     };
 
     const unsubscribe = onScrollFrame(update);
@@ -160,6 +168,7 @@ export function HeroStory({ children }: { children: ReactNode }) {
       const reset = [...items, ...(ui ? [ui.logo, ...ui.nav] : [])];
       for (const el of [...reset, ...layers]) { el.style.transform = ''; el.style.filter = ''; el.style.opacity = ''; el.style.pointerEvents = ''; el.style.boxShadow = ''; el.style.willChange = ''; }
       for (const pill of ui?.pills ?? []) { pill.el.style.backgroundColor = ''; pill.el.style.borderColor = ''; }
+      if (controls) { controls.style.opacity = ''; controls.style.pointerEvents = ''; controls.style.visibility = ''; }
     };
   }, []);
 

@@ -20,6 +20,8 @@ interface LandingCarouselProps {
   priorityFirst?: boolean;
   /** Puntos indicadores y botón de pausa dentro del carrusel. */
   showControls?: boolean;
+  /** `zoom`: fundido largo con acercamiento lento de la imagen activa (portada). */
+  effect?: 'fade' | 'zoom';
 }
 
 /**
@@ -27,7 +29,7 @@ interface LandingCarouselProps {
  * Ocupa todo su contenedor posicionado (`position: absolute; inset: 0`). El estado vive en `useCarousel`
  * para que el padre pueda leer el índice (pies de imagen, pestañas) o mover los controles fuera del marco.
  */
-export function LandingCarousel({ images, carousel, label, sizes, imageClassName, decorative = false, priorityFirst = false, showControls = false }: LandingCarouselProps) {
+export function LandingCarousel({ images, carousel, label, sizes, imageClassName, decorative = false, priorityFirst = false, showControls = false, effect = 'fade' }: LandingCarouselProps) {
   const { index, multiple, running, regionProps } = carousel;
 
   /* Solo se descargan la diapositiva actual, la siguiente y las ya mostradas. */
@@ -41,7 +43,7 @@ export function LandingCarousel({ images, carousel, label, sizes, imageClassName
     : { ref: regionProps.ref, 'aria-hidden': true as const };
 
   return (
-    <div className={c.root} {...rootProps}>
+    <div className={`${c.root} ${effect === 'zoom' ? c.zoom : ''}`} {...rootProps}>
       <div className={c.slides} aria-live={running || decorative ? 'off' : 'polite'}>
         {images.map((image, i) => {
           const active = i === index;
