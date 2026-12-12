@@ -8,6 +8,7 @@ import { type CanonicalRoleCode } from '@/modules/identity/adapters/identity.ada
 import { NAVIGATION_SECTIONS } from '@/shared/components/sidebar/navigation.config';
 import { StatusBadge } from '@/shared/components/status-badge';
 import { ThemeToggle } from '@/shared/components/theme-toggle';
+import { GlobalSearch } from '@/shared/components/layout/GlobalSearch';
 
 export interface AppTopbarProps {
   institutionCode: string;
@@ -304,6 +305,11 @@ export function AppTopbar({
             })}
           </ol>
         </nav>
+      </div>
+
+      {/* Centro: buscador global de funciones y operaciones (Ctrl/⌘ + K) */}
+      <div className="hidden sm:flex flex-1 min-w-0 justify-center">
+        <GlobalSearch currentRole={currentRole} />
       </div>
 
       {/* Derecha: Estado sutil + Tema + Notificaciones + Dropdown de Usuario */}
