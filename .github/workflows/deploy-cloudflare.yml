@@ -29,14 +29,22 @@ jobs:
       cancel-in-progress: false
     timeout-minutes: 45
     steps:
-      # Mientras el environment no tenga el token, el despliegue se omite con un aviso visible
-      # en lugar de fallar en cada push: la configuración externa aún está pendiente (runbook).
+      # Interruptor (decisión del líder, 12-dic-2026): el despliegue solo corre si la variable
+      # DESPLIEGUE_HABILITADO del environment vale exactamente "true". Sin ella, se omite con un
+      # aviso visible. Se enciende cuando estén hechas las acciones H-1 a H-10
+      # (docs/plan/PLAN_CIERRE_PENDIENTES.md, Fase B). La promoción dev → main no depende de esto.
+      # Mientras el environment no tenga el token, también se omite en lugar de fallar en cada push.
       - name: Comprobar configuración del environment
         id: preflight
         env:
           HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          HABILITADO: ${{ vars.DESPLIEGUE_HABILITADO }}
         run: |
-          if [ "$HAS_TOKEN" != "true" ]; then
+          if [ "$HABILITADO" != "true" ]; then
+            echo "::warning title=Despliegue apagado::El environment ${{ inputs.environment }} no tiene DESPLIEGUE_HABILITADO=true. Ver docs/plan/PLAN_CIERRE_PENDIENTES.md."
+            echo "### Despliegue ${{ inputs.environment }} APAGADO: falta DESPLIEGUE_HABILITADO=true" >> "$GITHUB_STEP_SUMMARY"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          elif [ "$HAS_TOKEN" != "true" ]; then
             echo "::warning title=Despliegue omitido::El environment ${{ inputs.environment }} no tiene CLOUDFLARE_API_TOKEN. Ver docs/deployment/cloudflare-staging.md."
             echo "### Despliegue ${{ inputs.environment }} OMITIDO: falta CLOUDFLARE_API_TOKEN" >> "$GITHUB_STEP_SUMMARY"
             echo "ready=false" >> "$GITHUB_OUTPUT"

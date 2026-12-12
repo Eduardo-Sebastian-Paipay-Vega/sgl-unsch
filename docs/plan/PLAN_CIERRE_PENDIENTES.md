@@ -36,7 +36,7 @@ Cada paso desbloquea los siguientes; no se puede delegar a un agente porque usa 
 | B-2 | Aplicar la migración `009_recuperacion_contrasena.sql` en Neon | Recuperación de contraseña |
 | B-3 | Variables y secretos: `CLOUDFLARE_API_TOKEN`, `NOTIFICATIONS_INGEST_URL`, `PASSWORD_RESET_BASE_URL`, `EDGE_INTERNAL_SECRET`, `APP_METRICS_TOKEN` (≥ 24 caracteres) | Despliegue automático y métricas |
 | B-4 | Aprobar CHG-0008 y activar el dominio de envío `paipay.org` en Email Service | Correo real |
-| B-5 | Crear colas y desplegar en orden: `notifications` → `evidence-pdf` → `edge-gateway` → `workflows` → API | Verificaciones de la Fase D |
+| B-5 | Crear colas y desplegar en orden: `notifications` → `evidence-pdf` → `edge-gateway` → `workflows` → API. Después, encender el despliegue automático: variable `DESPLIEGUE_HABILITADO=true` en el environment `production` (hoy apagado; sin ella CI omite el despliegue con un aviso) | Verificaciones de la Fase D y despliegue automático |
 | B-6 | WAF y rate limit (primero en modo Log), SSL Full (strict), HSTS gradual | Endurecimiento de producción |
 | B-7 | Aprobar o rechazar CHG-0007 y decidir D-IA-01..08 | P1 |
 | B-8 | Aprobar CHG-0009/0010/0011; crear organización Zero Trust e IdP, sitio de Web Analytics y activar Image Transformations; confirmar con OTIC la Ley 29733 | C-03, C-05, C-06 |

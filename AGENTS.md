@@ -83,6 +83,7 @@ Cuando se solicite crear, estructurar o revisar un **SDD (Documento de Diseño d
 
 1. **`main` (Producción, espejo de `dev`):**
    * Decisión del líder (12-dic-2026): todo lo que entra en `dev` pasa también a `main`. Lo hace el job `promover-main` de `.github/workflows/ci.yml`: si el push a `dev` supera `validate`, `seguridad` y `migraciones`, avanza `main` al mismo commit (solo *fast-forward*) y despliega producción en el mismo run.
+   * Interruptor de despliegue (12-dic-2026): `deploy-cloudflare.yml` solo publica si el environment tiene la variable `DESPLIEGUE_HABILITADO=true`. Hoy está apagado en `production` hasta completar H-1 a H-10 (`docs/plan/PLAN_CIERRE_PENDIENTES.md`, B-5). La promoción a `main` sigue funcionando.
    * Nadie (persona ni agente) hace push directo a `main`: se sube a `dev` y la promoción es automática. Si `main` llegara a tener commits que no están en `dev`, el job falla; se integran primero en `dev`.
 2. **`dev` (Desarrollo Activo e Integración Continua):**
    * Rama principal de trabajo donde convergen los módulos M1–M6.
