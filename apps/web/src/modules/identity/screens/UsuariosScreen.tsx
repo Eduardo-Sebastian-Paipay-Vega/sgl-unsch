@@ -6,6 +6,7 @@ import { PageHeader } from '@/shared/components/page-header';
 import { PageShell } from '@/shared/components/layout/PageShell';
 import { Toolbar } from 'primereact/toolbar';
 import { InputText } from 'primereact/inputtext';
+import { Password } from 'primereact/password';
 import { FloatLabel } from 'primereact/floatlabel';
 import { Dropdown, type DropdownChangeEvent } from 'primereact/dropdown';
 import { DataTable } from 'primereact/datatable';
@@ -82,6 +83,7 @@ export function UsuariosScreen() {
   const [formNombreCompleto, setFormNombreCompleto] = useState<string>('');
   const [formEmail, setFormEmail] = useState<string>('');
   const [formDni, setFormDni] = useState<string>('');
+  const [formPassword, setFormPassword] = useState<string>('');
   const [formCodigoUniversitario, setFormCodigoUniversitario] = useState<string>('');
   const [formRol, setFormRol] = useState<CanonicalRoleCode>('RESPONSABLE_LAB');
   const [formAmbitosIds, setFormAmbitosIds] = useState<string[]>([]);
@@ -213,6 +215,7 @@ export function UsuariosScreen() {
     setFormNombreCompleto('');
     setFormEmail('');
     setFormDni('');
+    setFormPassword('');
     setFormCodigoUniversitario('');
     setFormRol('RESPONSABLE_LAB');
     setFormAmbitosIds([]);
@@ -230,6 +233,7 @@ export function UsuariosScreen() {
     setFormNombreCompleto(usr.nombre_completo);
     setFormEmail(usr.email);
     setFormDni(usr.dni ?? '');
+    setFormPassword('');
     setFormCodigoUniversitario(usr.codigo_universitario ?? '');
     setFormRol(usr.rol);
     setFormAmbitosIds(usr.ambitos.map((a) => a.entidad_id));
@@ -257,6 +261,7 @@ export function UsuariosScreen() {
       nombre_completo: string;
       email: string;
       dni: string;
+      password: string;
       rol: CanonicalRoleCode;
       ambitos_ids: string[];
     }>): Record<string, string> => {
@@ -264,6 +269,7 @@ export function UsuariosScreen() {
       const nombre = (override?.nombre_completo ?? formNombreCompleto).trim();
       const email = (override?.email ?? formEmail).trim().toLowerCase();
       const dni = (override?.dni ?? formDni).trim();
+      const password = override?.password ?? formPassword;
       const rol = override?.rol ?? formRol;
       const ambitos = override?.ambitos_ids ?? formAmbitosIds;
 
@@ -276,6 +282,10 @@ export function UsuariosScreen() {
       if (dni.length > 0 && !/^\d{8}$/.test(dni)) {
         errs.dni = 'El DNI debe contener exactamente 8 dígitos numéricos (o dejarse vacío según PM-04).';
       }
+      // Solo en el alta: la API exige una contraseña inicial (CreateUserBodyDto, mínimo 8).
+      if (!editingUserId && (password.length < 8 || password.length > 128)) {
+        errs.password = 'Define una contraseña inicial de 8 a 128 caracteres. La persona podrá cambiarla luego.';
+      }
       if (!CANONICAL_ROLES_CATALOG.some((r) => r.codigo_rol === rol)) {
         errs.rol = 'Selecciona uno de los 4 roles del catálogo cerrado (RN-SEG-24).';
       }
@@ -287,7 +297,7 @@ export function UsuariosScreen() {
       }
       return errs;
     },
-    [formNombreCompleto, formEmail, formDni, formRol, formAmbitosIds]
+    [formNombreCompleto, formEmail, formDni, formPassword, editingUserId, formRol, formAmbitosIds]
   );
 
   const handleFieldBlur = (field: string) => {
@@ -373,6 +383,7 @@ export function UsuariosScreen() {
         nombre_completo: formNombreCompleto,
         email: formEmail.trim().toLowerCase(),
         dni: formDni.trim() || null,
+        password: editingUserId ? undefined : formPassword,
         codigo_universitario: formCodigoUniversitario.trim() || null,
         rol: formRol,
         ambitos_ids: formRol === 'ADMIN' ? [] : formAmbitosIds,
@@ -1121,6 +1132,44 @@ export function UsuariosScreen() {
               )}
             </div>
           </div>
+
+          {!editingUserId && (
+            <div>
+              <label htmlFor="usr-form-password" className="block text-xs font-semibold mb-1">
+                Contraseña inicial *
+              </label>
+              <Password
+                inputId="usr-form-password"
+                value={formPassword}
+                feedback={false}
+                toggleMask
+                maxLength={128}
+                autoComplete="new-password"
+                onChange={(e) => {
+                  setIsDirty(true);
+                  setFormPassword(e.target.value);
+                  if (touchedFields.password || fieldErrors.password) {
+                    setFieldErrors(validateUserForm({ password: e.target.value }));
+                  }
+                }}
+                onBlur={() => handleFieldBlur('password')}
+                invalid={Boolean(fieldErrors.password)}
+                aria-describedby={fieldErrors.password ? 'usr-password-err' : undefined}
+                placeholder="Mínimo 8 caracteres"
+                className="w-full"
+                inputClassName="w-full min-h-[44px]"
+              />
+              {fieldErrors.password && (
+                <small
+                  id="usr-password-err"
+                  role="alert"
+                  className="block mt-1 text-xs text-utility-error font-medium"
+                >
+                  {fieldErrors.password}
+                </small>
+              )}
+            </div>
+          )}
 
           {/* Selector de los 4 roles cerrados (RN-SEG-24) con RadioButton */}
           <fieldset className="rounded-xl border border-border p-3.5 space-y-2.5">
