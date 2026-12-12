@@ -21,7 +21,7 @@
 2. **Paso 2 (Prevalidación Todo-o-Nada):** El cliente calcula el hash SHA-256 (64 chars hex) y envía `POST /api/v1/activos/importar/prevalidar`. El servidor valida esquema, categorías, códigos institucionales y series normalizadas **sin escribir en `activos`**:
    - Si hay `≥1` error (`422`), muestra tabla de errores con número de fila, columna y motivo, bloqueando el paso 3.
    - Si el 100% de filas es válido (`200 OK`), guarda en `lotes_importacion` con `estado = 'PREVALIDADO'` y `expira_en = now() + 15 min`, mostrando cuenta regresiva de vigencia.
-3. **Paso 3 (Confirmación Atómica e Idempotente):** Operador presiona **"Confirmar Importación Atómica"**. Se envía `POST /api/v1/activos/importar/confirmar` con `Idempotency-Key` y `hash_lote`. Si el lote ya fue confirmado (`RN-ACT-61`), devuelve el mismo resultado (`200 OK`); si expiró (`>15 min`), responde `410 GONE`; si es válido (`201 Created`), inserta los activos, genera eventos WORM y habilita descarga de etiquetas QR en PDF consolidado.
+3. **Paso 3 (Confirmación Atómica e Idempotente):** Operador presiona **"Confirmar Importación Atómica"**. Se envía `POST /api/v1/activos/importar/confirmar` con `Idempotency-Key` y `hash_lote`. Si el lote ya fue confirmado (`RN-ACT-61`), devuelve el mismo resultado (`200 OK`); si expiró (`>15 min`), responde `422 LOTE_EXPIRADO` (RF-041 v2.2, EX-02; antes 410); si es válido (`201 Created`), inserta los activos, genera eventos WORM y habilita descarga de etiquetas QR en PDF consolidado.
 
 ## 3. Relaciones con Base de Datos (PostgreSQL 16 — `001` y `003`) y Endpoints
 - **Tablas BD relacionadas:**
@@ -32,7 +32,7 @@
 - **Endpoints API previstos:**
   - `GET /api/v1/assets/import/template` — Descarga de plantilla oficial `.xlsx` / `.csv`.
   - `POST /api/v1/activos/importar/prevalidar` (alias `/api/v1/assets/import/validate`) — Cabecera `X-CSRF-Token`. Códigos: `200 OK` (`{ hashLote, totalFilas, expiraEn }`), `413 Payload Too Large`, `422 Unprocessable Entity` (lista de errores por fila/columna).
-  - `POST /api/v1/activos/importar/confirmar` (alias `/api/v1/assets/import/execute`) — Cabeceras: `Idempotency-Key` (obligatoria), `X-CSRF-Token`. Códigos: `200 OK` (idempotente), `201 Created`, `409 Conflict`, `410 GONE` (lote expirado `>15 min`), `422 Unprocessable Entity`.
+  - `POST /api/v1/activos/importar/confirmar` (alias `/api/v1/assets/import/execute`) — Cabeceras: `Idempotency-Key` (obligatoria), `X-CSRF-Token`. Códigos: `200 OK` (idempotente), `201 Created`, `409 Conflict`, `422 LOTE_EXPIRADO` (lote expirado `>15 min` o inexistente; RF-041 v2.2 EX-02), `422 Unprocessable Entity`.
 
 ## 4. Límites Out-of-Scope
 - No permitir importación parcial ("importar solo filas válidas e ignorar errores"); `RF-041` exige atomicidad 100% todo-o-nada (`RN-ACT-56`).

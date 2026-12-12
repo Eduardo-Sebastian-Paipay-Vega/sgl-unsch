@@ -830,7 +830,7 @@ export function createHttpAssetsAdapter(): AssetsAdapter {
           pdf_qr_url: '',
           confirmado_en: new Date().toISOString()
         };
-      }, { 410: { code: 'BATCH_EXPIRED' } });
+      }, { 410: { code: 'LOTE_EXPIRADO' } });
     }
   };
 }

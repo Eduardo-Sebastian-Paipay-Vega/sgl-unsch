@@ -1,5 +1,7 @@
 # 01. Diseño Frontend y Componentes (#frontend) — SCR-011: Carga Masiva Atómica Prevalidada (Wizard en 3 Pasos)
 
+> **Nota (11-dic-2026):** donde esta especificación dice `410 GONE` para un lote vencido, rige RF-041 v2.2 (EX-02, conflicto C-07 cerrado): la API responde `422` con el código `LOTE_EXPIRADO` (también si el hash no existe). La pantalla trata ambos igual y sigue aceptando `410`.
+
 > Alineado a **UI-STD-001**, **Guía Maestra de Arquitectura UI**, tokens de `docs/diseno/design-tokens.json` y librería UI real del proyecto: **PrimeReact 10.9.9 (styled, tema `unsch-lara.css`)**.
 > **Trazabilidad obligatoria:** `SCR-011` · Ruta `/activos/importar` · RF: **RF-041** · CU: **CU-ACT-41**
 
@@ -172,7 +174,7 @@ component:
 - **Empty:** Paso 1 inicial esperando archivo con instrucciones claras de formato (`.xlsx` / `.csv` UTF-8, máx `15MB`).
 - **Error:**
   - `422`: grilla de errores por fila/columna manteniendo el Paso 3 bloqueado (`todo-o-nada`).
-  - `410 GONE`: lote expirado tras `15 min` con botón para volver a Paso 1.
+  - `422 LOTE_EXPIRADO`: lote expirado tras `15 min` con botón para volver a Paso 1.
   - `413` / Red: `Toast` `sticky: true` con `traceId`.
 - **Partial / Overflow:** Paginación explícita (`25` filas por página) en la grilla de previsualización.
 - **Validación & Guardias:** Validar `laboratorio_id` y archivo en `onChange`/selección; `Unsaved Changes Guard` activo si hay un lote `PREVALIDADO` pendiente de confirmar.
