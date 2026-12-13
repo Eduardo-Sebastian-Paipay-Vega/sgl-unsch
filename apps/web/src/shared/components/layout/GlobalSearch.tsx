@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { CornerDownLeft, Search } from 'lucide-react';
 import type { CanonicalRoleCode } from '@/modules/identity/adapters/identity.adapter';
@@ -76,11 +77,27 @@ export function GlobalSearch({ currentRole, catalog = SEARCH_CATALOG }: GlobalSe
     }
   };
 
+  // Modo enfoque: mientras la barra está activa, el resto de la pantalla se desenfoca (ver globals.css).
+  useEffect(() => {
+    if (!open) return;
+    const root = document.documentElement;
+    root.setAttribute('data-search-open', 'true');
+    return () => root.removeAttribute('data-search-open');
+  }, [open]);
+
   const showList = open && hasQuery;
   const optionId = (i: number) => `${listId}-opt-${i}`;
 
   return (
-    <div ref={rootRef} className="relative w-full max-w-md">
+    <div
+      ref={rootRef}
+      className={`relative w-full transition-[max-width,transform] duration-200 ease-out motion-reduce:transition-none ${
+        open ? 'z-[60] max-w-2xl motion-safe:-translate-y-px' : 'max-w-md'
+      }`}
+    >
+      {open &&
+        typeof document !== 'undefined' &&
+        createPortal(<div aria-hidden="true" data-search-backdrop className="search-backdrop" />, document.body)}
       <label htmlFor={`${listId}-input`} className="sr-only">
         Buscar una función u operación del sistema
       </label>
@@ -104,7 +121,7 @@ export function GlobalSearch({ currentRole, catalog = SEARCH_CATALOG }: GlobalSe
         }}
         onFocus={() => setOpen(true)}
         onKeyDown={onKeyDown}
-        className="h-9 w-full rounded-lg border border-border bg-muted/50 pl-9 pr-12 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:bg-card focus:outline-none focus:ring-2 focus:ring-ring/20"
+        className="h-9 w-full rounded-lg border border-border bg-muted/50 pl-9 pr-12 text-sm text-foreground transition-[height,box-shadow,background-color] duration-200 placeholder:text-muted-foreground focus:h-11 focus:border-ring focus:bg-card focus:shadow-2xl focus:outline-none focus:ring-2 focus:ring-ring/20 motion-reduce:transition-none"
       />
       <kbd
         className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-border bg-card px-1.5 text-[10px] font-medium text-muted-foreground lg:inline-block"
@@ -118,7 +135,7 @@ export function GlobalSearch({ currentRole, catalog = SEARCH_CATALOG }: GlobalSe
           id={listId}
           role="listbox"
           aria-label="Resultados de la búsqueda"
-          className="absolute left-0 right-0 top-full z-50 mt-2 max-h-96 overflow-auto rounded-xl border border-border bg-popover p-1.5 shadow-lg"
+          className="absolute left-0 right-0 top-full z-50 mt-2 max-h-96 overflow-auto rounded-xl border border-border bg-popover p-1.5 shadow-2xl"
         >
           {results.length === 0 ? (
             <li role="presentation" className="px-3 py-4 text-sm text-muted-foreground">

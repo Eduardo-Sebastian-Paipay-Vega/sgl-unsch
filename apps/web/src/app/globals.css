@@ -836,3 +836,31 @@ html.dark .p-tabview .p-tabview-panels {
   background-color: transparent;
   color: #FAFAFA;
 }
+
+/* Buscador global en modo enfoque: desenfoca todo salvo la barra y deja que "flote" sobre el resto. */
+.search-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background-color: hsl(var(--background) / 0.45);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  animation: search-backdrop-in 180ms ease-out;
+}
+html[data-search-open] [data-app-header] {
+  z-index: 50;
+  background-color: transparent;
+  border-color: transparent;
+}
+html[data-search-open] [data-app-header] > :not([data-search-slot]) {
+  filter: blur(4px);
+  opacity: 0.5;
+  pointer-events: none;
+}
+@keyframes search-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .search-backdrop { animation: none; }
+}

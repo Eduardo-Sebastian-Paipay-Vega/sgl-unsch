@@ -19,7 +19,7 @@ export interface DashboardHeaderProps {
  */
 export function DashboardHeader({ institutionCode, currentRole, onOpenMobileMenu }: DashboardHeaderProps) {
   return (
-    <header className="sticky top-0 z-20 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border bg-card px-4 py-2 sm:px-6 md:h-14 md:flex-nowrap md:py-0 lg:px-8">
+    <header data-app-header className="sticky top-0 z-20 flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-border bg-card px-4 py-2 sm:px-6 md:h-14 md:flex-nowrap md:py-0 lg:px-8">
       <button
         type="button"
         onClick={onOpenMobileMenu}
@@ -35,7 +35,7 @@ export function DashboardHeader({ institutionCode, currentRole, onOpenMobileMenu
         <span className="text-sm font-semibold text-foreground">SGL {institutionCode}</span>
       </div>
 
-      <div className="order-last flex w-full justify-center pb-1 md:order-none md:min-w-0 md:flex-1 md:pb-0">
+      <div data-search-slot className="order-last flex w-full justify-center pb-1 md:order-none md:min-w-0 md:flex-1 md:pb-0">
         <GlobalSearch currentRole={currentRole} />
       </div>
 
