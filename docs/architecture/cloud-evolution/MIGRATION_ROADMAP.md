@@ -34,6 +34,8 @@ flowchart LR
 
 ---
 
+> **Nota 2026-12-13:** la ejecución detallada de la Fase 3 (olas, criterios de paridad, reversión y retiro) está en [`PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md`](PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md). El criterio «Paridad 100 %» de la Fase 3 se entiende como la *Definición de Migrado* de ese plan (§9).
+
 ## 3. Dependencias clave que vigilar
 
 1. **No retirar Redis ni NestJS antes de completar las Fases 2 y 3:** durante la transición conviven el núcleo NestJS (con sus rutas ya conectadas) y los primeros servicios en Cloudflare.

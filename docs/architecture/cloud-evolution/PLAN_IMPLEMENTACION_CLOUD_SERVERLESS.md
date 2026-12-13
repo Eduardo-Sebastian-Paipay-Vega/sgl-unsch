@@ -85,6 +85,9 @@ flowchart LR
 ### Fase 3 — Extracción Modular del Monolito NestJS hacia Domain Workers
 **Objetivo:** Retirar progresivamente el servidor NestJS/Express extrayendo cada dominio a Workers independientes conectados a PostgreSQL vía **Hyperdrive**.
 
+> [!WARNING]
+> **Aclaración del 2026-12-13.** «Hecho (código + tests)» en IMP-14 a IMP-17 significa **esqueleto con rutas representativas**, no extracción completa: medido contra el código, solo 32 de los 169 endpoints de NestJS tienen manejador homónimo en un Worker de dominio (≈ 19 %, más 2 rutas públicas del landing servidas desde R2 en el Edge Gateway), 19 de esos 32 usan consultas SQL directas simplificadas sin paridad de repositorio (16 listados `SELECT * … LIMIT` sin alcance por laboratorio y 3 catálogos), no existe aún una prueba de paridad Worker↔NestJS, y 4 rutas de Worker no existen en NestJS. El trabajo restante, su orden y sus criterios están en [`PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md`](PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md) y [`ANEXO_A_MATRIZ_PARIDAD_RUTAS.md`](ANEXO_A_MATRIZ_PARIDAD_RUTAS.md). Los estados de la tabla siguiente se conservan por trazabilidad histórica.
+
 | ID | Tarea | Archivos / Área objetivo | Estado | Criterio de verificación (DoD) |
 |---|---|---|---|---|
 | **IMP-13** | Configurar **Cloudflare Hyperdrive** con pool acotado (`max: 5` por isolate) y transacciones RLS | `infra/cloudflare/shared/hyperdrive-db.ts` | ✅ Hecho (código + tests) | Consultas parametrizadas y transacciones RLS operando vía Hyperdrive |
