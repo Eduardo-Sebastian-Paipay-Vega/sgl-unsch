@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppSidebar } from './AppSidebar';
 
@@ -71,6 +71,7 @@ describe('AppSidebar acoplado (expandido, colapsado, tooltips, coherencia visual
     render(
       <AppSidebar
         currentRole="ADMIN"
+        userName="Ana Quispe"
         isMobileOpen={false}
         onMobileClose={() => {}}
       />
@@ -108,6 +109,7 @@ describe('AppSidebar acoplado (expandido, colapsado, tooltips, coherencia visual
     const { rerender } = render(
       <AppSidebar
         currentRole="ADMIN"
+        userName="Ana Quispe"
         onRoleChange={() => {}}
         isMobileOpen={false}
         onMobileClose={() => {}}
@@ -117,7 +119,7 @@ describe('AppSidebar acoplado (expandido, colapsado, tooltips, coherencia visual
     expectNoThemeControls();
 
     // Abrir menú de usuario en expandido
-    fireEvent.click(screen.getByRole('button', { name: /Administrador OTIC/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Ana Quispe/i }));
     expect(screen.getByRole('menu', { name: 'Menú de usuario' })).toBeInTheDocument();
     expectNoThemeControls();
 
@@ -125,7 +127,7 @@ describe('AppSidebar acoplado (expandido, colapsado, tooltips, coherencia visual
     fireEvent.click(screen.getByRole('button', { name: 'Colapsar barra lateral (Ctrl+B)' }));
     expectNoThemeControls();
 
-    fireEvent.click(screen.getByRole('button', { name: /Administrador OTIC · Administrador OTIC/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Ana Quispe · Administrador OTIC/i }));
     expect(screen.getByRole('menu', { name: 'Menú de usuario' })).toBeInTheDocument();
     expectNoThemeControls();
 
@@ -133,6 +135,7 @@ describe('AppSidebar acoplado (expandido, colapsado, tooltips, coherencia visual
     rerender(
       <AppSidebar
         currentRole="ADMIN"
+        userName="Ana Quispe"
         onRoleChange={() => {}}
         isMobileOpen={true}
         onMobileClose={() => {}}
@@ -150,6 +153,7 @@ describe('AppSidebar acoplado (expandido, colapsado, tooltips, coherencia visual
     render(
       <AppSidebar
         currentRole="ADMIN"
+        userName="Ana Quispe"
         isMobileOpen={false}
         onMobileClose={() => {}}
       />
@@ -177,6 +181,11 @@ describe('AppSidebar acoplado (expandido, colapsado, tooltips, coherencia visual
     fireEvent.click(collapseBtn);
     expect(aside).toHaveAttribute('data-sidebar-mode', 'collapsed');
 
+    // Un solo elemento interactivo en la cabecera colapsada: el propio logo expande
+    const header = aside.firstElementChild as HTMLElement;
+    expect(within(header).getAllByRole('button')).toHaveLength(1);
+    expect(within(header).queryByRole('link')).not.toBeInTheDocument();
+
     // Botón expandir ubicado arriba (antes de <nav>), nunca en el footer
     const expandBtn = screen.getByRole('button', { name: 'Expandir barra lateral (Ctrl+B)' });
     const nav = screen.getByRole('navigation', { name: 'Módulos del sistema' });
@@ -190,7 +199,7 @@ describe('AppSidebar acoplado (expandido, colapsado, tooltips, coherencia visual
     expect(footerButtons).toHaveLength(1);
     expect(footerButtons[0]).toHaveAttribute(
       'aria-label',
-      'Administrador OTIC · Administrador OTIC'
+      'Ana Quispe · Administrador OTIC'
     );
     expect(within(footer).queryByRole('link', { name: /Configuración/i })).not.toBeInTheDocument();
 
@@ -205,6 +214,7 @@ describe('AppSidebar acoplado (expandido, colapsado, tooltips, coherencia visual
     render(
       <AppSidebar
         currentRole="ADMIN"
+        userName="Ana Quispe"
         isMobileOpen={false}
         onMobileClose={() => {}}
       />
@@ -226,14 +236,16 @@ describe('AppSidebar acoplado (expandido, colapsado, tooltips, coherencia visual
     expect(collapsedLink.className).not.toContain('dark:text-zinc-950');
   });
 
-  it('muestra tooltips con contador y flyout accesible en modo colapsado', () => {
+  it('muestra tooltips con contador y flyout accesible en modo colapsado', async () => {
     mockPathname = '/activos/conciliacion';
 
     render(
       <AppSidebar
         currentRole="ADMIN"
+        userName="Ana Quispe"
         isMobileOpen={false}
         onMobileClose={() => {}}
+        badges={{ 'nav-incidents': 3 }}
       />
     );
 
@@ -242,7 +254,7 @@ describe('AppSidebar acoplado (expandido, colapsado, tooltips, coherencia visual
     // Tooltip en ítem con badge: Mesa de Incidencias (3)
     const incidentsLink = screen.getByRole('link', { name: 'Mesa de Incidencias (3)' });
     fireEvent.mouseEnter(incidentsLink);
-    const incidentsTooltip = screen.getByRole('tooltip');
+    const incidentsTooltip = await screen.findByRole('tooltip');
     expect(incidentsTooltip).toHaveTextContent('Mesa de Incidencias');
     expect(incidentsTooltip).toHaveTextContent('(3)');
 
@@ -266,14 +278,13 @@ describe('AppSidebar acoplado (expandido, colapsado, tooltips, coherencia visual
     // Tooltip en botón expandir y avatar del footer colapsado
     const expandBtn = screen.getByRole('button', { name: 'Expandir barra lateral (Ctrl+B)' });
     fireEvent.focus(expandBtn);
-    expect(screen.getByRole('tooltip')).toHaveTextContent('Expandir barra lateral');
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Expandir menú');
 
     const avatarBtn = screen.getByRole('button', {
-      name: 'Administrador OTIC · Administrador OTIC'
+      name: 'Ana Quispe · Administrador OTIC'
     });
     fireEvent.mouseEnter(avatarBtn);
-    const avatarTooltip = screen.getByRole('tooltip');
-    expect(avatarTooltip).toHaveTextContent('Administrador OTIC');
+    await waitFor(() => expect(screen.getByRole('tooltip')).toHaveTextContent('Ana Quispe'));
   });
 
   it('filtra secciones y subrutas según rol RBAC (TECNICO) sin dejar secciones vacías', () => {
@@ -320,5 +331,49 @@ describe('AppSidebar acoplado (expandido, colapsado, tooltips, coherencia visual
     fireEvent.click(movementLinks[movementLinks.length - 1]);
 
     expect(onMobileClose).toHaveBeenCalled();
+  });
+
+  it('arranca colapsado desde la cookie del servidor y persiste la preferencia', () => {
+    render(
+      <AppSidebar
+        currentRole="ADMIN"
+        defaultCollapsed
+        isMobileOpen={false}
+        onMobileClose={() => {}}
+      />
+    );
+
+    expect(screen.getByLabelText('Navegación principal de SGL-UNSCH')).toHaveAttribute(
+      'data-sidebar-mode',
+      'collapsed'
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Expandir barra lateral (Ctrl+B)' }));
+    expect(document.cookie).toContain('sgl_sidebar_collapsed=0');
+    expect(window.localStorage.getItem('sgl-unsch-sidebar-prefs')).toBe(
+      JSON.stringify({ isCollapsed: false })
+    );
+  });
+
+  it('no inventa contadores: oculta el badge sin datos reales y limita a 99+', () => {
+    const { rerender } = render(
+      <AppSidebar currentRole="ADMIN" isMobileOpen={false} onMobileClose={() => {}} />
+    );
+    expect(screen.getByRole('link', { name: 'Mesa de Incidencias' })).toBeInTheDocument();
+
+    rerender(
+      <AppSidebar
+        currentRole="ADMIN"
+        isMobileOpen={false}
+        onMobileClose={() => {}}
+        badges={{ 'nav-incidents': 150 }}
+      />
+    );
+    expect(screen.getByRole('link', { name: /Mesa de Incidencias/ })).toHaveTextContent('99+');
+  });
+
+  it('no duplica nombre y rol cuando no hay nombre de sesión', () => {
+    render(<AppSidebar currentRole="ADMIN" isMobileOpen={false} onMobileClose={() => {}} />);
+    expect(screen.getAllByText('Administrador OTIC')).toHaveLength(1);
   });
 });

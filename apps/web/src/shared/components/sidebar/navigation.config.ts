@@ -156,8 +156,8 @@ export const NAVIGATION_SECTIONS: NavSection[] = [
         label: 'Mesa de Incidencias',
         icon: AlertCircle,
         route: '/incidencias',
-        requiredRoles: ['ADMIN', 'RESPONSABLE_FACULTAD', 'RESPONSABLE_LAB', 'TECNICO'],
-        badge: { type: 'count', value: '3', variant: 'warning' }
+        requiredRoles: ['ADMIN', 'RESPONSABLE_FACULTAD', 'RESPONSABLE_LAB', 'TECNICO']
+        // El contador es dato real: lo inyecta el layout vía `AppSidebar.badges` (sin mock fijo).
       },
       {
         id: 'nav-maintenance',

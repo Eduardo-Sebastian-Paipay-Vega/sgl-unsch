@@ -487,8 +487,58 @@ html.dark {
 }
 
 /* Transiciones fluidas para sidebar dinámico y acordeones de subrutas */
+/* Sidebar: easing orgánico (ease-out-quint). Ancho 220ms; textos 120ms al colapsar, 160ms (+60ms) al expandir. */
 .sidebar-shell {
-  transition: width 200ms var(--motion-ease-standard), transform 200ms var(--motion-ease-standard);
+  --sidebar-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width 220ms var(--sidebar-ease);
+}
+
+.sidebar-label {
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: 200px;
+  opacity: 1;
+  transition: opacity 160ms var(--sidebar-ease) 60ms, max-width 220ms var(--sidebar-ease);
+}
+
+[data-sidebar-mode="collapsed"] .sidebar-label {
+  max-width: 0;
+  opacity: 0;
+  margin-left: 0;
+  transition: opacity 120ms var(--sidebar-ease), max-width 220ms var(--sidebar-ease);
+}
+
+.sidebar-section-title {
+  max-height: 24px;
+  padding-bottom: 4px;
+  opacity: 1;
+  transition: opacity 160ms var(--sidebar-ease) 60ms, max-height 220ms var(--sidebar-ease);
+}
+
+.sidebar-section-divider {
+  max-height: 0;
+  opacity: 0;
+  margin-block: 0;
+  transition: opacity 120ms var(--sidebar-ease), max-height 220ms var(--sidebar-ease);
+}
+
+[data-sidebar-mode="collapsed"] .sidebar-section-title {
+  max-height: 0;
+  padding-bottom: 0;
+  opacity: 0;
+  transition: opacity 120ms var(--sidebar-ease), max-height 220ms var(--sidebar-ease);
+}
+
+[data-sidebar-mode="collapsed"] .sidebar-section-divider {
+  max-height: 1px;
+  opacity: 1;
+  margin-block: 4px;
+}
+
+/* Máscara sutil arriba/abajo del área scrolleable de navegación */
+.sidebar-nav-mask {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
 }
 
 .sidebar-submenu {
@@ -566,6 +616,9 @@ html.dark {
   .fade-in,
   .card-hover-lift,
   .sidebar-shell,
+  .sidebar-label,
+  .sidebar-section-title,
+  .sidebar-section-divider,
   .sidebar-submenu,
   .sidebar-chevron {
     animation: none;
