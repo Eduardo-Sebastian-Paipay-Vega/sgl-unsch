@@ -339,7 +339,8 @@ export class KyselyAssetsRepository {
         usuario_id: data.usuarioId,
         nombre_archivo: data.nombreArchivo,
         total_filas: data.totalFilas,
-        filas_validadas: data.filasValidadas,
+        // `pg` envía un arreglo de JS como arreglo de Postgres, no como JSON: se serializa a mano.
+        filas_validadas: JSON.stringify(data.filasValidadas) as unknown as Record<string, unknown>[],
         expira_en: data.expiraEn
       })
       .returningAll()
