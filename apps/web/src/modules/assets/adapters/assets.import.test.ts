@@ -59,6 +59,14 @@ describe('RF-041 · prevalidación en el adaptador', () => {
     expect(lote.errores).toEqual([]);
   });
 
+  it('el cuerpo lleva el laboratorio solo arriba: las filas no pueden traer laboratorioId (la API las rechaza con 400)', async () => {
+    apiFetch.mockResolvedValue({ data: { hashLote: 'h'.repeat(64), totalFilas: 2, expiraEn: '2026-12-11T12:00:00Z' } });
+    await createHttpAssetsAdapter().prevalidarLote({ archivo: archivo(), laboratorio_id: 'lab-1', hash_sha256: 'x' });
+    const cuerpo = JSON.parse((apiFetch.mock.calls[0][1] as { body: string }).body);
+    expect(cuerpo.laboratorioId).toBe('lab-1');
+    for (const fila of cuerpo.filas) expect(fila).not.toHaveProperty('laboratorioId');
+  });
+
   it('confirmar con un lote vencido propaga el código LOTE_EXPIRADO (422)', async () => {
     apiFetch.mockImplementation(async () => {
       throw new ApiClientError(422, problema(422, { code: 'LOTE_EXPIRADO', detail: 'El lote venció' }));

@@ -763,7 +763,6 @@ export function createHttpAssetsAdapter(): AssetsAdapter {
           marca: f.marca ?? '',
           modelo: f.modelo ?? '',
           numeroSerie: normalizarSerie(f.numeroSerie ?? null),
-          laboratorioId: laboratorio_id,
           posicionFisica: f.posicionFisica || null,
           fechaAdquisicion: f.fechaAdquisicion || null
         };
