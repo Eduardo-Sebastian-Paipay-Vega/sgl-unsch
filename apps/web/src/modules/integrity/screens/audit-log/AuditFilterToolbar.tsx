@@ -9,6 +9,7 @@ import { RotateCcw, Search } from 'lucide-react';
 import type { AuditActionType } from '@/modules/integrity/adapters/integrity-audit.adapter';
 import {
   AUDIT_ACTION_CODES,
+  AUDIT_ENTITY_OPTIONS,
   normalizeAuditActionFilter
 } from '@/modules/integrity/adapters/audit-actions';
 
@@ -26,13 +27,10 @@ export interface AuditFilterToolbarProps {
   onClearFilters: () => void;
 }
 
-const ENTIDAD_OPTIONS: Array<{ label: string; value: string }> = [
+/** Entidades reales de `audit_logs.entidad` (ver `audit-actions.ts`); la API filtra por igualdad exacta. */
+export const ENTIDAD_OPTIONS: Array<{ label: string; value: string }> = [
   { label: 'Todas las entidades', value: 'TODAS' },
-  { label: 'activos', value: 'activos' },
-  { label: 'tickets_incidencia', value: 'tickets_incidencia' },
-  { label: 'dossiers_acreditacion', value: 'dossiers_acreditacion' },
-  { label: 'sesiones', value: 'sesiones' },
-  { label: 'ambitos_usuario', value: 'ambitos_usuario' }
+  ...AUDIT_ENTITY_OPTIONS.map((o) => ({ label: o.label, value: o.value }))
 ];
 
 /**
@@ -131,6 +129,8 @@ export function AuditFilterToolbar({
             value={filters.entidad}
             options={ENTIDAD_OPTIONS}
             onChange={handleEntidadChange}
+            filter
+            filterPlaceholder="Buscar entidad"
             disabled={disabled}
             placeholder="Todas las entidades"
             className="w-full min-h-[44px]"

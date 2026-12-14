@@ -195,6 +195,24 @@ export interface EntradaStockPayload {
   stockMinimo: number;
 }
 
+/**
+ * La tabla `repuestos_almacen` no guarda categoría (columnas: codigo, nombre, stock_actual,
+ * stock_minimo, unidad). Para que el filtro por categoría sirva, se deduce del código o el nombre
+ * del repuesto; lo que no encaje queda en OTRO.
+ */
+export function inferRepuestoCategoria(codigo: string, nombre: string): RepuestoCategoria {
+  const texto = `${codigo} ${nombre}`
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase();
+  if (/\b(RAM|DDR\d?|SODIMM|DIMM|MEMORIA)\b/.test(texto)) return 'RAM';
+  if (/\b(DISCO|SSD|HDD|NVME|M\.2|ALMACENAMIENTO)\b/.test(texto)) return 'DISCO';
+  if (/\b(FUENTE|PSU|ADAPTADOR DE CORRIENTE|CARGADOR)\b/.test(texto)) return 'FUENTE';
+  if (/\b(PLACA|MAINBOARD|MOTHERBOARD|TARJETA MADRE)\b/.test(texto)) return 'PLACA';
+  if (/\b(CABLE|HDMI|VGA|PATCH|UTP|USB-C|DISPLAYPORT)\b/.test(texto)) return 'CABLE';
+  return 'OTRO';
+}
+
 export function getStockNivel(stockDisponible: number, stockMinimo: number): StockNivel {
   if (stockDisponible <= 0) return 'AGOTADO';
   if (stockDisponible <= stockMinimo) return 'CRITICO';
@@ -587,18 +605,23 @@ export const supportMaintenanceAdapter = {
       const res = await apiFetch<Array<Record<string, unknown>>>('/mantenimiento/repuestos', { signal });
       const rows = Array.isArray(res.data) ? res.data : [];
       const q = (filters.q ?? '').trim().toLowerCase();
-      const mapped: RepuestoDTO[] = rows.map((r) => ({
-        id: readString(r, 'id'),
-        codigoParte: readString(r, 'codigoRepuesto', 'codigo_repuesto'),
-        descripcion: readString(r, 'nombre'),
-        categoria: 'OTRO',
-        ubicacionEstante: '',
-        stockDisponible: readNumber(r, 'stockActual', 'stock_actual'),
-        stockMinimo: readNumber(r, 'stockMinimo', 'stock_minimo'),
-        unidadMedida: readString(r, 'unidadMedida', 'unidad_medida') || 'UND',
-        ultimoMovimientoEn: readString(r, 'creadoEn', 'creado_en'),
-        version: readNumber(r, 'version') || 1
-      }));
+      const mapped: RepuestoDTO[] = rows.map((r) => {
+        // Columnas reales de `repuestos_almacen`: codigo y unidad (se aceptan alias por compatibilidad).
+        const codigoParte = readString(r, 'codigo', 'codigoRepuesto', 'codigo_repuesto');
+        const descripcion = readString(r, 'nombre');
+        return {
+          id: readString(r, 'id'),
+          codigoParte,
+          descripcion,
+          categoria: inferRepuestoCategoria(codigoParte, descripcion),
+          ubicacionEstante: '',
+          stockDisponible: readNumber(r, 'stockActual', 'stock_actual'),
+          stockMinimo: readNumber(r, 'stockMinimo', 'stock_minimo'),
+          unidadMedida: readString(r, 'unidad', 'unidadMedida', 'unidad_medida') || 'UND',
+          ultimoMovimientoEn: readString(r, 'creadoEn', 'creado_en'),
+          version: readNumber(r, 'version') || 1
+        };
+      });
       const filtered = mapped
         .filter((p) => (filters.categoria ? p.categoria === filters.categoria : true))
         .filter((p) => (filters.nivelStock ? getStockNivel(p.stockDisponible, p.stockMinimo) === filters.nivelStock : true))

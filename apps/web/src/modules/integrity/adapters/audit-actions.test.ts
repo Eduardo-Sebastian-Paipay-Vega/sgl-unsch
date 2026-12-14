@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   AUDIT_ACTION_CODES,
+  AUDIT_ENTITY_OPTIONS,
   getAuditActionFamily,
   normalizeAuditActionFilter
 } from './audit-actions';
@@ -51,5 +52,16 @@ describe('audit-actions', () => {
     expect(normalizeAuditActionFilter(' transfer_approve ')).toBe('TRANSFER_APPROVE');
     expect(normalizeAuditActionFilter('')).toBe('TODAS');
     expect(normalizeAuditActionFilter(null)).toBe('TODAS');
+  });
+
+  it('el filtro de entidad ofrece los valores que la API guarda, no nombres de tabla inventados', () => {
+    const values = AUDIT_ENTITY_OPTIONS.map((o) => o.value);
+    for (const v of ['ACTIVO', 'INCIDENCIA', 'USUARIO', 'TRASLADO', 'sesiones_practica', 'dossiers_acreditacion']) {
+      expect(values).toContain(v);
+    }
+    for (const v of ['activos', 'tickets_incidencia', 'sesiones', 'ambitos_usuario']) {
+      expect(values).not.toContain(v);
+    }
+    expect(new Set(values).size).toBe(values.length);
   });
 });

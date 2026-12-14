@@ -108,3 +108,37 @@ export function normalizeAuditActionFilter(value: unknown): string {
   const text = typeof value === 'string' ? value.trim().toUpperCase() : '';
   return text === '' ? 'TODAS' : text;
 }
+
+/**
+ * Valores que la API escribe en `audit_logs.entidad` (RF-037), con una etiqueta legible.
+ *
+ * La API filtra por igualdad exacta, así que el filtro solo debe ofrecer valores reales.
+ * Fuente: literales `entidad: '…'` en `apps/api/src` e `infra/cloudflare/workers` (2026-12-14).
+ * Algunos servicios usan el nombre de la tabla en minúsculas; se respetan tal cual.
+ */
+export const AUDIT_ENTITY_OPTIONS: ReadonlyArray<{ value: string; label: string }> = [
+  { value: 'ACTIVO', label: 'Activo' },
+  { value: 'BAJA_PATRIMONIAL', label: 'Baja patrimonial' },
+  { value: 'CONCILIACION_MEF', label: 'Conciliación MEF' },
+  { value: 'DISPOSITIVO_SST', label: 'Dispositivo SST' },
+  { value: 'dossiers_acreditacion', label: 'Dossier de acreditación' },
+  { value: 'ESCUELA', label: 'Escuela' },
+  { value: 'FACULTAD', label: 'Facultad' },
+  { value: 'INCIDENCIA', label: 'Incidencia' },
+  { value: 'TICKET_INCIDENCIA', label: 'Incidencia (ticket)' },
+  { value: 'KARDEX', label: 'Kárdex de insumos' },
+  { value: 'LABORATORIO', label: 'Laboratorio' },
+  { value: 'laboratorios', label: 'Laboratorio (layout)' },
+  { value: 'LANDING_IMAGEN', label: 'Imagen de la landing' },
+  { value: 'LOTE_IMPORTACION', label: 'Lote de importación' },
+  { value: 'matriculas_puesto_grupo', label: 'Matrícula de puesto' },
+  { value: 'ORDEN_PREVENTIVA', label: 'Orden preventiva' },
+  { value: 'PRESTAMO_ACTIVO', label: 'Préstamo de activo' },
+  { value: 'PRESTAMO_KIT', label: 'Préstamo de kit' },
+  { value: 'RBAC', label: 'Roles y permisos' },
+  { value: 'sesiones_practica', label: 'Sesión de práctica' },
+  { value: 'SST_EPP', label: 'EPP (SST)' },
+  { value: 'TIPO_LABORATORIO', label: 'Tipo de laboratorio' },
+  { value: 'TRASLADO', label: 'Traslado' },
+  { value: 'USUARIO', label: 'Usuario' }
+];

@@ -6,7 +6,7 @@
  */
 import React from 'react';
 import { Tag } from 'primereact/tag';
-import { ArrowRightLeft, Ban, Check, Hourglass, ShieldCheck, Truck, Undo2, Wrench, X } from 'lucide-react';
+import { ArrowRightLeft, Ban, Check, HelpCircle, Hourglass, ShieldCheck, Truck, Undo2, Wrench, X } from 'lucide-react';
 import type { EstadoTraslado, EtapaBaja, ExpedienteBajaDTO, PrestamoDTO, SituacionPatrimonialOps } from '../adapters/assets-ops.types';
 
 type Severity = 'success' | 'info' | 'warning' | 'danger' | 'secondary';
@@ -32,6 +32,12 @@ export const SITUACION_VISUAL: Record<SituacionPatrimonialOps, Visual> = {
   DE_BAJA: { label: 'De baja', severity: 'danger', icon: <Ban aria-hidden="true" className={ICON} /> }
 };
 
+/** Respaldo para un estado que no esté en el mapa: se muestra tal cual en lugar de romper la tabla. */
+function unknownVisual(code: unknown): Visual {
+  const text = code === null || code === undefined || String(code).trim() === '' ? 'Sin dato' : String(code);
+  return { label: text, severity: 'secondary', icon: <HelpCircle aria-hidden="true" className={ICON} /> };
+}
+
 function StatusTag({ v, prefix }: { v: Visual; prefix: string }) {
   return (
     <Tag
@@ -45,11 +51,11 @@ function StatusTag({ v, prefix }: { v: Visual; prefix: string }) {
 }
 
 export function TrasladoTag({ estado }: { estado: EstadoTraslado }) {
-  return <StatusTag v={TRASLADO_VISUAL[estado]} prefix="Estado del traslado" />;
+  return <StatusTag v={TRASLADO_VISUAL[estado] ?? unknownVisual(estado)} prefix="Estado del traslado" />;
 }
 
 export function SituacionTag({ situacion }: { situacion: SituacionPatrimonialOps }) {
-  return <StatusTag v={SITUACION_VISUAL[situacion]} prefix="Situación patrimonial" />;
+  return <StatusTag v={SITUACION_VISUAL[situacion] ?? unknownVisual(situacion)} prefix="Situación patrimonial" />;
 }
 
 export function PrestamoTag({ prestamo }: { prestamo: PrestamoDTO }) {

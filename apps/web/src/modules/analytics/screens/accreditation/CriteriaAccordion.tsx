@@ -7,6 +7,7 @@ import { Tooltip } from 'primereact/tooltip';
 import { AlertTriangle, CheckCircle2, Clock } from 'lucide-react';
 import type { AccreditationCriterionDTO } from '@/modules/analytics/adapters/analytics.adapter';
 import { EvidenceDataTableDialog } from './EvidenceDataTableDialog';
+import { fallbackLabel } from '@/shared/lib/status-fallback';
 
 export interface CriteriaAccordionProps {
   criteria: AccreditationCriterionDTO[];
@@ -64,7 +65,11 @@ export function CriteriaAccordion({ criteria }: CriteriaAccordionProps) {
         className="space-y-3"
       >
         {criteria.map((criterion) => {
-          const meta = CRITERION_STATUS_META[criterion.estadoCumplimiento];
+          // Respaldo: un estado desconocido se muestra como pendiente con su código, sin romper la pantalla.
+          const meta = CRITERION_STATUS_META[criterion.estadoCumplimiento] ?? {
+            ...CRITERION_STATUS_META.PENDIENTE,
+            label: fallbackLabel(criterion.estadoCumplimiento)
+          };
           return (
             <AccordionTab
               key={criterion.id}

@@ -15,7 +15,8 @@ import {
   Infinity as InfinityIcon,
   PackageMinus,
   Scale,
-  Undo2
+  Undo2,
+  HelpCircle
 } from 'lucide-react';
 import type { TipoMovimientoKardex } from '../adapters/supplies-kardex.types';
 import { diasParaVencer, type EstadoVencimiento } from './supplies-logic';
@@ -67,7 +68,8 @@ const TIPO_META: Record<TipoMovimientoKardex, { label: string; severity: 'succes
 };
 
 export function TipoMovimientoTag({ tipo }: { tipo: TipoMovimientoKardex }) {
-  const m = TIPO_META[tipo];
+  // Respaldo: un tipo que no esté en el mapa se muestra tal cual en lugar de romper la tabla.
+  const m = TIPO_META[tipo] ?? { label: tipo ? String(tipo) : 'Sin dato', severity: 'secondary' as const, Icon: HelpCircle };
   return <Tag severity={m.severity} icon={<m.Icon className={ICON} aria-hidden="true" />} value={m.label} className="whitespace-nowrap" />;
 }
 

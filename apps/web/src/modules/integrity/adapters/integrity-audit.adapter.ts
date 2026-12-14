@@ -190,6 +190,30 @@ function mapAuditEntry(row: AuditLogEntryDto | AuditLogDetailDto): AuditLogEntry
 export type ConsistencySeverity = 'ALTA' | 'MEDIA' | 'BAJA';
 export type ConsistencyModule = 'IDENTIDAD' | 'ACTIVOS' | 'SOPORTE' | 'ACADEMICO';
 
+const CONSISTENCY_SEVERITIES: readonly ConsistencySeverity[] = ['ALTA', 'MEDIA', 'BAJA'];
+const CONSISTENCY_MODULES: readonly ConsistencyModule[] = ['IDENTIDAD', 'ACTIVOS', 'SOPORTE', 'ACADEMICO'];
+
+/**
+ * La API (`runConsistencyAudit`) guarda en `detalle_hallazgos` solo `activoId`, `codigo`, `regla`
+ * y `detalle`: no envía severidad ni módulo. La severidad se valida contra el catálogo (sin dato o
+ * desconocida ⇒ ALTA, que es la de las reglas INV-* actuales) y el módulo se deduce del prefijo de
+ * la regla (INV-ACT-01 ⇒ ACTIVOS) en lugar de forzarlo con `as`.
+ */
+export function toConsistencySeverity(value: unknown): ConsistencySeverity {
+  const v = String(value ?? '').trim().toUpperCase();
+  return (CONSISTENCY_SEVERITIES as readonly string[]).includes(v) ? (v as ConsistencySeverity) : 'ALTA';
+}
+
+export function toConsistencyModule(value: unknown, regla?: unknown): ConsistencyModule {
+  const v = String(value ?? '').trim().toUpperCase();
+  if ((CONSISTENCY_MODULES as readonly string[]).includes(v)) return v as ConsistencyModule;
+  const r = String(regla ?? '').trim().toUpperCase();
+  if (/^INV-(ID|IDN|USR|ORG)\b/.test(r)) return 'IDENTIDAD';
+  if (/^INV-(SOP|TKT|INC|MNT)\b/.test(r)) return 'SOPORTE';
+  if (/^INV-(ACA|SES|RES)\b/.test(r)) return 'ACADEMICO';
+  return 'ACTIVOS';
+}
+
 export interface ConsistencyIssueDTO {
   id: string;
   reglaCodigo: string;
@@ -289,8 +313,8 @@ export const integrityAuditAdapter = {
         .map((h, idx) => ({
           id: String(h.id ?? `iss-${idx + 1}`),
           reglaCodigo: String(h.regla ?? h.reglaCodigo ?? 'INV-ACT-01'),
-          modulo: (String(h.modulo ?? 'ACTIVOS') as ConsistencyModule),
-          severidad: (String(h.severidad ?? 'ALTA') as ConsistencySeverity),
+          modulo: toConsistencyModule(h.modulo, h.regla ?? h.reglaCodigo),
+          severidad: toConsistencySeverity(h.severidad),
           entidad: String(h.entidad ?? 'ACTIVO'),
           entidadCodigo: String(h.codigo ?? h.activoId ?? ''),
           descripcion: String(h.detalle ?? h.descripcion ?? 'Inconsistencia detectada'),

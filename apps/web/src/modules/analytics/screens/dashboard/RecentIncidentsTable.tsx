@@ -25,6 +25,7 @@ import type {
   IncidentCanonicalState,
   RecentIncidentRowDTO
 } from '@/modules/analytics/adapters/analytics.adapter';
+import { fallbackLabel } from '@/shared/lib/status-fallback';
 
 export interface RecentIncidentsTableProps {
   incidents: RecentIncidentRowDTO[];
@@ -210,7 +211,7 @@ export function RecentIncidentsTable({
           header="Prioridad"
           style={{ minWidth: '120px' }}
           body={(row: RecentIncidentRowDTO) => {
-            const cfg = PRIORITY_CONFIG[row.prioridad];
+            const cfg = PRIORITY_CONFIG[row.prioridad] ?? { ...PRIORITY_CONFIG.BAJA, label: fallbackLabel(row.prioridad) };
             return (
               <Tag
                 severity={cfg.severity}
@@ -226,7 +227,7 @@ export function RecentIncidentsTable({
           header="Estado"
           style={{ minWidth: '155px' }}
           body={(row: RecentIncidentRowDTO) => {
-            const cfg = STATE_CONFIG[row.estado];
+            const cfg = STATE_CONFIG[row.estado] ?? { ...STATE_CONFIG.REGISTRADA, label: fallbackLabel(row.estado) };
             return (
               <Tag
                 severity={cfg.severity}

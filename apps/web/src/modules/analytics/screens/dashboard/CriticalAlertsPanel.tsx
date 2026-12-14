@@ -18,6 +18,7 @@ import type {
   CriticalAlertDTO,
   ExecutiveDashboardDTO
 } from '@/modules/analytics/adapters/analytics.adapter';
+import { fallbackLabel } from '@/shared/lib/status-fallback';
 
 export interface CriticalAlertsPanelProps {
   alerts: CriticalAlertDTO[];
@@ -131,7 +132,7 @@ export function CriticalAlertsPanel({
         ) : (
           <ul className="space-y-3" aria-label="Listado de alertas críticas">
             {alerts.map((alert) => {
-              const cfg = SEVERITY_MAP[alert.severidad];
+              const cfg = SEVERITY_MAP[alert.severidad] ?? { ...SEVERITY_MAP.info, label: fallbackLabel(alert.severidad) };
               return (
                 <li
                   key={alert.id}
