@@ -1,0 +1,7 @@
+{
+  "name": "spike-m0",
+  "main": "spike-worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "00000000000000000000000000000000" }]
+}

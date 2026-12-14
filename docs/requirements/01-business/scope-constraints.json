@@ -1,0 +1,68 @@
+{
+  "version": "1.0.0",
+  "project": "SGL-UNSCH",
+  "increment": "INC-01",
+  "objectives": [
+    {
+      "id": "OBJ-01",
+      "smart_goal": "Alcanzar trazabilidad patrimonial del 100 % de los activos TI e instrumental en laboratorios piloto en 90 días."
+    },
+    {
+      "id": "OBJ-02",
+      "smart_goal": "Reducir en 40 % el tiempo promedio de atención de incidencias técnicas en 120 días."
+    },
+    {
+      "id": "OBJ-03",
+      "smart_goal": "Asegurar cumplimiento del 95 % del calendario de mantenimientos preventivos e inspecciones SST por semestre."
+    },
+    {
+      "id": "OBJ-04",
+      "smart_goal": "Reducir a menos de 2 horas la compilación del dossier de evidencias para SUNEDU e ICACIT."
+    }
+  ],
+  "kpis": [
+    {
+      "id": "KPI-01",
+      "baseline": "35%",
+      "target": "100%",
+      "deadline_days": 90
+    },
+    {
+      "id": "KPI-02",
+      "baseline": "40h",
+      "target": "24h",
+      "deadline_days": 120
+    },
+    {
+      "id": "KPI-03",
+      "baseline": "55%",
+      "target": "95%",
+      "deadline_days": 180
+    },
+    {
+      "id": "KPI-04",
+      "baseline": "15 días",
+      "target": "2h",
+      "deadline_days": 180
+    }
+  ],
+  "in_scope": [
+    "INC-01: 47 Requisitos Funcionales Esenciales (MVP) distribuidos en módulos M1-M6",
+    "Autenticación institucional, catálogo cerrado de 6 roles y estructura organizacional UNSCH",
+    "Inventario de activos TI e instrumental, codificación patrimonial, QR público y carga masiva",
+    "Mesa de ayuda técnica, triaje automático, mantenimiento correctivo/preventivo y SST",
+    "Trazabilidad auditable, tablero operativo por laboratorio, control académico básico y dossier ICACIT/SUNEDU"
+  ],
+  "out_of_scope": [
+    "35 RF Deseables (Release 2) y 7 RF Opcionales (Release 3) marcados como Postergado/DIFERIDO",
+    "Matrícula escolar, calificaciones CNEB, libretas o kioscos ajenos a UNSCH",
+    "Entrenamiento de modelos propios de IA o decisiones automáticas de baja patrimonial",
+    "Firma digital con valor legal criptográfico (solo aceptación operativa trazable)",
+    "Multi-tenancy SaaS comercial (instancia dedicada para UNSCH)"
+  ],
+  "constraints": [
+    "Cumplimiento de Ley N.° 29733 (Protección de Datos Personales) y D.S. 016-2024-JUS",
+    "Catálogo cerrado de 6 roles sin creación de sinónimos",
+    "Prohibición de exponer costos, IP, MAC o número de serie en la ficha pública QR"
+  ]
+}

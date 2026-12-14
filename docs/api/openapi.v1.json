@@ -1,0 +1,4667 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/health/live": {
+      "get": {
+        "operationId": "HealthController_live",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Proceso vivo"
+          }
+        },
+        "summary": "Liveness: el proceso responde (RF-040)",
+        "tags": [
+          "Integridad y Salud del Sistema"
+        ]
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "HealthController_ready",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Lista para atender"
+          },
+          "503": {
+            "description": "Alguna dependencia no responde, no está configurada o la API se apaga"
+          }
+        },
+        "summary": "Readiness: PostgreSQL y Redis responden (RF-040)",
+        "tags": [
+          "Integridad y Salud del Sistema"
+        ]
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "operationId": "HealthController_summary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Estado de la API y de sus dependencias"
+          }
+        },
+        "summary": "Resumen de salud del sistema (RF-040)",
+        "tags": [
+          "Integridad y Salud del Sistema"
+        ]
+      }
+    },
+    "/api/v1/health/metrics": {
+      "get": {
+        "operationId": "HealthController_operationalMetrics",
+        "parameters": [
+          {
+            "name": "x-metrics-token",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Latencia p50/p95, memoria y conexiones del pool"
+          },
+          "404": {
+            "description": "Sin METRICS_TOKEN configurado o token incorrecto"
+          }
+        },
+        "summary": "Métricas operativas agregadas para T-04/T-05 (requiere X-Metrics-Token)",
+        "tags": [
+          "Integridad y Salud del Sistema"
+        ]
+      }
+    },
+    "/api/v1/auth/tenant": {
+      "get": {
+        "operationId": "AuthController_resolveTenant",
+        "parameters": [
+          {
+            "name": "subdominio",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Resolución pública de tenant/carrera/facultad por subdominio (RF-001)",
+        "tags": [
+          "M1: Identidad y Gobierno UNSCH"
+        ]
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Inicio de sesión institucional con cookie HttpOnly sgl_sid (RF-001)",
+        "tags": [
+          "M1: Identidad y Gobierno UNSCH"
+        ]
+      }
+    },
+    "/api/v1/auth/jit": {
+      "post": {
+        "operationId": "AuthController_jitProvision",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JitProvisionBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Auto-registro automático (JIT) para docentes y estudiantes @unsch.edu.pe (P-03)",
+        "tags": [
+          "M1: Identidad y Gobierno UNSCH"
+        ]
+      }
+    },
+    "/api/v1/auth/recuperar-contrasena": {
+      "post": {
+        "operationId": "AuthController_requestPasswordReset",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestPasswordResetBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": ""
+          }
+        },
+        "summary": "Solicitar enlace de recuperación de contraseña; responde igual exista o no la cuenta (RF-001, CHG-0008)",
+        "tags": [
+          "M1: Identidad y Gobierno UNSCH"
+        ]
+      }
+    },
+    "/api/v1/auth/restablecer-contrasena": {
+      "post": {
+        "operationId": "AuthController_resetPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Fijar una contraseña nueva con el token recibido por correo; cierra todas las sesiones (RF-001, CHG-0008)",
+        "tags": [
+          "M1: Identidad y Gobierno UNSCH"
+        ]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Cierre de sesión y revocación inmediata en Redis (RF-001)",
+        "tags": [
+          "M1: Identidad y Gobierno UNSCH"
+        ]
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "operationId": "AuthController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Perfil de sesión activa, roles y ámbitos (RF-001, RF-002)",
+        "tags": [
+          "M1: Identidad y Gobierno UNSCH"
+        ]
+      }
+    },
+    "/api/v1/integracion/academica/sincronizar": {
+      "post": {
+        "operationId": "IntegracionController_syncExternalCatalog",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Ingesta e interoperabilidad con sistemas académicos institucionales (RF-077)",
+        "tags": [
+          "M1: Integración Académica (Release 2)"
+        ]
+      }
+    },
+    "/api/v1/facultades": {
+      "get": {
+        "operationId": "OrganizacionController_listFaculties",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Listar facultades universitarias (RF-003)",
+        "tags": [
+          "M1: Identidad y Gobierno UNSCH"
+        ]
+      },
+      "post": {
+        "operationId": "OrganizacionController_createFaculty",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFacultyBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Crear facultad universitaria (RF-003)",
+        "tags": [
+          "M1: Identidad y Gobierno UNSCH"
+        ]
+      }
+    },
+    "/api/v1/facultades/{id}": {
+      "patch": {
+        "operationId": "OrganizacionController_updateFaculty",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateFacultyBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Actualizar facultad universitaria con If-Match (RF-003, RF-039)",
+        "tags": [
+          "M1: Identidad y Gobierno UNSCH"
+        ]
+      }
+    },
+    "/api/v1/escuelas": {
+      "get": {
+        "operationId": "OrganizacionController_listSchools",
+        "parameters": [
+          {
+            "name": "facultadId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Listar escuelas profesionales (RF-004)",
+        "tags": [
+          "M1: Identidad y Gobierno UNSCH"
+        ]
+      },
+      "post": {
+        "operationId": "OrganizacionController_createSchool",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSchoolBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Crear escuela profesional (RF-004)",
+        "tags": [
+          "M1: Identidad y Gobierno UNSCH"
+        ]
+      }
+    },
+    "/api/v1/escuelas/{id}": {
+      "patch": {
+        "operationId": "OrganizacionController_updateSchool",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSchoolBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Actualizar escuela profesional con If-Match (RF-004, RF-039)",
+        "tags": [
+          "M1: Identidad y Gobierno UNSCH"
+        ]
+      }
+    },
+    "/api/v1/laboratorios": {
+      "get": {
+        "operationId": "OrganizacionController_listLabs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Listar laboratorios filtrados por ámbito (RF-005)",
+        "tags": [
+          "M1: Identidad y Gobierno UNSCH"
+        ]
+      },
+      "post": {
+        "operationId": "OrganizacionController_createLab",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLaboratoryBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Crear laboratorio o depósito (RF-005)",
+        "tags": [
+          "M1: Identidad y Gobierno UNSCH"
+        ]
+      }
+    },
+    "/api/v1/laboratorios/{id}": {
+      "get": {
+        "operationId": "OrganizacionController_getLab",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Detalle de laboratorio (RF-005)",
+        "tags": [
+          "M1: Identidad y Gobierno UNSCH"
+        ]
+      },
+      "patch": {
+        "operationId": "OrganizacionController_updateLab",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLaboratoryBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Actualizar laboratorio con If-Match (RF-005, RF-039)",
+        "tags": [
+          "M1: Identidad y Gobierno UNSCH"
+        ]
+      }
+    },
+    "/api/v1/laboratorios/{id}/responsables": {
+      "get": {
+        "operationId": "OrganizacionController_listCustodians",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Historial y custodios vigentes del laboratorio (RF-006)",
+        "tags": [
+          "M1: Identidad y Gobierno UNSCH"
+        ]
+      },
+      "post": {
+        "operationId": "OrganizacionController_assignCustodian",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignCustodianBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Designar responsable custodio del laboratorio (RF-006)",
+        "tags": [
+          "M1: Identidad y Gobierno UNSCH"
+        ]
+      }
+    },
+    "/api/v1/laboratorios/{id}/responsables/{usuarioId}": {
+      "delete": {
+        "operationId": "OrganizacionController_removeCustodian",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "usuarioId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Desvincular responsable custodio del laboratorio (RF-006)",
+        "tags": [
+          "M1: Identidad y Gobierno UNSCH"
+        ]
+      }
+    },
+    "/api/v1/usuarios": {
+      "get": {
+        "operationId": "UsuariosController_listUsers",
+        "parameters": [
+          {
+            "name": "estadoCuenta",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Listar cuentas de usuario, roles y ámbitos (RF-051, RF-002)",
+        "tags": [
+          "M1: Identidad y Gobierno UNSCH"
+        ]
+      },
+      "post": {
+        "operationId": "UsuariosController_createUser",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Crear cuenta de usuario con roles y ámbitos (RF-051)",
+        "tags": [
+          "M1: Identidad y Gobierno UNSCH"
+        ]
+      }
+    },
+    "/api/v1/usuarios/{id}": {
+      "get": {
+        "operationId": "UsuariosController_getUser",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Consultar detalle de usuario por ID (RF-051)",
+        "tags": [
+          "M1: Identidad y Gobierno UNSCH"
+        ]
+      },
+      "patch": {
+        "operationId": "UsuariosController_updateUser",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Editar datos de usuario con If-Match (RF-051, RF-039)",
+        "tags": [
+          "M1: Identidad y Gobierno UNSCH"
+        ]
+      }
+    },
+    "/api/v1/usuarios/{id}/estado": {
+      "patch": {
+        "operationId": "UsuariosController_changeStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserStatusBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Cambiar estado de cuenta y revocar sesiones en Redis (RF-051, RN-SEG-15)",
+        "tags": [
+          "M1: Identidad y Gobierno UNSCH"
+        ]
+      }
+    },
+    "/api/v1/activos/importar/plantilla": {
+      "get": {
+        "operationId": "ActivosController_getImportTemplate",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Descargar plantilla CSV para carga masiva de activos (RF-041)",
+        "tags": [
+          "M2: Activos y Patrimonio"
+        ]
+      }
+    },
+    "/api/v1/activos/importar/prevalidar": {
+      "post": {
+        "operationId": "ActivosController_prevalidateImport",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrevalidateImportBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Prevalidar lote de activos sin escritura en tabla activos (RF-041)",
+        "tags": [
+          "M2: Activos y Patrimonio"
+        ]
+      }
+    },
+    "/api/v1/activos/importar/confirmar": {
+      "post": {
+        "operationId": "ActivosController_confirmImport",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmImportBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Confirmar carga masiva atómica con Idempotency-Key (RF-041)",
+        "tags": [
+          "M2: Activos y Patrimonio"
+        ]
+      }
+    },
+    "/api/v1/activos": {
+      "get": {
+        "operationId": "ActivosController_list",
+        "parameters": [
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "laboratorioId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoria",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "condicionTecnica",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "disponibilidad",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "situacionPatrimonial",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Búsqueda multicriterio y filtrado jerárquico de activos (RF-016, RF-017)",
+        "tags": [
+          "M2: Activos y Patrimonio"
+        ]
+      },
+      "post": {
+        "operationId": "ActivosController_create",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAssetBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Alta individual de activo TI con Idempotency-Key (RF-007, RF-009)",
+        "tags": [
+          "M2: Activos y Patrimonio"
+        ]
+      }
+    },
+    "/api/v1/activos/{id}": {
+      "get": {
+        "operationId": "ActivosController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Consulta detallada de ficha técnica y estado (RF-008, RF-015)",
+        "tags": [
+          "M2: Activos y Patrimonio"
+        ]
+      },
+      "patch": {
+        "operationId": "ActivosController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAssetBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Edición de ficha técnica con concurrencia optimista If-Match (RF-012, RF-039)",
+        "tags": [
+          "M2: Activos y Patrimonio"
+        ]
+      }
+    },
+    "/api/v1/activos/{id}/ubicacion": {
+      "patch": {
+        "operationId": "ActivosController_updateLocation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAssetLocationBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Actualización de ubicación física y puesto (RF-013)",
+        "tags": [
+          "M2: Activos y Patrimonio"
+        ]
+      }
+    },
+    "/api/v1/activos/{id}/estado": {
+      "patch": {
+        "operationId": "ActivosController_changeState",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAssetStateBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Transición en ejes desacoplados del activo (RF-014)",
+        "tags": [
+          "M2: Activos y Patrimonio"
+        ]
+      }
+    },
+    "/api/v1/activos/{id}/qr": {
+      "get": {
+        "operationId": "ActivosController_getQr",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Generación y renderizado de etiqueta QR del activo (RF-010)",
+        "tags": [
+          "M2: Activos y Patrimonio"
+        ]
+      }
+    },
+    "/api/v1/public/activos/qr/{token}": {
+      "get": {
+        "operationId": "PublicQrController_getPublicByToken",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Ficha pública segura vía token QR sin PII (RF-047, RN-ACT-32..34)",
+        "tags": [
+          "M2: Activos y Patrimonio"
+        ]
+      }
+    },
+    "/api/v1/catalogos/categorias": {
+      "get": {
+        "operationId": "CatalogosConfigController_listCategories",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Catálogo taxonómico de categorías de activo (RF-011)",
+        "tags": [
+          "M2: Activos y Patrimonio"
+        ]
+      }
+    },
+    "/api/v1/configuracion/tipos-laboratorio": {
+      "get": {
+        "operationId": "CatalogosConfigController_listLabTypes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Tipos de laboratorio y esquemas de atributos JSON Schema (RF-060)",
+        "tags": [
+          "M2: Activos y Patrimonio"
+        ]
+      },
+      "post": {
+        "operationId": "CatalogosConfigController_upsertLabType",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertLabTypeBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Parametrizar tipo de laboratorio y esquema de atributos (RF-060)",
+        "tags": [
+          "M2: Activos y Patrimonio"
+        ]
+      }
+    },
+    "/api/v1/telemetria/ingesta": {
+      "post": {
+        "operationId": "OperacionesActivosController_ingestTelemetry",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelemetryIngestBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": ""
+          }
+        },
+        "summary": "Ingesta automática de telemetría por estación (RF-056)",
+        "tags": [
+          "M2: Activos y Patrimonio"
+        ]
+      }
+    },
+    "/api/v1/laboratorios/{id}/estaciones": {
+      "get": {
+        "operationId": "OperacionesActivosController_listStations",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Estaciones de trabajo y estado de telemetría del laboratorio (RF-056)",
+        "tags": [
+          "M2: Activos y Patrimonio"
+        ]
+      },
+      "post": {
+        "operationId": "AssetsR2Controller_createStation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Crear estación de trabajo lógica en laboratorio (RF-053)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/estaciones/{id}/telemetria": {
+      "get": {
+        "operationId": "OperacionesActivosController_listTelemetry",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Lecturas recientes de telemetría por estación/activo (RF-056)",
+        "tags": [
+          "M2: Activos y Patrimonio"
+        ]
+      }
+    },
+    "/api/v1/patrimonio/conciliaciones": {
+      "get": {
+        "operationId": "OperacionesActivosController_listMef",
+        "parameters": [
+          {
+            "name": "laboratorioId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Listado de conciliaciones patrimoniales MEF (RF-069)",
+        "tags": [
+          "M2: Activos y Patrimonio"
+        ]
+      }
+    },
+    "/api/v1/patrimonio/conciliacion-mef": {
+      "post": {
+        "operationId": "OperacionesActivosController_runMef",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MefReconciliationBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Ejecutar/suscribir conciliación patrimonial MEF (RF-069)",
+        "tags": [
+          "M2: Activos y Patrimonio"
+        ]
+      }
+    },
+    "/api/v1/materiales/insumos": {
+      "get": {
+        "operationId": "OperacionesActivosController_listSupplies",
+        "parameters": [
+          {
+            "name": "laboratorioId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Listado y saldos PEPS de consumibles e insumos (RF-078)",
+        "tags": [
+          "M2: Activos y Patrimonio"
+        ]
+      }
+    },
+    "/api/v1/materiales/kardex": {
+      "get": {
+        "operationId": "OperacionesActivosController_listKardex",
+        "parameters": [
+          {
+            "name": "laboratorioId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Historial de movimientos de kardex por lote (RF-078)",
+        "tags": [
+          "M2: Activos y Patrimonio"
+        ]
+      }
+    },
+    "/api/v1/materiales/kardex/movimiento": {
+      "post": {
+        "operationId": "OperacionesActivosController_recordKardex",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KardexMovementBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Registrar movimiento de kardex con control PEPS (RF-078)",
+        "tags": [
+          "M2: Activos y Patrimonio"
+        ]
+      }
+    },
+    "/api/v1/catalogos/marcas": {
+      "get": {
+        "operationId": "AssetsR2Controller_listBrands",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Catálogo maestro de marcas (RF-046)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/catalogos/modelos": {
+      "get": {
+        "operationId": "AssetsR2Controller_listModels",
+        "parameters": [
+          {
+            "name": "marcaId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Catálogo maestro de modelos (RF-046)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/traslados": {
+      "get": {
+        "operationId": "AssetsR2Controller_listTransfers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Listar traslados de activos (RF-042)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/traslados/{id}/papeleta": {
+      "get": {
+        "operationId": "AssetsR2Controller_getTransferSlip",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Obtener papeleta de traslado (RF-042)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/activos/traslados/solicitar": {
+      "post": {
+        "operationId": "AssetsR2Controller_requestTransfer",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Solicitar traslado de activo (RF-042)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/activos/traslados/{id}/aprobar": {
+      "patch": {
+        "operationId": "AssetsR2Controller_approveTransfer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Aprobar traslado inter-facultad (RF-042)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/activos/traslados/{id}/recibir": {
+      "patch": {
+        "operationId": "AssetsR2Controller_receiveTransfer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Confirmar recepción de traslado (RF-042)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/activos/traslados/{id}/cancelar": {
+      "patch": {
+        "operationId": "AssetsR2Controller_cancelTransfer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Cancelar traslado pendiente (RF-042)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/bajas": {
+      "get": {
+        "operationId": "AssetsR2Controller_listDecommissions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Listar expedientes de baja patrimonial (RF-043)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/activos/{id}/baja/solicitar": {
+      "post": {
+        "operationId": "AssetsR2Controller_requestDecommission",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Etapa 1: Solicitar baja patrimonial (RF-043)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/activos/{id}/baja/dictamen": {
+      "post": {
+        "operationId": "AssetsR2Controller_recordOpinion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Etapa 2: Registrar dictamen técnico de baja (RF-043)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/activos/{id}/baja/autorizar": {
+      "post": {
+        "operationId": "AssetsR2Controller_authorizeDecommission",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Etapa 3: Autorizar resolución de baja (RF-043)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/prestamos": {
+      "get": {
+        "operationId": "AssetsR2Controller_listLoans",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Listar préstamos temporales de equipamiento (RF-048)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      },
+      "post": {
+        "operationId": "AssetsR2Controller_createLoan",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Registrar préstamo temporal de activo (RF-048)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/prestamos/{id}/devolucion": {
+      "patch": {
+        "operationId": "AssetsR2Controller_returnLoan",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Registrar devolución de préstamo (RF-048)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/activos/{id}/componentes": {
+      "get": {
+        "operationId": "AssetsR2Controller_listComponents",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Listar componentes internos del activo (RF-057)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      },
+      "post": {
+        "operationId": "AssetsR2Controller_addComponent",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Registrar componente interno/periférico (RF-057)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/activos/{id}/pasaporte-digital": {
+      "get": {
+        "operationId": "AssetsR2Controller_getDigitalPassport",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Pasaporte digital multidimensional del activo (RF-064)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/estaciones/{id}/componentes": {
+      "patch": {
+        "operationId": "AssetsR2Controller_updateStationComponents",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Agrupar activos en estación de trabajo (RF-053)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/garantias": {
+      "get": {
+        "operationId": "AssetsR2Controller_listWarranties",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Listar garantías y contratos (RF-066)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/activos/{id}/garantias": {
+      "post": {
+        "operationId": "AssetsR2Controller_addWarranty",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Registrar garantía o contrato de mantenimiento (RF-066)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/software/licencias": {
+      "get": {
+        "operationId": "AssetsR2Controller_listLicenses",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Listar licencias de software (RF-067)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/software/licencias/{id}/asignar": {
+      "post": {
+        "operationId": "AssetsR2Controller_assignLicense",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Asignar licencia de software a activo (RF-067)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/inventario/jornadas": {
+      "get": {
+        "operationId": "AssetsR2Controller_listInventorySessions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Listar jornadas de conteo físico (RF-049)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      },
+      "post": {
+        "operationId": "AssetsR2Controller_createInventorySession",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Abrir jornada de conteo físico (RF-049)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/inventario/jornadas/{id}/escanear": {
+      "post": {
+        "operationId": "AssetsR2Controller_scanAsset",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Registrar escaneo físico en jornada (RF-049)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/inventario/paquete-offline/{labId}": {
+      "get": {
+        "operationId": "AssetsR2Controller_getOfflinePackage",
+        "parameters": [
+          {
+            "name": "labId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Descargar paquete offline de laboratorio (RF-065)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/inventario/sincronizar-lote-offline": {
+      "post": {
+        "operationId": "AssetsR2Controller_syncOfflineBatch",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Sincronizar lote de escaneos offline (RF-065)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/topologia/dependencias": {
+      "get": {
+        "operationId": "AssetsR2Controller_listTopology",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Listar dependencias topológicas entre activos (RF-074)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      },
+      "post": {
+        "operationId": "AssetsR2Controller_addTopology",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Registrar dependencia topológica (RF-074)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/gestion-ambiental/residuos": {
+      "get": {
+        "operationId": "AssetsR2Controller_listWaste",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Listar residuos peligrosos RESPEL y RAEE (RF-081)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/gestion-ambiental/residuos/registro": {
+      "post": {
+        "operationId": "AssetsR2Controller_registerWaste",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Registrar disposición de residuo peligroso (RF-081)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/muestras/custodia": {
+      "get": {
+        "operationId": "AssetsR2Controller_listSampleCustody",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Listar cadena de custodia de muestras (RF-086)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/laboratorios/muestras/custodia": {
+      "post": {
+        "operationId": "AssetsR2Controller_registerSampleCustody",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Registrar muestra en cadena de custodia (RF-086)",
+        "tags": [
+          "M2: Activos y Patrimonio (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/incidencias/reporte-guiado": {
+      "post": {
+        "operationId": "IncidenciasController_guidedQrReport",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GuidedQrReportBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Asistente guiado de reporte de fallas vía QR con sesión activa (RF-059, P-02)",
+        "tags": [
+          "M3: Mesa de Ayuda y SST"
+        ]
+      }
+    },
+    "/api/v1/incidencias": {
+      "get": {
+        "operationId": "IncidenciasController_list",
+        "parameters": [
+          {
+            "name": "laboratorioId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "estado",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "prioridad",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Bandeja de incidencias con filtros por estado, prioridad y laboratorio (RF-018, RF-030)",
+        "tags": [
+          "M3: Mesa de Ayuda y SST"
+        ]
+      },
+      "post": {
+        "operationId": "IncidenciasController_create",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateIncidentBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Registro de incidencia con correlativo atómico y triaje (RF-018..022)",
+        "tags": [
+          "M3: Mesa de Ayuda y SST"
+        ]
+      }
+    },
+    "/api/v1/incidencias/{id}": {
+      "get": {
+        "operationId": "IncidenciasController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Detalle completo de incidencia, diagnósticos y mantenimientos (RF-018..030)",
+        "tags": [
+          "M3: Mesa de Ayuda y SST"
+        ]
+      }
+    },
+    "/api/v1/incidencias/{id}/asignacion": {
+      "patch": {
+        "operationId": "IncidenciasController_assign",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignTechnicianBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Asignación o reasignación de técnico a incidencia (RF-023)",
+        "tags": [
+          "M3: Mesa de Ayuda y SST"
+        ]
+      }
+    },
+    "/api/v1/incidencias/{id}/diagnostico": {
+      "patch": {
+        "operationId": "IncidenciasController_diagnostic",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordDiagnosticBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Registro de diagnóstico técnico preliminar en 2 pasos (RF-024, DEC-01)",
+        "tags": [
+          "M3: Mesa de Ayuda y SST"
+        ]
+      }
+    },
+    "/api/v1/incidencias/{id}/estado": {
+      "patch": {
+        "operationId": "IncidenciasController_transition",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransitionIncidentBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Transición en máquina de estados finita de incidencias (RF-030)",
+        "tags": [
+          "M3: Mesa de Ayuda y SST"
+        ]
+      }
+    },
+    "/api/v1/mantenimientos": {
+      "post": {
+        "operationId": "MantenimientosController_recordCorrective",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorrectiveMaintenanceBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Registro de mantenimiento correctivo (RF-025, INV-ACT-03/04)",
+        "tags": [
+          "M3: Mesa de Ayuda y SST"
+        ]
+      }
+    },
+    "/api/v1/mantenimientos/preventivos": {
+      "get": {
+        "operationId": "MantenimientosController_listPreventive",
+        "parameters": [
+          {
+            "name": "laboratorioId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Calendario y órdenes de mantenimiento preventivo (RF-026, RF-050)",
+        "tags": [
+          "M3: Mesa de Ayuda y SST"
+        ]
+      }
+    },
+    "/api/v1/mantenimientos/programacion": {
+      "post": {
+        "operationId": "MantenimientosController_schedulePreventive",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SchedulePreventiveBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Programación de mantenimiento preventivo (RF-026)",
+        "tags": [
+          "M3: Mesa de Ayuda y SST"
+        ]
+      }
+    },
+    "/api/v1/mantenimientos/preventivos/{id}/iniciar": {
+      "post": {
+        "operationId": "MantenimientosController_startPreventive",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Iniciar mantenimiento preventivo pasando activo a EN_MANTENIMIENTO (RF-050, P-05)",
+        "tags": [
+          "M3: Mesa de Ayuda y SST"
+        ]
+      }
+    },
+    "/api/v1/mantenimientos/preventivos/{id}/ejecutar": {
+      "post": {
+        "operationId": "MantenimientosController_executePreventive",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExecutePreventiveBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Ejecutar y cerrar mantenimiento preventivo con checklist (RF-050)",
+        "tags": [
+          "M3: Mesa de Ayuda y SST"
+        ]
+      }
+    },
+    "/api/v1/sst/hojas-seguridad": {
+      "get": {
+        "operationId": "SstKitsController_listMsds",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Catálogo de hojas de seguridad MSDS (RF-080)",
+        "tags": [
+          "M3: Mesa de Ayuda y SST"
+        ]
+      }
+    },
+    "/api/v1/sst/verificaciones-epp": {
+      "get": {
+        "operationId": "SstKitsController_listEpp",
+        "parameters": [
+          {
+            "name": "laboratorioId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Bitácora de verificaciones de EPP por práctica (RF-080)",
+        "tags": [
+          "M3: Mesa de Ayuda y SST"
+        ]
+      },
+      "post": {
+        "operationId": "SstKitsController_verifyEpp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyEppBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Registrar verificación de EPP (RF-080)",
+        "tags": [
+          "M3: Mesa de Ayuda y SST"
+        ]
+      }
+    },
+    "/api/v1/sst/dispositivos-emergencia": {
+      "get": {
+        "operationId": "SstKitsController_listDevices",
+        "parameters": [
+          {
+            "name": "laboratorioId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Inventario de dispositivos de emergencia SST (RF-082)",
+        "tags": [
+          "M3: Mesa de Ayuda y SST"
+        ]
+      }
+    },
+    "/api/v1/sst/inspecciones-dispositivos": {
+      "post": {
+        "operationId": "SstKitsController_inspectDevice",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InspectSstDeviceBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Registrar inspección periódica de dispositivo SST (RF-082)",
+        "tags": [
+          "M3: Mesa de Ayuda y SST"
+        ]
+      }
+    },
+    "/api/v1/prestamos/kits": {
+      "get": {
+        "operationId": "SstKitsController_listKits",
+        "parameters": [
+          {
+            "name": "laboratorioId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Listado de préstamos de kits de instrumental (RF-084)",
+        "tags": [
+          "M3: Mesa de Ayuda y SST"
+        ]
+      }
+    },
+    "/api/v1/prestamos/kits/despacho-checklist": {
+      "post": {
+        "operationId": "SstKitsController_dispatchKit",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DispatchKitLoanBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Despacho de kit de instrumental con checklist y firma táctil (RF-084)",
+        "tags": [
+          "M3: Mesa de Ayuda y SST"
+        ]
+      }
+    },
+    "/api/v1/prestamos/kits/{id}/devolucion": {
+      "patch": {
+        "operationId": "SstKitsController_returnKit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnKitLoanBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Devolución y cierre de préstamo de kit de instrumental (RF-084)",
+        "tags": [
+          "M3: Mesa de Ayuda y SST"
+        ]
+      }
+    },
+    "/api/v1/public/activos/qr/{token}/incidencias": {
+      "post": {
+        "operationId": "PublicQrIncidentsController_createAnonymousQrReport",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicQrIncidentBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Reporte anónimo y directo de avería vía QR público (P-02, RF-047, RF-059)",
+        "tags": [
+          "M3: Mesa de Ayuda y SST"
+        ]
+      }
+    },
+    "/api/v1/evidencias": {
+      "post": {
+        "operationId": "EvidenciasController_presignUpload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PresignUploadBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Genera URL firmada para subida directa de evidencias/documentos a R2 (RF-020, RNF-SEG-04)",
+        "tags": [
+          "M3: Mesa de Ayuda y SST"
+        ]
+      }
+    },
+    "/api/v1/evidencias/descarga": {
+      "get": {
+        "operationId": "EvidenciasController_presignDownload",
+        "parameters": [
+          {
+            "name": "objectKey",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Genera URL firmada de descarga desde R2 validando aislamiento por tenant (RF-020)",
+        "tags": [
+          "M3: Mesa de Ayuda y SST"
+        ]
+      }
+    },
+    "/api/v1/incidencias/{id}/conformidad": {
+      "patch": {
+        "operationId": "SupportR2Controller_recordConformity",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Validar conformidad y cierre o reapertura de incidencia (RF-045)",
+        "tags": [
+          "M3: Soporte y Metrología (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/mantenimientos/alertas": {
+      "get": {
+        "operationId": "SupportR2Controller_listAlerts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Alertas de mantenimiento preventivo y calibraciones (RF-028)",
+        "tags": [
+          "M3: Soporte y Metrología (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/mantenimientos/{id}/repuestos": {
+      "post": {
+        "operationId": "SupportR2Controller_attachParts",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Asociar y descontar repuestos en mantenimiento correctivo (RF-029)",
+        "tags": [
+          "M3: Soporte y Metrología (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/metrologia/calibraciones": {
+      "get": {
+        "operationId": "SupportR2Controller_listCalibrations",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Listar calibraciones de instrumentos (RF-061, RF-075)",
+        "tags": [
+          "M3: Soporte y Metrología (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/instrumentos/{id}/calibraciones": {
+      "post": {
+        "operationId": "SupportR2Controller_recordCalibration",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Registrar calibración metrológica (RF-061)",
+        "tags": [
+          "M3: Soporte y Metrología (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/metrologia/certificados": {
+      "post": {
+        "operationId": "SupportR2Controller_issueCertificate",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Emitir certificado metrológico ISO/IEC 17025 (RF-075)",
+        "tags": [
+          "M3: Soporte y Metrología (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/mantenimiento/repuestos": {
+      "get": {
+        "operationId": "SupportR2Controller_listSpareParts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Listar existencias de almacén de repuestos (RF-068)",
+        "tags": [
+          "M3: Soporte y Metrología (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/mantenimiento/repuestos/despacho": {
+      "post": {
+        "operationId": "SupportR2Controller_dispatchSparePart",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Despachar repuestos de almacén (RF-068)",
+        "tags": [
+          "M3: Soporte y Metrología (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/conocimiento/articulos": {
+      "get": {
+        "operationId": "SupportR2Controller_listKnowledge",
+        "parameters": [
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Consultar base de conocimientos técnicos (RF-073)",
+        "tags": [
+          "M3: Soporte y Metrología (Release 2/3)"
+        ]
+      },
+      "post": {
+        "operationId": "SupportR2Controller_createKnowledge",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Publicar artículo en base de conocimientos (RF-073)",
+        "tags": [
+          "M3: Soporte y Metrología (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/academico/grupos": {
+      "get": {
+        "operationId": "AcademicoController_listGroups",
+        "parameters": [
+          {
+            "name": "laboratorioId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "periodoAcademico",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-II",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "sgl_session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar grupos de práctica académica",
+        "tags": [
+          "Academic Labs (M6)"
+        ]
+      }
+    },
+    "/api/v1/academico/sesiones": {
+      "get": {
+        "operationId": "AcademicoController_listSessions",
+        "parameters": [
+          {
+            "name": "laboratorioId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "estado",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "ABIERTA",
+                "CERRADA"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "sgl_session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar sesiones de práctica de laboratorio (RF-055)",
+        "tags": [
+          "Academic Labs (M6)"
+        ]
+      }
+    },
+    "/api/v1/academico/sesiones/abrir": {
+      "post": {
+        "operationId": "AcademicoController_openSession",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenSessionBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "sgl_session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Abrir sesión de práctica en bitácora (RF-055)",
+        "tags": [
+          "Academic Labs (M6)"
+        ]
+      }
+    },
+    "/api/v1/academico/sesiones/cerrar": {
+      "post": {
+        "operationId": "AcademicoController_closeSession",
+        "parameters": [
+          {
+            "name": "if-match",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CloseSessionBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "sgl_session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cerrar sesión de práctica y sellar bitácora SHA-256 (RF-055)",
+        "tags": [
+          "Academic Labs (M6)"
+        ]
+      }
+    },
+    "/api/v1/academico/laboratorios/{id}/puestos": {
+      "get": {
+        "operationId": "AcademicoController_listLabWorkstations",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "sgl_session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar puestos de trabajo del laboratorio (RF-058)",
+        "tags": [
+          "Academic Labs (M6)"
+        ]
+      }
+    },
+    "/api/v1/academico/grupos/{id}/matriculas": {
+      "post": {
+        "operationId": "AcademicoController_enrollStudent",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEnrollmentBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "sgl_session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Asignar estudiante a puesto de trabajo en grupo de práctica (RF-057)",
+        "tags": [
+          "Academic Labs (M6)"
+        ]
+      }
+    },
+    "/api/v1/academico/sesiones/{id}/despacho-insumos": {
+      "post": {
+        "operationId": "AcademicoController_dispatchSessionSupply",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DispatchSessionSupplyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "sgl_session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Despachar insumos vía Kardex durante sesión de práctica (RF-079)",
+        "tags": [
+          "Academic Labs (M6)"
+        ]
+      }
+    },
+    "/api/v1/academico/reservas": {
+      "get": {
+        "operationId": "AcademicR2Controller_listReservations",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Listar reservas de laboratorios y equipos (RF-062)",
+        "tags": [
+          "M6: Gestión Académica e Investigación (Release 2/3)"
+        ]
+      },
+      "post": {
+        "operationId": "AcademicR2Controller_createReservation",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Crear reserva de laboratorio o equipo (RF-062)",
+        "tags": [
+          "M6: Gestión Académica e Investigación (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/academico/sesiones/{id}/preparacion": {
+      "get": {
+        "operationId": "AcademicR2Controller_getReadiness",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Consultar disponibilidad previa a práctica académica (RF-063)",
+        "tags": [
+          "M6: Gestión Académica e Investigación (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/academico/sesiones/{id}/auditar-preparacion": {
+      "post": {
+        "operationId": "AcademicR2Controller_auditReadiness",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Auditar disponibilidad previa de sesión (RF-063)",
+        "tags": [
+          "M6: Gestión Académica e Investigación (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/academico/contingencias/buscar-alternativas": {
+      "post": {
+        "operationId": "AcademicR2Controller_findAlternatives",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Buscar laboratorios alternativos ante indisponibilidad crítica (RF-076)",
+        "tags": [
+          "M6: Gestión Académica e Investigación (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/investigacion/corridas-experimentales": {
+      "get": {
+        "operationId": "AcademicR2Controller_listRuns",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Listar bitácora de corridas experimentales (RF-085)",
+        "tags": [
+          "M6: Gestión Académica e Investigación (Release 2/3)"
+        ]
+      },
+      "post": {
+        "operationId": "AcademicR2Controller_createRun",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Registrar corrida experimental de alta gama (RF-085)",
+        "tags": [
+          "M6: Gestión Académica e Investigación (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/estudiantes/open-lab/disponibilidad": {
+      "get": {
+        "operationId": "AcademicR2Controller_openLabAvailability",
+        "parameters": [
+          {
+            "name": "laboratorioId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Consultar puestos disponibles para Open Lab (RF-083)",
+        "tags": [
+          "M6: Gestión Académica e Investigación (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/estudiantes/open-lab/reservar": {
+      "post": {
+        "operationId": "AcademicR2Controller_reserveOpenLab",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Reservar turno libre en Open Lab (RF-083)",
+        "tags": [
+          "M6: Gestión Académica e Investigación (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/dashboard/resumen": {
+      "get": {
+        "operationId": "AnalyticsController_getDashboardSummary",
+        "parameters": [
+          {
+            "name": "facultadId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "laboratorioId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "sgl_session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Resumen ejecutivo de KPIs operativos (RF-033)",
+        "tags": [
+          "Analytics & Quality (M4)"
+        ]
+      }
+    },
+    "/api/v1/activos/{id}/historial": {
+      "get": {
+        "operationId": "AnalyticsController_getAssetTimeline",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "sgl_session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Línea de tiempo de eventos de dominio del activo (RF-031)",
+        "tags": [
+          "Analytics & Quality (M4)"
+        ]
+      }
+    },
+    "/api/v1/laboratorios/{id}/layout": {
+      "get": {
+        "operationId": "AnalyticsController_getLabLayout",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "sgl_session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Obtener mapa 2D de puestos de trabajo del laboratorio (RF-058)",
+        "tags": [
+          "Analytics & Quality (M4)"
+        ]
+      },
+      "put": {
+        "operationId": "AnalyticsController_updateLabLayout",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLabLayoutDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "sgl_session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Actualizar coordenadas 2D de puestos de trabajo (RF-058)",
+        "tags": [
+          "Analytics & Quality (M4)"
+        ]
+      }
+    },
+    "/api/v1/calidad/acreditacion/dossiers": {
+      "get": {
+        "operationId": "AnalyticsController_listDossiers",
+        "parameters": [
+          {
+            "name": "escuelaId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "estandar",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "SUNEDU",
+                "ICACIT",
+                "AMBOS"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "sgl_session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Listar dossiers de acreditación SUNEDU/ICACIT (RF-087)",
+        "tags": [
+          "Analytics & Quality (M4)"
+        ]
+      }
+    },
+    "/api/v1/calidad/acreditacion/dossier": {
+      "post": {
+        "operationId": "AnalyticsController_generateDossier",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDossierBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "sgl_session": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Generar dossier inmutable SUNEDU/ICACIT con hash SHA-256 (RF-087)",
+        "tags": [
+          "Analytics & Quality (M4)"
+        ]
+      }
+    },
+    "/api/v1/public/estadisticas": {
+      "get": {
+        "operationId": "PublicPortalController_getPublicStats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Estadísticas públicas agregadas sin PII",
+        "tags": [
+          "Public Portal (M4)"
+        ]
+      }
+    },
+    "/api/v1/public/laboratorios": {
+      "get": {
+        "operationId": "PublicPortalController_getPublicLaboratories",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Catálogo público de laboratorios sin PII",
+        "tags": [
+          "Public Portal (M4)"
+        ]
+      }
+    },
+    "/api/v1/analitica/fallas-recurrentes": {
+      "get": {
+        "operationId": "AnalyticsR2Controller_getRecurrentFailures",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Detectar fallas recurrentes por activo (RF-032)",
+        "tags": [
+          "M4: Analítica, Calidad e IoT (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/reportes/{tipo}": {
+      "get": {
+        "operationId": "AnalyticsR2Controller_generateReport",
+        "parameters": [
+          {
+            "name": "tipo",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Generar reporte estructurado (RF-034)",
+        "tags": [
+          "M4: Analítica, Calidad e IoT (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/exportacion/{recurso}": {
+      "get": {
+        "operationId": "AnalyticsR2Controller_exportTabular",
+        "parameters": [
+          {
+            "name": "recurso",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Exportación tabular CSV (RF-035)",
+        "tags": [
+          "M4: Analítica, Calidad e IoT (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/auditoria/consistencia": {
+      "get": {
+        "operationId": "AnalyticsR2Controller_listConsistencyAudits",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Consultar auditorías de consistencia operacional (RF-052)",
+        "tags": [
+          "M4: Analítica, Calidad e IoT (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/auditoria/consistencia/ejecutar": {
+      "post": {
+        "operationId": "AnalyticsR2Controller_runConsistencyAudit",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Ejecutar auditoría de consistencia en solo lectura (RF-052)",
+        "tags": [
+          "M4: Analítica, Calidad e IoT (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/analitica/tco/{id}": {
+      "get": {
+        "operationId": "AnalyticsR2Controller_getAssetTco",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Calcular Costo Total de Propiedad (TCO) del activo (RF-070)",
+        "tags": [
+          "M4: Analítica, Calidad e IoT (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/analitica/riesgos/evaluar-impacto": {
+      "post": {
+        "operationId": "AnalyticsR2Controller_evaluateRiskImpact",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Evaluar matriz de riesgos e impacto académico (RF-071)",
+        "tags": [
+          "M4: Analítica, Calidad e IoT (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/telemetria/analizar-anomalias": {
+      "post": {
+        "operationId": "AnalyticsR2Controller_analyzeAnomalies",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Analizar anomalías explicables en telemetría (RF-072)",
+        "tags": [
+          "M4: Analítica, Calidad e IoT (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/calidad/encuestas-post-practica": {
+      "post": {
+        "operationId": "AnalyticsR2Controller_submitSurvey",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Registrar encuesta de calidad post-práctica (RF-088)",
+        "tags": [
+          "M4: Analítica, Calidad e IoT (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/iot/telemetria-ambiental/alertas": {
+      "get": {
+        "operationId": "AnalyticsR2Controller_listIotAlerts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Listar alertas de sensores IoT ambientales (RF-089)",
+        "tags": [
+          "M4: Analítica, Calidad e IoT (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/iot/telemetria-ambiental/lecturas/{labId}": {
+      "get": {
+        "operationId": "AnalyticsR2Controller_listIotReadings",
+        "parameters": [
+          {
+            "name": "labId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Consultar lecturas IoT ambientales por laboratorio (RF-089)",
+        "tags": [
+          "M4: Analítica, Calidad e IoT (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/iot/telemetria-ambiental/ingesta": {
+      "post": {
+        "operationId": "AnalyticsR2Controller_ingestIot",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Ingesta IoT ambiental autenticada por token de máquina (RF-089)",
+        "tags": [
+          "M4: Analítica, Calidad e IoT (Release 2/3)"
+        ]
+      }
+    },
+    "/api/v1/landing/imagenes": {
+      "get": {
+        "operationId": "LandingMediaAdminController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Lista las imágenes fijas del landing (patrón andino y logotipo) con su reemplazo vigente",
+        "tags": [
+          "Public Portal (M4)"
+        ]
+      }
+    },
+    "/api/v1/landing/imagenes/{slot}": {
+      "post": {
+        "operationId": "LandingMediaAdminController_replace",
+        "parameters": [
+          {
+            "name": "slot",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Reemplaza una imagen fija del landing (patrón andino o logotipo): la convierte a WebP y la publica en R2",
+        "tags": [
+          "Public Portal (M4)"
+        ]
+      },
+      "delete": {
+        "operationId": "LandingMediaAdminController_restore",
+        "parameters": [
+          {
+            "name": "slot",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Restaura la imagen fija original del landing (quita el reemplazo)",
+        "tags": [
+          "Public Portal (M4)"
+        ]
+      }
+    },
+    "/api/v1/landing/colecciones": {
+      "get": {
+        "operationId": "LandingMediaCollectionsAdminController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Lista las colecciones de imágenes del landing con sus items y la revisión vigente",
+        "tags": [
+          "Public Portal (M4)"
+        ]
+      }
+    },
+    "/api/v1/landing/colecciones/{coleccion}/items": {
+      "post": {
+        "operationId": "LandingMediaCollectionsAdminController_addItem",
+        "parameters": [
+          {
+            "name": "coleccion",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLandingMediaItemBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "summary": "Agrega una imagen a la colección: la convierte a WebP y la publica en R2",
+        "tags": [
+          "Public Portal (M4)"
+        ]
+      }
+    },
+    "/api/v1/landing/colecciones/{coleccion}/items/{id}/archivo": {
+      "post": {
+        "operationId": "LandingMediaCollectionsAdminController_replaceItemFile",
+        "parameters": [
+          {
+            "name": "coleccion",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Cambia el archivo de una imagen conservando su posición y sus textos",
+        "tags": [
+          "Public Portal (M4)"
+        ]
+      }
+    },
+    "/api/v1/landing/colecciones/{coleccion}/items/{id}": {
+      "patch": {
+        "operationId": "LandingMediaCollectionsAdminController_updateItem",
+        "parameters": [
+          {
+            "name": "coleccion",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLandingMediaItemBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Edita el texto alternativo, el pie, el área o la ruta de una imagen",
+        "tags": [
+          "Public Portal (M4)"
+        ]
+      },
+      "delete": {
+        "operationId": "LandingMediaCollectionsAdminController_removeItem",
+        "parameters": [
+          {
+            "name": "coleccion",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Quita una imagen de la colección (el objeto de R2 se conserva)",
+        "tags": [
+          "Public Portal (M4)"
+        ]
+      }
+    },
+    "/api/v1/landing/colecciones/{coleccion}/orden": {
+      "put": {
+        "operationId": "LandingMediaCollectionsAdminController_reorder",
+        "parameters": [
+          {
+            "name": "coleccion",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReorderLandingMediaItemsBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Define el orden de las imágenes de la colección (todas, sin repetir)",
+        "tags": [
+          "Public Portal (M4)"
+        ]
+      }
+    },
+    "/api/v1/public/landing-media/manifest.json": {
+      "get": {
+        "operationId": "LandingMediaPublicController_manifest",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Manifiesto de imágenes reemplazadas del landing",
+        "tags": [
+          "Public Portal (M4)"
+        ]
+      }
+    },
+    "/api/v1/public/landing-media/{prefijo}/{file}": {
+      "get": {
+        "operationId": "LandingMediaPublicController_image",
+        "parameters": [
+          {
+            "name": "prefijo",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "file",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Imagen WebP publicada (nombre por contenido, caché inmutable)",
+        "tags": [
+          "Public Portal (M4)"
+        ]
+      }
+    },
+    "/api/v1/integrity/audit-logs": {
+      "get": {
+        "description": "Consulta paginada sobre auditoria_eventos exclusiva para ADMIN",
+        "operationId": "IntegrityController_listAuditLogs",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entidad",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "accion",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "correlationId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fechaDesde",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fechaHasta",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Visor de pistas de auditoría inmutables WORM (RF-037)",
+        "tags": [
+          "M5: Integridad del Núcleo"
+        ]
+      }
+    },
+    "/api/v1/integrity/audit-logs/{id}": {
+      "get": {
+        "description": "Retorna el detalle completo del registro en auditoria_eventos",
+        "operationId": "IntegrityController_getAuditLog",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Detalle forense de un evento de auditoría inmutable (RF-037)",
+        "tags": [
+          "M5: Integridad del Núcleo"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "SGL-UNSCH — API Institucional de Gestión de Laboratorios",
+    "description": "Especificación OpenAPI de la API del Sistema de Gestión Integral de Laboratorios de la UNSCH (IS-488). Los errores siguen Problem Details (RFC 9457) con `application/problem+json`.",
+    "version": "1.0.0",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "Integridad y Salud del Sistema",
+      "description": ""
+    },
+    {
+      "name": "M1: Identidad y Gobierno UNSCH",
+      "description": ""
+    },
+    {
+      "name": "M2: Activos y Patrimonio",
+      "description": ""
+    },
+    {
+      "name": "M3: Mesa de Ayuda y SST",
+      "description": ""
+    },
+    {
+      "name": "M4: Analítica y Calidad",
+      "description": ""
+    },
+    {
+      "name": "M5: Integridad del Núcleo",
+      "description": ""
+    },
+    {
+      "name": "M6: Prácticas Académicas UNSCH",
+      "description": ""
+    }
+  ],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "LoginBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "JitProvisionBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "RequestPasswordResetBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ResetPasswordBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateFacultyBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateFacultyBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateSchoolBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateSchoolBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateLaboratoryBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateLaboratoryBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "AssignCustodianBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateUserBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateUserBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateUserStatusBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "PrevalidateImportBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ConfirmImportBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateAssetBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateAssetBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateAssetLocationBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateAssetStateBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpsertLabTypeBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "TelemetryIngestBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "MefReconciliationBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "KardexMovementBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "GuidedQrReportBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateIncidentBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "AssignTechnicianBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "RecordDiagnosticBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "TransitionIncidentBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CorrectiveMaintenanceBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "SchedulePreventiveBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ExecutePreventiveBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "VerifyEppBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "InspectSstDeviceBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "DispatchKitLoanBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ReturnKitLoanBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "PublicQrIncidentBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "PresignUploadBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "OpenSessionBodyDto": {
+        "type": "object",
+        "properties": {
+          "grupoId": {
+            "type": "string"
+          },
+          "temaPractica": {
+            "type": "string",
+            "example": "Configuración de VLANs y Enrutamiento Estático"
+          },
+          "guiaPracticaCodigo": {
+            "type": "string",
+            "example": "GP-IS488-03"
+          }
+        },
+        "required": [
+          "grupoId",
+          "temaPractica"
+        ]
+      },
+      "CloseSessionBodyDto": {
+        "type": "object",
+        "properties": {
+          "sesionId": {
+            "type": "string"
+          },
+          "asistenciasDetalle": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "incidenciasObservadas": {
+            "type": "string",
+            "example": "Sin novedades técnicas durante la sesión"
+          }
+        },
+        "required": [
+          "sesionId"
+        ]
+      },
+      "CreateEnrollmentBodyDto": {
+        "type": "object",
+        "properties": {
+          "puestoId": {
+            "type": "string"
+          },
+          "codigoEstudiante": {
+            "type": "string",
+            "example": "20210456"
+          },
+          "nombreEstudiante": {
+            "type": "string",
+            "example": "Ana Sofía Quispe Huamán"
+          }
+        },
+        "required": [
+          "puestoId",
+          "codigoEstudiante",
+          "nombreEstudiante"
+        ]
+      },
+      "DispatchSessionSupplyDto": {
+        "type": "object",
+        "properties": {
+          "insumoId": {
+            "type": "string"
+          },
+          "cantidad": {
+            "type": "number",
+            "example": 5
+          },
+          "loteCodigo": {
+            "type": "string",
+            "example": "LOTE-2026-A"
+          },
+          "motivo": {
+            "type": "string",
+            "example": "Consumo en práctica de redes"
+          }
+        },
+        "required": [
+          "insumoId",
+          "cantidad"
+        ]
+      },
+      "LabLayoutPuestoInputDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "codigoPuesto": {
+            "type": "string",
+            "example": "PC-01"
+          },
+          "etiqueta": {
+            "type": "string",
+            "example": "Estación Docente"
+          },
+          "coordenadaX2d": {
+            "type": "number",
+            "example": 120
+          },
+          "coordenadaY2d": {
+            "type": "number",
+            "example": 80
+          },
+          "condicion": {
+            "type": "string",
+            "enum": [
+              "HABILITADO",
+              "INHABILITADO"
+            ]
+          }
+        },
+        "required": [
+          "codigoPuesto",
+          "coordenadaX2d",
+          "coordenadaY2d"
+        ]
+      },
+      "UpdateLabLayoutDto": {
+        "type": "object",
+        "properties": {
+          "puestos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LabLayoutPuestoInputDto"
+            }
+          }
+        },
+        "required": [
+          "puestos"
+        ]
+      },
+      "CreateDossierBodyDto": {
+        "type": "object",
+        "properties": {
+          "escuelaId": {
+            "type": "string"
+          },
+          "periodoAcademico": {
+            "type": "string",
+            "example": "2026-II"
+          },
+          "estandar": {
+            "type": "string",
+            "enum": [
+              "SUNEDU",
+              "ICACIT",
+              "AMBOS"
+            ]
+          }
+        },
+        "required": [
+          "escuelaId",
+          "periodoAcademico",
+          "estandar"
+        ]
+      },
+      "CreateLandingMediaItemBodyDto": {
+        "type": "object",
+        "properties": {
+          "alt": {
+            "type": "string",
+            "maxLength": 160,
+            "description": "Texto alternativo para accesibilidad"
+          },
+          "pie": {
+            "type": "string",
+            "maxLength": 90,
+            "description": "Pie de imagen visible bajo la captura"
+          },
+          "area": {
+            "type": "string",
+            "enum": [
+              "inventario",
+              "soporte",
+              "laboratorios",
+              "analitica",
+              "general"
+            ]
+          },
+          "ruta": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Ruta simulada en la barra de la laptop"
+          }
+        },
+        "required": [
+          "alt"
+        ]
+      },
+      "UpdateLandingMediaItemBodyDto": {
+        "type": "object",
+        "properties": {
+          "alt": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "pie": {
+            "type": "string",
+            "maxLength": 90
+          },
+          "area": {
+            "type": "string",
+            "enum": [
+              "inventario",
+              "soporte",
+              "laboratorios",
+              "analitica",
+              "general"
+            ]
+          },
+          "ruta": {
+            "type": "string",
+            "maxLength": 80
+          }
+        }
+      },
+      "ReorderLandingMediaItemsBodyDto": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "description": "Todos los ids de la colección, en el orden nuevo",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      }
+    }
+  }
+}

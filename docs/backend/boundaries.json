@@ -1,7 +1,7 @@
 {
   "version": "1.0",
   "project": "sgl-unsch",
-  "updatedAt": "2026-11-30",
+  "updatedAt": "2026-12-13",
   "forbidDirectDbInControllers": true,
   "forbidCrossModuleInternals": [
     "repositories",
@@ -17,7 +17,9 @@
     "ADMIN",
     "RESPONSABLE_FACULTAD",
     "RESPONSABLE_LAB",
-    "TECNICO"
+    "TECNICO",
+    "DOCENTE",
+    "ESTUDIANTE"
   ],
   "globalInfrastructure": [
     "apps/api/src/common",
@@ -68,7 +70,9 @@
         "modules/support/domain",
         "modules/analytics/infrastructure",
         "modules/academic/infrastructure"
-      ]
+      ],
+      "targetCorePackage": "packages/identity-core",
+      "targetWorker": "infra/cloudflare/workers/identity"
     },
     "assets": {
       "domainModule": "M2",
@@ -149,7 +153,9 @@
         "modules/support/infrastructure",
         "modules/analytics/infrastructure",
         "modules/academic/infrastructure"
-      ]
+      ],
+      "targetCorePackage": "packages/assets-core",
+      "targetWorker": "infra/cloudflare/workers/assets"
     },
     "support": {
       "domainModule": "M3",
@@ -215,7 +221,9 @@
         "modules/assets/infrastructure",
         "modules/analytics/infrastructure",
         "modules/academic/infrastructure"
-      ]
+      ],
+      "targetCorePackage": "packages/support-core",
+      "targetWorker": "infra/cloudflare/workers/support"
     },
     "analytics": {
       "domainModule": "M4",
@@ -263,7 +271,9 @@
         "modules/assets/infrastructure",
         "modules/support/infrastructure",
         "modules/academic/infrastructure"
-      ]
+      ],
+      "targetCorePackage": "packages/analytics-core",
+      "targetWorker": "infra/cloudflare/workers/analytics"
     },
     "integrity": {
       "domainModule": "M5",
@@ -291,7 +301,10 @@
         "modules/support/infrastructure",
         "modules/analytics/infrastructure",
         "modules/academic/infrastructure"
-      ]
+      ],
+      "targetCorePackage": "packages/integrity-core",
+      "targetWorker": "infra/cloudflare/workers/integrity",
+      "tracerBullet": true
     },
     "health": {
       "domainModule": "M5",
@@ -313,7 +326,10 @@
         "modules/support/infrastructure",
         "modules/analytics/infrastructure",
         "modules/academic/infrastructure"
-      ]
+      ],
+      "targetCorePackage": "packages/integrity-core",
+      "targetWorker": "infra/cloudflare/workers/integrity",
+      "tracerBullet": true
     },
     "academic": {
       "domainModule": "M6",
@@ -356,7 +372,24 @@
         "modules/assets/infrastructure",
         "modules/support/infrastructure",
         "modules/analytics/infrastructure"
-      ]
+      ],
+      "targetCorePackage": "packages/academic-core",
+      "targetWorker": "infra/cloudflare/workers/academic"
     }
+  },
+  "targetArchitecture": "ADR-006 (multi-modular distribuida en Workers de dominio)",
+  "forbidCrossCorePackageImports": true,
+  "sharedPackages": [
+    "packages/core-kernel"
+  ],
+  "tracerBullet": {
+    "wave": "M1",
+    "modules": [
+      "integrity",
+      "health"
+    ],
+    "corePackage": "packages/integrity-core",
+    "worker": "infra/cloudflare/workers/integrity",
+    "chg": "CHG-0013"
   }
 }

@@ -75,37 +75,41 @@
 
 ---
 
-## 🛠️ Arquitectura y Stack Tecnológico (ADR-001)
+## 🛠️ Arquitectura Multi-Modular y Stack Tecnológico (`ADR-006`)
 
-El sistema adopta el estándar arquitectónico formalizado en **[ADR-001](docs/architecture/adr/ADR-001-stack-visual-primereact-tailwind.md)**:
+El sistema adopta el estándar visual **[ADR-001](docs/architecture/adr/ADR-001-stack-visual-primereact-tailwind.md)**, la plataforma **[ADR-004](docs/architecture/adr/ADR-004-plataforma-cloudflare.md)** (Cloudflare + Neon PostgreSQL RLS) y la **arquitectura multi-modular distribuida en Workers de dominio** (**[ADR-006](docs/architecture/adr/ADR-006-arquitectura-multi-modular-workers-dominio.md)** / `CHG-0012`):
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────────┐
-│                        CAPA CLIENTE: Next.js 15 (App Router)                    │
-│   PrimeReact 10.9.9 (Lara Theme) + Tailwind CSS + Lucide React                  │
-│   Tokens dinámicos CSS (--brand-*) · Reusable Enterprise Design System          │
+│              CAPA CLIENTE: Next.js 15 + OpenNext (apps/web en Workers)          │
+│   PrimeReact 10.9.9 (unsch-lara) + Tailwind CSS + Tokens UNSCH (#4F000B/#AF8846)│
 └────────────────────────────────────────┬────────────────────────────────────────┘
-                                         │ Contratos Tipados (@sgl-unsch/contracts)
+                                         │ HTTPS / WSS (@sgl-unsch/contracts)
 ┌────────────────────────────────────────▼────────────────────────────────────────┐
-│                        CAPA SERVIDOR: NestJS 10 (Node.js 22 LTS)                 │
-│   Monolito Modular · Dynamic RBAC · Swagger OpenAPI 3.1 en /api/docs            │
-│   6 Dominios: Identity, Assets, Support, Academic, Analytics, Integrity         │
-└────────────────────────────────────────┬────────────────────────────────────────┘
-                                         │
-                 ┌───────────────────────┴───────────────────────┐
-                 ▼                                               ▼
-┌─────────────────────────────────┐             ┌─────────────────────────────────┐
-│    PostgreSQL 16 (Relacional)   │             │         Redis 7 (Caché)         │
-│  UUID v4/v7 · JSONB Fichas TI   │             │   Revocación de tokens JWT      │
-│  Auditoría Inmutable Ley 29733  │             │   Colas asíncronas de eventos   │
-└─────────────────────────────────┘             └─────────────────────────────────┘
+│           EDGE GATEWAY (infra/cloudflare/edge-gateway) + SessionDO / LabRoomDO  │
+│   Enrutamiento Strangler Fig (KV ROUTE_OWNERSHIP) · R2 · WAF · Rate Limiting    │
+└───────────────────┬───────────────────────────────────────┬─────────────────────┘
+                    │ Dominio migrado (O1–O6)               │ Fallback transitorio (M8)
+┌───────────────────▼───────────────────────┐   ┌───────────▼─────────────────────┐
+│   6 DOMAIN WORKERS (infra/cloudflare/     │   │  apps/api (NestJS 10 Container)  │
+│   workers/<modulo>)                       │   │  Origen transitorio Strangler   │
+│   identity · assets · support             │   │  Fig (mismos paquetes *-core)   │
+│   analytics · integrity · academic        │   └───────────┬─────────────────────┘
+└───────────────────┬───────────────────────┘               │
+                    │  Núcleos compartidos:                 │
+                    │  packages/core-kernel + *-core        │
+                    ▼                                       ▼
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│       Neon PostgreSQL 16 (RLS forzado, Kysely + SQL, sin ORM — ADR-003)         │
+│       Workers vía Hyperdrive · Transactional Outbox + Cloudflare Queues + R2    │
+└─────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-* **Frontend Web (`apps/web`)**: Next.js 15.5 (React 19, TypeScript estricto), Tailwind CSS para estilos utilitarios y PrimeReact 10.9.9 en styled mode con inyección dinámica de variables CSS. Iconografía estándar con Lucide React. **Sin Ant Design**.
-* **Backend API (`apps/api`)**: Monolito modular en NestJS 10 (Node.js 22 LTS, TypeScript estricto) estructurado en 6 módulos de dominio con Dynamic RBAC, interceptores de transformación y Swagger OpenAPI 3.1 en `/api/docs`.
-* **Contratos Compartidos (`packages/contracts`)**: Paquete TypeScript compartido que garantiza tipado estricto extremo a extremo (DTOs, enums, interfaces de respuesta y branding).
-* **Persistencia y Almacenamiento**: PostgreSQL 16 con claves primarias UUID, columnas JSONB para especificaciones técnicas multidisciplinarias y particionamiento lógico; Redis 7 para invalidación de sesiones y colas.
-* **Monorepo**: Orquestado eficientemente mediante `pnpm workspaces`.
+* **Frontend Web (`apps/web`)**: Next.js 15.5 (React 19, TypeScript estricto) con OpenNext en Cloudflare Workers, Tailwind CSS y PrimeReact 10.9.9 en styled mode (`unsch-lara.css`). **Sin Ant Design**.
+* **Núcleos Multi-Modulares (`packages/core-kernel`, `packages/<modulo>-core`)**: Lógica de dominio, casos de uso y repositorios Kysely portables por módulo (`identity`, `assets`, `support`, `analytics`, `integrity`, `academic`), **sin imports cruzados entre dominios** ni dependencias NestJS/Node (forzado por ESLint).
+* **Workers de Dominio (`infra/cloudflare/workers/<modulo>`) y Origen Transitorio (`apps/api`)**: 6 Workers independientes sobre Hyperdrive + `SessionDO`; `apps/api` (NestJS 10) actúa únicamente como respaldo transitorio *Strangler Fig* mientras se completan las olas `O1–O6` ([`PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md`](docs/architecture/cloud-evolution/PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md)).
+* **Contratos Compartidos (`packages/contracts` y `docs/api/openapi.v1.json`)**: DTOs, enums, esquemas Zod y snapshot OpenAPI congelado.
+* **Persistencia y Almacenamiento**: Neon PostgreSQL 16 con RLS multi-tenant, migraciones SQL explícitas (`database/migrations/001..009`), R2 para evidencias/manifiestos y `SessionDO` + Queues.
 
 ---
 
@@ -113,10 +117,10 @@ El sistema adopta el estándar arquitectónico formalizado en **[ADR-001](docs/a
 
 SGL está diseñado para **desplegarse en múltiples universidades sin crear versiones separadas del código**:
 
-1. **Configuración de Referencia Inicial (UNSCH):**
-   * **Verde Botella Institucional:** `#00482B`
-   * **Azul Institucional San Cristóbal:** `#002855`
-   * **Dorado Académico:** `#D4AF37`
+1. **Configuración de Referencia Inicial (UNSCH — [`IDENTIDAD_VISUAL.md`](docs/design/IDENTIDAD_VISUAL.md)):**
+   * **Borgoña Institucional:** `#4F000B` (granate de portal `#7A1E30`)
+   * **Marfil / Fondo Editorial:** `#FAF7F3`
+   * **Dorado Académico:** `#AF8846`
 2. **Inyección Dinámica sin Recompilación:**
    * La identidad visual se administra a través de `InstitutionProvider` (`apps/web/src/shared/providers/institution-provider.tsx`), el cual inyecta CSS custom properties (`--brand-primary`, `--brand-secondary`, `--brand-accent`, `--brand-header`) en tiempo de ejecución.
    * Las clases de Tailwind CSS utilizan los tokens `bg-brand-primary`, `text-brand-accent`, `bg-brand-header`, permitiendo adaptar el sistema a cualquier otra universidad simplemente ajustando variables de entorno (`NEXT_PUBLIC_INSTITUTION_*`) o cargando la configuración desde un endpoint institucional.
@@ -277,11 +281,15 @@ El diseño del sistema cumple estrictamente con el marco legal peruano vigente:
    pnpm dev:web   # Web Next.js en http://localhost:3000
    ```
 
-7. **Verificación de calidad y compilación:**
+7. **Verificación de calidad, paridad y compilación:**
    ```bash
-   pnpm typecheck   # Chequeo estricto de tipos TypeScript (0 errores)
-   pnpm build       # Compilación completa de contratos, API y Web
-   pnpm test        # Pruebas estructurales automatizadas
+   pnpm lint              # ESLint 9 + fronteras multi-modulares (0 errores)
+   pnpm typecheck         # Chequeo estricto de tipos TypeScript (apps, packages, infra/cloudflare)
+   pnpm check:requirements # Línea base de 89 fichas RF y matriz rol × operación
+   pnpm check:parity      # Paridad 1:1 NestJS ↔ Anexo A ↔ docs/api/openapi.v1.json
+   pnpm test              # Pruebas unitarias/integración API (Jest) y Web (Vitest)
+   pnpm test:cloudflare   # Pruebas locales de Workers, DOs, R2 y Workflows
+   pnpm build             # Compilación completa de contratos, API y Web
    ```
 
 ---

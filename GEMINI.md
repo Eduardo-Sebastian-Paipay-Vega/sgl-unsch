@@ -13,10 +13,10 @@ Este archivo define las directivas maestras para **Google Antigravity (Antigravi
 
 ## 1. Reglas Maestras y Gobernanza Unificada
 
-Las políticas de negocio, los módulos M1–M6, GitFlow y las directivas de código están en [`AGENTS.md`](AGENTS.md). Roles, estados canónicos, contratos y límites de alcance (Out-of-Scope) están en [`docs/plan/PLAN_MAESTRO.md`](docs/plan/PLAN_MAESTRO.md) §VI. Los requisitos canónicos son las 89 fichas de [`docs/fase de rfh/fichas_rf/`](docs/fase%20de%20rfh/fichas_rf/) (`RF-001` a `RF-089`).
+Las políticas de negocio, los módulos M1–M6, la **arquitectura multi-modular distribuida (`ADR-006` / `CHG-0012`)**, GitFlow (`dev` → `main` automático) y las directivas de código están en [`AGENTS.md`](AGENTS.md). Roles (6, cerrados), estados canónicos, contratos y límites de alcance (Out-of-Scope) están en [`docs/plan/PLAN_MAESTRO.md`](docs/plan/PLAN_MAESTRO.md) §VI. Los requisitos canónicos son las 89 fichas de [`docs/fase de rfh/fichas_rf/`](docs/fase%20de%20rfh/fichas_rf/) (`RF-001` a `RF-089`). El plan activo de migración hacia Workers de dominio por olas (`M0` → `M1` → `O1–O6` → `M8`) reside en [`docs/architecture/cloud-evolution/PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md`](docs/architecture/cloud-evolution/PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md).
 
 > [!IMPORTANT]
-> **Secuencia de Lectura Obligatoria:** Todo agente debe consultar primero [`.agents/rules/orden_lectura_obligatorio.md`](.agents/rules/orden_lectura_obligatorio.md) antes de proponer cambios o redactar código.
+> **Secuencia de Lectura Obligatoria:** Todo agente debe consultar primero [`AGENTS.md`](AGENTS.md) §0 y [`.agents/rules/orden_lectura_obligatorio.md`](.agents/rules/orden_lectura_obligatorio.md) antes de proponer cambios o redactar código.
 
 ---
 
@@ -82,9 +82,15 @@ A continuación se listan las 25 habilidades modulares configuradas para activac
 Cuando se requiera ejecutar scripts de validación desde Antigravity, utilizar:
 
 ```bash
-# Compilación y tipos del monorepo pnpm (desde la raíz)
-pnpm build
+# Calidad, contratos y paridad multi-modular del monorepo pnpm (desde la raíz)
+pnpm lint
 pnpm typecheck
+pnpm check:requirements
+pnpm check:parity
+pnpm test
+pnpm test:cloudflare
+pnpm test:piloto
+pnpm build
 
 # Linter de Requisitos Funcionales (make-rf)
 python -I .agents/skills/make-rf/scripts/lint_rf.py "docs/fase de rfh/fichas_rf/RF-NNN.md"

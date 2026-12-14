@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
+import { bundleImport } from '../tests/parity/_helpers.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const moduleCache = new Map();
@@ -58,7 +59,8 @@ const {
   InvalidTenantError
 } = loadTsModule('infra/cloudflare/shared/hyperdrive-db.ts');
 const { getOrLoadCatalog, invalidateCatalog } = loadTsModule('infra/cloudflare/shared/kv-catalog-cache.ts');
-const integrityWorker = loadTsModule('infra/cloudflare/workers/integrity/src/index.ts').default;
+// El Worker integrity usa Hono + núcleos del monorepo (M1): se empaqueta con esbuild en lugar de transpilar a mano.
+const integrityWorker = (await bundleImport('infra/cloudflare/workers/integrity/src/index.ts')).default;
 const identityWorker = loadTsModule('infra/cloudflare/workers/identity/src/index.ts').default;
 const { resolveEffectiveLabCapacity } = loadTsModule('infra/cloudflare/workers/identity/src/index.ts');
 const assetsWorker = loadTsModule('infra/cloudflare/workers/assets/src/index.ts').default;

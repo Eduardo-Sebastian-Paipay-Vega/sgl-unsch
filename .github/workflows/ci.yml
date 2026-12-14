@@ -65,11 +65,20 @@ jobs:
       - name: Pruebas de Workers y artefactos Cloudflare (sin despliegue)
         run: pnpm test:cloudflare
 
+      - name: Pruebas de núcleos portables (core-kernel, integrity-core)
+        run: pnpm --filter @sgl-unsch/core-kernel --filter @sgl-unsch/integrity-core run test
+
+      - name: Pruebas de paridad M1 (ROUTE_OWNERSHIP, shadow, Worker integrity, formato de error y cabeceras frente a NestJS)
+        run: pnpm test:parity
+
       - name: Pruebas de la carga piloto (cliente pg simulado, sin base de datos)
         run: pnpm test:piloto
 
       - name: Exportar el contrato OpenAPI
         run: pnpm --filter @sgl-unsch/api run openapi:export
+
+      - name: Verificar snapshot OpenAPI y matriz de paridad multi-modular
+        run: node scripts/cloud/paridad-rutas.mjs --openapi apps/api/dist/openapi.json
 
       - name: Publicar OpenAPI como artefacto
         uses: actions/upload-artifact@v4

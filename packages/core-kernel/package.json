@@ -1,0 +1,25 @@
+{
+  "name": "@sgl-unsch/core-kernel",
+  "version": "1.0.0",
+  "description": "Núcleo compartido portable (errores, contexto, puertos) para núcleos de dominio y Workers (ADR-006, M1-01)",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src test",
+    "test": "node --test --experimental-test-coverage test/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.3"
+  },
+  "dependencies": {
+    "@sgl-unsch/contracts": "workspace:*"
+  }
+}

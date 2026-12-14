@@ -1,0 +1,83 @@
+{
+  "version": "1.0.0",
+  "standard": "ISO/IEC 25010:2023",
+  "thresholds": {
+    "p95_ms": 300,
+    "p95_write_ms": 500,
+    "p95_search_ms": 2000,
+    "rbac_enabled": true,
+    "rate_limit_rpm": 60,
+    "wcag_level": "AA",
+    "availability_pct": 99.9,
+    "rpo_minutes": 15,
+    "rto_minutes": 60
+  },
+  "requirements": [
+    {
+      "id": "RNF-FUNC-01",
+      "characteristic": "functional_suitability",
+      "statement": "El sistema DEBE garantizar completitud funcional en los 47 RF Esenciales de INC-01 bajo el catálogo cerrado de 6 roles.",
+      "verification": "test"
+    },
+    {
+      "id": "RNF-REN-01",
+      "characteristic": "performance_efficiency",
+      "statement": "El percentil 95 de operaciones de escritura DEBE ser <= 500 ms con 20 usuarios concurrentes.",
+      "verification": "test"
+    },
+    {
+      "id": "RNF-REN-02",
+      "characteristic": "performance_efficiency",
+      "statement": "El percentil 95 de consultas de lectura acotadas DEBE ser <= 300 ms.",
+      "verification": "test"
+    },
+    {
+      "id": "RNF-COM-01",
+      "characteristic": "compatibility",
+      "statement": "Las exportaciones tabulares DEBEN cumplir UTF-8 con BOM y RFC 4180 para interoperar con herramientas institucionales.",
+      "verification": "test"
+    },
+    {
+      "id": "RNF-USA-01",
+      "characteristic": "interaction_capability",
+      "statement": "La interfaz web DEBE cumplir accesibilidad WCAG 2.1 nivel AA y navegación completa por teclado.",
+      "verification": "inspection"
+    },
+    {
+      "id": "RNF-FIA-01",
+      "characteristic": "reliability",
+      "statement": "El sistema DEBE mantener disponibilidad >= 99.9 % en horario académico con RPO <= 15 min y RTO <= 60 min.",
+      "verification": "analysis"
+    },
+    {
+      "id": "RNF-SEG-01",
+      "characteristic": "security",
+      "statement": "Toda ruta protegida DEBE exigir cookie de sesión HttpOnly y autorización RBAC por ámbito en servidor.",
+      "verification": "inspection"
+    },
+    {
+      "id": "RNF-INT-01",
+      "characteristic": "security",
+      "statement": "Toda mutación crítica DEBE registrar pista de auditoría inmutable en la misma transacción.",
+      "verification": "test"
+    },
+    {
+      "id": "RNF-SAF-01",
+      "characteristic": "safety",
+      "statement": "Las operaciones con insumos químicos o equipos críticos DEBEN exigir consulta de hoja MSDS y EPP vigente.",
+      "verification": "test"
+    },
+    {
+      "id": "RNF-MAN-01",
+      "characteristic": "maintainability",
+      "statement": "Los núcleos de dominio DEBEN mantener 0 acoplamiento cruzado entre módulos y cobertura >= 70 %.",
+      "verification": "analysis"
+    },
+    {
+      "id": "RNF-FLEX-01",
+      "characteristic": "flexibility",
+      "statement": "La plataforma DEBE permitir migración gradual por dominio (Strangler Fig) mediante contratos compartidos.",
+      "verification": "inspection"
+    }
+  ]
+}

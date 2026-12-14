@@ -75,3 +75,4 @@ Cada paso: rama temporal o directamente `dev`, protocolo `primereact-guardian` s
 2. Fase C hecha para lo aprobado; Fase D con evidencia registrada en el CHG correspondiente.
 3. `pnpm lint`, `typecheck`, `test`, `build` y el CI en verde sobre `main`.
 4. `/project-audit-status` actualizado en el README con la evidencia final.
+5. **Carril estructural activo (`ADR-006` / `CHG-0012`):** el único pendiente de arquitectura backend tras cerrar esta lista es la **migración multi-modular por olas hacia Workers de dominio** (`M0-05` spike → `M1` → `O1–O6` → `M8`), gobernada en [`PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md`](../architecture/cloud-evolution/PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md).

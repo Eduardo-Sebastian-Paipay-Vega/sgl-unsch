@@ -1,12 +1,13 @@
 # Arquitectura Interna de Backend — SGL-UNSCH
 
 - **Sistema:** Sistema de Gestión Integral de Laboratorios de la UNSCH (`sgl-unsch`)
-- **Fecha de actualización:** `2026-11-30`
-- **Stack detectado y vigente (`apps/api/package.json`):**
-  - **Framework:** NestJS `10.4.x` (Node.js 20/24 LTS, TypeScript `5.7.x`, Express)
-  - **Persistencia:** Kysely `0.28.x` + `pg` `8.x` sobre PostgreSQL 16 (SQL plano en `database/migrations/001..005`; **sin ORM de modelos**, `ADR-003`)
-  - **Caché / Sesiones / Colas:** Redis 7 (`ioredis` `5.x`; BullMQ en R2 para colas asíncronas, `ADR-002`)
-  - **Validación y Contratos:** `class-validator`, `class-transformer`, `zod`, `@sgl-unsch/contracts`, `@nestjs/swagger` (solo fuera de producción; exportación OpenAPI en CI)
+- **Fecha de actualización:** `2026-12-13` (`ADR-006` / `CHG-0012`)
+- **Arquitectura objetivo vigente:** **Multi-modular distribuida por dominios** (`packages/core-kernel`, `packages/<modulo>-core` + Workers en `infra/cloudflare/workers/<modulo>` + `edge-gateway`, sobre Neon PostgreSQL RLS vía Hyperdrive y `SessionDO`). `apps/api` (NestJS `10.4.x` + `ioredis`) opera como origen transitorio *Strangler Fig* hasta completar las olas `O1–O6` ([`PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md`](../architecture/cloud-evolution/PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md)).
+- **Stack detectado:**
+  - **Runtime objetivo / transitorio:** Cloudflare Workers (`Hono + @hono/zod-openapi` en transición) y NestJS `10.4.x` (Node.js 20/24 LTS, TypeScript `5.x`, Express).
+  - **Persistencia:** Kysely `0.28.x` + `pg` `8.x` sobre PostgreSQL 16 / Neon (migraciones SQL `database/migrations/001..009`; **sin ORM de modelos**, `ADR-003`).
+  - **Sesiones / Caché / Eventos:** `SessionDO` (Durable Object) + Transactional Outbox (`eventos_dominio` + `outbox_despacho`) + Cloudflare Queues + KV (catálogos `TTL ≤ 60 s`). Redis (`ioredis`) permanece solo en `apps/api` transitorio hasta `M8`.
+  - **Validación y Contratos:** Zod (`@sgl-unsch/contracts`), snapshot congelado [`docs/api/openapi.v1.json`](../api/openapi.v1.json) y `class-validator` en el adaptador NestJS.
   - **Observabilidad y Seguridad:** `nestjs-pino` / `pino-http` + `safeUrl`, `helmet`, `@nestjs/throttler`
 - **Referencias cruzadas obligatorias:**
   - Mapa único de rutas: [`docs/arquitectura/routes-map.json`](../arquitectura/routes-map.json) y [`docs/arquitectura/CATALOGO_RUTAS.md`](../arquitectura/CATALOGO_RUTAS.md)
@@ -55,14 +56,15 @@ Cada módulo de dominio (`identity`, `assets`, `support`, `analytics`, `academic
 
 ## 3. Seguridad, RBAC Canónico y Sesiones
 
-- **Catálogo cerrado de roles MVP (4 roles, `P-03` / `RN-SEG-24`):**
+- **Catálogo cerrado de roles MVP (6 roles, `P-03 (b)` / `RN-SEG-24`):**
   - `ADMIN` (ámbito global)
   - `RESPONSABLE_FACULTAD` (ámbito por facultad en `ambitos_usuario`)
   - `RESPONSABLE_LAB` (ámbito por laboratorio en `ambitos_usuario`)
   - `TECNICO` (ámbito por laboratorio en `ambitos_usuario`)
-  - Docentes y estudiantes **no tienen cuenta** en el MVP.
-- **Accesos especiales:** `publico` (landing, `/qr/[codigo]`, `/login`, `/health/*`) · `token-de-maquina` (`X-Telemetry-Token` / API key para `RF-056`, `RF-077`, `RF-089`) · `DIFERIDO:RF-083/DP-02` (Open Lab R2).
-- **Sesión y CSRF (`RF-001`):** Cookie `sgl_sid` (`HttpOnly; Secure; SameSite=Strict`, expiración absoluta 60 min / inactividad 30 min, `C-23`), revocación inmediata en Redis (`sess:{sid}` con AOF), protección CSRF con `X-CSRF-Token` y bloqueo de fuerza bruta tras 5 intentos fallidos (`429`, `Retry-After: 900`).
+  - `DOCENTE` (auto-registro JIT `@unsch.edu.pe`)
+  - `ESTUDIANTE` (auto-registro JIT `@unsch.edu.pe` y Open Lab)
+- **Accesos especiales:** `publico` (landing, `/qr/[codigo]`, reporte QR anónimo `P-02 (b)`, `/login`, `/health/live`, `/health/ready`) · `token-de-maquina` (`X-Telemetry-Token` para `RF-056`, `RF-077`, `RF-089`).
+- **Sesión y CSRF (`RF-001`):** Cookie `sgl_sid` (`HttpOnly; Secure; SameSite=Strict`, expiración absoluta 60 min / inactividad 30 min, `C-23`), almacenamiento/revocación en **`SessionDO`** (Redis solo en adaptador local/transitorio), protección CSRF con `X-CSRF-Token` y bloqueo de fuerza bruta tras 5 intentos fallidos (`429`, `Retry-After: 900`).
 
 ---
 

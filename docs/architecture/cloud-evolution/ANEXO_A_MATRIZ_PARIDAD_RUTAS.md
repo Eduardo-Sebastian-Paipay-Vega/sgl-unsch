@@ -257,14 +257,15 @@ Por ola (ver plan §8):
 
 ## A.4 Rutas que existen solo en un Worker (deriva de contrato)
 
-Estas rutas **no** están en NestJS. Si el frontend llama la versión de NestJS, el Worker equivalente es código muerto que además no se prueba contra el contrato real. Acción: alinear al contrato de NestJS (tarea M1-07) o eliminar.
+**Estado tras `M1-07` (`CHG-0013`, 2026-12-13):** de las 5 rutas solo-Worker detectadas (la quinta, el alias de `academic`, no figuraba en la primera redacción), **3 se eliminaron**, **1** queda como **interna** y **1** como **alias deprecado** con fecha de retiro. `scripts/cloud/paridad-rutas.mjs` falla ante cualquier otra ruta solo-Worker.
 
-| Worker | Método | Ruta en Worker | Observación |
+| Worker | Método | Ruta en Worker | Resolución |
 | :-- | :-- | :-- | :-- |
-| assets | POST | `/api/v1/telemetria/lecturas` | NestJS expone `POST /telemetria/ingesta`; el frontend/agentes no usan `lecturas`. |
-| analytics | GET | `/api/v1/analytics/dashboard` | NestJS y el frontend usan `GET /dashboard/resumen`. |
-| integrity | GET | `/api/v1/auditoria` | NestJS expone `GET /integrity/audit-logs` (+`/:id`). |
-| integrity | POST | `/internal/outbox/dispatch` | Interna (`X-Edge-Secret`, sin prefijo `/api/v1`); `edge-gateway` hoy no la expone y el Worker despacha además por cron `scheduled()`. Sin equivalente HTTP en NestJS. |
+| integrity | GET | `/api/v1/auditoria` | **Eliminada.** Sustituida por `GET /api/v1/integrity/audit-logs` (+`/:id`) con el contrato de NestJS (diferencial idéntico 4/4). |
+| analytics | GET | `/api/v1/analytics/dashboard` | **Eliminada** (sin consumidor; el frontend usa `GET /dashboard/resumen`, que entra en `O3`). |
+| academic | POST | `/api/v1/open-lab/reservas` | **Eliminada** (devolvía `404 NOT_IMPLEMENTED_HERE`; el `404` + `X-Strangler-Unhandled` final es equivalente). |
+| integrity | POST | `/internal/outbox/dispatch` | **Interna** (`INTERNAL_ROUTES`): protegida con `X-Edge-Secret`, fuera del contrato OpenAPI, no migra. |
+| assets | POST | `/api/v1/telemetria/lecturas` | **Alias deprecado** (`DEPRECATED_ALIAS_ROUTES`, `Deprecation: true`): ingesta IoT real con contrato distinto de `POST /telemetria/ingesta`. Retirar cuando `M0-08` confirme que ningún agente lo usa ([evidencia](evidencias/M0-08-consumidores.md)). |
 
 ## A.5 Hallazgos de enrutamiento del Gateway
 

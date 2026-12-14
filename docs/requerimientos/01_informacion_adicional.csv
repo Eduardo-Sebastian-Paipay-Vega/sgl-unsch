@@ -1,0 +1,16 @@
+Información adicional,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,Sistemas Relacionados,,Módulos,,,,,,,,,,,,,,
+Area,,,Canal Autorizado,,,,Analistas,,,,,R+Código del Módulo,,,,,,,Criterios,,,,,,,
+Nombre,Iniciales,,Nombre y apellidos,Iniciales,Area,,Nombre y apellidos,Iniciales,,Descripción,,,Descripción,,Estado Req.,Funcional/No Funcional,Tipo_Requerimiento,,Prioridad,,Dificultad,,Visibilidad,,Riesgo,
+OTIC-UNSCH,OTIC,,Eduardo Sebastián Paipay Vega,ESPV,OTIC-UNSCH,,Eduardo Sebastián Paipay Vega,ESPV,,Plataforma SGL-UNSCH,,R1,"Módulo 1: Identidad, Seguridad y Estructura Organizacional (M1)",,Aprobado,Funcional,Ap.Web:Formulario,,Alta,A,Alta,A,Visible,V,Alto,A
+Unidad de Control Patrimonial,UCP,,,,,,,,,Correo Institucional UNSCH,,R2,Módulo 2: Inventario y Activos TI (M2),,Aprobado,Funcional,Ap.Web:Kiosco,,Media,M,Media,M,Oculto,O,Medio,M
+Facultades y Escuelas,FAC,,,,,,,,,Padrón Patrimonial MEF,,R3,"Módulo 3: Soporte, Mantenimiento, Metrología y SST (M3)",,Aprobado,Funcional,Reporte:BI,,Baja,B,Baja,B,,,Bajo,B
+Laboratorios Académicos,LAB,,,,,,,,,,,R4,"Módulo 4: Analítica, Reportes y Calidad (M4)",,Aprobado,Funcional,Reporte:PDF,,,,,,,,,
+Comité de Calidad ICACIT,CAL,,,,,,,,,,,R5,"Módulo 5: Seguridad, Integridad y Observabilidad (M5)",,Aprobado,Funcional,Reporte:Excel,,,,,,,,,
+,,,,,,,,,,,,R6,Módulo 6: Gestión Académica de Laboratorios (M6),,Aprobado,Funcional,BD:Configuración,,,,,,,,,
+,,,,,,,,,,,,RN1,Eficiencia de desempeño (ISO 25010),,Aprobado,No Funcional,BD:Job,,,,,,,,,
+,,,,,,,,,,,,RN2,Seguridad (ISO 25010),,Aprobado,No Funcional,Seguridad:Transversal,,,,,,,,,
+,,,,,,,,,,,,RN3,Fiabilidad (ISO 25010),,Aprobado,No Funcional,API:Integración,,,,,,,,,
+,,,,,,,,,,,,RN4,Capacidad de interacción / Usabilidad (ISO 25010),,Aprobado,No Funcional,Calidad:Transversal,,,,,,,,,
+,,,,,,,,,,,,RN5,Mantenibilidad (ISO 25010),,Aprobado,No Funcional,,,,,,,,,,
+,,,,,,,,,,,,RN6,Compatibilidad y portabilidad (ISO 25010),,Aprobado,No Funcional,,,,,,,,,,

@@ -1,9 +1,9 @@
 # Plan de Implementación: Migración del Monolito NestJS a Workers de Dominio (`PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md`)
 
 **Identificador:** SGL-UNSCH-PLN-MIG-001
-**Versión:** 1.0.0
+**Versión:** 1.1.0
 **Fecha:** 2026-12-13
-**Estado:** **PROPUESTA** — requiere registro de CHG y aprobación del líder (M0-01) antes de ejecutar cualquier tarea de las fases M1–M8.
+**Estado:** **ACTIVO — Fase M0 en cierre (`ADR-006` ACEPTADO, `CHG-0012` APPROVED).** Gobernanza, snapshot `docs/api/openapi.v1.json`, verificador `pnpm check:parity` y reglas ESLint de fronteras multi-modulares implementados; queda como **único pendiente técnico** completar el *spike* de runtime (`M0-05`) y ejecutar las olas de migración (`M1` → `O1–O6` → `M8`).
 **Línea base técnica medida:** rama `dev` @ `3f141af` (2026-12-13)
 **Autor:** agente (redacta) · **Aprobador:** líder de proyecto y arquitectura
 **Documentos hijos:**
@@ -381,10 +381,10 @@ flowchart LR
 
 | ID | Tarea | Entregable / archivos | DoD | Dueño |
 | :-- | :-- | :-- | :-- | :-- |
-| M0-01 | Registrar el CHG (`ARCHITECTURE`, `C4`) de este plan y redactar **ADR-006** (estilo final) | `.change-management/changes/CHG-00NN.md`, `docs/architecture/adr/ADR-006-*.md` | CHG `APPROVED` por el líder; registro SIGCS válido | Líder |
-| M0-02 | Cerrar D-MIG-01…D-MIG-08 | Sección de decisiones en ADR-006 | Cada decisión con fecha y aprobador | Líder |
-| M0-03 | Convertir la medición del Anexo A en `scripts/cloud/paridad-rutas.mjs` (lee `openapi.json` y una declaración explícita de rutas por Worker) y añadir un job CI **informativo** | `scripts/cloud/paridad-rutas.mjs`, `.github/workflows/ci.yml` | El job imprime cobertura y falla ante rutas solo-Worker | Backend |
-| M0-04 | Congelar el contrato: exportar OpenAPI de NestJS a un snapshot versionado y añadir *diff* de cambios incompatibles | `docs/api/openapi.v1.json` (nuevo), job CI | Un cambio incompatible rompe el CI | Backend |
+| M0-01 | Registrar el CHG (`ARCHITECTURE`, `C4`) de este plan y redactar **ADR-006** (estilo final) | `.change-management/changes/CHG-0012.md`, `docs/architecture/adr/ADR-006-arquitectura-multi-modular-workers-dominio.md` | ✅ Hecho (2026-12-13): `CHG-0012` `APPROVED` y `ADR-006` `ACEPTADO` | Líder |
+| M0-02 | Cerrar D-MIG-01…D-MIG-08 | Sección §2.2 de `ADR-006` | ✅ Cerradas `D-MIG-01..04`, `07`, `08`; `D-MIG-05/06` parametrizadas a `M0-07`/`M8` | Líder |
+| M0-03 | Convertir la medición del Anexo A en `scripts/cloud/paridad-rutas.mjs` y añadir el job en CI | `scripts/cloud/paridad-rutas.mjs`, `package.json` (`check:parity`), `.github/workflows/ci.yml` | ✅ Hecho (2026-12-13): 169/169 1:1 en verde y bloqueante ante deriva | Backend |
+| M0-04 | Congelar el contrato: exportar OpenAPI de NestJS a un snapshot versionado y verificar cambios incompatibles en CI | `docs/api/openapi.v1.json`, `scripts/cloud/paridad-rutas.mjs --openapi`, `.github/workflows/ci.yml` | ✅ Hecho (2026-12-13): snapshot congelado (146 paths / 169 ops) | Backend |
 | M0-05 | ***Spike* técnico** (timebox: 1 sprint). Preguntas S-1…S-7 (abajo). Resultado: veredicto por dependencia en el Anexo B | Informe en Anexo B §B-00; ramas descartables | Cada pregunta con veredicto *viable / viable con cambio / no viable* y evidencia (medición o log) | Backend + Infra |
 | M0-06 | Entorno de paridad: rama Neon `paridad`, semilla determinista, Nest local o en staging **y** Worker (`wrangler dev` o staging) apuntando a la misma semilla | Script `scripts/cloud/entorno-paridad.mjs`, documento en `docs/deployment/` | Misma petición ejecutable contra ambos; datos 100 % sintéticos | Infra |
 | M0-07 | Línea base de rendimiento y coste de NestJS (p50/p95/p99, errores, cold start de Container, coste mensual de Containers y Neon) con los k6 existentes | `tests/load/` + informe | Informe fechado y reproducible | Infra |
@@ -410,13 +410,16 @@ flowchart LR
 
 ---
 
+> [!NOTE]
+> **Estado de ejecución de `M0`/`M1` (2026-12-13, `CHG-0013`, [`TECHNICAL_RFC.md`](TECHNICAL_RFC.md)):** `M0-05` ejecutado en `workerd` local ([informe](evidencias/M0-05/INFORME_SPIKE_M0-05.md): `S-1`/`S-3`/`S-4`/`S-5` viables, `S-2` viable con reservas, `S-6` sin ejecutar, `S-7(a)` pendiente de Neon + Hyperdrive reales); `M0-06` en variante local (esquema aislado); `M0-07` línea base **local** ([`linea-base-nestjs.md`](../../deployment/linea-base-nestjs.md); sin coste ni *cold start*); `M0-08` estático con consumidores externos «sin confirmar» ([evidencia](evidencias/M0-08-consumidores.md)); `M0-09` dataset generado. `M1-01…M1-07` implementados y probados (`core-kernel`, `DbPort`, `createDomainWorker`, `ROUTE_OWNERSHIP` + `shadow`, *tracer bullet* `integrity`/`health`, rutas solo-Worker); `M1-08` (paneles) y la parte de plataforma de `M1-09` quedan **pendientes**. Ningún cambio mueve tráfico: la tabla de propiedad está **inactiva por defecto** (`ROUTE_OWNERSHIP_ENABLED`).
+
 ### Fase M1 — Fundaciones compartidas
 
 **Objetivo:** construir el carril por el que pasarán las 135 rutas solo-NestJS (y la convergencia de las 34 existentes), y probarlo con un módulo pequeño de punta a punta.
 
 | ID | Tarea | Entregable / archivos | DoD | Dueño |
 | :-- | :-- | :-- | :-- | :-- |
-| M1-01 | Crear `packages/core-kernel` y reglas ESLint de fronteras multi-modulares: errores de dominio, mapeo a *problem+json*, paginación, `If-Match`/versionado, tipos `Actor`/`TenantContext`, reloj e ids inyectables | `packages/core-kernel/`, `eslint.config.mjs` | Sin imports de Nest/Node ni entre paquetes `*-core` de distintos módulos; cobertura ≥ 70 % (misma exigencia del repo) | Backend |
+| M1-01 | Crear `packages/core-kernel` y reglas ESLint de fronteras multi-modulares: errores de dominio, mapeo a *problem+json*, paginación, `If-Match`/versionado, tipos `Actor`/`TenantContext`, reloj e ids inyectables | `packages/core-kernel/`, `eslint.config.mjs` (reglas activas 2026-12-13) | Regla ESLint anti-cruces activa ✅; falta crear `packages/core-kernel/` con cobertura ≥ 70 % | Backend |
 | M1-02 | Definir `DbPort` y dos implementaciones: Hyperdrive (Workers) y `pg` directo (Nest). Suite de **contrato de puertos** común | `packages/core-kernel/src/ports.ts`, `infra/cloudflare/shared/db-hyperdrive.ts`, `apps/api/src/infrastructure/database/` | La misma suite de RLS pasa en ambas implementaciones (H-13) | Backend + Infra |
 | M1-03 | `createDomainWorker()` con Hono: autenticación (SessionDO), RBAC desde la matriz de roles, CSRF, correlación, límite de cuerpo, errores | `infra/cloudflare/shared/domain-worker.ts` | Un Worker de ejemplo responde igual que NestJS en 401/403/404/422 | Backend |
 | M1-04 | **Paridad de formato de error y cabeceras** frente a los filtros/interceptores de NestJS (`apps/api/src/common/`) | Pruebas de contrato de error | Mismo cuerpo, código y cabeceras de seguridad en una muestra de errores | Backend |

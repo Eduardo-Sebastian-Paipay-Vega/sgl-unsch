@@ -3,8 +3,9 @@
 **Estado:** ACEPTADO para staging el 10-dic-2026 por el líder del proyecto (CHG-0004), con base de datos sustituida por Neon mediante CHG-0006 el 10-dic-2026. El mismo día el líder extendió Neon a producción (`paipay.org`) en lugar de PlanetScale; el resto de la topología de producción sigue en D-CF-03.
 **Fecha:** 10 de diciembre de 2026
 **Decisores:** Líder de proyecto y arquitectura (aprueba) · Agente (redacta)
-**Modifica:** ADR-002 §1 y §3.3 (despliegue Docker Compose en servidores OTIC y Redis como dependencia de *readiness*), `AGENTS.md` §11.2 y el alcance de CHG-0003 («Next.js y NestJS permanecen en origen»).
-**No modifica:** ADR-002 en estilo (monolito modular + Workers de dominio por extracción progresiva), ADR-003 (Kysely + SQL), el esquema `database/migrations/` ni los contratos de `packages/contracts`.
+**Modifica:** ADR-002 §1 y §3.3 (despliegue Docker Compose en servidores OTIC y Redis como dependencia de *readiness*), `AGENTS.md` §11.2 y el alcance de CHG-0003 («Next.js y NestJS permanecen en origen»).  
+**Complementado por:** [`ADR-006`](ADR-006-arquitectura-multi-modular-workers-dominio.md) (`CHG-0012`, 13-dic-2026), que establece la **arquitectura multi-modular distribuida en Workers de dominio** como destino final y define el cierre de `D-CF-01` mediante `D-MIG-04` en [`PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md`](../cloud-evolution/PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md).  
+**No modifica:** ADR-003 (Kysely + SQL), el esquema `database/migrations/` ni los contratos de `packages/contracts`.
 
 ---
 
@@ -49,6 +50,6 @@ Se añaden dos servicios de plataforma sin cambiar la decisión: **Cloudflare Em
 
 ## 4. Decisiones abiertas
 
-- **D-CF-01:** sustituto de Redis (ver tabla).
+- **D-CF-01:** sustituto de Redis (ver tabla). Ruta de cierre definida en [`ADR-006`](ADR-006-arquitectura-multi-modular-workers-dominio.md) (`D-MIG-04`: `SessionDO`, `idempotencia_operaciones` en PostgreSQL/DO, Workers KV TTL ≤ 60 s solo para catálogos y WAF Rate Limiting).
 - **D-CF-02:** rama/región y plan Neon para staging y producción (el proyecto ya fue creado por el líder; confirmar región y límites desde el panel sin exponer la cadena de conexión).
 - **D-CF-03:** ¿la producción seguirá este ADR o volverá a OTIC? Se decide con evidencias de staging y la respuesta de OTIC a D-12.

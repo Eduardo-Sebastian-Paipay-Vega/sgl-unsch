@@ -7,11 +7,11 @@
 
 ---
 
-## 1. Principio Fundamental de Dependencias
+## 1. Principio Fundamental de Dependencias (`ADR-006`)
 
-Se aplica el **Principio de Inversión de Dependencias (DIP)** y la **Arquitectura Limpia/Hexagonal** adaptada a un Monolito Modular en NestJS:
+Se aplica el **Principio de Inversión de Dependencias (DIP)** y la **Arquitectura Limpia/Hexagonal Multi-Modular** en paquetes portables (`packages/<modulo>-core` + `packages/core-kernel`):
 
-> **Regla de Oro:** Las dependencias del código fuente solo pueden apuntar hacia adentro, hacia las abstracciones de dominio y contratos de interfaces. El dominio nunca debe depender de controladores web, frameworks de base de datos ni detalles de infraestructura de transporte.
+> **Regla de Oro Multi-Modular:** Las dependencias del código fuente solo pueden apuntar hacia adentro, hacia el dominio y los contratos (`packages/contracts` y `packages/core-kernel`). Ningún paquete `packages/<modulo>-core` puede importar otro `packages/<otro-modulo>-core` ni depender de `@nestjs/*`, `ioredis`, `sharp`, `express` o APIs Node-only (forzado por ESLint en CI). La comunicación entre dominios ocurre exclusivamente mediante contratos públicos o eventos asíncronos (Transactional Outbox + Cloudflare Queues).
 
 ```
        ┌─────────────────────────────────────────────────────────┐

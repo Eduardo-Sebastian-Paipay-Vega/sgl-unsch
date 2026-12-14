@@ -1,0 +1,68 @@
+{
+  "env": {
+    "versions": {
+      "node": "v26.12.1",
+      "wrangler": "4.172.1"
+    },
+    "os": "win32 10.0.26300",
+    "cpus": 12,
+    "fidelity": "local"
+  },
+  "results": {
+    "s1": {
+      "baselineSql": {
+        "total": 72,
+        "firstIds": 20
+      },
+      "workerTotal": 72,
+      "sameTotal": true,
+      "sameIdsAndOrder": true,
+      "shape": [
+        "items",
+        "page",
+        "pageSize",
+        "total",
+        "totalPages"
+      ],
+      "requests": 200,
+      "failures": 0,
+      "hungErrors": 0,
+      "latencyMs": {
+        "n": 200,
+        "p50": 60.79,
+        "p95": 162.16,
+        "p99": 172.13,
+        "max": 198.52,
+        "mean": 68.89
+      },
+      "fidelity": "local: PostgreSQL en localhost, Hyperdrive emulado por Miniflare; la latencia NO es representativa de Neon/Hyperdrive reales",
+      "diferencialNestJS": [
+        {
+          "query": "pageSize=20",
+          "equal": true,
+          "nestTotal": 132,
+          "workerTotal": 132
+        },
+        {
+          "query": "page=2&pageSize=10",
+          "equal": true,
+          "nestTotal": 132,
+          "workerTotal": 132
+        },
+        {
+          "query": "pageSize=5&entidad=activos",
+          "equal": true,
+          "nestTotal": 0,
+          "workerTotal": 0
+        },
+        {
+          "query": "pageSize=100",
+          "equal": true,
+          "nestTotal": 132,
+          "workerTotal": 132
+        }
+      ]
+    }
+  },
+  "generatedAt": "2026-12-13T16:55:19.764Z"
+}

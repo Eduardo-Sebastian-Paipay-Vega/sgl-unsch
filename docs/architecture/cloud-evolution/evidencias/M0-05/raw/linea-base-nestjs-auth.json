@@ -1,0 +1,28 @@
+{
+  "generatedAt": "2026-12-13T16:52:01.228Z",
+  "base": "http://<origen>",
+  "node": "v26.12.1",
+  "host": "win32 10.0.26300 · 12 CPU",
+  "n": 80,
+  "concurrency": 4,
+  "authNote": "autenticado como ADMIN sintético de la semilla local",
+  "fidelity": "local (mismo equipo cliente y servidor; sin red ni Container)",
+  "results": [
+    {
+      "name": "audit-logs-ADMIN",
+      "path": "/api/v1/integrity/audit-logs?pageSize=20",
+      "requests": 80,
+      "concurrency": 4,
+      "errors": 0,
+      "statuses": {
+        "200": 80
+      },
+      "rps": 198.8,
+      "p50": 16.03,
+      "p95": 22.2,
+      "p99": 202.4,
+      "max": 202.4,
+      "mean": 20.03
+    }
+  ]
+}

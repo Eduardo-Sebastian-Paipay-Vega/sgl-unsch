@@ -1,0 +1,10 @@
+stakeholder_id,role_code,name,category,interest_level,influence_level,acceptance_criteria
+STK-01,ADMIN,Administrador General OTIC,Operativo,Alto,Alto,>= 98% de operaciones administrativas completadas en <= 2 min
+STK-02,RESPONSABLE_FACULTAD,Responsable de Facultad,Directivo,Alto,Alto,100% de visibilidad de laboratorios y activos dentro de su facultad en <= 2 s
+STK-03,RESPONSABLE_LAB,Responsable de Laboratorio,Operativo,Alto,Alto,>= 95% de altas e inventario conciliados sin errores de formato
+STK-04,TECNICO,Técnico de Soporte y SST,Operativo,Alto,Medio,>= 95% de incidencias diagnosticadas y resueltas dentro de SLA
+STK-05,DOCENTE,Docente de Laboratorio,Académico,Medio,Medio,>= 95% de reportes e insumos solicitados en <= 3 min
+STK-06,ESTUDIANTE,Estudiante UNSCH,Académico,Medio,Bajo,>= 95% de registros de asistencia y reportes QR en <= 2 min
+STK-07,CONTROL_PATRIMONIAL,Unidad de Control Patrimonial (Invisible),Regulador,Alto,Alto,100% de códigos patrimoniales estables y conciliables con padrón MEF
+STK-08,AUDITOR_CALIDAD,Comité ICACIT y SUNEDU (Invisible),Auditoría,Alto,Alto,100% de evidencias exportables en dossier en <= 2 horas
+STK-09,SEGURIDAD_INFO,Seguridad de la Información y SST (Invisible),Seguridad,Alto,Alto,0 fugas de PII o costos en ficha pública QR y 100% de auditoría inmutable

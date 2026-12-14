@@ -1,0 +1,8 @@
+# Índice Maestro del SRS — SGL-UNSCH (`INC-01`)
+- **Activos (`INC-01` · Esenciales):** 47 (`specified`) | **Diferidos (`R2/R3`):** 42 (`DIFERIDO`)
+- **M1:** RF-001..006, RF-051 (`ESC-001` -> `OBJ-01`)
+- **M2:** RF-007..017, RF-041, RF-047, RF-056, RF-060, RF-069, RF-078 (`ESC-002`/`ESC-003` -> `OBJ-01`)
+- **M3:** RF-018..019, RF-021..026, RF-030, RF-050, RF-059, RF-080, RF-082, RF-084 (`ESC-004`/`ESC-005` -> `OBJ-02`/`OBJ-03`)
+- **M4:** RF-031, RF-033, RF-058, RF-087 (`ESC-006` -> `OBJ-04`)
+- **M5:** RF-037, RF-040 (`ESC-007` -> `OBJ-01`)
+- **M6:** RF-054, RF-055, RF-079 (`ESC-008` -> `OBJ-03`)

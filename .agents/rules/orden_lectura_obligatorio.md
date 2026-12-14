@@ -40,23 +40,23 @@ graph TD
 > **No usar** [`docs/requirements/matriz-rf-arquitectura.md`](../../docs/requirements/matriz-rf-arquitectura.md) v1.0: desde RF-003 sus nombres no coinciden con las fichas.
 
 ### Fase 2 — Arquitectura y plan (cómo está construido)
-6. 📄 [`docs/architecture/`](../../docs/architecture/) (`00` a `06`) y [`adr/ADR-001`](../../docs/architecture/adr/ADR-001-stack-visual-primereact-tailwind.md): monolito modular NestJS, Next.js + PrimeReact 10.9.9, PostgreSQL 16, Redis 7, Docker Compose en servidores OTIC.
-7. 📄 [`docs/plan/PLAN_IMPLEMENTACION_SGL-UNSCH.md`](../../docs/plan/PLAN_IMPLEMENTACION_SGL-UNSCH.md) y [`PLAN_CIERRE_F1_REQUISITOS.md`](../../docs/plan/PLAN_CIERRE_F1_REQUISITOS.md): fases F1–F7, gates e incrementos del MVP (47 RF Esenciales).
+6. 📄 [`docs/architecture/`](../../docs/architecture/) (`00` a `07`) y ADRs ([`ADR-001`](../../docs/architecture/adr/ADR-001-stack-visual-primereact-tailwind.md), [`ADR-004`](../../docs/architecture/adr/ADR-004-plataforma-cloudflare.md), **[`ADR-006`](../../docs/architecture/adr/ADR-006-arquitectura-multi-modular-workers-dominio.md)**): **arquitectura multi-modular distribuida** (`packages/<modulo>-core` + Workers de dominio `infra/cloudflare/workers/<modulo>` + Cloudflare + Neon PostgreSQL RLS + `SessionDO`), Next.js 15 + PrimeReact 10.9.9, con `apps/api` (NestJS) únicamente como origen transitorio *Strangler Fig*.
+7. 📄 [`docs/plan/PLAN_IMPLEMENTACION_SGL-UNSCH.md`](../../docs/plan/PLAN_IMPLEMENTACION_SGL-UNSCH.md), [`PLAN_CIERRE_F1_REQUISITOS.md`](../../docs/plan/PLAN_CIERRE_F1_REQUISITOS.md) y el plan activo de migración multi-modular [`docs/architecture/cloud-evolution/PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md`](../../docs/architecture/cloud-evolution/PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md).
 
 ### Fase 3 — Diseño de detalle (IEEE 1016)
 8. 📄 [`.agents/rules/sdd_rules.md`](sdd_rules.md) y la skill [`sdd-authoring`](../skills/sdd-authoring/SKILL.md).
 9. 📄 El SDD del módulo (M1–M6) cuando exista. Si no existe, se redacta antes de implementar lógica de negocio.
 
 ### Fase 4 — Código
-10. 📄 Ubicar el código en su módulo:
-    * Frontend: `apps/web/src/modules/<modulo>/` (`identity`, `assets`, `support`, `academic`, `analytics`; `landing` para el sitio público). Las páginas de `apps/web/src/app/` solo orquestan rutas.
-    * Compartido del frontend: `apps/web/src/shared/`.
-    * Backend: `apps/api/src/modules/<modulo>/`; transversal en `apps/api/src/common/`.
-    * Contratos tipados: `packages/contracts/src/`. Base de datos: `database/migrations/` y `database/seeds/`.
+10. 📄 Ubicar el código en su módulo respetando las fronteras multi-modulares (`ADR-006`):
+    * Núcleos portables de dominio: `packages/core-kernel/` y `packages/<modulo>-core/` (**sin imports cruzados entre dominios** ni dependencias NestJS/Node).
+    * Workers de dominio y Edge: `infra/cloudflare/workers/<modulo>/` (`identity`, `assets`, `support`, `analytics`, `integrity`, `academic`) e `infra/cloudflare/edge-gateway/`.
+    * Frontend: `apps/web/src/modules/<modulo>/` (`identity`, `assets`, `support`, `academic`, `analytics`; `landing` para el sitio público). Las páginas de `apps/web/src/app/` solo orquestan rutas; lo compartido va en `apps/web/src/shared/`.
+    * Backend transitorio (*Strangler Fig*): `apps/api/src/modules/<modulo>/`; transversal en `apps/api/src/common/`.
+    * Contratos tipados: `packages/contracts/src/` y `docs/api/openapi.v1.json`. Base de datos: `database/migrations/` y `database/seeds/`.
 11. 📄 Identidad visual: [`docs/design/IDENTIDAD_VISUAL.md`](../../docs/design/IDENTIDAD_VISUAL.md), implementada en `apps/web/tailwind.config.ts`, `apps/web/src/app/globals.css` y el tema `apps/web/src/shared/prime/theme/unsch-lara.css`. Su sección de escala CNEB no aplica a SGL.
 12. 🛠️ Verificación desde la raíz del monorepo:
-    * `pnpm build` y `pnpm typecheck` sin errores.
-    * `pnpm lint` con 0 errores. Mientras no se instale ESLint real (tarea F2-03), los scripts `lint` son un `echo` y no prueban nada.
+    * `pnpm lint` (ESLint 9 + fronteras multi-modulares), `pnpm typecheck`, `pnpm check:requirements`, `pnpm check:parity`, `pnpm test`, `pnpm test:cloudflare`, `pnpm test:piloto` y `pnpm build` sin errores.
     * En UI con PrimeReact: auditor de [`primereact-guardian`](../skills/primereact-guardian/SKILL.md) sobre `apps/web`.
 
 ---

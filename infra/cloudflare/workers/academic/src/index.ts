@@ -44,15 +44,7 @@ export default {
         return okJson(rows);
       }
 
-      // 2. Reserva de estación en modalidad Open Lab (RF-083, RN-STU-01, RN-STU-02)
-      if (
-        request.method === 'POST' &&
-        (url.pathname === '/api/v1/open-lab/reservas' || url.pathname === '/api/v1/estudiantes/open-lab/reservar')
-      ) {
-        return problemJson(404, 'NOT_IMPLEMENTED_HERE', 'La reserva Open Lab se atiende en NestJS durante la transición', url.pathname, correlationId, {
-          'X-Strangler-Unhandled': '1'
-        });
-      }
+      // Reserva Open Lab (RF-083): se atiende en NestJS; el 404 + X-Strangler-Unhandled final la delega (M1-07).
 
       if (
         request.method === 'GET' &&

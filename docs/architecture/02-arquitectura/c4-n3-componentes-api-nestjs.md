@@ -1,37 +1,15 @@
-# C4 nivel 3 · Componentes de la API NestJS
+# C4 Nivel 3 — Componentes Internos de la API NestJS Transitoria (*Strangler Fig*)
 
-![C4 nivel 3 · Componentes de la API NestJS](c4-n3-componentes-api-nestjs.svg)
+**Versión:** 2.0  
+**Fecha de actualización:** 2026-12-14  
+**Nivel:** C4 Nivel 3 (Componentes Backend Transitorio)  
+**Audiencia:** Desarrolladores Backend, Tech Leads, QA  
+**Artefactos:** [`c4-n3-componentes-api-nestjs.drawio`](c4-n3-componentes-api-nestjs.drawio) · [`c4-n3-componentes-api-nestjs.svg`](c4-n3-componentes-api-nestjs.svg) · [`c4-n3-componentes-api-nestjs.png`](../07-exportaciones/c4-n3-componentes-api-nestjs.png)
 
-| Campo | Valor |
-| :--- | :--- |
-| Archivo editable | [`c4-n3-componentes-api-nestjs.drawio`](c4-n3-componentes-api-nestjs.drawio) (abrir con draw.io / diagrams.net) |
-| Vectorial | [`c4-n3-componentes-api-nestjs.svg`](c4-n3-componentes-api-nestjs.svg) |
-| Imagen (2×) | [`c4-n3-componentes-api-nestjs.png`](../07-exportaciones/c4-n3-componentes-api-nestjs.png) |
-| Nivel de abstracción | C4 · Nivel 3 (componentes) del contenedor `apps/api`. |
-| Versión y fecha | 1.0 · 2026-12-10 |
-| Clasificación | Uso interno |
+## 1. Rol en la Transición `ADR-006`
 
-## Objetivo
+Bajo la decisión arquitectónica `ADR-006`, `apps/api` (NestJS 10 + Express dentro de Cloudflare Containers) deja de ser el destino permanente del sistema y actúa como **origen transitorio *Strangler Fig*** hasta su retiro programado en la Ola `M8`:
 
-Abrir el contenedor *API NestJS* y mostrar la cadena transversal de cada petición, los seis módulos de dominio con sus capas (controlador, servicio, dominio, repositorio Kysely) y la infraestructura compartida.
-
-## Tecnologías representadas
-
-NestJS 10, Kysely + `pg`, ioredis, pino, zod, helmet, `@nestjs/throttler`.
-
-## Estado de verificación
-
-- **Implementado y verificado:** orden de guards e interceptores (`ThrottlerGuard → SessionAuthGuard → CsrfGuard → DynamicRbacGuard → TenantContextInterceptor`), módulos con repositorios Kysely reales y dependencias entre módulos leídas de sus `imports`.
-- **Implementado parcialmente:** RF-077 (`integracion/academica/sincronizar`) es un esqueleto que no persiste.
-
-## Relación con el código
-
-Las flechas horizontales entre módulos son `imports` de NestJS: `support` y `academic` usan `assets`; los cinco módulos de dominio usan `integrity` (bitácora, idempotencia y outbox). `health` no depende de ningún módulo.
-
-## Fuentes consultadas
-
-`apps/api/src/app.module.ts`, `apps/api/src/app.setup.ts`, `apps/api/src/common/**`, `apps/api/src/modules/*/` (`*.module.ts`, controladores, servicios, repositorios), `apps/api/src/infrastructure/**`.
-
-## Limitaciones y notas
-
-`AGENTS.md` §1 todavía describe la API como esqueleto con `NotImplementedException`; el código ya no contiene ninguna en `modules/`.
+* **Inventario actual:** `28` archivos de controlador (`30` clases `@Controller`, `169` endpoints registrados en `openapi.v1.json`).
+* **Estado de migración:** `135` endpoints existen exclusivamente en NestJS; `32` cuentan con manejador homónimo en Workers (`19` simplificados); `2` (`landing-media` público) ya se atienden directo en Edge R2; `IntegrityModule` y `HealthModule` operan en paridad diferencial con `integrity-worker` (`M1`, `CHG-0013`).
+* **Capas internas:** Pipeline transversal (`common/`: `SessionAuthGuard`, `DynamicRbacGuard`, `CsrfGuard`, `TenantContextInterceptor`, `HttpExceptionFilter`), 7 módulos (`IdentityModule`, `AssetsModule`, `SupportModule`, `AnalyticsModule`, `AcademicModule`, `IntegrityModule` `@Global`, `HealthModule`) e infraestructura (`DatabaseModule`, `SessionModule`/`RedisModule`, `StorageModule`, `LoggingModule`).

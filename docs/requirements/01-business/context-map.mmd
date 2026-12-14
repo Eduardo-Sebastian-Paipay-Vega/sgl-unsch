@@ -1,0 +1,4 @@
+flowchart LR
+    ACT["Actores UNSCH (OTIC, Patrimonial, Custodios, Técnicos, Docentes, Estudiantes)"] -->|"Inputs: Altas de Activos, Reportes QR, Inspecciones SST, Asistencia"| SOI["SGL-UNSCH (Caja Negra C4 Nivel 1)"]
+    SOI -->|"Outputs: Fichas Patrimoniales, Tickets Resueltos, Alertas, Dossier ICACIT/SUNEDU"| ACT
+    SOI <-->|"Fronteras Externas: Correo Institucional UNSCH, Padrón Patrimonial MEF"| EXT["Sistemas Institucionales y Entes Reguladores (SUNEDU / ICACIT)"]

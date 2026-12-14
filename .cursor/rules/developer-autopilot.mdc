@@ -1,0 +1,67 @@
+# Developer Autopilot Skills — Reglas generadas automáticamente
+
+Este proyecto cuenta con 62 skills instaladas en `.claude/skills/`.
+Antes de ejecutar tareas cubiertas por una skill, lee su `SKILL.md` correspondiente y consulta `toolkit.config.json`:
+
+- **/actualizar-contexto**: `.claude/skills/actualizar-contexto/SKILL.md` — Revisa los cambios realizados en el árbol de trabajo (working tree o commits recientes de Git) y propone actualizaciones a la documentación 
+- **/agents-sdk**: `.claude/skills/agents-sdk/SKILL.md` — Build, debug, or review Cloudflare Agents SDK applications using the agents package.
+- **/artifacts**: `.claude/skills/artifacts/SKILL.md` — Build, debug, or review code that uses Cloudflare Artifacts, Git-compatible versioned storage, from Workers, the REST API, or Git clients. U
+- **/basin**: `.claude/skills/basin/SKILL.md` — Build and troubleshoot Cloudflare Basin analytics workflows with Basin Pipelines, Basin Catalog, and Basin SQL. Use for streaming data into 
+- **/busqueda**: `.claude/skills/busqueda/SKILL.md` — Skill de ingeniería SEO Full-Stack y visibilidad web/IA (GEO/AEO) basada en evidencia para auditar, diseñar, implementar por fases con autor
+- **/cf-cli**: `.claude/skills/cf-cli/SKILL.md` — Cloudflare's official cf CLI (beta) for the public Cloudflare API and Workers projects. Use for finding and running Cloudflare commands from
+- **/change-governance**: `.claude/skills/change-governance/SKILL.md` — Regla obligatoria y Sistema Integral de Gestión de Cambios de Software (SIGCS) para todo cambio relevante o grande (criticidad C2–C4: arquit
+- **/cl-flare**: `.claude/skills/cl-flare/SKILL.md` — "Estándar de ingeniería, arquitectura, seguridad y orquestación multi-agente para Cloudflare que coordina las 22 skills oficiales de Cloudfl
+- **/cloudflare**: `.claude/skills/cloudflare/SKILL.md` — Discover and choose Cloudflare products for apps, APIs, AI agents, storage, networking, and security. Use for architecture and product selec
+- **/cloudflare-app-bootstrap**: `.claude/skills/cloudflare-app-bootstrap/SKILL.md` — Get a Cloudflare Workers app to a working local request by connecting its bindings, secrets, and initial data, then verifying real applicati
+- **/cloudflare-email-service**: `.claude/skills/cloudflare-email-service/SKILL.md` — Implement or troubleshoot Cloudflare Email Sending and Email Routing integrations and their delivery configuration.
+- **/cloudflare-one**: `.claude/skills/cloudflare-one/SKILL.md` — Design, configure, troubleshoot, or review Cloudflare One Zero Trust and SASE deployments. Use cloudflare-one-migrations for migration plann
+- **/cloudflare-one-migrations**: `.claude/skills/cloudflare-one-migrations/SKILL.md` — Assess and plan migrations from existing VPN, SWG, or SASE platforms to Cloudflare One, including policy mapping, parity gaps, and rollout.
+- **/crear-guia-tecnica**: `.claude/skills/crear-guia-tecnica/SKILL.md` — Redacta o actualiza la guía técnica de un módulo del sistema, orientada al personal técnico interno (desarrollo y soporte) — no al usuario f
+- **/crear-manual-usuario**: `.claude/skills/crear-manual-usuario/SKILL.md` — Redacta una guía en lenguaje no técnico para el usuario final de un módulo del sistema (sin jerga de código, sin endpoints, sin nombres de m
+- **/crear-plan-maestro**: `.claude/skills/crear-plan-maestro/SKILL.md` — Genera o actualiza el Plan Maestro de Arquitectura, Dominio, Rutas y Delimitaciones del Sistema (Información Primaria). Estructura Requisito
+- **/db-guardian**: `.claude/skills/db-guardian/SKILL.md` — Guardián activo de Base de Datos, Diccionario de Datos vivo, Diagrama ER (Mermaid) y Registro Automático de Cambios de Esquema (`DB-0001`, `
+- **/design-tokens-source**: `.claude/skills/design-tokens-source/SKILL.md` — Fuente única de verdad para crear, extraer, editar, auditar y propagar todos los tokens de identidad visual de un proyecto (colores de marca
+- **/diagnostico-staging**: `.claude/skills/diagnostico-staging/SKILL.md` — Diagnostica entornos de staging y preproducción en Google Cloud Platform (Cloud Run, Cloud SQL y Cloud Jobs) para cualquier proyecto. Verifi
+- **/diccionario-datos**: `.claude/skills/diccionario-datos/SKILL.md` — Estandariza la documentación del esquema de base de datos directamente en el código fuente (modelos Django / ORM y comentarios PostgreSQL vi
+- **/durable-objects**: `.claude/skills/durable-objects/SKILL.md` — Build, debug, or review Cloudflare Durable Objects code for persistent state and coordination.
+- **/enterprise-sidebar**: `.claude/skills/enterprise-sidebar/SKILL.md` — Diseña, reorganiza e implementa sidebars empresariales accesibles, responsivos y gobernados por RBAC, adaptándose automáticamente a los toke
+- **/flagship**: `.claude/skills/flagship/SKILL.md` — Build, debug, or review code that uses Cloudflare Flagship feature flags from Workers, OpenFeature SDKs, the evaluation API, or Wrangler. Us
+- **/frameworks-on-cloudflare**: `.claude/skills/frameworks-on-cloudflare/SKILL.md` — Build, migrate, and deploy web-framework applications on Cloudflare Workers. Use when a framework project such as Astro, SvelteKit, React Ro
+- **/frontend-review**: `.claude/skills/frontend-review/SKILL.md` — Audita y refactoriza componentes frontend siguiendo estándares estrictos de arquitectura limpia, gestión de estado reactivo, accesibilidad, 
+- **/frontend-standards**: `.claude/skills/frontend-standards/SKILL.md` — Guía de estandarización y buenas prácticas de frontend para aplicaciones web empresariales en Angular (LTS, standalone components) con Prime
+- **/gateway-workers**: `.claude/skills/gateway-workers/SKILL.md` — Build, debug, or review Cloudflare Workers invoked by the Forward action in Gateway HTTP policies, including the GatewayMiddleware entrypoin
+- **/iniciar-toolkit**: `.claude/skills/iniciar-toolkit/SKILL.md` — Skill iniciadora y orquestadora del Toolkit de desarrollo. Inspecciona automáticamente el stack del proyecto (lenguajes, frameworks frontend
+- **/k2**: `.claude/skills/k2/SKILL.md` — Build and troubleshoot Cloudflare K2 or K2 Streams durable logs. Use for stream setup, producing from Workers or HTTP, configuring retention
+- **/landing-actualizar**: `.claude/skills/landing-actualizar/SKILL.md` — Actualiza la documentación del sistema visual público cuando el usuario cambia deliberadamente el landing de referencia, sin rediseñar el si
+- **/landing-aplicar**: `.claude/skills/landing-aplicar/SKILL.md` — Uniformiza exclusivamente las páginas públicas autorizadas siguiendo tokens y componentes medidos del landing, con control de archivos y ver
+- **/landing-auditar**: `.claude/skills/landing-auditar/SKILL.md` — Compara cada página pública de marketing del repositorio con el diseño maestro y genera un informe de divergencias sin editar la interfaz.
+- **/landing-design-guardian**: `.claude/skills/landing-design-guardian/SKILL.md` — Extrae rigurosamente la identidad visual de un landing existente y la hace reutilizable para auditar, aplicar y verificar consistencia solo 
+- **/landing-page-optimization-engineering**: `.claude/skills/landing-page-optimization-engineering/SKILL.md` — Ingeniería integral de optimización y verificación de landing pages (Full + Controlled + Portable + Hybrid). Audita, diagnostica causas raíz
+- **/landing-recopilar**: `.claude/skills/landing-recopilar/SKILL.md` — Recopila el diseño exacto del landing existente desde código y navegador y crea el documento maestro visual sin tocar componentes de producc
+- **/landing-uniformizar**: `.claude/skills/landing-uniformizar/SKILL.md` — Orquesta en una ejecución la extracción, auditoría, aplicación y verificación del diseño del landing a páginas públicas, respetando el allow
+- **/landing-verificar**: `.claude/skills/landing-verificar/SKILL.md` — Verifica con evidencia la coherencia visual, responsive, accesibilidad y ausencia de regresiones del landing y demás páginas públicas, sin t
+- **/mejorar-vista-fija**: `.claude/skills/mejorar-vista-fija/SKILL.md` — Aplica el patrón de diseño "vista fija" a pantallas con tablas de datos extensas. Asegura que los filtros superiores, la cabecera de la tabl
+- **/mock-free-audit**: `.claude/skills/mock-free-audit/SKILL.md` — Auditoría integral anti-mock, implementador y verificador de integración real con backend (Mock-Free Software Audit). Detecta y clasifica da
+- **/motion-design-engineer**: `.claude/skills/motion-design-engineer/SKILL.md` — Motion Design Engineering System (MDES). Diseña y genera animaciones, ilustraciones animadas y escenas visuales ORIGINALES mediante código (
+- **/nextjs-on-cloudflare**: `.claude/skills/nextjs-on-cloudflare/SKILL.md` — Build, migrate, and deploy Next.js apps on Cloudflare Workers with vinext. Use when starting a Next.js project on Cloudflare, moving an exis
+- **/reporte-semanal-resumen**: `.claude/skills/reporte-semanal-resumen/SKILL.md` — Genera el resumen ejecutivo del informe semanal de avance para cualquier desarrollador y equipo, extrayendo los logros directamente desde el
+- **/resaltar-fila-abierta**: `.claude/skills/resaltar-fila-abierta/SKILL.md` — Aplica un patrón de feedback visual en tablas de datos interactivas para resaltar la fila desde la cual se abrió un diálogo modal (edición, 
+- **/resolver-conflicto-merge**: `.claude/skills/resolver-conflicto-merge/SKILL.md` — Resuelve un conflicto de merge o rebase de git de forma segura y verificada en cualquier repositorio, sin depender de diálogos gráficos de I
+- **/responsividad**: `.claude/skills/responsividad/SKILL.md` — Adapta interfaces web y componentes complejos a pantallas móviles (<768px) preservando de forma intacta y pixel-perfect el diseño de escrito
+- **/routes-architect**: `.claude/skills/routes-architect/SKILL.md` — Arquitecto y fuente única de verdad para planear, crear, extraer, actualizar y auditar todo el mapa de rutas de un sistema (Frontend por gru
+- **/sandbox-migrate-to-next**: `.claude/skills/sandbox-migrate-to-next/SKILL.md` — Migrate Cloudflare Sandbox apps from stable @cloudflare/sandbox to @cloudflare/sandbox@next (SDK 1.0 preview). Use sandbox-next for apps alr
+- **/sandbox-next**: `.claude/skills/sandbox-next/SKILL.md` — Build or maintain Cloudflare Sandbox apps on @cloudflare/sandbox@next (SDK 1.0 preview). Use sandbox-migrate-to-next when porting a stable a
+- **/sandbox-stable**: `.claude/skills/sandbox-stable/SKILL.md` — Build or maintain Cloudflare Sandbox apps on the stable @cloudflare/sandbox package. Use sandbox-next for preview apps and sandbox-migrate-t
+- **/screen-builder-sdd**: `.claude/skills/screen-builder-sdd/SKILL.md` — Herramienta #3 del Gestor de Frontend (Constructor Multi-Agente Frontend-First + SDD). Toma las pantallas diseñadas y verificadas por `/scre
+- **/screen-designer-sdd**: `.claude/skills/screen-designer-sdd/SKILL.md` — Herramienta #2 del Gestor de Frontend (Frontend-First + SDD, v2.0 Multi-Agente). Orquesta automáticamente subagentes especializados en paral
+- **/screen-spec-architect**: `.claude/skills/screen-spec-architect/SKILL.md` — Primera herramienta de la suite Gestor de Frontend (Frontend-First + SDD / White-Coding). A partir de las rutas ya definidas (`docs/arquitec
+- **/support-db**: `.claude/skills/support-db/SKILL.md` — Inspecciona y analiza el esquema de base de datos en tiempo real leyendo directamente los archivos de modelos ORM (como models.py en Django 
+- **/system-state-screens**: `.claude/skills/system-state-screens/SKILL.md` — Diseña, genera y cablea automáticamente todas las pantallas de estado del sistema, transición, error, excepción y bloqueo (Carga Global, Ske
+- **/tabla-orden-dinamico**: `.claude/skills/tabla-orden-dinamico/SKILL.md` — Configura tablas de datos complejas (como PrimeNG, AG Grid, TanStack Table o componentes de tabla nativos) con ordenamiento dinámico de colu
+- **/turnstile-spin**: `.claude/skills/turnstile-spin/SKILL.md` — Set up, repair, or migrate to Cloudflare Turnstile bot verification in an existing frontend and backend, including server-side Siteverify.
+- **/update-main-staging**: `.claude/skills/update-main-staging/SKILL.md` — Orquesta el ciclo de despliegue y promoción continua desde el entorno de desarrollo local hasta el entorno de staging (CI/CD con Git, Cloud 
+- **/web-perf**: `.claude/skills/web-perf/SKILL.md` — Audit, diagnose, or optimize website loading and interaction performance, Core Web Vitals, and Lighthouse performance scores.
+- **/workers-best-practices**: `.claude/skills/workers-best-practices/SKILL.md` — Cloudflare Workers best practices for production applications. Use when writing, reviewing, or configuring Workers.
+- **/workers-development**: `.claude/skills/workers-development/SKILL.md` — Run, inspect, and debug Cloudflare Workers during local development with cf dev, wrangler dev, or the Cloudflare Vite plugin, using Local Ex
+- **/workers-profiling**: `.claude/skills/workers-profiling/SKILL.md` — Profile or debug CPU usage and memory allocation in deployed Cloudflare Workers and Durable Objects. Then use this information to optimize y
+- **/wrangler**: `.claude/skills/wrangler/SKILL.md` — Run or troubleshoot Wrangler CLI commands in projects that have a wrangler.jsonc, wrangler.json, or wrangler.toml file, including local deve

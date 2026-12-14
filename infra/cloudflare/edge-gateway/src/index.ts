@@ -6,6 +6,7 @@ import { handleR2StorageRequest, type R2BucketLike } from './r2-handler';
 import { eventToNotification, parseNotificationMessage } from '../../workers/notifications/src/rules';
 import { handleLandingMediaRequest, LANDING_MEDIA_PATH_PREFIX } from './landing-media-handler';
 import { runLandingPurge, type PurgeBucket } from './landing-media-purge';
+import { ownershipEnabled, resolveOwnedRoute, tagResponse, type OwnedRouteEnv } from './owned-route';
 
 export { LabRoomDO, SessionDO };
 
@@ -20,7 +21,7 @@ interface FetcherLike {
   ): Promise<Response>;
 }
 
-export interface Env {
+export interface Env extends OwnedRouteEnv {
   DEFAULT_TENANT_ID: string;
   ALLOWED_JIT_DOMAIN: string;
   ORIGIN_API_URL?: string;
@@ -195,8 +196,10 @@ async function forwardToOrigin<CfHostMetadata, Cf>(targetUrl: string, req: Reque
 }
 
 const worker = {
-  async fetch(incomingRequest: Request, env: Env): Promise<Response> {
-    return withEdgeObservability('edge-gateway', incomingRequest, env, async (observedRequest) => {
+  async fetch(incomingRequest: Request, env: Env, execCtx?: { waitUntil(p: Promise<unknown>): void }): Promise<Response> {
+    // Etiquetas de trazabilidad (`X-Served-By`, `X-Route-Mode`) solo cuando la tabla de propiedad está activa.
+    let routeTag: { servedBy: string; mode: string } | undefined;
+    const response = await withEdgeObservability('edge-gateway', incomingRequest, env, async (observedRequest) => {
       const url = new URL(observedRequest.url);
       const rawHost = observedRequest.headers.get('x-forwarded-host') ?? observedRequest.headers.get('host') ?? url.hostname;
       const subdomain = extractTenantSubdomain(rawHost, observedRequest.headers.get('x-tenant-subdomain'));
@@ -279,8 +282,36 @@ const worker = {
       return handleLandingMediaRequest(request, env);
     }
 
+    // 4a'. Tabla de propiedad `ROUTE_OWNERSHIP` (M1-05). Desactivada por defecto: sin la bandera se conserva el
+    // enrutamiento heredado por prefijo y ningún despliegue mueve tráfico. Con la bandera, cualquier fallo ⇒ `nest`.
+    if (ownershipEnabled(env)) {
+      const owned = await resolveOwnedRoute(request, env, {
+        services: {
+          identity: env.IDENTITY_SVC,
+          assets: env.ASSETS_SVC,
+          support: env.SUPPORT_SVC,
+          analytics: env.ANALYTICS_SVC,
+          integrity: env.INTEGRITY_SVC,
+          academic: env.ACADEMIC_SVC
+        },
+        origin: (r) =>
+          env.ORIGIN_API_SERVICE
+            ? env.ORIGIN_API_SERVICE.fetch(r)
+            : env.ORIGIN_API_URL
+              ? forwardToOrigin(`${env.ORIGIN_API_URL}${url.pathname}${url.search}`, r)
+              : undefined,
+        metrics: {
+          emit: (name, tags, value) =>
+            env.ANALYTICS_ENGINE?.writeDataPoint({ indexes: [name], blobs: [tags.ruta ?? '', tags.motivo ?? tags.tipo ?? ''], doubles: [value ?? 1] })
+        },
+        waitUntil: execCtx ? (p) => execCtx.waitUntil(p) : undefined
+      });
+      routeTag = { servedBy: owned.servedBy, mode: owned.decision.mode };
+      if (owned.response) return owned.response;
+    }
+
     // 4b. Strangler Fig: delega a Workers de dominio vía Service Bindings si están conectados (IMP-14..17)
-    const domainSvc = resolveDomainService(url.pathname, request.method.toUpperCase(), env);
+    const domainSvc = ownershipEnabled(env) ? undefined : resolveDomainService(url.pathname, request.method.toUpperCase(), env);
     if (domainSvc) {
       const fallbackClone = env.ORIGIN_API_URL || env.ORIGIN_API_SERVICE ? request.clone() : null;
       const workerRes = await domainSvc.fetch(request);
@@ -386,6 +417,7 @@ const worker = {
 
     return Response.json({ success: false, code: 'ORIGIN_API_NOT_CONFIGURED', error: 'El origen NestJS no está configurado' }, { status: 503 });
     });
+    return routeTag ? tagResponse(response, routeTag.servedBy, routeTag.mode) : response;
   },
 
   /** Consumidor idempotente de Cloudflare Queues (entrega at-least-once, IMP-09). */

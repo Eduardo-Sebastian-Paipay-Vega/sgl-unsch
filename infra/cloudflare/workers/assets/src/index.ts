@@ -133,7 +133,12 @@ export default {
           );
           return { accepted: true, laboratorioId: row.laboratorio_id };
         });
-        return okJson(result, 202);
+        // D2(a): alias DEPRECADO de `POST /api/v1/telemetria/ingesta` (contrato de NestJS). Se conserva hasta que la
+        // auditoría de consumidores (M0-08) confirme que ningún agente IoT lo usa; después se elimina.
+        return okJson(result, 202, {
+          Deprecation: 'true',
+          Link: '</api/v1/telemetria/ingesta>; rel="successor-version"'
+        });
       }
 
       // 4. Transición de estado de activo con If-Match y Outbox (INV-ACT-01..07)

@@ -1,0 +1,14 @@
+{
+  "version": "1.0.0",
+  "events": [
+    {
+      "name": "ServiceRequestCreated",
+      "producer": "requests-service",
+      "payload": [
+        "id",
+        "code",
+        "createdAt"
+      ]
+    }
+  ]
+}

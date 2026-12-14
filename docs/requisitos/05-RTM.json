@@ -1,0 +1,335 @@
+{
+  "version": "1.0.0",
+  "increment": "INC-01",
+  "items": [
+    {
+      "rf_id": "RF-001",
+      "brs_id": "OBJ-01",
+      "opscon_id": "ESC-001",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-001.feature"
+    },
+    {
+      "rf_id": "RF-002",
+      "brs_id": "OBJ-01",
+      "opscon_id": "ESC-001",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-002.feature"
+    },
+    {
+      "rf_id": "RF-003",
+      "brs_id": "OBJ-01",
+      "opscon_id": "ESC-001",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-003.feature"
+    },
+    {
+      "rf_id": "RF-004",
+      "brs_id": "OBJ-01",
+      "opscon_id": "ESC-001",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-004.feature"
+    },
+    {
+      "rf_id": "RF-005",
+      "brs_id": "OBJ-01",
+      "opscon_id": "ESC-001",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-005.feature"
+    },
+    {
+      "rf_id": "RF-006",
+      "brs_id": "OBJ-01",
+      "opscon_id": "ESC-001",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-006.feature"
+    },
+    {
+      "rf_id": "RF-007",
+      "brs_id": "OBJ-01",
+      "opscon_id": "ESC-002",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-007.feature"
+    },
+    {
+      "rf_id": "RF-008",
+      "brs_id": "OBJ-01",
+      "opscon_id": "ESC-002",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-008.feature"
+    },
+    {
+      "rf_id": "RF-009",
+      "brs_id": "OBJ-01",
+      "opscon_id": "ESC-002",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-009.feature"
+    },
+    {
+      "rf_id": "RF-010",
+      "brs_id": "OBJ-01",
+      "opscon_id": "ESC-002",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-010.feature"
+    },
+    {
+      "rf_id": "RF-011",
+      "brs_id": "OBJ-01",
+      "opscon_id": "ESC-002",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-011.feature"
+    },
+    {
+      "rf_id": "RF-012",
+      "brs_id": "OBJ-01",
+      "opscon_id": "ESC-002",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-012.feature"
+    },
+    {
+      "rf_id": "RF-013",
+      "brs_id": "OBJ-01",
+      "opscon_id": "ESC-002",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-013.feature"
+    },
+    {
+      "rf_id": "RF-014",
+      "brs_id": "OBJ-01",
+      "opscon_id": "ESC-002",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-014.feature"
+    },
+    {
+      "rf_id": "RF-015",
+      "brs_id": "OBJ-01",
+      "opscon_id": "ESC-002",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-015.feature"
+    },
+    {
+      "rf_id": "RF-016",
+      "brs_id": "OBJ-01",
+      "opscon_id": "ESC-002",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-016.feature"
+    },
+    {
+      "rf_id": "RF-017",
+      "brs_id": "OBJ-01",
+      "opscon_id": "ESC-002",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-017.feature"
+    },
+    {
+      "rf_id": "RF-018",
+      "brs_id": "OBJ-02",
+      "opscon_id": "ESC-004",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-018.feature"
+    },
+    {
+      "rf_id": "RF-019",
+      "brs_id": "OBJ-02",
+      "opscon_id": "ESC-004",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-019.feature"
+    },
+    {
+      "rf_id": "RF-021",
+      "brs_id": "OBJ-02",
+      "opscon_id": "ESC-004",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-021.feature"
+    },
+    {
+      "rf_id": "RF-022",
+      "brs_id": "OBJ-02",
+      "opscon_id": "ESC-004",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-022.feature"
+    },
+    {
+      "rf_id": "RF-023",
+      "brs_id": "OBJ-02",
+      "opscon_id": "ESC-004",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-023.feature"
+    },
+    {
+      "rf_id": "RF-024",
+      "brs_id": "OBJ-02",
+      "opscon_id": "ESC-004",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-024.feature"
+    },
+    {
+      "rf_id": "RF-025",
+      "brs_id": "OBJ-02",
+      "opscon_id": "ESC-004",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-025.feature"
+    },
+    {
+      "rf_id": "RF-026",
+      "brs_id": "OBJ-03",
+      "opscon_id": "ESC-005",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-026.feature"
+    },
+    {
+      "rf_id": "RF-030",
+      "brs_id": "OBJ-02",
+      "opscon_id": "ESC-004",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-030.feature"
+    },
+    {
+      "rf_id": "RF-031",
+      "brs_id": "OBJ-04",
+      "opscon_id": "ESC-006",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-031.feature"
+    },
+    {
+      "rf_id": "RF-033",
+      "brs_id": "OBJ-04",
+      "opscon_id": "ESC-006",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-033.feature"
+    },
+    {
+      "rf_id": "RF-037",
+      "brs_id": "OBJ-01",
+      "opscon_id": "ESC-007",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-037.feature"
+    },
+    {
+      "rf_id": "RF-040",
+      "brs_id": "OBJ-01",
+      "opscon_id": "ESC-007",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-040.feature"
+    },
+    {
+      "rf_id": "RF-041",
+      "brs_id": "OBJ-01",
+      "opscon_id": "ESC-003",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-041.feature"
+    },
+    {
+      "rf_id": "RF-047",
+      "brs_id": "OBJ-01",
+      "opscon_id": "ESC-003",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-047.feature"
+    },
+    {
+      "rf_id": "RF-050",
+      "brs_id": "OBJ-03",
+      "opscon_id": "ESC-005",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-050.feature"
+    },
+    {
+      "rf_id": "RF-051",
+      "brs_id": "OBJ-01",
+      "opscon_id": "ESC-001",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-051.feature"
+    },
+    {
+      "rf_id": "RF-054",
+      "brs_id": "OBJ-03",
+      "opscon_id": "ESC-008",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-054.feature"
+    },
+    {
+      "rf_id": "RF-055",
+      "brs_id": "OBJ-03",
+      "opscon_id": "ESC-008",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-055.feature"
+    },
+    {
+      "rf_id": "RF-056",
+      "brs_id": "OBJ-01",
+      "opscon_id": "ESC-002",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-056.feature"
+    },
+    {
+      "rf_id": "RF-058",
+      "brs_id": "OBJ-04",
+      "opscon_id": "ESC-006",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-058.feature"
+    },
+    {
+      "rf_id": "RF-059",
+      "brs_id": "OBJ-02",
+      "opscon_id": "ESC-004",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-059.feature"
+    },
+    {
+      "rf_id": "RF-060",
+      "brs_id": "OBJ-01",
+      "opscon_id": "ESC-002",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-060.feature"
+    },
+    {
+      "rf_id": "RF-069",
+      "brs_id": "OBJ-01",
+      "opscon_id": "ESC-003",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-069.feature"
+    },
+    {
+      "rf_id": "RF-078",
+      "brs_id": "OBJ-03",
+      "opscon_id": "ESC-005",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-078.feature"
+    },
+    {
+      "rf_id": "RF-079",
+      "brs_id": "OBJ-03",
+      "opscon_id": "ESC-008",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-079.feature"
+    },
+    {
+      "rf_id": "RF-080",
+      "brs_id": "OBJ-03",
+      "opscon_id": "ESC-005",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-080.feature"
+    },
+    {
+      "rf_id": "RF-082",
+      "brs_id": "OBJ-03",
+      "opscon_id": "ESC-005",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-082.feature"
+    },
+    {
+      "rf_id": "RF-084",
+      "brs_id": "OBJ-03",
+      "opscon_id": "ESC-005",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-084.feature"
+    },
+    {
+      "rf_id": "RF-087",
+      "brs_id": "OBJ-04",
+      "opscon_id": "ESC-006",
+      "status": "specified",
+      "feature_file": "docs/requirements/04-verification/features/RF-087.feature"
+    }
+  ]
+}

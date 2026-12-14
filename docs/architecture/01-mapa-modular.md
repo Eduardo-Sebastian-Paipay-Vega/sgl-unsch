@@ -10,7 +10,7 @@
 
 ## 1. Inventario Canónico de Módulos (M1 a M6)
 
-El sistema SGL-UNSCH agrupa los **89 Requisitos Funcionales (`RF-001` al `RF-089`)** en **6 módulos troncales de dominio**, diseñados bajo una arquitectura **Modular Distribuida, Serverless, Event-Driven y Multi-Tenant** sobre Cloudflare Workers (con transición progresiva *Strangler Fig* desde NestJS; ver [`ADR_CLOUD_EVOLUTION.md`](cloud-evolution/ADR_CLOUD_EVOLUTION.md)):
+El sistema SGL-UNSCH agrupa los **89 Requisitos Funcionales (`RF-001` al `RF-089`)** en **6 módulos troncales de dominio**, diseñados bajo una **Arquitectura Multi-Modular Distribuida, Serverless, Event-Driven y Multi-Tenant** sobre Cloudflare Workers (`packages/<modulo>-core` + `infra/cloudflare/workers/<modulo>`, con `apps/api` NestJS únicamente como origen transitorio *Strangler Fig*; ver [`ADR-006`](adr/ADR-006-arquitectura-multi-modular-workers-dominio.md) y [`PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md`](cloud-evolution/PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md)):
 
 | ID | Nombre Canónico | Responsabilidad Principal | RFs Asociados | SDD, Pantallas y Migración (Fase F3) |
 |---|---|---|---|---|

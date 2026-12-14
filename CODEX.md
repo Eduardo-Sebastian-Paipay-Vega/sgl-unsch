@@ -11,12 +11,12 @@ Este archivo define las instrucciones operativas y de integración para **OpenAI
 
 ---
 
-## 1. Gobernanza y Módulos
+## 1. Gobernanza, Arquitectura Multi-Modular y Módulos
 
-Las políticas de negocio, los módulos M1–M6, GitFlow y las directivas de código están en [`AGENTS.md`](AGENTS.md). Roles, estados canónicos, contratos y límites de alcance (Out-of-Scope) están en [`docs/plan/PLAN_MAESTRO.md`](docs/plan/PLAN_MAESTRO.md) §VI. Los requisitos canónicos son las 89 fichas de [`docs/fase de rfh/fichas_rf/`](docs/fase%20de%20rfh/fichas_rf/) (`RF-001` a `RF-089`).
+Las políticas de negocio, los módulos M1–M6, la **arquitectura multi-modular distribuida (`ADR-006` / `CHG-0012`)**, GitFlow (`dev` → `main`) y las directivas de código están en [`AGENTS.md`](AGENTS.md). Roles (6, cerrados), estados canónicos, contratos y límites de alcance (Out-of-Scope) están en [`docs/plan/PLAN_MAESTRO.md`](docs/plan/PLAN_MAESTRO.md) §VI. Los requisitos canónicos son las 89 fichas de [`docs/fase de rfh/fichas_rf/`](docs/fase%20de%20rfh/fichas_rf/) (`RF-001` a `RF-089`). El único pendiente estructural de backend es la migración por olas hacia Workers de dominio en [`PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md`](docs/architecture/cloud-evolution/PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md).
 
 > [!IMPORTANT]
-> **Secuencia de Lectura Obligatoria:** Todo agente o subproceso de Codex debe consultar primero [`.agents/rules/orden_lectura_obligatorio.md`](.agents/rules/orden_lectura_obligatorio.md) antes de proponer cambios o redactar código.
+> **Secuencia de Lectura Obligatoria:** Todo agente o subproceso de Codex debe consultar primero [`AGENTS.md`](AGENTS.md) §0 y [`.agents/rules/orden_lectura_obligatorio.md`](.agents/rules/orden_lectura_obligatorio.md) antes de proponer cambios o redactar código.
 
 ---
 
@@ -70,10 +70,15 @@ Codex CLI soporta el estándar abierto **Agent Skills** (`SKILL.md`) ubicado en 
 Codex debe verificar sus cambios antes de reportar una tarea como completada:
 
 ```bash
-# Monorepo pnpm, desde la raíz (contracts -> api -> web)
-pnpm build
+# Monorepo pnpm, desde la raíz (contracts -> api -> web + infra/cloudflare)
+pnpm lint
 pnpm typecheck
-pnpm lint   # hoy es un echo en apps/api y apps/web hasta F2-03: no sirve como evidencia
+pnpm check:requirements
+pnpm check:parity
+pnpm test
+pnpm test:cloudflare
+pnpm test:piloto
+pnpm build
 
 # Un solo paquete
 pnpm --filter @sgl-unsch/web build

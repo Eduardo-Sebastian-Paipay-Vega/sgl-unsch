@@ -13,11 +13,11 @@
 > Todo desarrollador, evaluador o agente de IA que interactúe con el repositorio **DEBE seguir esta ruta de lectura** antes de realizar consultas complejas, modificar código o redactar documentación:
 > * **Paso 0 — Mapa y límites:** [`docs/plan/PLAN_MAESTRO.md`](docs/plan/PLAN_MAESTRO.md) (secciones VI «Reglas inquebrantables» y VI.4 «Out-of-Scope»).
 > * **Paso 1 — Requisitos:** las 89 fichas RF v2.0 en [`docs/fase de rfh/fichas_rf/`](docs/fase%20de%20rfh/fichas_rf/) (fuente canónica de nombre, prioridad, módulo y caso de uso), [`docs/requirements/modelos-estado.md`](docs/requirements/modelos-estado.md) (prevalece sobre cualquier ficha) y [`docs/requirements/conciliacion-conflictos.md`](docs/requirements/conciliacion-conflictos.md).
-> * **Paso 2 — Arquitectura y plan:** [`docs/architecture/`](docs/architecture/) (incluido [ADR-001](docs/architecture/adr/ADR-001-stack-visual-primereact-tailwind.md)) y [`docs/plan/PLAN_IMPLEMENTACION_SGL-UNSCH.md`](docs/plan/PLAN_IMPLEMENTACION_SGL-UNSCH.md).
+> * **Paso 2 — Arquitectura y plan:** [`docs/architecture/`](docs/architecture/) (incluidos [ADR-001](docs/architecture/adr/ADR-001-stack-visual-primereact-tailwind.md), [ADR-004](docs/architecture/adr/ADR-004-plataforma-cloudflare.md) y **[ADR-006](docs/architecture/adr/ADR-006-arquitectura-multi-modular-workers-dominio.md)**), [`docs/plan/PLAN_IMPLEMENTACION_SGL-UNSCH.md`](docs/plan/PLAN_IMPLEMENTACION_SGL-UNSCH.md) y el plan activo de transición multi-modular [`docs/architecture/cloud-evolution/PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md`](docs/architecture/cloud-evolution/PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md).
 > * **Paso 3 — Diseño de detalle:** reglas SDD (§2) y el SDD del módulo, cuando exista.
-> * **Paso 4 — Código:** `apps/web/src/` (Next.js), `apps/api/src/` (NestJS), `packages/contracts/src/` y `database/`.
+> * **Paso 4 — Código:** `packages/<modulo>-core/` y `packages/core-kernel/` (núcleos portables multi-modulares, cuando existan en su ola), `infra/cloudflare/workers/<modulo>/` + `infra/cloudflare/edge-gateway/`, `packages/contracts/src/`, `apps/web/src/` (Next.js), `apps/api/src/` (adaptador NestJS transitorio *Strangler Fig*) y `database/`.
 >
-> [`docs/requirements/matriz-rf-arquitectura.md`](docs/requirements/matriz-rf-arquitectura.md) es la **v2.0 generada desde las fichas**: no se edita a mano; se regenera y se verifica con `node scripts/requirements/check-matriz.mjs` (también comprueba módulos canónicos, [catálogo de RNF](docs/requirements/catalogo-rnf.md) y reglas únicas). **No usar** [`.agents/rules/orden_lectura_obligatorio.md`](.agents/rules/orden_lectura_obligatorio.md) ni [`.agents/rules/orden_lectura_obligatorio.md`](.agents/rules/orden_lectura_obligatorio.md) ni la skill [`guia-lectura-proyecto`](.agents/skills/guia-lectura-proyecto/SKILL.md) hasta que se actualicen: todavía describen el proyecto Guamán Poma.
+> [`docs/requirements/matriz-rf-arquitectura.md`](docs/requirements/matriz-rf-arquitectura.md) es la **v2.0 generada desde las fichas**: no se edita a mano; se regenera y se verifica con `node scripts/requirements/check-matriz.mjs` (también comprueba módulos canónicos, [catálogo de RNF](docs/requirements/catalogo-rnf.md) y reglas únicas). [`.agents/rules/orden_lectura_obligatorio.md`](.agents/rules/orden_lectura_obligatorio.md) y [`guia-lectura-proyecto`](.agents/skills/guia-lectura-proyecto/SKILL.md) están alineados con esta secuencia y con `ADR-006`.
 
 ---
 
@@ -28,16 +28,16 @@ SGL-UNSCH da trazabilidad patrimonial a los bienes de laboratorio de la UNSCH (O
 * **Líder de proyecto y arquitectura:** Eduardo Sebastián Paipay Vega (`@Eduardo-Sebastian-Paipay-Vega`).
 * **Requisitos:** 89 RF (`RF-001` a `RF-089`), uno por ficha y cada uno con un caso de uso (`CU-…`). Identificadores con **tres dígitos**.
 * **Alcance:** MVP = 47 RF Esenciales; Release 2 = 35 Deseables; Release 3 = 7 Opcionales (`PLAN_IMPLEMENTACION_SGL-UNSCH.md` §1 y §8).
-* **Fase actual:** F1, cierre de Ingeniería de Requisitos (Gate G1 abierto). El código es un esqueleto: los servicios lanzan `NotImplementedException` y la API aún no tiene conexión a PostgreSQL ni a Redis.
+* **Fase actual y estado técnico (`ADR-006` / `CHG-0012`):** F1 abierta en requisitos (Gate G1) mientras la plataforma técnica adopta oficialmente la **arquitectura multi-modular distribuida por dominios en Cloudflare + Neon PostgreSQL RLS** ([ADR-006](docs/architecture/adr/ADR-006-arquitectura-multi-modular-workers-dominio.md)). Actualmente el sistema opera como híbrido *Strangler Fig*: `apps/api` (NestJS) expone `169` endpoints como origen transitorio; `32` (`18,9 %`) tienen manejador homónimo en Workers de dominio y `2` (`1,2 %`, lectura pública `landing-media`) se sirven desde R2 en `edge-gateway`, con `0` endpoints verificados por paridad diferencial. **El único pendiente estructural de backend es ejecutar la migración por olas** (`M0-05` spike → `M1` → `O1–O6` → `M8`, [`PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md`](docs/architecture/cloud-evolution/PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md)).
 
-| Módulo (fichas) | Esenciales / Deseables / Opcionales | Backend (`apps/api/src/modules/`) | Frontend (`apps/web/src/modules/`) |
-| :--- | :---: | :--- | :--- |
-| **M1** Identidad, Seguridad y Estructura Organizacional | 7 / 1 / 0 | `identity` | `identity` |
-| **M2** Inventario y Activos TI | 17 / 11 / 3 | `assets` | `assets` |
-| **M3** Soporte, Mantenimiento, Metrología y SST | 14 / 9 / 1 | `support` | `support` |
-| **M4** Analítica, Reportes y Calidad | 4 / 8 / 2 | `analytics` | `analytics` |
-| **M5** Seguridad, Integridad y Observabilidad | 2 / 2 / 0 | `integrity`, `health` | *(transversal)* |
-| **M6** Gestión Académica de Laboratorios | 3 / 4 / 1 | `academic` | `academic` |
+| Módulo (fichas) | Esenciales / Deseables / Opcionales | Núcleo (`packages/`) | Worker (`infra/cloudflare/workers/`) | NestJS transitorio (`apps/api/src/modules/`) | Frontend (`apps/web/src/modules/`) |
+| :--- | :---: | :--- | :--- | :--- | :--- |
+| **M1** Identidad, Seguridad y Estructura Organizacional | 7 / 1 / 0 | `identity-core` | `identity` | `identity` | `identity` |
+| **M2** Inventario y Activos TI | 17 / 11 / 3 | `assets-core` | `assets` | `assets` | `assets` |
+| **M3** Soporte, Mantenimiento, Metrología y SST | 14 / 9 / 1 | `support-core` | `support` | `support` | `support` |
+| **M4** Analítica, Reportes y Calidad | 4 / 8 / 2 | `analytics-core` | `analytics` | `analytics` | `analytics` |
+| **M5** Seguridad, Integridad y Observabilidad | 2 / 2 / 0 | `integrity-core` | `integrity` | `integrity`, `health` | *(transversal)* |
+| **M6** Gestión Académica de Laboratorios | 3 / 4 / 1 | `academic-core` | `academic` | `academic` | `academic` |
 
 El detalle por RF, la jerarquía módulo → pantalla → CU → RF y la matriz E2E están en [`docs/plan/PLAN_MAESTRO.md`](docs/plan/PLAN_MAESTRO.md) §II–§VII.
 
@@ -59,18 +59,20 @@ Cuando se solicite crear, estructurar o revisar un **SDD (Documento de Diseño d
 
 ---
 
-## 3. Directivas de Código (Next.js + NestJS + TypeScript)
+## 3. Directivas de Código (Arquitectura Multi-Modular ADR-006 · Cloudflare Workers + Next.js + NestJS transitorio)
 
-1. **Arquitectura Feature-First por módulo:**
-   * Frontend: la lógica de cada módulo reside en `apps/web/src/modules/<modulo>/` (`identity`, `assets`, `support`, `academic`, `analytics`; `landing` para el sitio público). Las páginas de `apps/web/src/app/` solo orquestan rutas y *layouts* (grupos `(auth)`, `(dashboard)`, `(system)`).
-   * Código compartido del frontend: `apps/web/src/shared/` (`api`, `components`, `config`, `prime`, `providers`, `system-states`).
-   * Backend: un módulo NestJS por dominio en `apps/api/src/modules/<modulo>/`; lo transversal (filtros, guards, interceptores) en `apps/api/src/common/`.
-   * DTOs, enums e interfaces compartidas: solo en `packages/contracts/src/`. Esquema de BD: migraciones SQL en `database/migrations/` y semillas en `database/seeds/` (sin ORM de modelos).
+1. **Arquitectura Multi-Modular Estricta por Dominio (`ADR-006`):**
+   * **Núcleos portables (`packages/<modulo>-core/` y `packages/core-kernel/`):** concentran `domain/`, `application/` e `infrastructure/` Kysely sobre puertos (`DbPort`). **Frontera estricta (forzada por ESLint en CI):** cero imports cruzados entre paquetes `*-core` de distintos módulos y cero dependencias de `@nestjs/*`, `ioredis`, `sharp`, `express` o APIs Node-only (`node:fs`, `node:net`). La comunicación entre dominios ocurre exclusivamente mediante `@sgl-unsch/contracts` o eventos asíncronos (Transactional Outbox + Cloudflare Queues).
+   * **Workers de dominio (`infra/cloudflare/workers/<modulo>/`):** adaptadores independientes por módulo (`identity`, `assets`, `support`, `analytics`, `integrity`, `academic`) detrás de `infra/cloudflare/edge-gateway/`. Ningún cambio mueve tráfico en producción por *commit*: la propiedad de rutas vive en KV con valor por defecto `nest`.
+   * **Backend transitorio (`apps/api/src/modules/<modulo>/`):** adaptador NestJS *Strangler Fig* mientras se ejecutan las olas `O1–O6`. Prohibido introducir nueva lógica acoplada a NestJS o Redis fuera de núcleos portables. Lo transversal de NestJS vive en `apps/api/src/common/`.
+   * **Frontend (`apps/web/src/`):** Feature-First en `apps/web/src/modules/<modulo>/` (`identity`, `assets`, `support`, `academic`, `analytics`; `landing` para el sitio público). Las páginas de `apps/web/src/app/` solo orquestan rutas y *layouts* (`(auth)`, `(dashboard)`, `(system)`). Lo compartido vive en `apps/web/src/shared/`.
+   * **Contratos y Base de datos:** DTOs, enums y esquemas Zod compartidos en `packages/contracts/src/`; contrato HTTP congelado en `docs/api/openapi.v1.json`. Esquema de BD en migraciones SQL (`database/migrations/`) y semillas (`database/seeds/`), sin ORM de modelos.
 2. **Calidad de Código** (monorepo pnpm; ejecutar desde la raíz):
+   * `pnpm lint` con 0 errores (ESLint 9 en `eslint.config.mjs`, incluye fronteras multi-modulares y `infra/cloudflare`).
+   * `pnpm typecheck` sin errores (incluye `infra/cloudflare/tsconfig.json`).
+   * `pnpm check:requirements` y `pnpm check:parity` (1:1 NestJS ↔ Anexo A ↔ `docs/api/openapi.v1.json`) en verde.
+   * `pnpm test` (Jest en `apps/api` con cobertura mínima del 70 % vía `test:cov`; Vitest en `apps/web`), `pnpm test:cloudflare` y `pnpm test:piloto` en verde.
    * `pnpm build` (contracts → api → web) sin errores.
-   * `pnpm typecheck` sin errores.
-   * `pnpm lint` con 0 errores (ESLint 9, configuración única en `eslint.config.mjs`).
-   * `pnpm test` en verde: Jest en `apps/api` (cobertura mínima del 70 % con `test:cov`) y Vitest en `apps/web`.
    * Para un solo paquete: `pnpm --filter @sgl-unsch/web …`, `@sgl-unsch/api` o `@sgl-unsch/contracts`.
 3. **Identidad Visual:**
    * La fuente de verdad única es [`docs/design/IDENTIDAD_VISUAL.md`](docs/design/IDENTIDAD_VISUAL.md): borgoña institucional `#4F000B`, marfil `#FAF7F3`, dorado `#AF8846`, granate de portal `#7A1E30`, tipografía Inter/Outfit/Roboto, movimiento y foco. Su sección de escala de calificación CNEB proviene del sistema escolar de referencia y no aplica a SGL.
@@ -197,9 +199,9 @@ El toolkit personal [`developer-autopilot-skills`](https://github.com/Eduardo-Se
 2. Si una skill del toolkit contradice el stack real o la política Git de este repositorio, se ignora esa parte y se sigue la regla del proyecto.
 
 ### 11.2 Stack real que deben asumir las skills del toolkit
-* Monorepo **pnpm**: `apps/web` (Next.js 15, React 19, PrimeReact 10.9.9, Tailwind), `apps/api` (NestJS 10), `packages/contracts`.
+* Monorepo **pnpm**: `packages/core-kernel`, `packages/<modulo>-core` (núcleos portables multi-modulares), `packages/contracts`, `infra/cloudflare/` (Gateway + 6 Workers de dominio + Workflows + `notifications` + `evidence-pdf`), `apps/web` (Next.js 15, React 19, PrimeReact 10.9.9, Tailwind) y `apps/api` (NestJS 10 como adaptador transitorio *Strangler Fig*).
 * Base de datos: migraciones SQL en `database/migrations/` y semillas en `database/seeds/` (sin ORM de modelos).
-* Despliegue: **Cloudflare + Neon** ([ADR-004](docs/architecture/adr/ADR-004-plataforma-cloudflare.md), CHG-0004 y CHG-0006): base **Neon PostgreSQL** (staging y producción `paipay.org`); Workers/Workflows en `infra/cloudflare/` acceden por Hyperdrive; NestJS en Cloudflare Containers conecta por `DATABASE_URL` al **endpoint directo** de Neon (nunca `-pooler`: rompe el aislamiento RLS por sesión); Next.js con OpenNext. Runbook: [`docs/deployment/cloudflare-staging.md`](docs/deployment/cloudflare-staging.md). Docker Compose (`infra/docker/`) queda para desarrollo local y como reversión. PlanetScale queda **retirado** de la topología. **No hay GCP / Cloud Run.**
+* Despliegue y arquitectura objetivo: **Cloudflare + Neon en arquitectura multi-modular distribuida** ([ADR-004](docs/architecture/adr/ADR-004-plataforma-cloudflare.md) y **[ADR-006](docs/architecture/adr/ADR-006-arquitectura-multi-modular-workers-dominio.md)**, CHG-0004, CHG-0006 y CHG-0012): base **Neon PostgreSQL** (staging y producción `paipay.org`); Workers/Workflows en `infra/cloudflare/` acceden por Hyperdrive con RLS por transacción; NestJS en Cloudflare Containers (transitorio hasta M8) conecta por `DATABASE_URL` al **endpoint directo** de Neon (nunca `-pooler`: rompe el aislamiento RLS por sesión); Next.js con OpenNext. Runbook: [`docs/deployment/cloudflare-staging.md`](docs/deployment/cloudflare-staging.md). Docker Compose (`infra/docker/`) queda para desarrollo local y como reversión. PlanetScale queda **retirado** de la topología. **No hay GCP / Cloud Run.**
 
 ### 11.3 Aplicabilidad por skill
 | Skill del toolkit | Uso en este repositorio |

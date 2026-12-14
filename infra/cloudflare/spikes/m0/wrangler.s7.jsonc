@@ -1,0 +1,6 @@
+{
+  "name": "spike-m0-s7",
+  "main": "s7-worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"]
+}

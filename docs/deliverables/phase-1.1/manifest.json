@@ -1,0 +1,42 @@
+{
+  "phase": "1.1",
+  "generatedAt": "2026-12-14T11:41:37.339Z",
+  "project": "SGL-UNSCH",
+  "organization": "UNSCH - Ingeniería de Sistemas",
+  "author": "Sebastian Paipay",
+  "baselineVersion": "v1.0",
+  "qaPassed": true,
+  "deliverables": [
+    {
+      "key": "brs",
+      "file": "01-BRS-Especificacion-Requisitos-Negocio.docx",
+      "bytes": 9491
+    },
+    {
+      "key": "conops",
+      "file": "02-ConOps-Concepto-Operaciones.docx",
+      "bytes": 10850
+    },
+    {
+      "key": "strs",
+      "file": "03-StRS-Requisitos-Interesados.docx",
+      "bytes": 8112
+    },
+    {
+      "key": "opscon",
+      "file": "04-OpsCon-Concepto-Operacional-Sistema.docx",
+      "bytes": 10549
+    },
+    {
+      "key": "srs",
+      "file": "06-SRS-Especificacion-Requisitos-Software.docx",
+      "bytes": 40163
+    },
+    {
+      "key": "rtm",
+      "file": "07-RTM-Matriz-Trazabilidad-y-Aceptacion.docx",
+      "bytes": 15266
+    }
+  ],
+  "qaErrors": []
+}

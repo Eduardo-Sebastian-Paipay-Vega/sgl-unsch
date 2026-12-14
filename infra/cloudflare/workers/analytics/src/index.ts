@@ -8,7 +8,7 @@ import {
   type SessionDoNamespaceLike
 } from '../../../shared/http-kernel';
 import { resolveHyperdrivePool, withHyperdriveTenantTx, type HyperdriveBinding, type SqlPoolLike } from '../../../shared/hyperdrive-db';
-import { getOrLoadCatalog, type KvNamespaceLike } from '../../../shared/kv-catalog-cache';
+import { type KvNamespaceLike } from '../../../shared/kv-catalog-cache';
 
 export interface AnalyticsWorkerEnv {
   DEFAULT_TENANT_ID: string;
@@ -33,27 +33,7 @@ export default {
     const pool = resolveHyperdrivePool(env.HYPERDRIVE, env.POOL);
 
     try {
-      // 1. Dashboard operativo cacheado en KV (RF-033, TTL <= 60s)
-      if (request.method === 'GET' && url.pathname === '/api/v1/analytics/dashboard') {
-        const actor = await authorizeRequest(request, env, {
-          roles: [UserRole.ADMIN, UserRole.RESPONSABLE_FACULTAD, UserRole.RESPONSABLE_LAB, UserRole.TECNICO]
-        });
-        const pool = resolveHyperdrivePool(env.HYPERDRIVE, env.POOL);
-        if (!pool) throw new DomainWorkerError(503, 'DATABASE_NOT_CONFIGURED', 'Hyperdrive no configurado');
-        const res = await getOrLoadCatalog(env.CONFIG_KV, actor.tenantId, 'analytics_dashboard', async () => {
-          return withHyperdriveTenantTx(pool, actor.tenantId, async (client) => {
-            const a = await client.query<{ total: string }>('SELECT COUNT(*)::text AS total FROM activos');
-            const inc = await client.query<{ total: string }>(
-              "SELECT COUNT(*)::text AS total FROM tickets_incidencia WHERE estado NOT IN ('CERRADA', 'CANCELADA')"
-            );
-            return {
-              totalActivos: Number(a.rows[0]?.total ?? 0),
-              incidenciasAbiertas: Number(inc.rows[0]?.total ?? 0)
-            };
-          });
-        });
-        return okJson(res.data, 200, { 'X-Cache-Source': res.source });
-      }
+      // El dashboard operativo vive en NestJS (`GET /api/v1/dashboard/resumen`); el alias `/analytics/dashboard` se retiró (M1-07).
 
       // 2. Exportación CSV masiva mediante Web Streams en bloques de 500 filas (RF-035, RNF-REN-06)
       const exportMatch = url.pathname.match(/^\/api\/v1\/exportacion\/([^/]+)$/);

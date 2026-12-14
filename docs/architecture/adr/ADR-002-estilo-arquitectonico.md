@@ -1,11 +1,14 @@
 # ADR-002: Estilo arquitectónico del MVP — monolito modular NestJS + PostgreSQL + Redis
 
-**Estado:** ACEPTADO PROVISIONALMENTE el 24-nov-2026, por instrucción del líder del proyecto de avanzar hasta el cierre de F3. Se ratifica con la firma del acta de línea base (G1).
-**Fecha:** 23 de noviembre de 2026
-**Decisores:** Líder de proyecto y arquitectura (aprueba) · Agente (redacta)
-**Paquete de trabajo:** WP-6 de [`PLAN_CIERRE_F1_REQUISITOS.md`](../../plan/PLAN_CIERRE_F1_REQUISITOS.md) (tarea F1-09)
-**Cierra:** conflicto C-26 y, en parte, C-14 y C-18 ([`conciliacion-conflictos.md`](../../requirements/conciliacion-conflictos.md))
+**Estado:** **EN TRANSICIÓN — REEMPLAZADO PROGRESIVAMENTE POR [`ADR-006`](ADR-006-arquitectura-multi-modular-workers-dominio.md) (13-dic-2026, `CHG-0012`).**  
+**Fecha:** 23 de noviembre de 2026  
+**Decisores:** Líder de proyecto y arquitectura (aprueba) · Agente (redacta)  
+**Paquete de trabajo:** WP-6 de [`PLAN_CIERRE_F1_REQUISITOS.md`](../../plan/PLAN_CIERRE_F1_REQUISITOS.md) (tarea F1-09)  
+**Cierra:** conflicto C-26 y, en parte, C-14 y C-18 ([`conciliacion-conflictos.md`](../../requirements/conciliacion-conflictos.md))  
 **Numeración:** ADR-001 ya corresponde al stack visual (hallazgo HN-04); el ADR de persistencia de F2-05 será ADR-003.
+
+> [!IMPORTANT]
+> **Vigencia desde el 13-dic-2026 (`ADR-006` / `CHG-0012`):** la arquitectura objetivo oficial de SGL-UNSCH es **multi-modular distribuida en Workers de dominio** (`packages/<modulo>-core` + `infra/cloudflare/workers/<modulo>`). `apps/api` (NestJS) y Redis permanecen únicamente como **origen de respaldo transitorio (*Strangler Fig*)** hasta completar las olas `O1–O6` y el retiro en `M8` de [`PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md`](../cloud-evolution/PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md). Prohibido añadir lógica nueva acoplada a NestJS/Redis fuera de núcleos portables.
 
 ---
 

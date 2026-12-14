@@ -1,0 +1,41 @@
+openapi: "3.1.0"
+info:
+  title: SGL-UNSCH API
+  version: "1.0.0"
+paths:
+  /api/v1/identity:
+    post:
+      summary: Autenticación, RBAC y estructura organizacional (M1)
+      responses:
+        "200":
+          description: Operación de identidad exitosa
+  /api/v1/assets:
+    post:
+      summary: Inventario, codificación, QR y conciliación de activos (M2)
+      responses:
+        "201":
+          description: Activo registrado o actualizado
+  /api/v1/support:
+    post:
+      summary: Incidencias, mantenimiento correctivo/preventivo y SST (M3)
+      responses:
+        "201":
+          description: Ticket o mantenimiento registrado
+  /api/v1/analytics:
+    get:
+      summary: Analítica operativa, timeline y dossier ICACIT/SUNEDU (M4)
+      responses:
+        "200":
+          description: Indicadores o dossier generado
+  /api/v1/integrity:
+    get:
+      summary: Auditoría inmutable y sondas de salud (M5)
+      responses:
+        "200":
+          description: Estado de salud o registros de auditoría
+  /api/v1/academic:
+    post:
+      summary: Puestos, asistencia e insumos de laboratorio (M6)
+      responses:
+        "201":
+          description: Sesión o despacho académico registrado

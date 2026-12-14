@@ -1,56 +1,31 @@
-# ER-1 · Identidad, estructura organizacional e integridad
+# ER — Identidad, Jerarquía Multi-Tenant e Integridad WORM (15 tablas)
 
-![ER-1 · Identidad, estructura organizacional e integridad](er-identidad-integridad.svg)
+**Versión:** 2.0  
+**Fecha de actualización:** 2026-12-14  
+**Nivel:** Modelo de Datos Físico (PostgreSQL 16 + RLS)  
+**Audiencia:** Backend, DBA, Arquitectos, Auditoría de Datos  
+**Artefactos:** [`er-identidad-integridad.drawio`](er-identidad-integridad.drawio) · [`er-identidad-integridad.svg`](er-identidad-integridad.svg) · [`er-identidad-integridad.png`](../07-exportaciones/er-identidad-integridad.png)
 
-| Campo | Valor |
-| :--- | :--- |
-| Archivo editable | [`er-identidad-integridad.drawio`](er-identidad-integridad.drawio) (abrir con draw.io / diagrams.net) |
-| Vectorial | [`er-identidad-integridad.svg`](er-identidad-integridad.svg) |
-| Imagen (2×) | [`er-identidad-integridad.png`](../07-exportaciones/er-identidad-integridad.png) |
-| Nivel de abstracción | Modelo físico entidad-relación (notación pata de gallo). 14 de las 63 tablas de negocio. |
-| Versión y fecha | 1.0 · 2026-12-10 |
-| Clasificación | Uso interno |
+## 1. Alcance del Dominio
 
-## Objetivo
+Cubre estructura orgánica UNSCH, RBAC (6 roles cerrados), aislamiento jerárquico RLS, recuperación de clave (30 min), auditoría WORM e idempotencia/Outbox.
 
-Mostrar las tablas que modelan tenants, estructura UNSCH (facultades, escuelas, laboratorios, puestos), usuarios, roles, ámbitos y tablas transversales de integridad (bitácora, eventos de dominio, outbox, idempotencia), con sus claves y la cardinalidad de cada relación.
+## 2. Inventario Verificado desde Migraciones SQL (`001–009`)
 
-## Tecnologías representadas
-
-PostgreSQL 16 (Neon en Cloudflare; `postgres:16-alpine` en CI y Docker Compose). Migraciones SQL sin ORM; acceso con Kysely.
-
-## Estado de verificación
-
-- **Implementado y verificado:** obtenido al leer `database/migrations/001–008` en orden, aplicando cada `ALTER TABLE` (columnas añadidas, renombradas o eliminadas y FK). El job `migraciones` de CI aplica esas mismas migraciones sobre PostgreSQL 16.
-
-## Relación con el código
-
-Cada caja es una tabla de `database/migrations/`; 21 claves foráneas, sin contar `tenant_id`. Las FK hacia tablas de otro diagrama aparecen en cursiva como «→ tabla (ER‑n)» en lugar de una línea. Varias FK de una tabla hacia el mismo padre se dibujan con una sola línea.
-
-| Tabla | Columnas (sin `tenant_id`) | Creada en |
-| :--- | ---: | :--- |
-| `tenants` | 12 | `006_multi_tenant_rls.sql` |
-| `facultades` | 7 | `001_initial_schema.sql` |
-| `escuelas` | 8 | `001_initial_schema.sql` |
-| `laboratorios` | 14 | `001_initial_schema.sql` |
-| `puestos_trabajo` | 10 | `001_initial_schema.sql` |
-| `usuarios` | 11 | `001_initial_schema.sql` |
-| `roles` | 4 | `001_initial_schema.sql` |
-| `usuario_roles` | 4 | `001_initial_schema.sql` |
-| `ambitos_usuario` | 7 | `002_identidad_integridad.sql` |
-| `laboratorio_responsables` | 8 | `002_identidad_integridad.sql` |
-| `auditoria_eventos` | 11 | `001_initial_schema.sql` |
-| `eventos_dominio` | 11 | `002_identidad_integridad.sql` |
-| `idempotencia_operaciones` | 9 | `002_identidad_integridad.sql` |
-| `outbox_despacho` | 7 | `006_multi_tenant_rls.sql` |
-
-## Fuentes consultadas
-
-`database/migrations/*.sql`. El parseo se cruzó con un conteo de `REFERENCES` (151 frente a 147 FK útiles; la diferencia son las FK `tenant_id` dinámicas y duplicados).
-
-## Limitaciones y notas
-
-- Se omite `tenant_id`: las migraciones 006 y 008 lo añaden a cada tabla de negocio con bloques `DO $$` y activan RLS `FORCE`.
-- Se muestran PK, FK y hasta cuatro columnas de negocio; el resto se resume en «+N columnas más». El detalle completo está en `05-database.md` y en las migraciones.
-- No se dibujan las auto-referencias (por ejemplo `tenants.parent_tenant_id`); la columna sí aparece marcada como FK.
-- `schema_migrations` (control técnico) queda fuera de los diagramas.
+| Tabla | Aislamiento (`008`) | Columnas | Migración origen | Claves foráneas principales |
+| :--- | :--- | :---: | :--- | :--- |
+| `tenants` | `Global / Sin RLS` | 12 | `006_multi_tenant_rls.sql` | *(ninguna)* |
+| `facultades` | `FORCE RLS` | 8 | `001_initial_schema.sql` | *(solo `tenant_id`)* |
+| `escuelas` | `FORCE RLS` | 9 | `001_initial_schema.sql` | `facultad_id -> facultades` |
+| `laboratorios` | `FORCE RLS` | 15 | `001_initial_schema.sql` | `escuela_id -> escuelas`, `tipo_laboratorio -> tipos_laboratorio` |
+| `puestos_trabajo` | `FORCE RLS` | 11 | `001_initial_schema.sql` | `laboratorio_id -> laboratorios` |
+| `usuarios` | `FORCE RLS` | 13 | `001_initial_schema.sql` | *(solo `tenant_id`)* |
+| `roles` | `Global / Sin RLS` | 4 | `001_initial_schema.sql` | *(ninguna)* |
+| `usuario_roles` | `FORCE RLS` | 7 | `001_initial_schema.sql` | `usuario_id -> usuarios`, `rol_id -> roles`, `facultad_id -> facultades`, `laboratorio_id -> laboratorios`, `asignado_por_id -> usuarios` |
+| `ambitos_usuario` | `FORCE RLS` | 8 | `002_identidad_integridad.sql` | `usuario_id -> usuarios`, `facultad_id -> facultades`, `laboratorio_id -> laboratorios`, `asignado_por_id -> usuarios`, `escuela_id -> escuelas` |
+| `laboratorio_responsables` | `FORCE RLS` | 9 | `002_identidad_integridad.sql` | `laboratorio_id -> laboratorios`, `usuario_id -> usuarios` |
+| `recuperacion_contrasena` | `Global / Sin RLS` | 7 | `009_recuperacion_contrasena.sql` | *(ninguna)* |
+| `auditoria_eventos` | `FORCE RLS` | 12 | `001_initial_schema.sql` | `usuario_id -> usuarios` |
+| `idempotencia_operaciones` | `FORCE RLS` | 10 | `002_identidad_integridad.sql` | `usuario_id -> usuarios` |
+| `eventos_dominio` | `FORCE RLS` | 12 | `002_identidad_integridad.sql` | `usuario_id -> usuarios` |
+| `outbox_despacho` | `FORCE RLS` | 8 | `006_multi_tenant_rls.sql` | `evento_id -> eventos_dominio` |

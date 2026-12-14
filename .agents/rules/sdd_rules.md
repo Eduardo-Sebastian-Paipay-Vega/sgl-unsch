@@ -30,10 +30,10 @@
 
 ---
 
-## 3. Reglas de contratos de API (NestJS)
+## 3. Reglas de contratos de API y Arquitectura Multi-Modular (`ADR-006`)
 
-1. **Prefijo y estilo:** `/api/v1`, recursos en plural y en inglés como en los controladores existentes (`assets`, `incidents`, `academic`, `analytics`). `GET` lee, `POST` crea o ejecuta una acción, `PATCH` actualiza; no hay borrado físico de entidades auditables.
-2. **DTOs** en `packages/contracts/src/<modulo>/`, validados con `class-validator` en la API.
+1. **Prefijo y estilo:** `/api/v1`, recursos en español y kebab-case conforme a [`docs/arquitectura/routes-map.json`](../../docs/arquitectura/routes-map.json) y al snapshot congelado [`docs/api/openapi.v1.json`](../../docs/api/openapi.v1.json). `GET` lee, `POST` crea o ejecuta una acción, `PATCH`/`PUT` actualiza; no hay borrado físico de entidades auditables.
+2. **Núcleo portable y contratos:** lógica de dominio, casos de uso y repositorios Kysely en `packages/<modulo>-core/` (sin dependencias de NestJS, Node-only ni imports cruzados entre paquetes `*-core`); DTOs y esquemas Zod en `packages/contracts/src/<modulo>/`, expuestos en paralelo por el Worker de dominio (`infra/cloudflare/workers/<modulo>/`) y el adaptador NestJS transitorio (`apps/api`).
 3. **Sobre de respuesta:** errores en formato **RFC 9457 (`application/problem+json`)** y sobre estructurado de respuesta en `packages/contracts/src/common`.
 4. **Cabeceras:** `If-Match` con la `version` en toda mutación de una entidad versionada (RF-039); `Idempotency-Key` en operaciones sensibles (RF-038).
 5. **Códigos HTTP explícitos por endpoint:** `200`/`201`/`202`, `400` (validación), `401` (sin sesión), `403` (rol o ámbito, RF-002), `404`, `409`/`412` (conflicto de versión), `413`/`415` (cargas R2), `422` (regla de negocio o `ILLEGAL_STATE_TRANSITION`), `429` (rate limit) y `500`.

@@ -2,10 +2,10 @@
 
 | Campo | Valor |
 | :--- | :--- |
-| Fecha | 2026-12-10 |
+| Fecha | 2026-12-13 |
 | Alcance | Inventario de cada componente de infraestructura: qué hace, dónde está configurado, costo y límites |
-| Contexto | ADR-004 (plataforma Cloudflare) y runbook [`docs/deployment/cloudflare-staging.md`](../deployment/cloudflare-staging.md) |
-| Decisión vigente | **Staging canónico:** plataforma 100 % Cloudflare según ADR-004; D-CF-03 deja abierta la topología de producción. **Entorno alternativo temporal CHG-0006:** API NestJS en Render + Neon, Gateway Cloudflare, sesiones en Durable Objects. No sustituye el staging Cloudflare. |
+| Contexto | ADR-004 (plataforma Cloudflare), **[ADR-006](adr/ADR-006-arquitectura-multi-modular-workers-dominio.md)** (arquitectura multi-modular distribuida) y runbook [`docs/deployment/cloudflare-staging.md`](../deployment/cloudflare-staging.md) |
+| Decisión vigente | **Arquitectura objetivo (`ADR-006` / `CHG-0012`):** plataforma 100 % Cloudflare + Neon PostgreSQL RLS en arquitectura multi-modular (`packages/<modulo>-core` + 6 Workers de dominio). `apps/api` (Container/NestJS) permanece como origen transitorio *Strangler Fig* hasta completar las olas `O1–O6` (`PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md`). D-CF-03 deja abierta la topología de producción. |
 
 > Las cifras de capa gratuita son las publicadas por cada proveedor en diciembre de 2026. Cambian con frecuencia: comprobar en sus páginas de precios antes de decidir.
 

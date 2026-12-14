@@ -2,8 +2,8 @@
 **Sistema de Gestión de Activos TI, Instrumental y Continuidad de Laboratorios de la UNSCH**
 
 **Identificador:** SGL-UNSCH-ARC-2026-001  
-**Versión:** 2.1.0 — Arquitectura Enterprise Modular y Desacoplada  
-**Fecha:** 26 de octubre de 2026  
+**Versión:** 2.2.0 — Arquitectura Multi-Modular Distribuida (`ADR-006` / `CHG-0012`)  
+**Fecha:** 13 de diciembre de 2026  
 **Sistema:** Sistema de Gestión de Laboratorios Universitario (IS-488)  
 **Institución de Referencia:** Universidad Nacional de San Cristóbal de Huamanga (UNSCH) — Ayacucho, Perú  
 **Alcance:** Modelado integral para la estructura orgánica de la UNSCH (10 Facultades, 28 Escuelas, Centros de Cómputo y Laboratorios Multidisciplinarios) con arquitectura de identidad visual desacoplada (White-Labeling) y preparación comercial para universidades pares.
@@ -11,8 +11,8 @@
 ---
 
 > [!IMPORTANT]
-> **Enfoque Institucional Insignia (UNSCH) y Arquitectura Comercializable:**
-> El sistema toma a la **UNSCH** como su primera universidad de referencia y configuración predeterminada (`#00482B`, `#002855`, `#D4AF37`), pero su arquitectura visual (**ADR-001** con PrimeReact + Tailwind + Lucide React) y contratos desacoplados permiten instalarlo y comercializarlo a distintas universidades públicas y privadas sin bifurcar el código base ni hardcodear constantes en componentes.
+> **Enfoque Institucional Insignia (UNSCH) y Arquitectura Multi-Modular (`ADR-006`):**
+> El sistema toma a la **UNSCH** como su primera universidad de referencia (`#4F000B` borgoña institucional, `#FAF7F3` marfil y `#AF8846` dorado según [`IDENTIDAD_VISUAL.md`](../design/IDENTIDAD_VISUAL.md)), con stack visual **ADR-001** (PrimeReact + Tailwind + Lucide React) y **arquitectura multi-modular distribuida en Workers de dominio** (**ADR-006**, `packages/<modulo>-core` + `infra/cloudflare/workers/<modulo>`, con `apps/api` como origen transitorio *Strangler Fig*).
 
 ---
 

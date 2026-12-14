@@ -4,27 +4,27 @@
 **Versión:** 2.0.0  
 **Fecha:** 30 de noviembre de 2026  
 **Sistema:** Sistema de Gestión Integral de Laboratorios de la UNSCH (`sgl-unsch`, IS-488)  
-**Tecnología Base:** NestJS `10.4.x` (Node.js 20/24 LTS, TypeScript `5.7.x`, Express), Kysely `0.28.x` + `pg` `8.x` sobre PostgreSQL 16 (sin ORM de modelos, [`ADR-003`](adr/ADR-003-persistencia-kysely-sql.md)), Redis 7 (`ioredis` `5.x`), OpenAPI 3.1.
+**Tecnología Base (`ADR-006` / `CHG-0012`):** **Arquitectura Multi-Modular Distribuida** en Cloudflare Workers (`infra/cloudflare/workers/<modulo>`) + paquetes portables (`packages/core-kernel`, `packages/<modulo>-core`) + Kysely `0.28.x` sobre Neon PostgreSQL 16 RLS (vía Hyperdrive, sin ORM de modelos, [`ADR-003`](adr/ADR-003-persistencia-kysely-sql.md)), `SessionDO` y contrato congelado [`docs/api/openapi.v1.json`](../api/openapi.v1.json). `apps/api` (NestJS `10.4.x` + Redis `ioredis` en WSL/Container) opera únicamente como origen transitorio *Strangler Fig* hasta completar las olas `O1–O6` ([`PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md`](cloud-evolution/PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md)).
 
 ---
 
-## 1. Principios de Diseño Backend (F2 + F3 Vigentes)
+## 1. Principios de Diseño Backend (`ADR-006` Vigente)
 
-1. **Monolito Modular con Inyección de Dependencias ([`ADR-002`](adr/ADR-002-estilo-arquitectonico.md)):**
-   * La aplicación se ejecuta como un único proceso Node.js dividido en los módulos de dominio `identity` (M1), `assets` (M2), `support` (M3), `analytics` (M4), `integrity` + `health` (M5) y `academic` (M6).
-   * Ningún módulo importa `infrastructure/` ni `domain/` internos de otro módulo; la comunicación inter-módulo ocurre únicamente vía servicios públicos exportados o eventos internos (`@nestjs/event-emitter`).
+1. **Arquitectura Multi-Modular con Fronteras Estrictas ([`ADR-006`](adr/ADR-006-arquitectura-multi-modular-workers-dominio.md)):**
+   * Los 6 dominios (`identity`, `assets`, `support`, `analytics`, `integrity` + `health`, `academic`) se desacoplan en núcleos portables `packages/<modulo>-core/` y Workers independientes en `infra/cloudflare/workers/<modulo>/`. `apps/api` es adaptador transitorio.
+   * **Prohibido importar entre paquetes `*-core` de distintos módulos** ni introducir dependencias NestJS/Node-only en ellos (regla ESLint en CI). La comunicación inter-módulo ocurre únicamente vía `@sgl-unsch/contracts` o eventos de dominio (Transactional Outbox + Queues).
 2. **Persistencia Explícita sin ORM ([`ADR-003`](adr/ADR-003-persistencia-kysely-sql.md)):**
-   * El esquema vive en migraciones SQL versionadas (`database/migrations/001..005`) y semillas (`database/seeds/`), ejecutadas mediante `scripts/run-migrations.mjs`.
-   * `DatabaseService` expone un único `Pool` de PostgreSQL 16 tipado con Kysely (`apps/api/src/infrastructure/database/`). Todas las consultas son parametrizadas.
+   * El esquema vive en migraciones SQL versionadas (`database/migrations/001..009`) y semillas (`database/seeds/`), ejecutadas mediante `scripts/run-migrations.mjs`.
+   * En `packages/*-core`, los repositorios Kysely consumen `DbPort` (implementado por Hyperdrive con `set_config(..., true)` en Workers y `pg` directo con `TenantAwareDriver` en NestJS transitorio). Todas las consultas son parametrizadas.
 3. **Separación Estricta de Capas (Clean Architecture / `BACKEND_ARCHITECTURE.md`):**
    * **`presentation/` (Controllers / DTOs):** Exposición de endpoints REST bajo `/api/v1/*` (excepto `/health/live` y `/health/ready` fuera de prefijo), validación de payloads con `class-validator` / `zod` y DTOs desde `@sgl-unsch/contracts`, decoradores `@Roles()`, `@Public()`, `@Throttle()` y `@ApiOperation()`. Prohibido SQL/Kysely directo en controladores.
    * **`application/` (Use Cases / Services):** Orquestación de casos de uso (`CU-*`), apertura de transacciones ACID (`db.transaction().execute(...)`), verificación de idempotencia (`RF-038`) y escritura transaccional obligatoria en `auditoria_eventos` (`RF-037`, `RN-SEG-20`).
    * **`domain/` (Entities / Policies / State Machines):** Invariantes puras (`INV-ACT-01..07`, `INV-INC-01..05`, `INV-TRA-01..07`) y máquinas de estado de [`modelos-estado.md`](../requirements/modelos-estado.md) sin acoplamiento a HTTP ni SQL.
    * **`infrastructure/` (Repositories / Adapters):** Repositorios Kysely con locking optimista (`WHERE id = $1 AND version = $2` para `If-Match`) y locking pesimista (`SELECT ... FOR UPDATE` en saldos PEPS de `insumo_lotes`), además de adaptadores Redis y clientes externos con `timeout` explícito.
-4. **Control de Acceso Basado en Roles y Ámbito (`DynamicRbacGuard`, `P-03`):**
-   * Catálogo cerrado de **4 roles** en el MVP: `ADMIN`, `RESPONSABLE_FACULTAD`, `RESPONSABLE_LAB` y `TECNICO`. Docentes y estudiantes no tienen cuenta en el MVP.
+4. **Control de Acceso Basado en Roles y Ámbito (`P-03 (b)`):**
+   * Catálogo cerrado de **6 roles** en el MVP: `ADMIN`, `RESPONSABLE_FACULTAD`, `RESPONSABLE_LAB`, `TECNICO`, `DOCENTE` y `ESTUDIANTE` (estos dos últimos por auto-registro JIT `@unsch.edu.pe`, más reporte QR público anónimo `P-02 (b)`).
    * La autorización verifica rol contra [`matriz-rol-operacion.md`](../requirements/matriz-rol-operacion.md) y ámbito territorial en `ambitos_usuario` (facultad o laboratorio).
-   * Autenticación por cookie `sgl_sid` (`HttpOnly; Secure; SameSite=Strict`) revocable en Redis (`sess:{sid}`) y protección CSRF con `X-CSRF-Token`.
+   * Autenticación por cookie `sgl_sid` (`HttpOnly; Secure; SameSite=Strict`) en **`SessionDO`** (Cloudflare Durable Objects; Redis solo en adaptador local/transitorio hasta M8) y protección CSRF con `X-CSRF-Token`.
 5. **Idempotencia, Concurrencia y Auditoría WORM:**
    * **Idempotencia (`RF-038`):** Híbrida (`idempotencia_operaciones` en PostgreSQL 24 h para importación masiva `RF-041`, traslados `RF-042` y bajas `RF-043`; Redis `idempotency:*` para el resto).
    * **Concurrencia optimista (`RF-039`):** Cabecera `If-Match` / columna `version` → `409 Conflict` / `412 Precondition Failed`.

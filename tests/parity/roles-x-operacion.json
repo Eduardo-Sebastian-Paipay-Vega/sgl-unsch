@@ -1,0 +1,1445 @@
+{
+  "generatedFrom": "docs/requirements/matriz-rol-operacion.md",
+  "roles": [
+    "ADMIN",
+    "RESPONSABLE_FACULTAD",
+    "RESPONSABLE_LAB",
+    "TECNICO",
+    "DOCENTE",
+    "ESTUDIANTE"
+  ],
+  "actors": [
+    "ADMIN",
+    "RESPONSABLE_FACULTAD",
+    "RESPONSABLE_LAB",
+    "TECNICO",
+    "DOCENTE",
+    "ESTUDIANTE",
+    "ANONIMO"
+  ],
+  "rule": "Sin fila ⇒ 403. El anónimo solo accede a operaciones públicas (sin fila en la matriz y marcadas @Public en NestJS).",
+  "total": 151,
+  "rowsNotInOpenApi": [],
+  "operations": [
+    {
+      "method": "POST",
+      "path": "/api/v1/academico/contingencias/buscar-alternativas",
+      "rf": "RF-076",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/academico/grupos",
+      "rf": "RF-054",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/academico/grupos/{id}/matriculas",
+      "rf": "RF-054",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/academico/laboratorios/{id}/puestos",
+      "rf": "RF-054",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/academico/reservas",
+      "rf": "RF-062",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/academico/reservas",
+      "rf": "RF-062",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/academico/sesiones",
+      "rf": "RF-055, RF-079",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/academico/sesiones/{id}/auditar-preparacion",
+      "rf": "RF-063",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/academico/sesiones/{id}/despacho-insumos",
+      "rf": "RF-079",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/academico/sesiones/{id}/preparacion",
+      "rf": "RF-063",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/academico/sesiones/abrir",
+      "rf": "RF-055",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/academico/sesiones/cerrar",
+      "rf": "RF-055",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/activos",
+      "rf": "RF-016, RF-017",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/activos",
+      "rf": "RF-007, RF-009",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/activos/{id}",
+      "rf": "RF-015, RF-008",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/activos/{id}",
+      "rf": "RF-009, RF-012, RF-039",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/activos/{id}/baja/autorizar",
+      "rf": "RF-043",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/activos/{id}/baja/dictamen",
+      "rf": "RF-043",
+      "allowed": [
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/activos/{id}/baja/solicitar",
+      "rf": "RF-043",
+      "allowed": [
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/activos/{id}/componentes",
+      "rf": "RF-057",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/activos/{id}/componentes",
+      "rf": "RF-057",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/activos/{id}/estado",
+      "rf": "RF-014",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/activos/{id}/garantias",
+      "rf": "RF-066",
+      "allowed": [
+        "ADMIN",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/activos/{id}/historial",
+      "rf": "RF-031",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/activos/{id}/pasaporte-digital",
+      "rf": "RF-064",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/activos/{id}/qr",
+      "rf": "RF-010",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/activos/{id}/ubicacion",
+      "rf": "RF-013",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/activos/importar/confirmar",
+      "rf": "RF-041",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/activos/importar/plantilla",
+      "rf": "RF-041",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/activos/importar/prevalidar",
+      "rf": "RF-041",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/activos/traslados/{id}/aprobar",
+      "rf": "RF-042",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/activos/traslados/{id}/cancelar",
+      "rf": "RF-042",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/activos/traslados/{id}/recibir",
+      "rf": "RF-042",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/activos/traslados/solicitar",
+      "rf": "RF-042",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/analitica/fallas-recurrentes",
+      "rf": "RF-032",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/analitica/riesgos/evaluar-impacto",
+      "rf": "RF-071",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/analitica/tco/{id}",
+      "rf": "RF-070",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auditoria/consistencia",
+      "rf": "RF-052",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auditoria/consistencia/ejecutar",
+      "rf": "RF-052",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "rf": "RF-001",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO",
+        "DOCENTE",
+        "ESTUDIANTE"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "rf": "RF-001, RF-002",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO",
+        "DOCENTE",
+        "ESTUDIANTE"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/bajas",
+      "rf": "RF-043",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/calidad/acreditacion/dossier",
+      "rf": "RF-087",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/calidad/acreditacion/dossiers",
+      "rf": "RF-087",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/calidad/encuestas-post-practica",
+      "rf": "RF-088",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalogos/categorias",
+      "rf": "RF-011",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalogos/marcas",
+      "rf": "RF-046",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/catalogos/modelos",
+      "rf": "RF-046",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/configuracion/tipos-laboratorio",
+      "rf": "RF-060",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/configuracion/tipos-laboratorio",
+      "rf": "RF-060",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/conocimiento/articulos",
+      "rf": "RF-073",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/conocimiento/articulos",
+      "rf": "RF-073",
+      "allowed": [
+        "ADMIN",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/dashboard/resumen",
+      "rf": "RF-033",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/escuelas",
+      "rf": "RF-004",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/escuelas",
+      "rf": "RF-004",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/escuelas/{id}",
+      "rf": "RF-004, RF-039",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/estaciones/{id}/componentes",
+      "rf": "RF-053",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/estaciones/{id}/telemetria",
+      "rf": "RF-056",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/estudiantes/open-lab/disponibilidad",
+      "rf": "RF-083",
+      "allowed": [
+        "ADMIN",
+        "DOCENTE",
+        "ESTUDIANTE"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/estudiantes/open-lab/reservar",
+      "rf": "RF-083",
+      "allowed": [
+        "ADMIN",
+        "DOCENTE",
+        "ESTUDIANTE"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/evidencias",
+      "rf": "RF-020",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/evidencias/descarga",
+      "rf": "RF-020",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/exportacion/{recurso}",
+      "rf": "RF-035",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/facultades",
+      "rf": "RF-003",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/facultades",
+      "rf": "RF-003",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/facultades/{id}",
+      "rf": "RF-003, RF-039",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/garantias",
+      "rf": "RF-066",
+      "allowed": [
+        "ADMIN",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/gestion-ambiental/residuos",
+      "rf": "RF-081",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/gestion-ambiental/residuos/registro",
+      "rf": "RF-081",
+      "allowed": [
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/incidencias",
+      "rf": "RF-018, RF-030",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/incidencias",
+      "rf": "RF-018, RF-019, RF-021, RF-022",
+      "allowed": [
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/incidencias/{id}",
+      "rf": "RF-018, RF-023, RF-024, RF-025, RF-030",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/incidencias/{id}/asignacion",
+      "rf": "RF-023",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/incidencias/{id}/conformidad",
+      "rf": "RF-045",
+      "allowed": [
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/incidencias/{id}/diagnostico",
+      "rf": "RF-024",
+      "allowed": [
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/incidencias/{id}/estado",
+      "rf": "RF-030",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/incidencias/reporte-guiado",
+      "rf": "RF-059",
+      "allowed": [
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/instrumentos/{id}/calibraciones",
+      "rf": "RF-061",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/integrity/audit-logs",
+      "rf": "RF-037",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/integrity/audit-logs/{id}",
+      "rf": "RF-037",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventario/jornadas",
+      "rf": "RF-049",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/inventario/jornadas",
+      "rf": "RF-049",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/inventario/jornadas/{id}/escanear",
+      "rf": "RF-049",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventario/paquete-offline/{labId}",
+      "rf": "RF-065",
+      "allowed": [
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/inventario/sincronizar-lote-offline",
+      "rf": "RF-065",
+      "allowed": [
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/investigacion/corridas-experimentales",
+      "rf": "RF-085",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/investigacion/corridas-experimentales",
+      "rf": "RF-085",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/iot/telemetria-ambiental/alertas",
+      "rf": "RF-089",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/iot/telemetria-ambiental/lecturas/{labId}",
+      "rf": "RF-089",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/laboratorios",
+      "rf": "RF-005",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/laboratorios",
+      "rf": "RF-005",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/laboratorios/{id}",
+      "rf": "RF-005",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/laboratorios/{id}",
+      "rf": "RF-005, RF-039",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/laboratorios/{id}/estaciones",
+      "rf": "RF-053, RF-056",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/laboratorios/{id}/estaciones",
+      "rf": "RF-053",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/laboratorios/{id}/layout",
+      "rf": "RF-058",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/laboratorios/{id}/layout",
+      "rf": "RF-058",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/laboratorios/{id}/responsables",
+      "rf": "RF-006",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/laboratorios/{id}/responsables",
+      "rf": "RF-006",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/laboratorios/{id}/responsables/{usuarioId}",
+      "rf": "RF-006",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/laboratorios/muestras/custodia",
+      "rf": "RF-086",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/landing/colecciones",
+      "rf": "—",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/landing/colecciones/{coleccion}/items",
+      "rf": "—",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/landing/colecciones/{coleccion}/items/{id}",
+      "rf": "—",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/landing/colecciones/{coleccion}/items/{id}",
+      "rf": "—",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/landing/colecciones/{coleccion}/items/{id}/archivo",
+      "rf": "—",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/landing/colecciones/{coleccion}/orden",
+      "rf": "—",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/landing/imagenes",
+      "rf": "—",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/landing/imagenes/{slot}",
+      "rf": "—",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/landing/imagenes/{slot}",
+      "rf": "—",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/mantenimiento/repuestos",
+      "rf": "RF-068",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/mantenimiento/repuestos/despacho",
+      "rf": "RF-068",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/mantenimientos",
+      "rf": "RF-025",
+      "allowed": [
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/mantenimientos/{id}/repuestos",
+      "rf": "RF-029",
+      "allowed": [
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/mantenimientos/alertas",
+      "rf": "RF-028",
+      "allowed": [
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/mantenimientos/preventivos",
+      "rf": "RF-026, RF-050, RF-027",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/mantenimientos/preventivos/{id}/ejecutar",
+      "rf": "RF-050",
+      "allowed": [
+        "ADMIN",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/mantenimientos/preventivos/{id}/iniciar",
+      "rf": "RF-050",
+      "allowed": [
+        "ADMIN",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/mantenimientos/programacion",
+      "rf": "RF-026",
+      "allowed": [
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/materiales/insumos",
+      "rf": "RF-078",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/materiales/kardex",
+      "rf": "RF-078",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/materiales/kardex/movimiento",
+      "rf": "RF-078",
+      "allowed": [
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/metrologia/calibraciones",
+      "rf": "RF-061, RF-075",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/metrologia/certificados",
+      "rf": "RF-075",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/muestras/custodia",
+      "rf": "RF-086",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/patrimonio/conciliacion-mef",
+      "rf": "RF-069",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/patrimonio/conciliaciones",
+      "rf": "RF-069, RF-049",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/prestamos",
+      "rf": "RF-048",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/prestamos",
+      "rf": "RF-048",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/prestamos/{id}/devolucion",
+      "rf": "RF-048",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/prestamos/kits",
+      "rf": "RF-084",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/prestamos/kits/{id}/devolucion",
+      "rf": "RF-084",
+      "allowed": [
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/prestamos/kits/despacho-checklist",
+      "rf": "RF-084",
+      "allowed": [
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/reportes/{tipo}",
+      "rf": "RF-034",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/software/licencias",
+      "rf": "RF-067",
+      "allowed": [
+        "ADMIN",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/software/licencias/{id}/asignar",
+      "rf": "RF-067",
+      "allowed": [
+        "ADMIN",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sst/dispositivos-emergencia",
+      "rf": "RF-082",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sst/hojas-seguridad",
+      "rf": "RF-080",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sst/inspecciones-dispositivos",
+      "rf": "RF-082",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sst/verificaciones-epp",
+      "rf": "RF-080",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/sst/verificaciones-epp",
+      "rf": "RF-080",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/telemetria/analizar-anomalias",
+      "rf": "RF-072",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/topologia/dependencias",
+      "rf": "RF-074",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/topologia/dependencias",
+      "rf": "RF-074",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB",
+        "TECNICO"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/traslados",
+      "rf": "RF-042",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_FACULTAD",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/traslados/{id}/papeleta",
+      "rf": "RF-042",
+      "allowed": [
+        "ADMIN",
+        "RESPONSABLE_LAB"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/usuarios",
+      "rf": "RF-051, RF-002",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/usuarios",
+      "rf": "RF-051",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/usuarios/{id}",
+      "rf": "RF-051, RF-002",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/usuarios/{id}",
+      "rf": "RF-051, RF-002, RF-039",
+      "allowed": [
+        "ADMIN"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/usuarios/{id}/estado",
+      "rf": "RF-051",
+      "allowed": [
+        "ADMIN"
+      ]
+    }
+  ]
+}

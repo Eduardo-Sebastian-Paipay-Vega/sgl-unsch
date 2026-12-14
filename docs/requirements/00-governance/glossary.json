@@ -1,0 +1,48 @@
+{
+  "version": "1.0.0",
+  "project": "SGL-UNSCH",
+  "terms": [
+    {
+      "business_term": "Activo de Laboratorio",
+      "code_entity": "LabAsset",
+      "db_table": "activos",
+      "definition": "Bien mueble TI o instrumental asignado a un laboratorio UNSCH con código patrimonial estable y tres ejes de estado.",
+      "forbidden_aliases": ["AssetItem", "EquipoSimple", "BienTemp"]
+    },
+    {
+      "business_term": "Incidencia Técnica",
+      "code_entity": "IncidentTicket",
+      "db_table": "tickets_incidencia",
+      "definition": "Evento reportado sobre un activo o ambiente que requiere triaje, diagnóstico, atención y cierre verificable.",
+      "forbidden_aliases": ["BugReport", "FallaSimple", "TicketDraft"]
+    },
+    {
+      "business_term": "Responsable de Laboratorio",
+      "code_entity": "LabCustodian",
+      "db_table": "usuario_roles",
+      "definition": "Personal autorizado que ejerce custodia patrimonial y operativa sobre uno o más laboratorios específicos.",
+      "forbidden_aliases": ["LabOwner", "Manager", "JefeLab"]
+    },
+    {
+      "business_term": "Mantenimiento Preventivo",
+      "code_entity": "PreventiveMaintenance",
+      "db_table": "mantenimientos_preventivos",
+      "definition": "Intervención programada periódicamente para preservar la operatividad y vida útil de un activo.",
+      "forbidden_aliases": ["RevisionGeneral", "Checkup"]
+    },
+    {
+      "business_term": "Consumible de Laboratorio",
+      "code_entity": "LabConsumable",
+      "db_table": "consumibles",
+      "definition": "Insumo o reactivo fungible controlado por lote, kardex y umbral de stock mínimo.",
+      "forbidden_aliases": ["MaterialVario", "SuministroTemp"]
+    },
+    {
+      "business_term": "Dossier de Acreditación",
+      "code_entity": "AccreditationDossier",
+      "db_table": "dossiers_evidencia",
+      "definition": "Paquete consolidado de evidencias de operatividad, mantenimiento y seguridad para SUNEDU e ICACIT.",
+      "forbidden_aliases": ["ReporteFinal", "ArchivoCalidad"]
+    }
+  ]
+}

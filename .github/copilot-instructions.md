@@ -6,15 +6,15 @@
 
 Consulte las directivas maestras en [AGENTS.md](../AGENTS.md) y [CODEX.md](../CODEX.md), y las reglas anti-alucinación (roles, estados, Out-of-Scope) en [PLAN_MAESTRO.md](../docs/plan/PLAN_MAESTRO.md) §VI. Este repositorio **no** es el sistema escolar «Guamán Poma de Ayala».
 
-## 1. Principios de Desarrollo y Stack
-- **Monorepo pnpm:** `apps/web`, `apps/api`, `packages/contracts`, `database/`.
-- **Frontend (`apps/web`):** Next.js 15 (App Router) + React 19 + TypeScript + PrimeReact 10.9.9 (modo styled, tema `unsch-lara.css`) + Tailwind 3.4.
+## 1. Principios de Desarrollo, Arquitectura Multi-Modular (`ADR-006`) y Stack
+- **Monorepo pnpm:** `packages/core-kernel`, `packages/<modulo>-core` (núcleos portables multi-modulares), `packages/contracts`, `infra/cloudflare/` (Edge Gateway + Workers de dominio + Workflows), `apps/web`, `apps/api` (origen NestJS transitorio *Strangler Fig*) y `database/`.
+- **Frontend (`apps/web`):** Next.js 15 (App Router + OpenNext) + React 19 + TypeScript + PrimeReact 10.9.9 (modo styled, tema `unsch-lara.css`) + Tailwind 3.4.
   - Lógica por módulo en `apps/web/src/modules/<modulo>/`; compartido en `apps/web/src/shared/`.
   - Aplicar el protocolo [`.agents/skills/primereact-guardian/SKILL.md`](../.agents/skills/primereact-guardian/SKILL.md).
-- **Backend (`apps/api`):** NestJS 10 (monolito modular) + TypeScript; un módulo por dominio en `apps/api/src/modules/<modulo>/`. PostgreSQL 16 y Redis 7 (aún sin conectar).
-- **Contratos:** DTOs y enums compartidos solo en `packages/contracts/src/`. **Base de datos:** migraciones SQL en `database/migrations/`.
-- **Verificación:** `pnpm build` y `pnpm typecheck` sin errores. `pnpm lint` es un `echo` hasta la tarea F2-03.
-- **GitFlow:** la rama activa de trabajo es `dev`. `main` es espejo de `dev`: el CI la promueve automáticamente tras cada push a `dev` en verde (AGENTS.md §4).
+- **Backend Multi-Modular (`ADR-006` / `CHG-0012`):** cada dominio `M1–M6` se desacopla en `packages/<modulo>-core/` (TS puro + Kysely sobre `DbPort`, **sin imports cruzados entre dominios** ni dependencias Node/NestJS, forzado en `eslint.config.mjs`) y se despliega como Worker independiente en `infra/cloudflare/workers/<modulo>/` sobre **Neon PostgreSQL RLS** (vía Hyperdrive) y `SessionDO`. `apps/api` (NestJS 10) es solo respaldo transitorio hasta completar las olas `O1–O6` (`PLAN_MIGRACION_A_WORKERS_DE_DOMINIO.md`).
+- **Contratos:** DTOs, enums y Zod compartidos solo en `packages/contracts/src/`; contrato HTTP congelado en `docs/api/openapi.v1.json`. **Base de datos:** migraciones SQL en `database/migrations/` (sin ORM).
+- **Verificación:** `pnpm lint`, `pnpm typecheck`, `pnpm check:requirements`, `pnpm check:parity`, `pnpm test`, `pnpm test:cloudflare`, `pnpm test:piloto` y `pnpm build` sin errores.
+- **GitFlow:** la rama activa de trabajo es `dev`. `main` es espejo de `dev`: el CI la promueve automáticamente tras cada push a `dev` en verde (AGENTS.md §4). Nunca hacer push directo a `main`.
 
 ## 2. Los 6 Módulos de Negocio
 Requisitos canónicos: 89 fichas en `docs/fase de rfh/fichas_rf/` (`RF-001` a `RF-089`). MVP = 47 RF Esenciales.

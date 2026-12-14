@@ -1,51 +1,25 @@
-# ER-4 · Gestión académica y analítica
+# ER — Gestión Académica de Laboratorios, Analítica e IoT (9 tablas)
 
-![ER-4 · Gestión académica y analítica](er-academico-analitica.svg)
+**Versión:** 2.0  
+**Fecha de actualización:** 2026-12-14  
+**Nivel:** Modelo de Datos Físico (PostgreSQL 16 + RLS)  
+**Audiencia:** Backend, DBA, Arquitectos, Auditoría de Datos  
+**Artefactos:** [`er-academico-analitica.drawio`](er-academico-analitica.drawio) · [`er-academico-analitica.svg`](er-academico-analitica.svg) · [`er-academico-analitica.png`](../07-exportaciones/er-academico-analitica.png)
 
-| Campo | Valor |
-| :--- | :--- |
-| Archivo editable | [`er-academico-analitica.drawio`](er-academico-analitica.drawio) (abrir con draw.io / diagrams.net) |
-| Vectorial | [`er-academico-analitica.svg`](er-academico-analitica.svg) |
-| Imagen (2×) | [`er-academico-analitica.png`](../07-exportaciones/er-academico-analitica.png) |
-| Nivel de abstracción | Modelo físico entidad-relación (notación pata de gallo). 9 de las 63 tablas de negocio. |
-| Versión y fecha | 1.0 · 2026-12-10 |
-| Clasificación | Uso interno |
+## 1. Alcance del Dominio
 
-## Objetivo
+Las 9 tablas operan bajo FORCE ROW LEVEL SECURITY (`tenant_id`) vinculando la ejecución de prácticas académicas con evidencias de acreditación y calidad.
 
-Mostrar las tablas que modelan grupos y sesiones de práctica, matrículas por puesto, reservas, corridas experimentales, encuestas, lecturas IoT, dossier de acreditación y auditorías de consistencia, con sus claves y la cardinalidad de cada relación.
+## 2. Inventario Verificado desde Migraciones SQL (`001–009`)
 
-## Tecnologías representadas
-
-PostgreSQL 16 (Neon en Cloudflare; `postgres:16-alpine` en CI y Docker Compose). Migraciones SQL sin ORM; acceso con Kysely.
-
-## Estado de verificación
-
-- **Implementado y verificado:** obtenido al leer `database/migrations/001–008` en orden, aplicando cada `ALTER TABLE` (columnas añadidas, renombradas o eliminadas y FK). El job `migraciones` de CI aplica esas mismas migraciones sobre PostgreSQL 16.
-
-## Relación con el código
-
-Cada caja es una tabla de `database/migrations/`; 22 claves foráneas, sin contar `tenant_id`. Las FK hacia tablas de otro diagrama aparecen en cursiva como «→ tabla (ER‑n)» en lugar de una línea. Varias FK de una tabla hacia el mismo padre se dibujan con una sola línea.
-
-| Tabla | Columnas (sin `tenant_id`) | Creada en |
-| :--- | ---: | :--- |
-| `grupos_practica` | 11 | `005_academico_analitica.sql` |
-| `matriculas_puesto_grupo` | 7 | `005_academico_analitica.sql` |
-| `sesiones_practica` | 14 | `005_academico_analitica.sql` |
-| `reservas_laboratorio` | 10 | `007_release2_release3_89rf.sql` |
-| `corridas_experimentales` | 9 | `007_release2_release3_89rf.sql` |
-| `dossiers_acreditacion` | 8 | `005_academico_analitica.sql` |
-| `encuestas_post_practica` | 8 | `007_release2_release3_89rf.sql` |
-| `lecturas_iot_ambiental` | 8 | `007_release2_release3_89rf.sql` |
-| `auditorias_consistencia` | 5 | `007_release2_release3_89rf.sql` |
-
-## Fuentes consultadas
-
-`database/migrations/*.sql`. El parseo se cruzó con un conteo de `REFERENCES` (151 frente a 147 FK útiles; la diferencia son las FK `tenant_id` dinámicas y duplicados).
-
-## Limitaciones y notas
-
-- Se omite `tenant_id`: las migraciones 006 y 008 lo añaden a cada tabla de negocio con bloques `DO $$` y activan RLS `FORCE`.
-- Se muestran PK, FK y hasta cuatro columnas de negocio; el resto se resume en «+N columnas más». El detalle completo está en `05-database.md` y en las migraciones.
-- No se dibujan las auto-referencias (por ejemplo `tenants.parent_tenant_id`); la columna sí aparece marcada como FK.
-- `schema_migrations` (control técnico) queda fuera de los diagramas.
+| Tabla | Aislamiento (`008`) | Columnas | Migración origen | Claves foráneas principales |
+| :--- | :--- | :---: | :--- | :--- |
+| `grupos_practica` | `FORCE RLS` | 12 | `005_academico_analitica.sql` | `laboratorio_id -> laboratorios`, `registrado_por_id -> usuarios` |
+| `matriculas_puesto_grupo` | `FORCE RLS` | 8 | `005_academico_analitica.sql` | `grupo_id -> grupos_practica`, `puesto_id -> puestos_trabajo`, `asignado_por_id -> usuarios` |
+| `reservas_laboratorio` | `FORCE RLS` | 11 | `007_release2_release3_89rf.sql` | `laboratorio_id -> laboratorios`, `puesto_id -> puestos_trabajo`, `solicitante_id -> usuarios` |
+| `sesiones_practica` | `FORCE RLS` | 15 | `005_academico_analitica.sql` | `grupo_id -> grupos_practica`, `laboratorio_id -> laboratorios`, `abierta_por_id -> usuarios`, `cerrada_por_id -> usuarios` |
+| `encuestas_post_practica` | `FORCE RLS` | 9 | `007_release2_release3_89rf.sql` | `sesion_id -> sesiones_practica`, `laboratorio_id -> laboratorios`, `registrado_por_id -> usuarios` |
+| `corridas_experimentales` | `FORCE RLS` | 10 | `007_release2_release3_89rf.sql` | `laboratorio_id -> laboratorios`, `activo_id -> activos`, `registrado_por_id -> usuarios` |
+| `dossiers_acreditacion` | `FORCE RLS` | 9 | `005_academico_analitica.sql` | `escuela_id -> escuelas`, `generado_por_id -> usuarios` |
+| `lecturas_iot_ambiental` | `FORCE RLS` | 9 | `007_release2_release3_89rf.sql` | `laboratorio_id -> laboratorios` |
+| `auditorias_consistencia` | `FORCE RLS` | 6 | `007_release2_release3_89rf.sql` | `ejecutado_por_id -> usuarios` |

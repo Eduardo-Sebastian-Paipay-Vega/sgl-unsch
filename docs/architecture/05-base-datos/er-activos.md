@@ -1,67 +1,41 @@
-# ER-2 · Inventario y activos TI
+# ER — Inventario, Activos TI, Catálogos, Insumos y Custodia (25 tablas)
 
-![ER-2 · Inventario y activos TI](er-activos.svg)
+**Versión:** 2.0  
+**Fecha de actualización:** 2026-12-14  
+**Nivel:** Modelo de Datos Físico (PostgreSQL 16 + RLS)  
+**Audiencia:** Backend, DBA, Arquitectos, Auditoría de Datos  
+**Artefactos:** [`er-activos.drawio`](er-activos.drawio) · [`er-activos.svg`](er-activos.svg) · [`er-activos.png`](../07-exportaciones/er-activos.png)
 
-| Campo | Valor |
-| :--- | :--- |
-| Archivo editable | [`er-activos.drawio`](er-activos.drawio) (abrir con draw.io / diagrams.net) |
-| Vectorial | [`er-activos.svg`](er-activos.svg) |
-| Imagen (2×) | [`er-activos.png`](../07-exportaciones/er-activos.png) |
-| Nivel de abstracción | Modelo físico entidad-relación (notación pata de gallo). 25 de las 63 tablas de negocio. |
-| Versión y fecha | 1.0 · 2026-12-10 |
-| Clasificación | Uso interno |
+## 1. Alcance del Dominio
 
-## Objetivo
+Incluye 3 catálogos globales de clasificación (`tipos_laboratorio`, `esquemas_atributos`, `categorias_activo`) y 22 tablas operativas con FORCE ROW LEVEL SECURITY.
 
-Mostrar las tablas que modelan el activo y sus tres ejes de estado, catálogos, importación, telemetría, movimientos patrimoniales, licencias, inventario físico, insumos con kardex, residuos y cadena de custodia, con sus claves y la cardinalidad de cada relación.
+## 2. Inventario Verificado desde Migraciones SQL (`001–009`)
 
-## Tecnologías representadas
-
-PostgreSQL 16 (Neon en Cloudflare; `postgres:16-alpine` en CI y Docker Compose). Migraciones SQL sin ORM; acceso con Kysely.
-
-## Estado de verificación
-
-- **Implementado y verificado:** obtenido al leer `database/migrations/001–008` en orden, aplicando cada `ALTER TABLE` (columnas añadidas, renombradas o eliminadas y FK). El job `migraciones` de CI aplica esas mismas migraciones sobre PostgreSQL 16.
-
-## Relación con el código
-
-Cada caja es una tabla de `database/migrations/`; 51 claves foráneas, sin contar `tenant_id`. Las FK hacia tablas de otro diagrama aparecen en cursiva como «→ tabla (ER‑n)» en lugar de una línea. Varias FK de una tabla hacia el mismo padre se dibujan con una sola línea.
-
-| Tabla | Columnas (sin `tenant_id`) | Creada en |
-| :--- | ---: | :--- |
-| `activos` | 23 | `001_initial_schema.sql` |
-| `categorias_activo` | 7 | `003_activos.sql` |
-| `tipos_laboratorio` | 3 | `003_activos.sql` |
-| `esquemas_atributos` | 6 | `003_activos.sql` |
-| `lotes_importacion` | 12 | `003_activos.sql` |
-| `tokens_ingesta` | 7 | `003_activos.sql` |
-| `telemetria_lecturas` | 8 | `003_activos.sql` |
-| `conciliaciones_patrimoniales` | 9 | `003_activos.sql` |
-| `insumos` | 9 | `003_activos.sql` |
-| `insumo_lotes` | 7 | `003_activos.sql` |
-| `kardex_movimientos` | 9 | `003_activos.sql` |
-| `catalogo_marcas` | 5 | `007_release2_release3_89rf.sql` |
-| `catalogo_modelos` | 7 | `007_release2_release3_89rf.sql` |
-| `traslados_activos` | 15 | `007_release2_release3_89rf.sql` |
-| `bajas_patrimoniales` | 14 | `007_release2_release3_89rf.sql` |
-| `prestamos_activos` | 13 | `007_release2_release3_89rf.sql` |
-| `componentes_activo` | 9 | `007_release2_release3_89rf.sql` |
-| `topologia_dependencias` | 6 | `007_release2_release3_89rf.sql` |
-| `garantias_contratos` | 9 | `007_release2_release3_89rf.sql` |
-| `licencias_software` | 10 | `007_release2_release3_89rf.sql` |
-| `asignaciones_licencia` | 5 | `007_release2_release3_89rf.sql` |
-| `jornadas_inventario` | 9 | `007_release2_release3_89rf.sql` |
-| `escaneos_inventario` | 7 | `007_release2_release3_89rf.sql` |
-| `residuos_peligrosos` | 10 | `007_release2_release3_89rf.sql` |
-| `muestras_custodia` | 8 | `007_release2_release3_89rf.sql` |
-
-## Fuentes consultadas
-
-`database/migrations/*.sql`. El parseo se cruzó con un conteo de `REFERENCES` (151 frente a 147 FK útiles; la diferencia son las FK `tenant_id` dinámicas y duplicados).
-
-## Limitaciones y notas
-
-- Se omite `tenant_id`: las migraciones 006 y 008 lo añaden a cada tabla de negocio con bloques `DO $$` y activan RLS `FORCE`.
-- Se muestran PK, FK y hasta cuatro columnas de negocio; el resto se resume en «+N columnas más». El detalle completo está en `05-database.md` y en las migraciones.
-- No se dibujan las auto-referencias (por ejemplo `tenants.parent_tenant_id`); la columna sí aparece marcada como FK.
-- `schema_migrations` (control técnico) queda fuera de los diagramas.
+| Tabla | Aislamiento (`008`) | Columnas | Migración origen | Claves foráneas principales |
+| :--- | :--- | :---: | :--- | :--- |
+| `tipos_laboratorio` | `Global / Sin RLS` | 3 | `003_activos.sql` | *(ninguna)* |
+| `esquemas_atributos` | `Global / Sin RLS` | 6 | `003_activos.sql` | *(ninguna)* |
+| `categorias_activo` | `Global / Sin RLS` | 7 | `003_activos.sql` | *(ninguna)* |
+| `catalogo_marcas` | `FORCE RLS` | 6 | `007_release2_release3_89rf.sql` | *(solo `tenant_id`)* |
+| `catalogo_modelos` | `FORCE RLS` | 8 | `007_release2_release3_89rf.sql` | `marca_id -> catalogo_marcas` |
+| `lotes_importacion` | `FORCE RLS` | 13 | `003_activos.sql` | `laboratorio_id -> laboratorios`, `usuario_id -> usuarios` |
+| `tokens_ingesta` | `FORCE RLS` | 8 | `003_activos.sql` | `laboratorio_id -> laboratorios`, `creado_por_id -> usuarios` |
+| `garantias_contratos` | `FORCE RLS` | 10 | `007_release2_release3_89rf.sql` | `activo_id -> activos` |
+| `activos` | `FORCE RLS` | 24 | `001_initial_schema.sql` | `laboratorio_id -> laboratorios`, `puesto_id -> puestos_trabajo`, `responsable_custodio_id -> usuarios`, `esquema_atributos_id -> esquemas_atributos` |
+| `telemetria_lecturas` | `FORCE RLS` | 9 | `003_activos.sql` | `activo_id -> activos`, `laboratorio_id -> laboratorios` |
+| `licencias_software` | `FORCE RLS` | 11 | `007_release2_release3_89rf.sql` | *(solo `tenant_id`)* |
+| `conciliaciones_patrimoniales` | `FORCE RLS` | 10 | `003_activos.sql` | `laboratorio_id -> laboratorios`, `creado_por_id -> usuarios` |
+| `componentes_activo` | `FORCE RLS` | 10 | `007_release2_release3_89rf.sql` | `activo_id -> activos` |
+| `traslados_activos` | `FORCE RLS` | 16 | `007_release2_release3_89rf.sql` | `activo_id -> activos`, `laboratorio_origen_id -> laboratorios`, `laboratorio_destino_id -> laboratorios`, `solicitado_por_id -> usuarios`, `aprobado_por_id -> usuarios`, `recibido_por_id -> usuarios` |
+| `topologia_dependencias` | `FORCE RLS` | 7 | `007_release2_release3_89rf.sql` | `activo_origen_id -> activos`, `activo_destino_id -> activos` |
+| `prestamos_activos` | `FORCE RLS` | 14 | `007_release2_release3_89rf.sql` | `activo_id -> activos`, `laboratorio_id -> laboratorios`, `responsable_entrega_id -> usuarios` |
+| `asignaciones_licencia` | `FORCE RLS` | 6 | `007_release2_release3_89rf.sql` | `licencia_id -> licencias_software`, `activo_id -> activos`, `asignado_por_id -> usuarios` |
+| `bajas_patrimoniales` | `FORCE RLS` | 15 | `007_release2_release3_89rf.sql` | `activo_id -> activos`, `solicitado_por_id -> usuarios`, `dictamen_tecnico_por_id -> usuarios`, `autorizado_por_id -> usuarios` |
+| `jornadas_inventario` | `FORCE RLS` | 10 | `007_release2_release3_89rf.sql` | `laboratorio_id -> laboratorios`, `responsable_id -> usuarios` |
+| `escaneos_inventario` | `FORCE RLS` | 8 | `007_release2_release3_89rf.sql` | `jornada_id -> jornadas_inventario`, `activo_id -> activos`, `escaneado_por_id -> usuarios` |
+| `insumos` | `FORCE RLS` | 10 | `003_activos.sql` | `laboratorio_id -> laboratorios` |
+| `insumo_lotes` | `FORCE RLS` | 8 | `003_activos.sql` | `insumo_id -> insumos` |
+| `kardex_movimientos` | `FORCE RLS` | 10 | `003_activos.sql` | `lote_id -> insumo_lotes`, `usuario_id -> usuarios` |
+| `residuos_peligrosos` | `FORCE RLS` | 11 | `007_release2_release3_89rf.sql` | `laboratorio_id -> laboratorios`, `registrado_por_id -> usuarios` |
+| `muestras_custodia` | `FORCE RLS` | 9 | `007_release2_release3_89rf.sql` | `laboratorio_id -> laboratorios`, `custodio_actual_id -> usuarios` |

@@ -10,13 +10,13 @@
 
 | Pregunta | Veredicto | Evidencia | Fecha |
 | :-- | :-: | :-- | :-- |
-| S-1 Kysely + `pg` + Hyperdrive en Worker | ⏸ Pendiente | — | — |
-| S-2 `scrypt` y coste de CPU | ⏸ Pendiente | — | — |
-| S-3 Tamaño de *bundle* Hono + Zod-OpenAPI | ⏸ Pendiente | — | — |
-| S-4 Aislamiento `set_config(…, true)` bajo *pooling* | ⏸ Pendiente | — | — |
-| S-5 Bloqueos `FOR UPDATE` vía Hyperdrive | ⏸ Pendiente | — | — |
-| S-6 Sustituto de `sharp` | ⏸ Pendiente | — | — |
-| S-7 Latencia Worker→Hyperdrive→Neon frente a Container→Neon | ⏸ Pendiente | — | — |
+| S-1 Kysely + `pg` + Hyperdrive en Worker | ✅ viable (local) | Caso de uso real de `integrity-core` en `workerd`: JSON idéntico a NestJS real en 4/4 consultas; 200 peticiones sin fallos. [Informe](evidencias/M0-05/INFORME_SPIKE_M0-05.md) | 2026-12-13 |
+| S-2 `scrypt` y coste de CPU | 🟡 viable con reservas | `scrypt` disponible; ≈47 ms de pared por verificación (Free 10 ms de CPU lo excluiría; Paid 30 s holgado). CPU real solo medible en plataforma | 2026-12-13 |
+| S-3 Tamaño de *bundle* Hono + Zod-OpenAPI | ✅ viable | Worker `integrity` completo: 708 KiB / 125,6 KiB gzip = 1,08 % de 64 MiB. `@hono/zod-openapi` no medido | 2026-12-13 |
+| S-4 Aislamiento `set_config(…, true)` bajo *pooling* | ✅ viable (local) | 100 tx intercaladas, `max:1` y `max:5`: 0 fugas; el control con `false` sí filtra. Falta el modo transacción de Hyperdrive real | 2026-12-13 |
+| S-5 Bloqueos `FOR UPDATE` vía Hyperdrive | ✅ viable (local) | 50 reservas simultáneas: 1 éxito, 49 conflictos, 0 *deadlocks*. Falta *pinning* real de Hyperdrive | 2026-12-13 |
+| S-6 Sustituto de `sharp` | ⏸ Pendiente | No ejecutado: requiere Cloudflare Images (acción remota). No bloquea M1 | 2026-12-13 |
+| S-7 Latencia Worker→Hyperdrive→Neon frente a Container→Neon | ⏸ Pendiente (a) / 🟡 (b) | (a) requiere Neon + Hyperdrive reales; (b) cabeceras y errores OK; *streaming* y *passthrough* de cuerpo no verificables en `wrangler dev` local | 2026-12-13 |
 
 Valores de veredicto: ✅ viable · 🟡 viable con cambio · ⛔ no viable · ⏸ pendiente.
 

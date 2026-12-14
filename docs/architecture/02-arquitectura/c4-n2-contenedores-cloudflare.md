@@ -1,38 +1,18 @@
-# C4 nivel 2 · Contenedores en Cloudflare
+# C4 Nivel 2 — Contenedores en Cloudflare + Neon PostgreSQL (ADR-006)
 
-![C4 nivel 2 · Contenedores en Cloudflare](c4-n2-contenedores-cloudflare.svg)
+**Versión:** 2.0  
+**Fecha de actualización:** 2026-12-14  
+**Nivel:** C4 Nivel 2 (Contenedores)  
+**Audiencia:** Arquitectos, Tech Leads, DevSecOps, Evaluadores  
+**Artefactos:** [`c4-n2-contenedores-cloudflare.drawio`](c4-n2-contenedores-cloudflare.drawio) · [`c4-n2-contenedores-cloudflare.svg`](c4-n2-contenedores-cloudflare.svg) · [`c4-n2-contenedores-cloudflare.png`](../07-exportaciones/c4-n2-contenedores-cloudflare.png)
 
-| Campo | Valor |
-| :--- | :--- |
-| Archivo editable | [`c4-n2-contenedores-cloudflare.drawio`](c4-n2-contenedores-cloudflare.drawio) (abrir con draw.io / diagrams.net) |
-| Vectorial | [`c4-n2-contenedores-cloudflare.svg`](c4-n2-contenedores-cloudflare.svg) |
-| Imagen (2×) | [`c4-n2-contenedores-cloudflare.png`](../07-exportaciones/c4-n2-contenedores-cloudflare.png) |
-| Nivel de abstracción | C4 · Nivel 2 (contenedores). |
-| Versión y fecha | 1.0 · 2026-12-10 |
-| Clasificación | Uso interno |
+## 1. Arquitectura Híbrida Strangler Fig (`ADR-006`)
 
-## Objetivo
+El sistema opera bajo un patrón **Strangler Fig** detrás de `sgl-unsch-edge-gateway` (`Hono`):
 
-Mostrar las unidades desplegables y cómo se comunican en la topología objetivo de ADR-004 (Cloudflare + Neon): web OpenNext, Edge Gateway con enrutamiento *strangler*, seis Workers de dominio, API NestJS en Cloudflare Containers, Workflows, almacenes y la base de datos.
-
-## Tecnologías representadas
-
-Next.js 15 sobre OpenNext; Cloudflare Workers, Durable Objects (`SessionDO`, `LabRoomDO`), KV `CONFIG_KV`, R2 de evidencias, Queues de eventos de dominio, Analytics Engine, Hyperdrive, Workflows y Containers; NestJS 10; Neon PostgreSQL; Redis (opcional, reemplazado por `SessionDO`).
-
-## Estado de verificación
-
-- **Implementado y verificado (código):** enrutamiento por prefijo del Gateway, *fallback* al origen con `X-Strangler-Unhandled: 1`, rutas internas con `X-Edge-Secret`, URL firmadas de R2, WebSocket de laboratorio por `LabRoomDO`, cron de 1 min del Worker de integridad.
-- **Configurado, no verificado:** todos los bindings de `wrangler.jsonc`; ningún Worker publicado aún.
-- **Planificado:** Hyperdrive (id `REPLACE_WITH_HYPERDRIVE_ID`); disparadores de Workflows (no hay código que los invoque).
-
-## Relación con el código
-
-Cada caja es un `wrangler.jsonc` (o `infra/docker/Dockerfile.api` del Container). Las flechas son Service Bindings, bindings de almacenamiento o llamadas TCP/TLS declaradas en esos archivos.
-
-## Fuentes consultadas
-
-`infra/cloudflare/**/wrangler.jsonc`, `infra/cloudflare/edge-gateway/src/index.ts`, `infra/cloudflare/workers/*/src/index.ts`, `apps/web/cloudflare-worker.ts`, `docs/deployment/cloudflare-staging.md`, ADR-004, CHG-0004/0006, `07-componentes-cloudflare.md`.
-
-## Limitaciones y notas
-
-Neon debe usarse por el **endpoint directo**, nunca `-pooler`: el aislamiento RLS depende de variables de sesión.
+* **Portal Web (`sgl-unsch-web`):** Next.js 15 + React 19 + PrimeReact 10.9.9 ejecutado mediante `@opennextjs/cloudflare`.
+* **Edge Gateway (`sgl-unsch-edge-gateway`):** gestiona `ROUTE_TABLE` (169 rutas congeladas de `openapi.v1.json`), CORS, validación Turnstile, sesión vía `SessionDO`, servicio directo de `landing-media` desde **R2** (2 endpoints) y enrutamiento por `ROUTE_OWNERSHIP` KV (`nest | shadow | canary | worker`) con `RouteBreaker`.
+* **6 Workers de Dominio (`infra/cloudflare/workers/`):** `integrity-worker` (Piloto M1 completado con `@sgl-unsch/integrity-core` + `HyperdriveDbPort` + cron `*/1` outbox) más `identity`, `assets`, `support`, `analytics` y `academic` listos para migración gradual en Olas `O1–O6`.
+* **Workers de Soporte (`CHG-0008`):** `notifications-worker` (Cloudflare Email Service + Queues + digest `0 13 * * *`) y `evidence-pdf-worker` (Cloudflare Browser Rendering + Puppeteer hacia R2).
+* **Contenedor Transitorio (`sgl-unsch-api-container`):** NestJS 10 sobre Express dentro de Cloudflare Containers (`*/10` cron calentamiento); atiende `135` endpoints solo-NestJS y tráfico `nest`/`shadow` hasta su retiro planificado en la Ola `M8`.
+* **Persistencia Única:** Neon Serverless PostgreSQL 16 (`63` tablas de negocio, `57` con `FORCE ROW LEVEL SECURITY` jerárquico) vía Cloudflare Hyperdrive (`<=5` conexiones/isolate).

@@ -3,16 +3,32 @@
     "target": "ES2022",
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "types": ["@cloudflare/workers-types"],
-    "lib": ["ES2022", "DOM"],
+    "types": [
+      "@cloudflare/workers-types"
+    ],
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
     "baseUrl": ".",
     "paths": {
-      "@sgl-unsch/contracts": ["../../packages/contracts/src/index.ts"]
+      "@sgl-unsch/contracts": [
+        "../../packages/contracts/src/index.ts"
+      ],
+      "@sgl-unsch/core-kernel": [
+        "../../packages/core-kernel/src/index.ts"
+      ],
+      "@sgl-unsch/integrity-core": [
+        "../../packages/integrity-core/src/index.ts"
+      ]
     },
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "esModuleInterop": true
+    "esModuleInterop": true,
+    "allowImportingTsExtensions": true
   },
-  "include": ["**/*.ts"]
+  "include": [
+    "**/*.ts"
+  ]
 }

@@ -1,0 +1,18 @@
+{
+  "version": "v1.0",
+  "baselineChangeCount": 0,
+  "frozenAt": "2026-12-14T11:27:20.569Z",
+  "hashes": {
+    "00-GLOSARIO.md": "e5f333bd3784f1c11da2a84ff4b201b3789666af48a2ecf56093d5d76bc5cbf7",
+    "01-BRS.md": "baf398ce53949cf9f52fd16e329f9cbfcca8636cc0e85e7860c3e9dc6b216303",
+    "01-ConOps.md": "7eb2d7e2259e4a414d2c82998daee89ce3f39a8ac8bb9e6b9e0a41c3f813e7d6",
+    "02-OpsCon.md": "702c7aacaaacd87f9c793996cd38775efd2a5fc3691d37af6e124fb2fedf6a6c",
+    "02-StRS.md": "206cb847d8b47326c726759e10533e588ff53d4f472e5482cdd2d17be665e29a",
+    "04-SRS.md": "6758c7cf28655d7c9400f2ae355c49115e3941ff884760acbed26209deb29b1d",
+    "05-RTM.json": "b56b9b5c9c22b1764419bc26232e1f91a2959d670b43419e512c41c3cc76f141",
+    "05-RTM.md": "f9bad1b2792c5e2aff2f723a68dfe0ee86d2050cb823f69261df9beb2d7b08b3",
+    "docs/arquitectura/routes-map.json": "85a0d594a1d1f53ec61dab7f342e2f56d56ff5094d12d5cabd532c7923896ecf",
+    "docs/bd/DICCIONARIO_BD.md": "3237af61cba52c3a7c78166c6a50923ae7634fb47c683c81356d0681069fabfa",
+    "docs/diseno/design-tokens.json": "9520f131e1a7522dfd560c0e2a97908d59083412afb9836f839a35f113c7112e"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "spike-m0-s3-integrity",
+  "main": "../../workers/integrity/src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "00000000000000000000000000000000" }],
+  "durable_objects": { "bindings": [{ "name": "SESSION_DO", "class_name": "SessionDO", "script_name": "sgl-unsch-edge-gateway-staging" }] }
+}

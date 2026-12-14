@@ -1,12 +1,17 @@
-import { UserRole } from '@sgl-unsch/contracts';
+import { UserRole, type DependencyStatus } from '@sgl-unsch/contracts';
 import {
-  authorizeRequest,
-  handleWorkerError,
-  okJson,
-  problemJson,
-  type SessionDoNamespaceLike
-} from '../../../shared/http-kernel';
-import { resolveHyperdrivePool, withHyperdriveTenantTx, type HyperdriveBinding, type SqlPoolLike } from '../../../shared/hyperdrive-db';
+  KyselyAuditRepository,
+  getAuditLog,
+  liveness,
+  queryAuditLogs,
+  readiness,
+  type IntegrityDatabase
+} from '@sgl-unsch/integrity-core';
+import { DomainError } from '@sgl-unsch/core-kernel';
+import { createDomainWorker, problemResponse, requireRoles } from '../../../shared/domain-worker';
+import { HyperdriveDbPort, kyselyOf } from '../../../shared/db-hyperdrive';
+import { okJson, type SessionDoNamespaceLike } from '../../../shared/http-kernel';
+import { resolveHyperdrivePool, type HyperdriveBinding, type SqlPoolLike } from '../../../shared/hyperdrive-db';
 
 export interface IntegrityWorkerEnv {
   DEFAULT_TENANT_ID: string;
@@ -22,6 +27,7 @@ export interface IntegrityWorkerEnv {
 }
 
 const startedAt = Date.now();
+const auditRepo = new KyselyAuditRepository((tx) => kyselyOf<IntegrityDatabase>(tx));
 
 async function dispatchOutbox(env: IntegrityWorkerEnv, limit = 25) {
   const pool = resolveHyperdrivePool(env.HYPERDRIVE, env.POOL);
@@ -82,85 +88,71 @@ async function dispatchOutbox(env: IntegrityWorkerEnv, limit = 25) {
   }
 }
 
-export default {
-  async fetch(request: Request, env: IntegrityWorkerEnv): Promise<Response> {
-    const url = new URL(request.url);
-    const correlationId = request.headers.get('x-correlation-id') ?? crypto.randomUUID();
-    const pool = resolveHyperdrivePool(env.HYPERDRIVE, env.POOL);
+async function pingDatabase(env: IntegrityWorkerEnv): Promise<DependencyStatus> {
+  const pool = resolveHyperdrivePool(env.HYPERDRIVE, env.POOL);
+  if (!pool) return 'not_configured';
+  try {
+    await pool.query('SELECT 1');
+    return 'up';
+  } catch {
+    return 'down';
+  }
+}
 
-    try {
-      if (request.method === 'GET' && url.pathname === '/health/live') {
-        return Response.json({
-          status: 'ok',
-          timestamp: new Date().toISOString(),
-          uptimeSeconds: Math.floor((Date.now() - startedAt) / 1000)
-        });
-      }
+async function readinessOf(env: IntegrityWorkerEnv) {
+  return readiness({
+    startedAtMs: startedAt,
+    nowMs: Date.now(),
+    version: env.APP_VERSION ?? '1.0.0',
+    database: await pingDatabase(env),
+    sessionStore: env.SESSION_DO ? 'up' : 'not_configured'
+  });
+}
 
-      if (request.method === 'GET' && (url.pathname === '/health/ready' || url.pathname === '/api/v1/health')) {
-        let dbStatus: 'up' | 'down' | 'not_configured' = pool ? 'down' : 'not_configured';
-        if (pool) {
-          try {
-            await pool.query('SELECT 1');
-            dbStatus = 'up';
-          } catch {
-            dbStatus = 'down';
-          }
-        }
-        const sessionStatus = env.SESSION_DO ? 'up' : 'not_configured';
-        const healthy = dbStatus === 'up' && sessionStatus === 'up';
-        return Response.json(
-          {
-            status: healthy ? 'ok' : 'degraded',
-            timestamp: new Date().toISOString(),
-            uptimeSeconds: Math.floor((Date.now() - startedAt) / 1000),
-            version: env.APP_VERSION ?? '1.0.0',
-            services: { database: dbStatus, sessionStore: sessionStatus }
-          },
-          { status: healthy ? 200 : 503 }
-        );
-      }
+export default createDomainWorker<IntegrityWorkerEnv>({
+  name: 'integrity',
+  routes(app) {
+    // Sondas (RF-040): sin sobre `ApiResponse`, igual que `@SkipTransform()` en NestJS.
+    app.get('/health/live', (c) => c.json(liveness({ startedAtMs: startedAt, nowMs: Date.now() })));
+    app.get('/health/ready', async (c) => {
+      const result = await readinessOf(c.env);
+      return c.json(result, result.status === 'ok' ? 200 : 503);
+    });
+    app.get('/api/v1/health', async (c) => c.json(await readinessOf(c.env)));
 
-      if (request.method === 'GET' && url.pathname === '/api/v1/auditoria') {
-        const actor = await authorizeRequest(request, env, { roles: [UserRole.ADMIN] });
-        if (!pool) {
-          return problemJson(503, 'DATABASE_NOT_CONFIGURED', 'Hyperdrive/Pool no configurado', url.pathname, correlationId);
-        }
-        const page = Math.max(1, Number(url.searchParams.get('page') ?? '1'));
-        const pageSize = Math.min(100, Math.max(1, Number(url.searchParams.get('pageSize') ?? '20')));
-        const offset = (page - 1) * pageSize;
-
-        const data = await withHyperdriveTenantTx(pool, actor.tenantId, async (client) => {
-          const rows = await client.query(
-            `SELECT id, usuario_id, actor_sistema, accion, entidad, entidad_id, detalles, direccion_ip, correlation_id, fecha_evento
-             FROM auditoria_eventos
-             ORDER BY fecha_evento DESC
-             LIMIT $1 OFFSET $2`,
-            [pageSize, offset]
-          );
-          return { items: rows.rows, page, pageSize };
-        });
-        return okJson(data);
-      }
-
-      if (request.method === 'POST' && url.pathname === '/internal/outbox/dispatch') {
-        const secret = request.headers.get('x-edge-secret');
-        if (!env.EDGE_INTERNAL_SECRET || secret !== env.EDGE_INTERNAL_SECRET) {
-          return problemJson(401, 'UNAUTHORIZED', 'X-Edge-Secret inválido', url.pathname, correlationId);
-        }
-        const stats = await dispatchOutbox(env);
-        return okJson(stats);
-      }
-
-      return problemJson(404, 'NOT_FOUND', 'Ruta no encontrada en integrity-worker', url.pathname, correlationId, {
-        'X-Strangler-Unhandled': '1'
+    // RF-037: visor de auditoría WORM, exclusivo de ADMIN (contrato de NestJS `GET /integrity/audit-logs`).
+    const deps = (env: IntegrityWorkerEnv) => ({
+      db: HyperdriveDbPort.fromBinding(env.HYPERDRIVE, env.POOL),
+      audit: auditRepo
+    });
+    app.get('/api/v1/integrity/audit-logs', requireRoles<IntegrityWorkerEnv>([UserRole.ADMIN]), async (c) => {
+      const q = c.req.query();
+      const data = await queryAuditLogs(deps(c.env), c.get('requestContext')!, {
+        usuarioId: q.usuarioId,
+        entidad: q.entidad,
+        accion: q.accion,
+        correlationId: q.correlationId,
+        fechaDesde: q.fechaDesde,
+        fechaHasta: q.fechaHasta,
+        page: q.page,
+        pageSize: q.pageSize
       });
-    } catch (err) {
-      return handleWorkerError(err, url.pathname, correlationId);
-    }
-  },
+      return okJson(data);
+    });
+    app.get('/api/v1/integrity/audit-logs/:id', requireRoles<IntegrityWorkerEnv>([UserRole.ADMIN]), async (c) => {
+      return okJson(await getAuditLog(deps(c.env), c.get('requestContext')!, c.req.param('id') ?? ''));
+    });
 
-  async scheduled(_event: unknown, env: IntegrityWorkerEnv): Promise<void> {
+    // Ruta INTERNA (no pública, fuera del contrato OpenAPI): despacho manual del outbox.
+    app.post('/internal/outbox/dispatch', async (c) => {
+      const secret = c.req.header('x-edge-secret');
+      if (!c.env.EDGE_INTERNAL_SECRET || secret !== c.env.EDGE_INTERNAL_SECRET) {
+        return problemResponse(new DomainError(401, 'UNAUTHORIZED', 'X-Edge-Secret inválido'), '/internal/outbox/dispatch', c.get('correlationId'));
+      }
+      return okJson(await dispatchOutbox(c.env));
+    });
+  },
+  async scheduled(_event, env) {
     await dispatchOutbox(env);
   }
-};
+});

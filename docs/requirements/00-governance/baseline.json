@@ -1,0 +1,519 @@
+{
+  "version": "v1.0",
+  "frozenAt": "2026-12-14T11:27:20.615Z",
+  "changelogEntryCount": 2,
+  "tokenBudgetPerTurn": {
+    "min": 4000,
+    "max": 9000
+  },
+  "artifacts": {
+    "00-governance/CHANGELOG-REQ.md": {
+      "sha256": "f998005f3f4e85a7c3286ad19842e5e27d61e3f7660922a3cc5e0e1598c7fe43",
+      "est_tokens": 51
+    },
+    "00-governance/glossary.json": {
+      "sha256": "112dba3e09f7817fe98e905f8ea0943e55a73161f2311b043dfea6be3d49c567",
+      "est_tokens": 513
+    },
+    "01-business/brs.md": {
+      "sha256": "6d69bff8616f0aad57a02155cb8617502cf2faf5654c94ebb22cd417c4ece1ae",
+      "est_tokens": 1061
+    },
+    "01-business/conops.md": {
+      "sha256": "77bd7b5c4c2edac90c465faa221ea299b54c69a7426baac6c8522f8c98e2e8fd",
+      "est_tokens": 640
+    },
+    "01-business/context-map.mmd": {
+      "sha256": "7eb51c0fb10a7c37f660ce0edc9b2907882feb55406d051676bd06ed05983fb8",
+      "est_tokens": 120
+    },
+    "01-business/scope-constraints.json": {
+      "sha256": "3f713b642f8ae07d597d953170fde74e688619e67776224d63209392bf9c2d61",
+      "est_tokens": 608
+    },
+    "02-operational/opscon/ESC-001-autenticacion-rbac-y-estructura-organiza.md": {
+      "sha256": "6b2ddb4376cfbd7c663e64440ba92d8839b55096db9508d233d73a73344e5ff1",
+      "est_tokens": 289
+    },
+    "02-operational/opscon/ESC-002-inventario-activos-codificacion-y-consulta.md": {
+      "sha256": "0bed5aae1afc2d1e53d4483b717f064529452a535a19185a5a2b15f9b819f625",
+      "est_tokens": 280
+    },
+    "02-operational/opscon/ESC-003-carga-masiva-qr-publico-y-reconciliacion.md": {
+      "sha256": "067d33a694aee4db6601d31d0239219c2956ea4ec6c0ddf33b73c457aabf888b",
+      "est_tokens": 278
+    },
+    "02-operational/opscon/ESC-004-incidencias-triaje-y-mantenimiento-correctivo.md": {
+      "sha256": "ce69b914e391e1f14f4b5e93dd37bb2f3b0e623b3a78a154a043cb0f366fecf5",
+      "est_tokens": 274
+    },
+    "02-operational/opscon/ESC-005-preventivo-consumibles-y-seguridad-sst.md": {
+      "sha256": "74bd69f8e51b64b8f5547de76df0c7db0a9ff2e510451b783a9b438c48e05e2b",
+      "est_tokens": 278
+    },
+    "02-operational/opscon/ESC-006-analitica-trazabilidad-y-dossier-acreditacion.md": {
+      "sha256": "63e02f6d10826105136380957a173b8134643e218f5c23a97e6b6a08025e692d",
+      "est_tokens": 264
+    },
+    "02-operational/opscon/ESC-007-auditoria-resiliencia-y-sondas-salud.md": {
+      "sha256": "0bf12c43827ce698aa4854f1a9d08ff86171ed2c7a8d786acc27272f3d9d45d2",
+      "est_tokens": 258
+    },
+    "02-operational/opscon/ESC-008-gestion-academica-practicas-e-insumos.md": {
+      "sha256": "4c17d306ffe27babe88fe3031807f58af317fb7a5aec06141b557da3fe336fc0",
+      "est_tokens": 261
+    },
+    "02-operational/stakeholders.csv": {
+      "sha256": "f05a744d4a808919f11391c65cc7fdcad85aba8eaffd083f3775d01d03156097",
+      "est_tokens": 329
+    },
+    "02-operational/strs-rules.md": {
+      "sha256": "d07af2ec265a00f9abe505065c14f61b14e3cdea23ab5b458265c0eea703fb22",
+      "est_tokens": 522
+    },
+    "03-system-software/contracts/domain-events.json": {
+      "sha256": "4f1813685d443759e77fe9647155d97ab171713b49daa9ef5af68f9e2add34df",
+      "est_tokens": 53
+    },
+    "03-system-software/contracts/openapi.yaml": {
+      "sha256": "25e9cef25822f7197c9028a3edb9194772ed8b9b7f78edc45074375019f0dc9e",
+      "est_tokens": 303
+    },
+    "03-system-software/contracts/schema.sql": {
+      "sha256": "992ed8ed11085bc69f556f2139c735710ddb00f9362134452829651eb71dd1a6",
+      "est_tokens": 77
+    },
+    "03-system-software/index.md": {
+      "sha256": "9d305630d3a6a5b07d08be067d6b7f33bf50ef4b939a95e01f4af0a3d742c415",
+      "est_tokens": 154
+    },
+    "03-system-software/rf/RF-001.md": {
+      "sha256": "02bec60f14e8e417ea8ae2b48d3aa7b130e41f82d6c98ca02fc4eb22a7ea193e",
+      "est_tokens": 506
+    },
+    "03-system-software/rf/RF-002.md": {
+      "sha256": "6f2a8b4d8b18b8854f5c966d63a5497936860cb92c5efa30a2e4cff12e5721a0",
+      "est_tokens": 567
+    },
+    "03-system-software/rf/RF-003.md": {
+      "sha256": "1433d251287559e68df774fae970907ca0b6ddd384fcd5f913b64194794c8e51",
+      "est_tokens": 377
+    },
+    "03-system-software/rf/RF-004.md": {
+      "sha256": "be7f8a3361205fb50a50a0ce008c055e462b3d1d20f92626b6e58c4e2848da07",
+      "est_tokens": 360
+    },
+    "03-system-software/rf/RF-005.md": {
+      "sha256": "7b59f8e3c70e90a536e1233da5663efc8e4e00cf2982c624069dd8c117122dda",
+      "est_tokens": 526
+    },
+    "03-system-software/rf/RF-006.md": {
+      "sha256": "ce5dcaec5f348388d06e5103e0a68f424bd2a4cf4dac4a30475dfd50eba0329a",
+      "est_tokens": 417
+    },
+    "03-system-software/rf/RF-007.md": {
+      "sha256": "65095ebe92f4aeed17bad8c0d6dcf7b5984fc6dfcde28222fcc9ea1cba299465",
+      "est_tokens": 422
+    },
+    "03-system-software/rf/RF-008.md": {
+      "sha256": "c2e696f8a97bd94b5bbe90ebc72270a2e6c24c0251f176a412a501ee70d2394f",
+      "est_tokens": 374
+    },
+    "03-system-software/rf/RF-009.md": {
+      "sha256": "b57d682e2aead96a47725487b629cec6d145538b531810ffc36042d476468439",
+      "est_tokens": 401
+    },
+    "03-system-software/rf/RF-010.md": {
+      "sha256": "301d032cf95b7666be88048dcc454f6533ee6c8c03b82872e54e7fd6ca76d088",
+      "est_tokens": 444
+    },
+    "03-system-software/rf/RF-011.md": {
+      "sha256": "17f1c58cdae24be6e532e98d2c1d5ad04f9363d85ac564ef1f37c8dd49627298",
+      "est_tokens": 418
+    },
+    "03-system-software/rf/RF-012.md": {
+      "sha256": "97f7580b723a4b753d0488b6680c5277236a52c9531baebfae477a55f8f1a554",
+      "est_tokens": 520
+    },
+    "03-system-software/rf/RF-013.md": {
+      "sha256": "5c374a0079cb6afa4c73e4b9dea680884a0dc5038930b9838cf83c76f3ca03fd",
+      "est_tokens": 412
+    },
+    "03-system-software/rf/RF-014.md": {
+      "sha256": "74dd4e59d6375600fe3e979161fff9bd6147459f61e0697d367c2852784366b6",
+      "est_tokens": 526
+    },
+    "03-system-software/rf/RF-015.md": {
+      "sha256": "878293e67f91db71d0c63cbde0c3c691eb8b4049485f2d0d97aa5fa84b544e83",
+      "est_tokens": 387
+    },
+    "03-system-software/rf/RF-016.md": {
+      "sha256": "83a36e662d4c6e9c8b4991293047fcb96c09d7285982a33b07d8e6a91707825e",
+      "est_tokens": 384
+    },
+    "03-system-software/rf/RF-017.md": {
+      "sha256": "a3a19b17c2f3507f7ec8023281e0bf41fdbe514285bba470b06b56d082f4170b",
+      "est_tokens": 417
+    },
+    "03-system-software/rf/RF-018.md": {
+      "sha256": "41d38fdf02f9d14fc5ad7dd8ab99157a237fb622c515a17140fd739e29e632cd",
+      "est_tokens": 523
+    },
+    "03-system-software/rf/RF-019.md": {
+      "sha256": "d188def25243f926cd65a50758bfd41a7f7caaca2d1dd198262b40926fbbc863",
+      "est_tokens": 383
+    },
+    "03-system-software/rf/RF-021.md": {
+      "sha256": "98e134a721dd37b910dc5cd1006e4dbcebc049311454eb792513873e92155cf2",
+      "est_tokens": 400
+    },
+    "03-system-software/rf/RF-022.md": {
+      "sha256": "d50297eed2d7f2b5e0e3f00b044868826533b54810749b681b28d0ff2af1ffae",
+      "est_tokens": 423
+    },
+    "03-system-software/rf/RF-023.md": {
+      "sha256": "df081bb01601c7c9c683962bb75aa7d2fb90c5bfa7a3e198b269ef21e78c984b",
+      "est_tokens": 400
+    },
+    "03-system-software/rf/RF-024.md": {
+      "sha256": "fc27e88e1cecadc46e95377274ca89fa97992e5c85f85d3c7d34a8f098f852c5",
+      "est_tokens": 493
+    },
+    "03-system-software/rf/RF-025.md": {
+      "sha256": "c533a9cc4af126037224c33307c854f9aa7bc9712507edba4c3395c41bc730a3",
+      "est_tokens": 586
+    },
+    "03-system-software/rf/RF-026.md": {
+      "sha256": "edc36091e9fd61af5bc63cc4a7cba4b964109ec7ec9538277318e16bb0fdb95a",
+      "est_tokens": 412
+    },
+    "03-system-software/rf/RF-030.md": {
+      "sha256": "d23c217c0f5fc87b80fb111654d70a0d759764b4476b2a17b707f556ace59c31",
+      "est_tokens": 520
+    },
+    "03-system-software/rf/RF-031.md": {
+      "sha256": "e06fc72b24ce61470669ea892d3f515fb30cccbae41ee53dc1fdad4811a2ecba",
+      "est_tokens": 409
+    },
+    "03-system-software/rf/RF-033.md": {
+      "sha256": "e21ef17a97c46ba1ce8b792cbde7eaae9a0b03b498ad29e2ce109b2ea39ee1f1",
+      "est_tokens": 396
+    },
+    "03-system-software/rf/RF-037.md": {
+      "sha256": "ed5b940bef85894de8d52e781d0e0af503aa6ff6dc7e3bddd8651acf4a15a507",
+      "est_tokens": 414
+    },
+    "03-system-software/rf/RF-040.md": {
+      "sha256": "9243a3895fd08e3c97f684c13803e36241c5f5dae76ba085556ba03b0aa091d9",
+      "est_tokens": 398
+    },
+    "03-system-software/rf/RF-041.md": {
+      "sha256": "976dadfd40e8d885177b10645f97d08d2143b2bc96851514ceb4eb8827c1500c",
+      "est_tokens": 413
+    },
+    "03-system-software/rf/RF-047.md": {
+      "sha256": "0b985b2a39639d22c282de531d936b542a94bad19240af8c85caab57a5353c70",
+      "est_tokens": 464
+    },
+    "03-system-software/rf/RF-050.md": {
+      "sha256": "4a19fb3675dc4f8a5ef60d93f4bd9e9204c4996f67b987e13e24802152781a80",
+      "est_tokens": 542
+    },
+    "03-system-software/rf/RF-051.md": {
+      "sha256": "febcc92e23c68b8b1c9b641747f33064f2f991dc132c654804d2c804f895ca08",
+      "est_tokens": 515
+    },
+    "03-system-software/rf/RF-054.md": {
+      "sha256": "77ff5fc032e932f3fa144d1310fb3e6a29dad4b00a822ca7a572b09133c12b16",
+      "est_tokens": 427
+    },
+    "03-system-software/rf/RF-055.md": {
+      "sha256": "64d276d65b0fc23b50d2766a5d3dfe3011d6f2c6d3c1e08366b230aa5ca94c11",
+      "est_tokens": 429
+    },
+    "03-system-software/rf/RF-056.md": {
+      "sha256": "66d1f1f60ed1355ff3e6b3e2ac8010f2fc6d318cd9ef64f2bbca0351c1781046",
+      "est_tokens": 454
+    },
+    "03-system-software/rf/RF-058.md": {
+      "sha256": "b62af9f0060e13ce1bc1430c4851014cb919676b46f663a928cbfd305f26bd49",
+      "est_tokens": 452
+    },
+    "03-system-software/rf/RF-059.md": {
+      "sha256": "40960ddc8d4e313b013f2866c69ed822b0eb7360068ae2fec37e146c94240fad",
+      "est_tokens": 434
+    },
+    "03-system-software/rf/RF-060.md": {
+      "sha256": "e9f01e70b0b1f28380cf387f03afc0a07325008472fc22d25947bcb7bf44a36e",
+      "est_tokens": 478
+    },
+    "03-system-software/rf/RF-069.md": {
+      "sha256": "cc707a3b0ecd0995a4d7046ec063bc3c62c938561cfb85e3dff8032c23596d97",
+      "est_tokens": 371
+    },
+    "03-system-software/rf/RF-078.md": {
+      "sha256": "3c76a4e500c72f92a2d92da18cce3f2223e830cfae1836555b0cde26476b0976",
+      "est_tokens": 386
+    },
+    "03-system-software/rf/RF-079.md": {
+      "sha256": "4dab71d2586374425bdfe7b6b0a14b5b9f67b1627265fdf11f737b78b9a0b102",
+      "est_tokens": 387
+    },
+    "03-system-software/rf/RF-080.md": {
+      "sha256": "dc6b21ac348b3404de05b676318dbc6f5e5db4cd2766038d19edd6550c6e212c",
+      "est_tokens": 397
+    },
+    "03-system-software/rf/RF-082.md": {
+      "sha256": "7f3df21d2fab05d89917a63447a7fa8bb1c083259fe864fdaef7e6c46fcfe299",
+      "est_tokens": 400
+    },
+    "03-system-software/rf/RF-084.md": {
+      "sha256": "b847d124236c2bd7b6442a0832c340e78e3e9e69714fa7fc10c815846f593d7e",
+      "est_tokens": 384
+    },
+    "03-system-software/rf/RF-087.md": {
+      "sha256": "5d6076674ddcca60aa14819a3be84df394b238ec5827bb1978b42dfb421ef82d",
+      "est_tokens": 407
+    },
+    "03-system-software/rf-catalog.json": {
+      "sha256": "11f3b90b0d5bf768d067e99fd82363b36f8655b13e411a77caf01f0fbb725789",
+      "est_tokens": 1458
+    },
+    "03-system-software/rnf-iso25010.json": {
+      "sha256": "dabeeaee05d741a42d3fe67ff8d5b985d1cb2e16a427e5e3717401ae80974c17",
+      "est_tokens": 754
+    },
+    "03-system-software/security-policies.md": {
+      "sha256": "38f4592a55bea2b29f8353e7534f4b6e7fa72521df9e4b43201f0f50677316a4",
+      "est_tokens": 86
+    },
+    "04-verification/features/RF-001.feature": {
+      "sha256": "5ddb1d764fcb24462c6d0365e9ab38c83b37c56cea19aa1c2edd24b8596f36fc",
+      "est_tokens": 196
+    },
+    "04-verification/features/RF-002.feature": {
+      "sha256": "2d3c3571df18947a4b375cc8b19cb7f28fe42b28a939006926cf61f19d5eff9d",
+      "est_tokens": 207
+    },
+    "04-verification/features/RF-003.feature": {
+      "sha256": "be4fc9b322e28f785697d1cb94be82cc26c68c1a8eab3b474fcc44d80a012273",
+      "est_tokens": 198
+    },
+    "04-verification/features/RF-004.feature": {
+      "sha256": "cfe1ec689499c35c29a5368f581fa763b523745b09b7ece61663a8e633d9115e",
+      "est_tokens": 196
+    },
+    "04-verification/features/RF-005.feature": {
+      "sha256": "6c442a10caa339d243e9b9e20e517d3512763c926f64f4dffa5a10c9e5696278",
+      "est_tokens": 205
+    },
+    "04-verification/features/RF-006.feature": {
+      "sha256": "8fe7476811530c3c1df17c8583fe6eeb27e223e5243042a4ae6a24245226cf54",
+      "est_tokens": 209
+    },
+    "04-verification/features/RF-007.feature": {
+      "sha256": "9ddad16ea71f686a5f26cdaede87dedb6fd1cef551930df679afb71d42d45454",
+      "est_tokens": 194
+    },
+    "04-verification/features/RF-008.feature": {
+      "sha256": "a7aedd0736a9e9234e7fbc3aecc4ffa2a50ea8cdcc6ac91a5139cec45f02b818",
+      "est_tokens": 195
+    },
+    "04-verification/features/RF-009.feature": {
+      "sha256": "483e5fe3adf4020329bb3e967e3dfb711b2473e5dee9e8c68a8e1e0fb893fe91",
+      "est_tokens": 209
+    },
+    "04-verification/features/RF-010.feature": {
+      "sha256": "cf50304ad473ef6a9a8c78c6affc0beb707d7abee91a0418d25e5a873a718d82",
+      "est_tokens": 206
+    },
+    "04-verification/features/RF-011.feature": {
+      "sha256": "e2d0af836c368ba59acce1e6c8b798234385af118dea3a3ee61270e545e5d3a2",
+      "est_tokens": 205
+    },
+    "04-verification/features/RF-012.feature": {
+      "sha256": "c175fd065230d21b8bb89a5515eff228780ab1694dfcbff54f57f580c7ab2152",
+      "est_tokens": 214
+    },
+    "04-verification/features/RF-013.feature": {
+      "sha256": "625714050b133c489dd58169ebb112fe9fa8b550b9e4cb9a857d5e37f03d92f2",
+      "est_tokens": 207
+    },
+    "04-verification/features/RF-014.feature": {
+      "sha256": "47075a788cc1eb4d8826b44b22b563e2b38f170372a08cd0e611b652ff077ff5",
+      "est_tokens": 206
+    },
+    "04-verification/features/RF-015.feature": {
+      "sha256": "d4d715ef332d6f444d7f43270cd261ced2b45c966e11c9dee9ce66acf967cb8e",
+      "est_tokens": 200
+    },
+    "04-verification/features/RF-016.feature": {
+      "sha256": "5f6c11aec85996b9a0265555d9d07e447924971cdec379186d793fe0473c2736",
+      "est_tokens": 200
+    },
+    "04-verification/features/RF-017.feature": {
+      "sha256": "ac5c6a5edcca91fea5ad037e2fa1720e5ba7a953f44b5913cfa998349c4e1233",
+      "est_tokens": 207
+    },
+    "04-verification/features/RF-018.feature": {
+      "sha256": "3fa212ac12a5de785ac34b5745482661c11d0770abc91bd2fce22cf9249dd5ec",
+      "est_tokens": 203
+    },
+    "04-verification/features/RF-019.feature": {
+      "sha256": "34b804d9b524162f5e23571bb0d61846934a958183eed218b20b82ec53083027",
+      "est_tokens": 200
+    },
+    "04-verification/features/RF-021.feature": {
+      "sha256": "d24d7066cb4f9cdb6b3375c560b4f5083d76a22e1d0592e1a4890265f3dc88b2",
+      "est_tokens": 206
+    },
+    "04-verification/features/RF-022.feature": {
+      "sha256": "57cf2e808738b315cbd6c765922f66befd9197d64e20a770c50e94e9bae564d3",
+      "est_tokens": 208
+    },
+    "04-verification/features/RF-023.feature": {
+      "sha256": "7d452b07e1ea4f22d3aff9287a201bd50e1627d6f5fb83392c7c0db0457d6404",
+      "est_tokens": 210
+    },
+    "04-verification/features/RF-024.feature": {
+      "sha256": "fd946fc99e743e12e553abc004bdf258815baa4096b76fcfaa9070ade2f22be2",
+      "est_tokens": 208
+    },
+    "04-verification/features/RF-025.feature": {
+      "sha256": "27af581f889a114764bafe3bd0ab37c6d103711338ca2cc06d47843aee5eaddd",
+      "est_tokens": 204
+    },
+    "04-verification/features/RF-026.feature": {
+      "sha256": "281f1ce2c65bde08d952b2ab8b3d3dd4ec3b490e88ad82b54a24475f71c99d8c",
+      "est_tokens": 207
+    },
+    "04-verification/features/RF-030.feature": {
+      "sha256": "a781de33362c2e640239f567bfa13ed0ab6352f33f19cbd3c940599dd1a24d5d",
+      "est_tokens": 200
+    },
+    "04-verification/features/RF-031.feature": {
+      "sha256": "c15f610e569d9a2c9027c99c9e61c015c970d662169d7aadd48fd62e10309554",
+      "est_tokens": 202
+    },
+    "04-verification/features/RF-033.feature": {
+      "sha256": "b3c02862e33012cea51cc71992c7023df022e82b4c9855e3dc84d224457a7cef",
+      "est_tokens": 202
+    },
+    "04-verification/features/RF-037.feature": {
+      "sha256": "6332f09929fc2a9e75d100585f4fedc61846586e73927d1eed7547ad4dc7da8d",
+      "est_tokens": 205
+    },
+    "04-verification/features/RF-040.feature": {
+      "sha256": "dbc0a5c5b65b7b1dad60c7bd88c3f72619f0bab51631228955a09d72b4715039",
+      "est_tokens": 201
+    },
+    "04-verification/features/RF-041.feature": {
+      "sha256": "0eae7c444f54b0ac2abbbfd3912a104d9853796f3dfd3d1c950f5392fa72ddcc",
+      "est_tokens": 206
+    },
+    "04-verification/features/RF-047.feature": {
+      "sha256": "f0e3a5def9f428afe31a5c99220d94022134caa188d4493cadc48ff249ba672b",
+      "est_tokens": 200
+    },
+    "04-verification/features/RF-050.feature": {
+      "sha256": "a478c36c31558c4ca066f9c8baeaa9c9f656d7df8d7b0f45d2bed918e88307db",
+      "est_tokens": 205
+    },
+    "04-verification/features/RF-051.feature": {
+      "sha256": "e1bf9aadc28b2aed00d9ce6449012010961dd3d4b53a1e27f6978469a0686c10",
+      "est_tokens": 208
+    },
+    "04-verification/features/RF-054.feature": {
+      "sha256": "ffd67ba4964087a4a9cdd0ab91e5506752b6ed3a48007341d681647a6712d1da",
+      "est_tokens": 216
+    },
+    "04-verification/features/RF-055.feature": {
+      "sha256": "20e07ffc66cb76be266993bdabf1b35421fff3e61d34dbae504466440971cfbb",
+      "est_tokens": 216
+    },
+    "04-verification/features/RF-056.feature": {
+      "sha256": "abe48d0c032ac3153fabdb6ada5690a308efaa4a1ea33fbd867dfa100f711f9c",
+      "est_tokens": 214
+    },
+    "04-verification/features/RF-058.feature": {
+      "sha256": "86036df032366c571da69f2088c07a109def9cdbba2eba286c0d2153cdf790e5",
+      "est_tokens": 216
+    },
+    "04-verification/features/RF-059.feature": {
+      "sha256": "cb783003a5f04e46676d47e84661f58ecd9597fbace75be1989e858da16d2c97",
+      "est_tokens": 214
+    },
+    "04-verification/features/RF-060.feature": {
+      "sha256": "f332e3d5c47389535e509f08a40ed7ffbce231f9f7aab79ead11df4b5dbee31d",
+      "est_tokens": 215
+    },
+    "04-verification/features/RF-069.feature": {
+      "sha256": "98a136a304db2b774d66c86f26ae2993879693e52d12e3c24b95105c87504af7",
+      "est_tokens": 207
+    },
+    "04-verification/features/RF-078.feature": {
+      "sha256": "ea287de94bcdc7364a8b843f999b7432008f513bce8040be3ae2fd319101d403",
+      "est_tokens": 219
+    },
+    "04-verification/features/RF-079.feature": {
+      "sha256": "2739367c111b9345ef52686289103013a08c6bdfb6d4d0fc6169ca66985531aa",
+      "est_tokens": 224
+    },
+    "04-verification/features/RF-080.feature": {
+      "sha256": "0e191491665a47a6923a50f9bf927dc241422f4a88ad3503e0b36bd79bc32389",
+      "est_tokens": 223
+    },
+    "04-verification/features/RF-082.feature": {
+      "sha256": "7912f067140666c826676419634159d68d85346d4d8e132026ea355f0a0a2323",
+      "est_tokens": 225
+    },
+    "04-verification/features/RF-084.feature": {
+      "sha256": "8d1b7b60ec7460de0bf01916fa74c6e12f1275d274480a8a41fc6c024e946703",
+      "est_tokens": 224
+    },
+    "04-verification/features/RF-087.feature": {
+      "sha256": "32002abbd4fddfc5fc54d23c92c933cf34be84cf8b9c599486f62f5214533b8e",
+      "est_tokens": 226
+    },
+    "04-verification/rtm.csv": {
+      "sha256": "fea213c7724d2fc137775f5f89223ad1aa902f6a271ba87843d617c8f66be8c2",
+      "est_tokens": 1761
+    },
+    "acta-linea-base-g1.md": {
+      "sha256": "20734cc73954d8f3108e905eac276f1bd81f7d0b912e62665d0cb2ed52a2ac9b",
+      "est_tokens": 1391
+    },
+    "catalogo-modulos.md": {
+      "sha256": "30b1699dfb633175b389ac664c6756cead650e435a3df12ff07ce61853ab4a25",
+      "est_tokens": 4644
+    },
+    "catalogo-rnf.md": {
+      "sha256": "cae31380aa30329f3b3a212be1746aac8f500c5969b66458bac52374b20f1378",
+      "est_tokens": 10360
+    },
+    "conciliacion-conflictos.md": {
+      "sha256": "62dfd08551960deeb2b714b85089fdf119c84980b7ca43548a94ab2fbbf81e11",
+      "est_tokens": 4285
+    },
+    "decisiones-negocio.md": {
+      "sha256": "646a0756ea354ae9654e3dfcce0e4c23fd9c3797df9c944680bd1b4ec25db82a",
+      "est_tokens": 2880
+    },
+    "matriz-rf-arquitectura.md": {
+      "sha256": "d9635778f144db17de29f81bbd3ec74e59a00da358b31e046cde5febfb869032",
+      "est_tokens": 10649
+    },
+    "matriz-rol-operacion.md": {
+      "sha256": "c3ca67c495d2866514deb28b31aac2256d4a2431936c0bf14e1780915efe9627",
+      "est_tokens": 4037
+    },
+    "modelos-estado.md": {
+      "sha256": "71f102e8dc9080e80e13511569d9a02bbb5dc25b83be217446bef612aafbd654",
+      "est_tokens": 2882
+    },
+    "renumeracion-reglas.md": {
+      "sha256": "ee0487c494334f8de49840e7dfd8dbe58537956cdb207dec743bab74e5238063",
+      "est_tokens": 468
+    }
+  }
+}
