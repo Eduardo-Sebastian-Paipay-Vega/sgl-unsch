@@ -7,7 +7,7 @@ import { Paginator, type PaginatorPageChangeEvent } from 'primereact/paginator';
 import { Tag } from 'primereact/tag';
 import { Button } from 'primereact/button';
 import { Tooltip } from 'primereact/tooltip';
-import { FileCode2, KeyRound, LogOut, Pencil, PlusCircle, Trash2 } from 'lucide-react';
+import { Activity, FileCode2, KeyRound, LogOut, Pencil, PlusCircle, Trash2 } from 'lucide-react';
 import type {
   AuditActionType,
   AuditLogEntryDTO
@@ -50,6 +50,12 @@ const ACTION_META: Record<
     severity: 'warning',
     icon: <LogOut className="w-3.5 h-3.5 mr-1" aria-hidden="true" />
   }
+};
+
+/** La API registra acciones de dominio libres (p. ej. `ACTUALIZAR_LAYOUT_2D`): se muestran con un estilo neutro. */
+const FALLBACK_ACTION_META: (typeof ACTION_META)[AuditActionType] = {
+  severity: 'secondary',
+  icon: <Activity className="w-3.5 h-3.5 mr-1" aria-hidden="true" />
 };
 
 function formatTimestamp(iso: string): string {
@@ -152,7 +158,7 @@ export function WormAuditDataTable({
           header="Acción"
           style={{ width: '8rem' }}
           body={(row: AuditLogEntryDTO) => {
-            const meta = ACTION_META[row.accion];
+            const meta = ACTION_META[row.accion] ?? FALLBACK_ACTION_META;
             return (
               <Tag
                 severity={meta.severity}
