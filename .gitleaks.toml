@@ -29,4 +29,8 @@ paths = [
   '''(^|/)\.env\.example$''',
   # Línea base de landing-design-guardian: mapa archivo → SHA-256 de su contenido (no son credenciales).
   '''^\.claude/landing-design/change-baseline\.json$''',
+  # Documentación de referencia con ejemplos de configuración (no son credenciales).
+  '''workers-best-practices/references/configuration\.md$''',
+  # Líneas base de requisitos: hashes y huellas de contenido (no son credenciales).
+  '''^docs/requisitos/baselines/''',
 ]

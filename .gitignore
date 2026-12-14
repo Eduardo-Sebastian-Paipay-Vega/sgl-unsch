@@ -123,3 +123,6 @@ credenciales-piloto*.csv
 lighthouse-out/
 opennext-dryrun/
 dryrun.log
+
+# Archivos temporales de wrangler
+.wrangler/
