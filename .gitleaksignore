@@ -1,0 +1,3 @@
+# Falso positivo: cache/cf.json de wrangler (datos de geolocalización de Cloudflare, no una credencial).
+# El archivo ya no está en el árbol; solo queda en el historial del commit fb48523.
+fb48523bdd7026024143a78d8dfae12fb3643902:infra/cloudflare/spikes/m0/.wrangler/cache/cf.json:generic-api-key:1
