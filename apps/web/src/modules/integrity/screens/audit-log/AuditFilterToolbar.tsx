@@ -7,6 +7,10 @@ import { Calendar } from 'primereact/calendar';
 import { Button } from 'primereact/button';
 import { RotateCcw, Search } from 'lucide-react';
 import type { AuditActionType } from '@/modules/integrity/adapters/integrity-audit.adapter';
+import {
+  AUDIT_ACTION_CODES,
+  normalizeAuditActionFilter
+} from '@/modules/integrity/adapters/audit-actions';
 
 export interface AuditFiltersState {
   entidad: string;
@@ -31,13 +35,13 @@ const ENTIDAD_OPTIONS: Array<{ label: string; value: string }> = [
   { label: 'ambitos_usuario', value: 'ambitos_usuario' }
 ];
 
-const ACCION_OPTIONS: Array<{ label: string; value: AuditActionType | 'TODAS' }> = [
+/**
+ * Acciones reales que registra la API (ver `audit-actions.ts`), con búsqueda dentro del
+ * desplegable. La API filtra por igualdad exacta, así que solo se ofrecen códigos que existen.
+ */
+export const ACCION_OPTIONS: Array<{ label: string; value: AuditActionType | 'TODAS' }> = [
   { label: 'Todas las acciones', value: 'TODAS' },
-  { label: 'CREATE', value: 'CREATE' },
-  { label: 'UPDATE', value: 'UPDATE' },
-  { label: 'DELETE', value: 'DELETE' },
-  { label: 'LOGIN', value: 'LOGIN' },
-  { label: 'LOGOUT', value: 'LOGOUT' }
+  ...AUDIT_ACTION_CODES.map((code) => ({ label: code, value: code }))
 ];
 
 function validateDateRange(range: (Date | null)[] | null | undefined): string | null {
@@ -86,7 +90,7 @@ export function AuditFilterToolbar({
   const handleAccionChange = (e: DropdownChangeEvent) => {
     onFiltersChange({
       ...filters,
-      accion: (e.value as AuditActionType | 'TODAS') ?? 'TODAS'
+      accion: normalizeAuditActionFilter(e.value)
     });
   };
 
@@ -146,6 +150,8 @@ export function AuditFilterToolbar({
             options={ACCION_OPTIONS}
             onChange={handleAccionChange}
             disabled={disabled}
+            filter
+            filterPlaceholder="Buscar acción"
             placeholder="Todas las acciones"
             className="w-full min-h-[44px]"
           />

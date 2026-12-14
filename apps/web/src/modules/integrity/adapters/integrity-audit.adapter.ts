@@ -37,7 +37,11 @@ export type IntegritySimulationMode =
   | '403'
   | 'overflow';
 
-export type AuditActionType = 'CREATE' | 'UPDATE' | 'DELETE' | 'LOGIN' | 'LOGOUT';
+/**
+ * Código de acción de auditoría. Es texto libre, igual que `accion: string` en `@sgl-unsch/contracts`:
+ * la API registra códigos de dominio (p. ej. `ACTUALIZAR_LAYOUT_2D`). Ver `audit-actions.ts`.
+ */
+export type AuditActionType = string;
 
 export class IntegrityAdapterError extends Error {
   readonly status: number;
@@ -167,7 +171,7 @@ function mapAuditEntry(row: AuditLogEntryDto | AuditLogDetailDto): AuditLogEntry
     actorEmail: null,
     actorSistema: row.actorSistema ?? null,
     // La API registra acciones de dominio (p. ej. `ACTUALIZAR_LAYOUT_2D`); se muestran tal cual.
-    accion: row.accion as AuditActionType,
+    accion: row.accion,
     entidad: row.entidad,
     entidadId: row.entidadId ?? '',
     direccionIp: row.direccionIp ?? '',
