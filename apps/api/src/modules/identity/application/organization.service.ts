@@ -96,19 +96,26 @@ export class OrganizationService {
           message: 'No se puede crear una escuela bajo una facultad inactiva'
         });
       }
-      const created = await this.repo.createSchool(trx, {
-        facultadId: dto.facultadId,
-        codigoOficial: codigo,
-        nombre: dto.nombre.trim()
-      });
-      await this.auditWriter.record(trx, {
-        usuarioId: actor.id,
-        accion: 'CREATE_SCHOOL',
-        entidad: 'ESCUELA',
-        entidadId: created.id,
-        detalles: { codigoOficial: created.codigo_oficial, facultadId: dto.facultadId }
-      });
-      return this.mapSchool(created);
+      try {
+        const created = await this.repo.createSchool(trx, {
+          facultadId: dto.facultadId,
+          codigoOficial: codigo,
+          nombre: dto.nombre.trim()
+        });
+        await this.auditWriter.record(trx, {
+          usuarioId: actor.id,
+          accion: 'CREATE_SCHOOL',
+          entidad: 'ESCUELA',
+          entidadId: created.id,
+          detalles: { codigoOficial: created.codigo_oficial, facultadId: dto.facultadId }
+        });
+        return this.mapSchool(created);
+      } catch (err) {
+        if ((err as { code?: string }).code === '23505') {
+          throw new ConflictException({ code: 'DUPLICATE_SCHOOL_CODE', message: `La escuela ${codigo} ya existe` });
+        }
+        throw err;
+      }
     });
   }
 
@@ -162,35 +169,51 @@ export class OrganizationService {
   ): Promise<LaboratoryDto> {
     const codigoSala = normalizeCodeUpper(dto.codigoSala);
     const capacidad = resolveEffectiveLabCapacity(dto.tipoAmbiente, dto.capacidadPuestos);
+    if (dto.tipoAmbiente === 'LABORATORIO' && capacidad <= 0) {
+      throw new UnprocessableEntityException({
+        code: 'INVALID_LAB_CAPACITY',
+        message: 'Un LABORATORIO requiere capacidadPuestos mayor a 0 (RN-ORG-06, RN-ORG-09)'
+      });
+    }
     return this.dbService.transaction(async (trx) => {
       const school = await this.repo.findSchoolById(dto.escuelaId);
       if (!school) throw new NotFoundException({ code: 'SCHOOL_NOT_FOUND', message: 'Escuela no encontrada' });
-      const created = await this.repo.createLab(trx, {
-        escuelaId: dto.escuelaId,
-        codigoSala,
-        nombreLab: dto.nombreLab.trim(),
-        pabellon: dto.pabellon.trim(),
-        piso: dto.piso.trim(),
-        tipoAmbiente: dto.tipoAmbiente,
-        capacidadPuestos: capacidad,
-        esMultidisciplinario: dto.esMultidisciplinario ?? false,
-        tipoLaboratorio: dto.tipoLaboratorio ?? null
-      });
-      await this.auditWriter.record(trx, {
-        usuarioId: actor.id,
-        accion: 'CREATE_LABORATORY',
-        entidad: 'LABORATORIO',
-        entidadId: created.id,
-        detalles: { codigoSala, tipoAmbiente: dto.tipoAmbiente }
-      });
-      await this.auditWriter.recordDomainEvent(trx, {
-        entidad: 'LABORATORIO',
-        entidadId: created.id,
-        tipoEvento: 'CREACION_AMBIENTE',
-        estadoNuevo: created.tipo_ambiente,
-        usuarioId: actor.id
-      });
-      return this.mapLab(created);
+      try {
+        const created = await this.repo.createLab(trx, {
+          escuelaId: dto.escuelaId,
+          codigoSala,
+          nombreLab: dto.nombreLab.trim(),
+          pabellon: dto.pabellon.trim(),
+          piso: dto.piso.trim(),
+          tipoAmbiente: dto.tipoAmbiente,
+          capacidadPuestos: capacidad,
+          esMultidisciplinario: dto.esMultidisciplinario ?? false,
+          tipoLaboratorio: dto.tipoLaboratorio ?? null
+        });
+        await this.auditWriter.record(trx, {
+          usuarioId: actor.id,
+          accion: 'CREATE_LABORATORY',
+          entidad: 'LABORATORIO',
+          entidadId: created.id,
+          detalles: { codigoSala, tipoAmbiente: dto.tipoAmbiente }
+        });
+        await this.auditWriter.recordDomainEvent(trx, {
+          entidad: 'LABORATORIO',
+          entidadId: created.id,
+          tipoEvento: 'CREACION_AMBIENTE',
+          estadoNuevo: created.tipo_ambiente,
+          usuarioId: actor.id
+        });
+        return this.mapLab(created);
+      } catch (err) {
+        if ((err as { code?: string }).code === '23505') {
+          throw new ConflictException({
+            code: 'DUPLICATE_LAB_CODE',
+            message: `El código de sala ${codigoSala} ya está registrado`
+          });
+        }
+        throw err;
+      }
     });
   }
 

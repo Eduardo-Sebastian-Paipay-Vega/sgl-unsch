@@ -343,6 +343,7 @@ function OrganizacionContent() {
       facultadId: string;
       escuelaId: string;
       pabellon: string;
+      piso: string;
       tipoAmbiente: TipoAmbienteCode;
       capacidad: number;
       documentoDesignacion: string;
@@ -353,6 +354,7 @@ function OrganizacionContent() {
       const facId = override?.facultadId ?? formFacultadId;
       const escId = override?.escuelaId ?? formEscuelaId;
       const pabellon = (override?.pabellon ?? formPabellon).trim();
+      const piso = (override?.piso ?? formPiso).trim();
       const tipo = override?.tipoAmbiente ?? formTipoAmbiente;
       const cap = override?.capacidad ?? formCapacidad;
       const doc = (override?.documentoDesignacion ?? formDocumentoDesignacion).trim();
@@ -376,6 +378,9 @@ function OrganizacionContent() {
         }
         if (!pabellon || pabellon.length > 50) {
           errs.pabellon = 'El pabellón es obligatorio (máximo 50 caracteres).';
+        }
+        if (!piso || piso.length > 20) {
+          errs.piso = 'El piso o nivel es obligatorio (máximo 20 caracteres).';
         }
         if (tipo === 'DEPOSITO' && cap !== 0) {
           errs.capacidad_puestos = 'Para un DEPOSITO la capacidad de puestos debe ser estrictamente 0 (RN-ORG-09).';
@@ -406,6 +411,7 @@ function OrganizacionContent() {
       formFacultadId,
       formEscuelaId,
       formPabellon,
+      formPiso,
       formTipoAmbiente,
       formCapacidad,
       formDocumentoDesignacion,
@@ -560,7 +566,9 @@ function OrganizacionContent() {
       const msg = err instanceof Error ? err.message : 'Error al procesar la operación.';
       setDialogAlert(`${msg} (${traceId})`);
       if (err instanceof IdentityAdapterError && err.field) {
-        setFieldErrors((prev) => ({ ...prev, [err.field!]: msg }));
+        const uiField =
+          err.field === 'codigo_oficial' || err.field === 'codigo_sala' ? 'codigo' : err.field;
+        setFieldErrors((prev) => ({ ...prev, [uiField]: msg }));
       }
       toastRef.current?.show({
         severity: 'error',
@@ -1380,12 +1388,29 @@ function OrganizacionContent() {
                   <InputText
                     id="org-form-piso"
                     value={formPiso}
+                    maxLength={20}
                     onChange={(e) => {
+                      const val = e.target.value;
                       setIsDirty(true);
-                      setFormPiso(e.target.value);
+                      setFormPiso(val);
+                      if (touchedFields.piso || fieldErrors.piso) {
+                        setFieldErrors(validateDialogFields({ piso: val }));
+                      }
                     }}
+                    onBlur={() => handleFieldBlur('piso')}
+                    invalid={Boolean(fieldErrors.piso)}
+                    aria-describedby={fieldErrors.piso ? 'org-piso-err' : undefined}
                     className="w-full min-h-[44px] text-base"
                   />
+                  {fieldErrors.piso && (
+                    <small
+                      id="org-piso-err"
+                      role="alert"
+                      className="block mt-1 text-xs text-utility-error font-medium"
+                    >
+                      {fieldErrors.piso}
+                    </small>
+                  )}
                 </div>
               )}
             </div>

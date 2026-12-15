@@ -813,4 +813,24 @@ describe('TEST-RUTA-R06-FUNC-obtenerResumenLaboratorio-CONTRATO', () => {
     expect(err.code).toBe('LAB_NOT_FOUND');
     expect(err.traceId).toBe('corr-test');
   });
+
+  it('409 DUPLICATE_LAB_CODE mapea field a codigo_sala', async () => {
+    mockApi([{ path: /\/laboratorios$/, method: 'POST', status: 409, body: { code: 'DUPLICATE_LAB_CODE', detail: 'El código ya existe' } }]);
+    const err = await capturar(
+      identityAdapter.guardarLaboratorio({
+        escuela_id: 'E1',
+        codigo_sala: '201',
+        nombre_lab: 'Laboratorio',
+        pabellon: 'Pabellón H',
+        piso: 'Piso 2',
+        tipo_ambiente: 'LABORATORIO',
+        capacidad_puestos: 30,
+        es_multidisciplinario: true,
+        esta_activo: true
+      })
+    );
+    expect(err.status).toBe(409);
+    expect(err.code).toBe('DUPLICATE_LAB_CODE');
+    expect(err.field).toBe('codigo_sala');
+  });
 });

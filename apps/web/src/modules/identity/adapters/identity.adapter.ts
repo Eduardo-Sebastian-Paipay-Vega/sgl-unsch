@@ -269,6 +269,9 @@ const FIELD_BY_API_FIELD: Record<string, string> = {
 /** Campo de la pantalla asociado a códigos de negocio conocidos de la API. */
 const FIELD_BY_CODE: Record<string, string> = {
   DUPLICATE_FACULTY_CODE: 'codigo_oficial',
+  DUPLICATE_SCHOOL_CODE: 'codigo_oficial',
+  DUPLICATE_LAB_CODE: 'codigo_sala',
+  INVALID_LAB_CAPACITY: 'capacidad_puestos',
   DUPLICATE_EMAIL: 'email',
   SCHOOL_NOT_FOUND: 'escuela_id',
   FACULTY_NOT_FOUND: 'facultad_id',

@@ -20,6 +20,7 @@ export interface SessionDoNamespaceLike {
 export interface ActorContext {
   id: string;
   email: string;
+  nombreCompleto?: string;
   roles: UserRole[];
   tenantId: string;
   scope: {
@@ -133,6 +134,7 @@ export async function authorizeRequest(
       user: {
         id: string;
         email: string;
+        nombreCompleto?: string;
         roles: UserRole[];
         scope?: { tenantId?: string; facultadIds?: string[]; laboratorioIds?: string[] };
       };
@@ -170,6 +172,7 @@ export async function authorizeRequest(
   return {
     id: user.id,
     email: user.email,
+    nombreCompleto: user.nombreCompleto,
     roles,
     tenantId: scope.tenantId || env.DEFAULT_TENANT_ID,
     scope,

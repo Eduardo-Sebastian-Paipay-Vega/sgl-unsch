@@ -231,6 +231,196 @@ async function run() {
     );
     assert.equal(badRole.status, 403);
     assert.equal((await badRole.json()).code, 'OPERATION_NOT_ALLOWED_FOR_ROLE');
+
+    // Alta de laboratorio (bug real en producción: piso NOT NULL + contrato LaboratoryDto + códigos 409/404)
+    const ESCUELA_UUID = '11111111-1111-4111-8111-111111111111';
+    const LAB_UUID = '22222222-2222-4222-8222-222222222222';
+    const kvLabs = makeKv();
+    await kvLabs.put(`cat:${TENANT_ID}:laboratorios:v2`, '[]');
+    const queries = [];
+    const labPool = {
+      async connect() {
+        return {
+          async query(sqlText, params) {
+            queries.push({ sqlText, params });
+            if (sqlText.includes('SELECT id FROM escuelas')) {
+              return { rows: params[0] === ESCUELA_UUID ? [{ id: ESCUELA_UUID }] : [] };
+            }
+            if (sqlText.includes('INSERT INTO laboratorios')) {
+              if (params[2] === 'DUP-01') {
+                const dupErr = new Error('duplicate key');
+                dupErr.code = '23505';
+                throw dupErr;
+              }
+              return {
+                rows: [
+                  {
+                    id: LAB_UUID,
+                    escuela_id: params[1],
+                    codigo_sala: params[2],
+                    nombre_lab: params[3],
+                    pabellon: params[4],
+                    piso: params[5],
+                    tipo_ambiente: params[6],
+                    capacidad_puestos: params[7],
+                    es_multidisciplinario: params[8],
+                    tipo_laboratorio: params[9],
+                    esta_activo: params[10],
+                    version: 1,
+                    creado_en: '2026-12-14T19:34:00.000Z',
+                    actualizado_en: '2026-12-14T19:34:00.000Z'
+                  }
+                ]
+              };
+            }
+            if (sqlText.includes('FROM laboratorios')) {
+              return {
+                rows: [
+                  {
+                    id: LAB_UUID,
+                    escuela_id: ESCUELA_UUID,
+                    codigo_sala: '201',
+                    nombre_lab: 'Laboratorio',
+                    pabellon: 'Pabellón H · Ciudad Universitaria',
+                    piso: 'Piso 2',
+                    tipo_ambiente: 'LABORATORIO',
+                    capacidad_puestos: 30,
+                    es_multidisciplinario: true,
+                    tipo_laboratorio: null,
+                    esta_activo: true,
+                    version: 1,
+                    creado_en: '2026-12-14T19:34:00.000Z',
+                    actualizado_en: '2026-12-14T19:34:00.000Z'
+                  },
+                  {
+                    id: '33333333-3333-4333-8333-333333333333',
+                    escuela_id: ESCUELA_UUID,
+                    codigo_sala: '202',
+                    nombre_lab: 'Otro Lab',
+                    pabellon: 'Pabellón H',
+                    piso: 'Piso 2',
+                    tipo_ambiente: 'LABORATORIO',
+                    capacidad_puestos: 20,
+                    es_multidisciplinario: false,
+                    tipo_laboratorio: null,
+                    esta_activo: true,
+                    version: 1,
+                    creado_en: '2026-12-14T19:34:00.000Z',
+                    actualizado_en: '2026-12-14T19:34:00.000Z'
+                  }
+                ]
+              };
+            }
+            return { rows: [] };
+          },
+          release() {}
+        };
+      },
+      async query() {
+        return { rows: [] };
+      },
+      async end() {}
+    };
+
+    const createdLabRes = await identityWorker.fetch(
+      new Request('https://w/api/v1/laboratorios', {
+        method: 'POST',
+        headers: { cookie: 'sgl_sid=sid1', 'x-csrf-token': 'csrf-valid-token', 'content-type': 'application/json' },
+        body: JSON.stringify({
+          escuelaId: ESCUELA_UUID,
+          codigoSala: '201',
+          nombreLab: 'Laboratorio',
+          pabellon: 'Pabellón H · Ciudad Universitaria',
+          piso: 'Piso 2',
+          tipoAmbiente: 'LABORATORIO',
+          capacidadPuestos: 30,
+          esMultidisciplinario: true
+        })
+      }),
+      { DEFAULT_TENANT_ID: TENANT_ID, SESSION_DO: makeSessionDo(['ADMIN']), POOL: labPool, CONFIG_KV: kvLabs }
+    );
+    assert.equal(createdLabRes.status, 201);
+    const createdLabBody = await createdLabRes.json();
+    assert.deepEqual(createdLabBody.data, {
+      id: LAB_UUID,
+      escuelaId: ESCUELA_UUID,
+      codigoSala: '201',
+      nombreLab: 'Laboratorio',
+      pabellon: 'Pabellón H · Ciudad Universitaria',
+      piso: 'Piso 2',
+      tipoAmbiente: 'LABORATORIO',
+      capacidadPuestos: 30,
+      esMultidisciplinario: true,
+      tipoLaboratorio: null,
+      estaActivo: true,
+      version: 1,
+      creadoEn: '2026-12-14T19:34:00.000Z',
+      actualizadoEn: '2026-12-14T19:34:00.000Z'
+    });
+    const insertLabQuery = queries.find((q) => q.sqlText.includes('INSERT INTO laboratorios'));
+    assert.ok(insertLabQuery.sqlText.includes('piso'));
+    assert.equal(insertLabQuery.params[5], 'Piso 2');
+    assert.equal(insertLabQuery.params[8], true);
+    const auditLabQuery = queries.find((q) => q.sqlText.includes('INSERT INTO auditoria_eventos'));
+    assert.ok(auditLabQuery.sqlText.includes("'CREATE_LABORATORY'"));
+    assert.equal(kvLabs.store.has(`cat:${TENANT_ID}:laboratorios:v2`), false);
+
+    // 409 DUPLICATE_LAB_CODE
+    const dupLabRes = await identityWorker.fetch(
+      new Request('https://w/api/v1/laboratorios', {
+        method: 'POST',
+        headers: { cookie: 'sgl_sid=sid1', 'x-csrf-token': 'csrf-valid-token', 'content-type': 'application/json' },
+        body: JSON.stringify({
+          escuelaId: ESCUELA_UUID,
+          codigoSala: 'DUP-01',
+          nombreLab: 'Laboratorio',
+          pabellon: 'Pabellón H',
+          piso: 'Piso 2',
+          tipoAmbiente: 'LABORATORIO',
+          capacidadPuestos: 30
+        })
+      }),
+      { DEFAULT_TENANT_ID: TENANT_ID, SESSION_DO: makeSessionDo(['ADMIN']), POOL: labPool }
+    );
+    assert.equal(dupLabRes.status, 409);
+    assert.equal((await dupLabRes.json()).code, 'DUPLICATE_LAB_CODE');
+
+    // 404 SCHOOL_NOT_FOUND
+    const missingSchoolRes = await identityWorker.fetch(
+      new Request('https://w/api/v1/laboratorios', {
+        method: 'POST',
+        headers: { cookie: 'sgl_sid=sid1', 'x-csrf-token': 'csrf-valid-token', 'content-type': 'application/json' },
+        body: JSON.stringify({
+          escuelaId: '99999999-9999-4999-8999-999999999999',
+          codigoSala: '203',
+          nombreLab: 'Laboratorio',
+          pabellon: 'Pabellón H',
+          piso: 'Piso 2',
+          tipoAmbiente: 'LABORATORIO',
+          capacidadPuestos: 30
+        })
+      }),
+      { DEFAULT_TENANT_ID: TENANT_ID, SESSION_DO: makeSessionDo(['ADMIN']), POOL: labPool }
+    );
+    assert.equal(missingSchoolRes.status, 404);
+    assert.equal((await missingSchoolRes.json()).code, 'SCHOOL_NOT_FOUND');
+
+    // GET /api/v1/laboratorios devuelve LaboratoryDto[] y filtra por ámbito para no-ADMIN
+    const scopedLabsRes = await identityWorker.fetch(
+      new Request('https://w/api/v1/laboratorios', {
+        headers: { cookie: 'sgl_sid=sid1' }
+      }),
+      {
+        DEFAULT_TENANT_ID: TENANT_ID,
+        SESSION_DO: makeSessionDo(['RESPONSABLE_LAB'], [LAB_UUID]),
+        POOL: labPool,
+        CONFIG_KV: kvLabs
+      }
+    );
+    assert.equal(scopedLabsRes.status, 200);
+    const scopedLabsBody = await scopedLabsRes.json();
+    assert.equal(scopedLabsBody.data.length, 1);
+    assert.equal(scopedLabsBody.data[0].codigoSala, '201');
   }
 
   // 4. IMP-15: assets-worker (QR público cerrado, state machine, If-Match 412)
