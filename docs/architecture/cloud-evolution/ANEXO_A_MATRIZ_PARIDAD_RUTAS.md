@@ -11,13 +11,13 @@
 | Indicador | Valor |
 | :-- | --: |
 | Endpoints HTTP en NestJS (decoradores de método) | **169** |
-| Con manejador homónimo en un Worker de dominio | **32** (18.9 %) |
+| Con manejador homónimo en un Worker de dominio | **34** (20.1 % — 15 `Worker` + 19 `Worker (simplificado)`) |
 | …de ellos con consulta SQL directa simplificada (sin paridad de repositorio) | 19 (14 `SELECT * … LIMIT 100` + 2 `SELECT * … LIMIT 20/50` + 3 catálogos globales sin `LIMIT`) |
 | Servidos directamente en Edge Gateway desde R2 (sin despertar Container) | **2** (1.2 %, lectura pública de `landing-media`) |
-| Solo en NestJS (sin manejador en Cloudflare) | **135** (79.9 %) |
+| Solo en NestJS (sin manejador en Cloudflare) | **133** (78.7 %) |
 | Rutas que existen **solo** en un Worker (deriva de contrato) | 4 |
 | Paridad **verificada** (Definición de Migrado completa) | **0** (no existe aún prueba ejecutable Worker↔NestJS) |
-| Peso total del backlog (S=1, M=2, L=4, XL=8) | **540 puntos** totales (**474** en las 135 rutas `Solo NestJS` + **66** en las 34 rutas con manejador actual aún sin núcleo compartido ni paridad verificada) |
+| Peso total del backlog (S=1, M=2, L=4, XL=8) | **540 puntos** totales (**471** en las 133 rutas `Solo NestJS` + **69** en las 36 rutas con manejador actual aún sin paridad verificada) |
 
 Por módulo:
 
@@ -28,7 +28,7 @@ Por módulo:
 | M3 · support | 33 | 5 | 28 | 86 |
 | M6 · academic | 16 | 4 | 12 | 43 |
 | M4 · analytics | 31 | 5 (3 Worker + 2 Edge) | 26 | 127 |
-| M5 · integrity | 2 | 0 | 2 | 3 |
+| M5 · integrity | 2 | 2 | 0 | 0 |
 | M5 · health | 4 | 3 | 1 | 1 |
 
 Por ola (ver plan §8):
@@ -243,8 +243,8 @@ Por ola (ver plan §8):
 
 | # | Método | Ruta | Estado | Cx | Ola | Nota técnica |
 | --: | :-- | :-- | :-- | :-: | :-: | :-- |
-| 1 | GET | `/api/v1/integrity/audit-logs` | Solo NestJS | S | O1 | Lectura con alcance por rol |
-| 2 | GET | `/api/v1/integrity/audit-logs/:id` | Solo NestJS | M | O1 | Detalle con alcance (facultad/laboratorio) |
+| 1 | GET | `/api/v1/integrity/audit-logs` | Worker | S | O1 | Lectura con alcance por rol |
+| 2 | GET | `/api/v1/integrity/audit-logs/:id` | Worker | M | O1 | Detalle con alcance (facultad/laboratorio) |
 
 ### M5 · health — 4 endpoints → Worker `integrity`
 

@@ -60,6 +60,7 @@ export function AuditoriaWormScreen() {
   const [pageSize, setPageSize] = useState<number>(10);
 
   const [items, setItems] = useState<AuditLogEntryDTO[]>([]);
+  const [observedActions, setObservedActions] = useState<string[]>([]);
   const [totalRecords, setTotalRecords] = useState<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [errorState, setErrorState] = useState<{
@@ -116,6 +117,18 @@ export function AuditoriaWormScreen() {
         role
       );
       setItems(result.items);
+      setObservedActions((prev) => {
+        const next = new Set(prev);
+        let changed = false;
+        for (const item of result.items) {
+          const code = item.accion.trim();
+          if (code && !next.has(code)) {
+            next.add(code);
+            changed = true;
+          }
+        }
+        return changed ? Array.from(next) : prev;
+      });
       setTotalRecords(result.total);
     } catch (err) {
       if (isIntegrityAdapterError(err)) {
@@ -236,6 +249,7 @@ export function AuditoriaWormScreen() {
 
       <AuditFilterToolbar
         filters={filters}
+        availableActions={observedActions}
         disabled={isLoading}
         onFiltersChange={handleFiltersChange}
         onClearFilters={handleClearFilters}

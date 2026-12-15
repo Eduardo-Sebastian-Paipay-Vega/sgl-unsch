@@ -40,7 +40,7 @@ function cookie(req: Request, name: string): string {
 }
 
 export function ownershipEnabled(env: OwnedRouteEnv): boolean {
-  return env.ROUTE_OWNERSHIP_ENABLED === '1';
+  return env.ROUTE_OWNERSHIP_ENABLED === '1' || env.ROUTE_OWNERSHIP_ENABLED === 'true';
 }
 
 export function tagResponse(res: Response, servedBy: string, mode: string): Response {
@@ -67,11 +67,12 @@ export async function resolveOwnedRoute(request: Request, env: OwnedRouteEnv, de
 
   const svc = deps.services[decision.owner];
   const key = decision.key;
+  // G-05: nunca clonar cuerpos grandes antes de invocar al Worker; para GET/HEAD se reconstruye la petición sin cuerpo solo si hay fallback.
   const callWorker = async (): Promise<Response> => {
-    const fallback = request.clone() as unknown as Request;
     const res = await svc!.fetch(request);
-    if (res.status === 404 && res.headers.get('x-strangler-unhandled') === '1') {
-      const o = deps.origin(fallback);
+    if (res.status === 404 && res.headers.get('x-strangler-unhandled') === '1' && SAFE.has(method)) {
+      const retryReq = new Request(request.url, { method, headers: request.headers });
+      const o = deps.origin(retryReq);
       if (o) return o;
     }
     return res;

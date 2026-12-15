@@ -157,4 +157,38 @@ describe('apiFetch · seguridad y concurrencia (P04-1)', () => {
     );
     await expect(apiFetch('/lento', { timeoutMs: 20 })).rejects.toBeInstanceOf(RequestTimeoutError);
   });
+
+  it('maneja de forma idéntica errores RFC 9457 con type about:blank y con URI de dominio', async () => {
+    for (const type of ['about:blank', 'https://sgl-unsch.edu.pe/errors/operation_not_allowed']) {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () =>
+          new Response(
+            JSON.stringify({
+              type,
+              title: 'Forbidden',
+              status: 403,
+              detail: 'Rol sin permisos',
+              instance: '/api/v1/activos',
+              code: 'OPERATION_NOT_ALLOWED_FOR_ROLE',
+              statusCode: 403,
+              message: 'Rol sin permisos',
+              path: '/api/v1/activos',
+              timestamp: '2026-12-14T12:00:00.000Z',
+              correlationId: 'corr-rfc-1'
+            }),
+            { status: 403, headers: { 'Content-Type': 'application/problem+json' } }
+          )
+        )
+      );
+
+      const err = await apiFetch('/activos').catch((e: unknown) => e);
+      expect(err).toMatchObject({
+        statusCode: 403,
+        code: 'OPERATION_NOT_ALLOWED_FOR_ROLE',
+        traceId: 'corr-rfc-1',
+        message: 'Rol sin permisos'
+      });
+    }
+  });
 });

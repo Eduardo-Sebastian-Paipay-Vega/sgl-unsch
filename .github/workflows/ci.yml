@@ -71,6 +71,12 @@ jobs:
       - name: Pruebas de paridad M1 (ROUTE_OWNERSHIP, shadow, Worker integrity, formato de error y cabeceras frente a NestJS)
         run: pnpm test:parity
 
+      - name: Validar empaquetado Wrangler dry-run por Worker (E0-06 / M1-09)
+        run: pnpm check:workers:dry-run
+
+      - name: Verificar preparación de corte real y salud de Workers (E0-07)
+        run: node scripts/verify-cutover-readiness.mjs
+
       - name: Pruebas de la carga piloto (cliente pg simulado, sin base de datos)
         run: pnpm test:piloto
 

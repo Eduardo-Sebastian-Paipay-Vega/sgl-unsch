@@ -13,6 +13,7 @@ const API_BASE_URL =
 export class ApiClientError extends Error {
   public readonly traceId?: string;
   public readonly retryAfterSeconds?: number;
+  public readonly code?: string;
 
   constructor(
     public readonly statusCode: number,
@@ -31,6 +32,7 @@ export class ApiClientError extends Error {
     this.name = 'ApiClientError';
     this.traceId = options?.traceId ?? errorDetails.correlationId;
     this.retryAfterSeconds = options?.retryAfterSeconds;
+    this.code = errorDetails.code;
   }
 }
 

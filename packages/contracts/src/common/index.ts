@@ -130,11 +130,147 @@ export interface InstitutionBrandingConfig {
   colors: InstitutionColorsConfig;
 }
 
+export type AuditActionCode = string;
+
+export type AuditActionFamily = 'CREATE' | 'UPDATE' | 'DELETE' | 'APPROVE' | 'AUTH' | 'OTHER';
+
+/**
+ * Catálogo de códigos de acción de dominio registrados en `auditoria_eventos`
+ * por `apps/api` e `infra/cloudflare/workers/*`. Se usa como sugerencia de filtro
+ * sin restringir futuras acciones (`AuditActionCode = string`).
+ */
+export const KNOWN_AUDIT_ACTION_CODES = [
+  'ABRIR_SESION_PRACTICA',
+  'ACCESS_DENIED',
+  'ACTUALIZAR_LAYOUT_2D',
+  'ASSIGN_INCIDENT',
+  'ASSIGN_LAB_CUSTODIAN',
+  'CERRAR_SESION_PRACTICA',
+  'CHANGE_ASSET_STATE',
+  'CHANGE_USER_STATUS',
+  'CONFIRM_BULK_IMPORT',
+  'CORRECTIVE_MAINTENANCE',
+  'CREATE_ANONYMOUS_QR_INCIDENT',
+  'CREATE_ASSET',
+  'CREATE_FACULTY',
+  'CREATE_GUIDED_INCIDENT',
+  'CREATE_INCIDENT',
+  'CREATE_LABORATORY',
+  'CREATE_SCHOOL',
+  'CREATE_USER',
+  'DECOMMISSION_AUTHORIZE',
+  'DECOMMISSION_OPINION',
+  'DECOMMISSION_REQUEST',
+  'DESPACHAR_INSUMO_SESION',
+  'DISPATCH_KIT_LOAN',
+  'EXECUTE_PREVENTIVE',
+  'GENERAR_DOSSIER_ACREDITACION',
+  'INCIDENT_CONFORMITY_CLOSE',
+  'INCIDENT_REOPEN',
+  'INSPECT_SST_DEVICE',
+  'JIT_PROVISION_USER',
+  'KARDEX_MOVEMENT',
+  'KARDEX_MOVEMENT_PEPS',
+  'LANDING_IMAGEN_REEMPLAZADA',
+  'LANDING_IMAGEN_RESTAURADA',
+  'LANDING_ITEMS_REORDENADOS',
+  'LANDING_ITEM_ACTUALIZADO',
+  'LANDING_ITEM_ARCHIVO_REEMPLAZADO',
+  'LANDING_ITEM_CREADO',
+  'LANDING_ITEM_ELIMINADO',
+  'LOAN_CREATE',
+  'LOAN_RETURN',
+  'LOGIN_SUCCESS',
+  'LOGOUT',
+  'MATRICULAR_PUESTO_PRACTICA',
+  'MEF_RECONCILIATION',
+  'PASSWORD_RESET_COMPLETED',
+  'PASSWORD_RESET_REQUESTED',
+  'RECORD_DIAGNOSTIC',
+  'REMOVE_LAB_CUSTODIAN',
+  'RETURN_KIT_LOAN',
+  'SCHEDULE_PREVENTIVE',
+  'TRANSFER_APPROVE',
+  'TRANSFER_CANCEL',
+  'TRANSFER_RECEIVE',
+  'TRANSFER_REQUEST',
+  'TRANSITION_INCIDENT_STATE',
+  'UPDATE_ASSET',
+  'UPDATE_ASSET_LOCATION',
+  'UPDATE_FACULTY',
+  'UPDATE_LABORATORY',
+  'UPDATE_SCHOOL',
+  'UPDATE_USER',
+  'UPSERT_LAB_TYPE_SCHEMA',
+  'VERIFY_SST_EPP'
+] as const;
+
+export function classifyAuditActionFamily(accion: string): AuditActionFamily {
+  const code = String(accion ?? '').trim().toUpperCase();
+  if (!code) return 'OTHER';
+  if (
+    code.startsWith('CREATE') ||
+    code.startsWith('ABRIR_') ||
+    code.startsWith('GENERAR_') ||
+    code.startsWith('JIT_PROVISION_') ||
+    code.startsWith('SCHEDULE_') ||
+    code === 'LOAN_CREATE'
+  ) {
+    return 'CREATE';
+  }
+  if (
+    code.startsWith('DELETE') ||
+    code.startsWith('REMOVE_') ||
+    code.startsWith('DECOMMISSION_') ||
+    code === 'TRANSFER_CANCEL' ||
+    code === 'ACCESS_DENIED'
+  ) {
+    return 'DELETE';
+  }
+  if (
+    code.startsWith('APPROVE') ||
+    code.endsWith('_APPROVE') ||
+    code.endsWith('_AUTHORIZE') ||
+    code.startsWith('CONFIRM_') ||
+    code.startsWith('VERIFY_') ||
+    code.startsWith('INSPECT_') ||
+    code === 'MEF_RECONCILIATION'
+  ) {
+    return 'APPROVE';
+  }
+  if (code.startsWith('LOGIN') || code.startsWith('LOGOUT') || code.startsWith('PASSWORD_RESET_')) {
+    return 'AUTH';
+  }
+  if (
+    code.startsWith('UPDATE') ||
+    code.startsWith('ACTUALIZAR_') ||
+    code.startsWith('CHANGE_') ||
+    code.startsWith('UPSERT_') ||
+    code.startsWith('TRANSITION_') ||
+    code.startsWith('ASSIGN_') ||
+    code.startsWith('RECORD_') ||
+    code.startsWith('CORRECTIVE_') ||
+    code.startsWith('EXECUTE_') ||
+    code.startsWith('DESPACHAR_') ||
+    code.startsWith('DISPATCH_') ||
+    code.startsWith('MATRICULAR_') ||
+    code.startsWith('RETURN_') ||
+    code.startsWith('CERRAR_') ||
+    code.startsWith('KARDEX_') ||
+    code === 'LOAN_RETURN' ||
+    code === 'TRANSFER_REQUEST' ||
+    code === 'TRANSFER_RECEIVE'
+  ) {
+    return 'UPDATE';
+  }
+  return 'OTHER';
+}
+
 export interface AuditLogEntryDto {
   id: string;
   usuarioId?: string | null;
   actorSistema?: string | null;
-  accion: string;
+  accion: AuditActionCode;
   entidad: string;
   entidadId?: string | null;
   detalles: Record<string, unknown>;

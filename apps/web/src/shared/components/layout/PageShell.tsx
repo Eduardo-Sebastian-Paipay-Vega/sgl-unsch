@@ -1,9 +1,11 @@
 'use client';
 
 import React from 'react';
+import { ScreenErrorBoundary } from '@/shared/system-states/ScreenErrorBoundary';
 
 export interface PageShellProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: 'default' | 'viewport';
+  withErrorBoundary?: boolean;
   children: React.ReactNode;
 }
 
@@ -17,6 +19,7 @@ export interface PageShellProps extends React.HTMLAttributes<HTMLDivElement> {
  */
 export function PageShell({
   variant = 'default',
+  withErrorBoundary = true,
   className = '',
   children,
   ...rest
@@ -28,7 +31,7 @@ export function PageShell({
 
   return (
     <div className={`${baseClass} ${className}`.trim()} {...rest}>
-      {children}
+      {withErrorBoundary ? <ScreenErrorBoundary>{children}</ScreenErrorBoundary> : children}
     </div>
   );
 }

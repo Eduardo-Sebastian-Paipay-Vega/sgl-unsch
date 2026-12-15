@@ -14,6 +14,7 @@
 | [Anexo B](ANEXO_B_COMPATIBILIDAD_NODE_A_WORKERS.md) | Dependencias de NestJS/Node que no portan a Workers y su reemplazo |
 | [Anexo C](ANEXO_C_ESTRATEGIA_DE_PRUEBAS_Y_PARIDAD.md) | Estrategia de pruebas, paridad diferencial y evidencias |
 | [Anexo D](ANEXO_D_RUNBOOK_CORTE_Y_REVERSION.md) | Runbook de corte por ruta, reversión, incidentes y retiro |
+| [Plan de Ejecución](PLAN_EJECUCION_MIGRACION_WORKERS.md) | `SGL-UNSCH-PLN-MIG-002`: secuencia ejecutable E0–E9, 133 rutas pendientes por ola y cambios de frontend |
 
 > [!NOTE]
 > **Relación con documentos existentes.** Este plan **no reemplaza** la visión de [`ADR_CLOUD_EVOLUTION.md`](ADR_CLOUD_EVOLUTION.md), [`TARGET_ARCHITECTURE.md`](TARGET_ARCHITECTURE.md) ni [`ADR-004`](../adr/ADR-004-plataforma-cloudflare.md): **ejecuta y corrige** la Fase 3 de [`MIGRATION_ROADMAP.md`](MIGRATION_ROADMAP.md) y las tareas IMP-14 a IMP-17 de [`PLAN_IMPLEMENTACION_CLOUD_SERVERLESS.md`](PLAN_IMPLEMENTACION_CLOUD_SERVERLESS.md), que figuran como «Hecho (código + tests)» pero, medidas contra el código, solo cubren una fracción de la superficie de NestJS (ver §2).

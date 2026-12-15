@@ -71,3 +71,40 @@ test('cabeceras de seguridad: idénticas a las que emite helmet con la configura
   const expected = Object.fromEntries(Object.entries(SECURITY_HEADERS).map(([k, v]) => [k.toLowerCase(), v]));
   assert.deepEqual(expected, headers);
 });
+
+const WORKER_401_PROBES = [
+  ['integrity', 'infra/cloudflare/workers/integrity/src/index.ts', '/api/v1/integrity/audit-logs'],
+  ['identity', 'infra/cloudflare/workers/identity/src/index.ts', '/api/v1/auth/me'],
+  ['assets', 'infra/cloudflare/workers/assets/src/index.ts', '/api/v1/catalogos/categorias'],
+  ['support', 'infra/cloudflare/workers/support/src/index.ts', '/api/v1/metrologia/calibraciones'],
+  ['analytics', 'infra/cloudflare/workers/analytics/src/index.ts', '/api/v1/auditoria/consistencia'],
+  ['academic', 'infra/cloudflare/workers/academic/src/index.ts', '/api/v1/academico/reservas']
+];
+
+const fakeSessionDo = {
+  idFromName: (n) => n,
+  get: () => ({ fetch: async () => Response.json({ active: false }) })
+};
+
+for (const [name, entry, routePath] of WORKER_401_PROBES) {
+  test(`E0-02 formato de error único en Worker ${name}: 401 idéntico a NestJS (type: about:blank)`, async () => {
+    const mod = await bundleImport(entry);
+    const res = await mod.default.fetch(
+      new Request(`https://api.test${routePath}`, { headers: { 'x-correlation-id': 'cid-e0-02' } }),
+      { DEFAULT_TENANT_ID: '00000000-0000-4000-8000-000000000001', SESSION_DO: fakeSessionDo },
+      { waitUntil() {} }
+    );
+    assert.equal(res.status, 401);
+    assert.equal(res.headers.get('content-type'), 'application/problem+json');
+    const body = await res.json();
+    const expected = strip(
+      N(
+        new nestCommon.UnauthorizedException({ code: 'AUTH_SESSION_REQUIRED', message: 'Sesión institucional requerida' }),
+        routePath,
+        'cid-e0-02'
+      )
+    );
+    assert.deepEqual(strip(body), expected);
+    assert.equal(body.type, 'about:blank');
+  });
+}

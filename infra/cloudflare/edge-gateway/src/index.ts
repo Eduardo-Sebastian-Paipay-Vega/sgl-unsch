@@ -7,8 +7,10 @@ import { eventToNotification, parseNotificationMessage } from '../../workers/not
 import { handleLandingMediaRequest, LANDING_MEDIA_PATH_PREFIX } from './landing-media-handler';
 import { runLandingPurge, type PurgeBucket } from './landing-media-purge';
 import { ownershipEnabled, resolveOwnedRoute, tagResponse, type OwnedRouteEnv } from './owned-route';
+import { ROUTE_CATALOG, type CatalogOwner } from './route-table.generated';
 
 export { LabRoomDO, SessionDO };
+export { clearOwnershipCache } from './owned-route';
 
 interface DoNamespaceLike {
   idFromName(name: string): unknown;
@@ -54,96 +56,63 @@ export interface Env extends OwnedRouteEnv {
   ON_5XX_ALERT?: (alert: Record<string, unknown>) => void | Promise<void>;
 }
 
-export function resolveDomainService(pathname: string, method: string, env: Env): FetcherLike | undefined {
-  // Reglas específicas primero para evitar colisiones de prefijos
-  if (pathname.startsWith('/api/v1/auditoria/consistencia')) {
-    return env.ANALYTICS_SVC;
-  }
-  if (/^\/api\/v1\/laboratorios\/[^/]+\/layout$/.test(pathname)) {
-    return env.ANALYTICS_SVC;
-  }
-  if (
-    /^\/api\/v1\/laboratorios\/[^/]+\/estaciones$/.test(pathname) ||
-    pathname === '/api/v1/laboratorios/muestras/custodia'
-  ) {
-    return env.ASSETS_SVC;
-  }
-  if (pathname.startsWith('/api/v1/prestamos/kits')) {
-    return env.SUPPORT_SVC;
-  }
+interface CompiledCatalogEntry {
+  method: string;
+  key: string;
+  owner: CatalogOwner;
+  workerImplemented: boolean;
+  regex: RegExp;
+  literals: number;
+}
 
-  if (
-    pathname === '/health/ready' ||
-    pathname === '/api/v1/health' ||
-    pathname.startsWith('/api/v1/auditoria') ||
-    pathname.startsWith('/api/v1/integrity/')
-  ) {
-    return env.INTEGRITY_SVC;
+const CATALOG_ENTRIES: CompiledCatalogEntry[] = [
+  ...ROUTE_CATALOG,
+  ['POST', '/api/v1/telemetria/lecturas', 'assets', true] as const
+]
+  .map(([method, pattern, owner, workerImplemented]) => {
+    const source = pattern
+      .split('/')
+      .map((seg) => (/^\{.+\}$/.test(seg) ? '[^/]+' : seg.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+      .join('/');
+    return {
+      method: method.toUpperCase(),
+      key: `${method.toUpperCase()} ${pattern}`,
+      owner,
+      workerImplemented,
+      regex: new RegExp(`^${source}/?$`),
+      literals: pattern.split('/').filter((s) => s && !/^\{.+\}$/.test(s)).length
+    };
+  })
+  .sort((a, b) => b.literals - a.literals);
+
+export function resolveCatalogEntry(pathname: string, method: string): CompiledCatalogEntry | undefined {
+  const m = method.toUpperCase();
+  return CATALOG_ENTRIES.find((item) => item.method === m && item.regex.test(pathname));
+}
+
+function serviceForOwner(owner: CatalogOwner, env: Env): FetcherLike | undefined {
+  switch (owner) {
+    case 'identity':
+      return env.IDENTITY_SVC;
+    case 'assets':
+      return env.ASSETS_SVC;
+    case 'support':
+      return env.SUPPORT_SVC;
+    case 'analytics':
+      return env.ANALYTICS_SVC;
+    case 'integrity':
+      return env.INTEGRITY_SVC;
+    case 'academic':
+      return env.ACADEMIC_SVC;
+    default:
+      return undefined;
   }
-  if (
-    pathname.startsWith('/api/v1/auth/') ||
-    pathname.startsWith('/api/v1/usuarios') ||
-    pathname.startsWith('/api/v1/facultades') ||
-    pathname.startsWith('/api/v1/escuelas') ||
-    pathname.startsWith('/api/v1/laboratorios') ||
-    pathname.startsWith('/api/v1/integracion/academica/')
-  ) {
-    return env.IDENTITY_SVC;
-  }
-  if (
-    (method === 'GET' && pathname.startsWith('/api/v1/public/activos/qr/')) ||
-    pathname.startsWith('/api/v1/activos') ||
-    pathname.startsWith('/api/v1/catalogos/') ||
-    pathname.startsWith('/api/v1/telemetria/') ||
-    pathname.startsWith('/api/v1/configuracion/') ||
-    pathname.startsWith('/api/v1/patrimonio/') ||
-    pathname.startsWith('/api/v1/materiales/') ||
-    pathname.startsWith('/api/v1/estaciones/') ||
-    pathname.startsWith('/api/v1/traslados') ||
-    pathname.startsWith('/api/v1/bajas') ||
-    pathname.startsWith('/api/v1/prestamos') ||
-    pathname.startsWith('/api/v1/garantias') ||
-    pathname.startsWith('/api/v1/software/') ||
-    pathname.startsWith('/api/v1/inventario/') ||
-    pathname.startsWith('/api/v1/topologia/') ||
-    pathname.startsWith('/api/v1/gestion-ambiental/') ||
-    pathname.startsWith('/api/v1/muestras/')
-  ) {
-    return env.ASSETS_SVC;
-  }
-  if (
-    (method === 'POST' && pathname.startsWith('/api/v1/public/activos/qr/') && pathname.endsWith('/incidencias')) ||
-    pathname.startsWith('/api/v1/incidencias') ||
-    pathname.startsWith('/api/v1/mantenimientos') ||
-    pathname.startsWith('/api/v1/evidencias') ||
-    pathname.startsWith('/api/v1/sst/') ||
-    pathname.startsWith('/api/v1/metrologia/') ||
-    pathname.startsWith('/api/v1/instrumentos/') ||
-    pathname.startsWith('/api/v1/mantenimiento/') ||
-    pathname.startsWith('/api/v1/conocimiento/')
-  ) {
-    return env.SUPPORT_SVC;
-  }
-  if (
-    pathname.startsWith('/api/v1/analytics/') ||
-    pathname.startsWith('/api/v1/analitica/') ||
-    pathname.startsWith('/api/v1/dashboard/') ||
-    pathname.startsWith('/api/v1/reportes/') ||
-    pathname.startsWith('/api/v1/exportacion/') ||
-    pathname.startsWith('/api/v1/calidad/') ||
-    pathname.startsWith('/api/v1/iot/')
-  ) {
-    return env.ANALYTICS_SVC;
-  }
-  if (
-    pathname.startsWith('/api/v1/academico/') ||
-    pathname.startsWith('/api/v1/open-lab/') ||
-    pathname.startsWith('/api/v1/estudiantes/open-lab/') ||
-    pathname.startsWith('/api/v1/investigacion/')
-  ) {
-    return env.ACADEMIC_SVC;
-  }
-  return undefined;
+}
+
+export function resolveDomainService(pathname: string, method: string, env: Env): FetcherLike | undefined {
+  const entry = resolveCatalogEntry(pathname, method);
+  if (!entry || entry.owner === 'edge') return undefined;
+  return serviceForOwner(entry.owner, env);
 }
 
 interface QueueMessage {
@@ -186,21 +155,37 @@ function isAuthorizedInternal(request: Request, env: Env): boolean {
 async function forwardToOrigin<CfHostMetadata, Cf>(targetUrl: string, req: Request<CfHostMetadata, Cf>): Promise<Response> {
   const method = req.method.toUpperCase();
   const hasBody = method !== 'GET' && method !== 'HEAD';
-  const body = hasBody ? await req.arrayBuffer() : undefined;
+  // G-05: reenviar cuerpo en streaming sin bufferizar todo en memoria ni clonar.
   return fetch(targetUrl, {
     method,
     headers: req.headers,
-    body: body && body.byteLength > 0 ? body : undefined,
-    redirect: 'manual'
-  });
+    body: hasBody ? req.body : undefined,
+    redirect: 'manual',
+    ...(hasBody ? { duplex: 'half' } : {})
+  } as RequestInit);
 }
+
+function withGatewayMeta(
+  res: Response,
+  meta: { servedBy: string; mode: string; routeKey?: string; fallback?: boolean }
+): Response {
+  const tagged = tagResponse(res, meta.servedBy, meta.mode);
+  if (tagged.status === 101) return tagged;
+  if (meta.routeKey) tagged.headers.set('X-Internal-Route-Key', meta.routeKey);
+  if (meta.fallback) tagged.headers.set('X-Internal-Fallback', '1');
+  return tagged;
+}
+
+const SAFE_READ_METHODS = new Set(['GET', 'HEAD']);
 
 const worker = {
   async fetch(incomingRequest: Request, env: Env, execCtx?: { waitUntil(p: Promise<unknown>): void }): Promise<Response> {
-    // Etiquetas de trazabilidad (`X-Served-By`, `X-Route-Mode`) solo cuando la tabla de propiedad está activa.
-    let routeTag: { servedBy: string; mode: string } | undefined;
     const response = await withEdgeObservability('edge-gateway', incomingRequest, env, async (observedRequest) => {
       const url = new URL(observedRequest.url);
+      const method = observedRequest.method.toUpperCase();
+      const catalogEntry = resolveCatalogEntry(url.pathname, method);
+      const routeKey = catalogEntry?.key ?? `${method} ${url.pathname}`;
+
       const rawHost = observedRequest.headers.get('x-forwarded-host') ?? observedRequest.headers.get('host') ?? url.hostname;
       const subdomain = extractTenantSubdomain(rawHost, observedRequest.headers.get('x-tenant-subdomain'));
       let request = observedRequest;
@@ -215,11 +200,14 @@ const worker = {
 
     // 1. Sonda de liveness en el Edge (RF-040)
     if (request.method === 'GET' && url.pathname === '/health/live') {
-      return Response.json({
-        status: 'ok',
-        runtime: 'cloudflare-worker',
-        timestamp: new Date().toISOString()
-      });
+      return withGatewayMeta(
+        Response.json({
+          status: 'ok',
+          runtime: 'cloudflare-worker',
+          timestamp: new Date().toISOString()
+        }),
+        { servedBy: 'edge', mode: 'worker', routeKey }
+      );
     }
 
     // 2. Puerta interna hacia SessionDO (autenticada con X-Edge-Secret, IMP-08)
@@ -279,11 +267,15 @@ const worker = {
 
     // 4a. Imágenes públicas del landing desde R2, sin pasar por el Container (lectura anónima, solo `public/landing/`)
     if (url.pathname.startsWith(LANDING_MEDIA_PATH_PREFIX)) {
-      return handleLandingMediaRequest(request, env);
+      return withGatewayMeta(await handleLandingMediaRequest(request, env), {
+        servedBy: 'edge',
+        mode: 'worker',
+        routeKey
+      });
     }
 
     // 4a'. Tabla de propiedad `ROUTE_OWNERSHIP` (M1-05). Desactivada por defecto: sin la bandera se conserva el
-    // enrutamiento heredado por prefijo y ningún despliegue mueve tráfico. Con la bandera, cualquier fallo ⇒ `nest`.
+    // enrutamiento del catálogo estático y ningún despliegue mueve tráfico. Con la bandera, cualquier fallo ⇒ `nest`.
     if (ownershipEnabled(env)) {
       const owned = await resolveOwnedRoute(request, env, {
         services: {
@@ -306,73 +298,62 @@ const worker = {
         },
         waitUntil: execCtx ? (p) => execCtx.waitUntil(p) : undefined
       });
-      routeTag = { servedBy: owned.servedBy, mode: owned.decision.mode };
-      if (owned.response) return owned.response;
+      if (owned.response) {
+        return withGatewayMeta(owned.response, {
+          servedBy: owned.servedBy,
+          mode: owned.decision.mode,
+          routeKey: owned.decision.key ?? routeKey
+        });
+      }
+      if (env.ORIGIN_API_SERVICE) {
+        return withGatewayMeta(await env.ORIGIN_API_SERVICE.fetch(request), {
+          servedBy: owned.servedBy,
+          mode: owned.decision.mode,
+          routeKey: owned.decision.key ?? routeKey,
+          fallback: owned.decision.mode !== 'nest'
+        });
+      }
+      if (env.ORIGIN_API_URL) {
+        return withGatewayMeta(await forwardToOrigin(`${env.ORIGIN_API_URL}${url.pathname}${url.search}`, request), {
+          servedBy: owned.servedBy,
+          mode: owned.decision.mode,
+          routeKey: owned.decision.key ?? routeKey,
+          fallback: owned.decision.mode !== 'nest'
+        });
+      }
+      return withGatewayMeta(
+        Response.json({ success: false, code: 'ORIGIN_API_NOT_CONFIGURED', error: 'El origen NestJS no está configurado' }, { status: 503 }),
+        { servedBy: 'nest', mode: owned.decision.mode, routeKey: owned.decision.key ?? routeKey }
+      );
     }
 
-    // 4b. Strangler Fig: delega a Workers de dominio vía Service Bindings si están conectados (IMP-14..17)
-    const domainSvc = ownershipEnabled(env) ? undefined : resolveDomainService(url.pathname, request.method.toUpperCase(), env);
-    if (domainSvc) {
-      const fallbackClone = env.ORIGIN_API_URL || env.ORIGIN_API_SERVICE ? request.clone() : null;
+    // 4b. Strangler Fig sobre catálogo método+patrón (G-01..G-05): decide destino antes de leer el cuerpo y sin `request.clone()`.
+    const hasOrigin = Boolean(env.ORIGIN_API_SERVICE || env.ORIGIN_API_URL);
+    const domainSvc = catalogEntry && catalogEntry.owner !== 'edge' ? serviceForOwner(catalogEntry.owner, env) : undefined;
+    const shouldInvokeWorker = Boolean(
+      domainSvc && (catalogEntry?.workerImplemented || !hasOrigin)
+    );
+    if (shouldInvokeWorker && domainSvc) {
       const workerRes = await domainSvc.fetch(request);
-      if (workerRes.status === 404 && workerRes.headers.get('x-strangler-unhandled') === '1' && fallbackClone) {
-        if (env.ORIGIN_API_SERVICE) return env.ORIGIN_API_SERVICE.fetch(fallbackClone);
-        if (env.ORIGIN_API_URL) return forwardToOrigin(`${env.ORIGIN_API_URL}${url.pathname}${url.search}`, fallbackClone);
-      }
       if (workerRes.status === 404 && workerRes.headers.get('x-strangler-unhandled') === '1') {
-        return Response.json({ success: false, code: 'ORIGIN_API_NOT_CONFIGURED', error: 'La ruta requiere el origen NestJS, que no está configurado' }, { status: 503 });
+        if (hasOrigin && SAFE_READ_METHODS.has(method)) {
+          const retryReq = new Request(request.url, { method, headers: request.headers });
+          const originRes = env.ORIGIN_API_SERVICE
+            ? await env.ORIGIN_API_SERVICE.fetch(retryReq)
+            : await forwardToOrigin(`${env.ORIGIN_API_URL}${url.pathname}${url.search}`, retryReq);
+          return withGatewayMeta(originRes, { servedBy: 'nest', mode: 'worker', routeKey, fallback: true });
+        }
+        if (!hasOrigin) {
+          return withGatewayMeta(
+            Response.json(
+              { success: false, code: 'ORIGIN_API_NOT_CONFIGURED', error: 'La ruta requiere el origen NestJS, que no está configurado' },
+              { status: 503 }
+            ),
+            { servedBy: 'nest', mode: 'worker', routeKey }
+          );
+        }
       }
-      return workerRes;
-    }
-
-    // 5. Reporte anónimo y directo de avería vía QR público (P-02, RF-047 / RF-059)
-    if (
-      request.method === 'POST' &&
-      ((url.pathname.startsWith('/api/v1/public/activos/qr/') && url.pathname.endsWith('/incidencias')) ||
-        (url.pathname.startsWith('/api/v1/public/qr/') && url.pathname.endsWith('/incidencias')))
-    ) {
-      const body = (await request.clone().json().catch(() => null)) as {
-        tituloFalla?: string;
-        descripcion?: string;
-      } | null;
-      if (!body?.tituloFalla || !body?.descripcion) {
-        return Response.json(
-          { success: false, error: 'Se requiere tituloFalla y descripcion para el reporte anónimo' },
-          { status: 400 }
-        );
-      }
-      if (env.ORIGIN_API_SERVICE) return env.ORIGIN_API_SERVICE.fetch(request);
-      if (env.ORIGIN_API_URL) {
-        return forwardToOrigin(`${env.ORIGIN_API_URL}${url.pathname}${url.search}`, request);
-      }
-      return Response.json({ success: false, code: 'ORIGIN_API_NOT_CONFIGURED', error: 'El reporte requiere una API configurada' }, { status: 503 });
-    }
-
-    // 6. Auto-registro automático (JIT) para docentes y estudiantes @unsch.edu.pe (P-03)
-    if (request.method === 'POST' && url.pathname === '/api/v1/auth/jit') {
-      const body = (await request.clone().json().catch(() => null)) as {
-        email?: string;
-        rolSolicitado?: string;
-      } | null;
-      const email = body?.email?.trim().toLowerCase() ?? '';
-      const allowedSuffix = `@${env.ALLOWED_JIT_DOMAIN.toLowerCase()}`;
-      if (!email.endsWith(allowedSuffix)) {
-        return Response.json(
-          { success: false, error: `Solo se permite auto-registro con correo ${allowedSuffix}` },
-          { status: 403 }
-        );
-      }
-      if (body?.rolSolicitado !== 'DOCENTE' && body?.rolSolicitado !== 'ESTUDIANTE') {
-        return Response.json(
-          { success: false, error: 'El auto-registro JIT solo admite roles DOCENTE o ESTUDIANTE' },
-          { status: 400 }
-        );
-      }
-      if (env.ORIGIN_API_SERVICE) return env.ORIGIN_API_SERVICE.fetch(request);
-      if (env.ORIGIN_API_URL) {
-        return forwardToOrigin(`${env.ORIGIN_API_URL}${url.pathname}${url.search}`, request);
-      }
-      return Response.json({ success: false, code: 'ORIGIN_API_NOT_CONFIGURED', error: 'El registro JIT requiere el origen NestJS' }, { status: 503 });
+      return withGatewayMeta(workerRes, { servedBy: 'worker', mode: 'worker', routeKey });
     }
 
     // 7. WebSocket en vivo por laboratorio: ruta canónica `/ws/v1/laboratorios/{id}` (IMP-11, RF-036)
@@ -410,14 +391,23 @@ const worker = {
     }
 
     // 8. Proxy transparente al origen NestJS durante la transición de Fase 1–3
-    if (env.ORIGIN_API_SERVICE) return env.ORIGIN_API_SERVICE.fetch(request);
+    if (env.ORIGIN_API_SERVICE) {
+      return withGatewayMeta(await env.ORIGIN_API_SERVICE.fetch(request), { servedBy: 'nest', mode: 'nest', routeKey });
+    }
     if (env.ORIGIN_API_URL) {
-      return forwardToOrigin(`${env.ORIGIN_API_URL}${url.pathname}${url.search}`, request);
+      return withGatewayMeta(await forwardToOrigin(`${env.ORIGIN_API_URL}${url.pathname}${url.search}`, request), {
+        servedBy: 'nest',
+        mode: 'nest',
+        routeKey
+      });
     }
 
-    return Response.json({ success: false, code: 'ORIGIN_API_NOT_CONFIGURED', error: 'El origen NestJS no está configurado' }, { status: 503 });
+    return withGatewayMeta(
+      Response.json({ success: false, code: 'ORIGIN_API_NOT_CONFIGURED', error: 'El origen NestJS no está configurado' }, { status: 503 }),
+      { servedBy: 'nest', mode: 'nest', routeKey }
+    );
     });
-    return routeTag ? tagResponse(response, routeTag.servedBy, routeTag.mode) : response;
+    return response;
   },
 
   /** Consumidor idempotente de Cloudflare Queues (entrega at-least-once, IMP-09). */

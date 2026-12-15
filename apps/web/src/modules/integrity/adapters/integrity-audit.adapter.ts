@@ -15,7 +15,7 @@
  * La autorización real la decide la API (`@Roles(ADMIN)`); el rol que reciben los métodos
  * solo se conserva por compatibilidad de firma.
  */
-import type { AuditLogDetailDto, AuditLogEntryDto, PaginatedResult, UserRole } from '@sgl-unsch/contracts';
+import type { AuditActionCode, AuditLogDetailDto, AuditLogEntryDto, PaginatedResult, UserRole } from '@sgl-unsch/contracts';
 import { apiFetch, toQuery } from '@/shared/api/client';
 import { DeferredFeatureError, isAbortError, normalizeApiError } from '@/shared/api/errors';
 import { getCurrentSession } from '@/shared/session/session-store';
@@ -37,7 +37,7 @@ export type IntegritySimulationMode =
   | '403'
   | 'overflow';
 
-export type AuditActionType = 'CREATE' | 'UPDATE' | 'DELETE' | 'LOGIN' | 'LOGOUT';
+export type AuditActionType = AuditActionCode;
 
 export class IntegrityAdapterError extends Error {
   readonly status: number;
@@ -167,7 +167,7 @@ function mapAuditEntry(row: AuditLogEntryDto | AuditLogDetailDto): AuditLogEntry
     actorEmail: null,
     actorSistema: row.actorSistema ?? null,
     // La API registra acciones de dominio (p. ej. `ACTUALIZAR_LAYOUT_2D`); se muestran tal cual.
-    accion: row.accion as AuditActionType,
+    accion: String(row.accion ?? ''),
     entidad: row.entidad,
     entidadId: row.entidadId ?? '',
     direccionIp: row.direccionIp ?? '',
@@ -217,7 +217,7 @@ export const integrityAuditAdapter = {
   async listAuditLogs(
     params: {
       entidad?: string;
-      accion?: AuditActionType | 'TODAS';
+      accion?: AuditActionCode | 'TODAS';
       query?: string;
       fechaInicio?: string;
       fechaFin?: string;
@@ -227,9 +227,10 @@ export const integrityAuditAdapter = {
     },
     _role: CanonicalRole
   ): Promise<{ items: AuditLogEntryDTO[]; total: number }> {
+    const trimmedAccion = params.accion?.trim();
     const query = toQuery({
       entidad: params.entidad && params.entidad !== 'TODAS' ? params.entidad : undefined,
-      accion: params.accion && params.accion !== 'TODAS' ? params.accion : undefined,
+      accion: trimmedAccion && trimmedAccion !== 'TODAS' ? trimmedAccion : undefined,
       correlationId: params.query?.trim() || undefined,
       fechaDesde: params.fechaInicio,
       fechaHasta: params.fechaFin,

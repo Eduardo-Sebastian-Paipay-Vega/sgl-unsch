@@ -59,18 +59,21 @@ const {
   InvalidTenantError
 } = loadTsModule('infra/cloudflare/shared/hyperdrive-db.ts');
 const { getOrLoadCatalog, invalidateCatalog } = loadTsModule('infra/cloudflare/shared/kv-catalog-cache.ts');
-// El Worker integrity usa Hono + núcleos del monorepo (M1): se empaqueta con esbuild en lugar de transpilar a mano.
+// Los 6 Workers de dominio usan Hono + @sgl-unsch/core-kernel (E0-02): se empaquetan con esbuild.
 const integrityWorker = (await bundleImport('infra/cloudflare/workers/integrity/src/index.ts')).default;
-const identityWorker = loadTsModule('infra/cloudflare/workers/identity/src/index.ts').default;
-const { resolveEffectiveLabCapacity } = loadTsModule('infra/cloudflare/workers/identity/src/index.ts');
-const assetsWorker = loadTsModule('infra/cloudflare/workers/assets/src/index.ts').default;
+const identityMod = await bundleImport('infra/cloudflare/workers/identity/src/index.ts');
+const identityWorker = identityMod.default;
+const { resolveEffectiveLabCapacity } = identityMod;
+const assetsMod = await bundleImport('infra/cloudflare/workers/assets/src/index.ts');
+const assetsWorker = assetsMod.default;
 const { validateWorkerAssetTransition } = loadTsModule('infra/cloudflare/workers/assets/src/state-machine.ts');
-const supportWorker = loadTsModule('infra/cloudflare/workers/support/src/index.ts').default;
+const supportMod = await bundleImport('infra/cloudflare/workers/support/src/index.ts');
+const supportWorker = supportMod.default;
 const { assertWorkerIncidentTransition, computeWorkerTriagePriority } = loadTsModule(
   'infra/cloudflare/workers/support/src/policies.ts'
 );
-const analyticsWorker = loadTsModule('infra/cloudflare/workers/analytics/src/index.ts').default;
-const academicWorker = loadTsModule('infra/cloudflare/workers/academic/src/index.ts').default;
+const analyticsWorker = (await bundleImport('infra/cloudflare/workers/analytics/src/index.ts')).default;
+const academicWorker = (await bundleImport('infra/cloudflare/workers/academic/src/index.ts')).default;
 const edgeGateway = loadTsModule('infra/cloudflare/edge-gateway/src/index.ts').default;
 
 const TENANT_ID = '00000000-0000-4000-8000-000000000001';
@@ -452,7 +455,7 @@ async function run() {
       ACADEMIC_SVC: makeSvc('academic')
     };
 
-    await edgeGateway.fetch(new Request('https://edge/api/v1/auditoria'), env);
+    await edgeGateway.fetch(new Request('https://edge/api/v1/integrity/audit-logs'), env);
     await edgeGateway.fetch(new Request('https://edge/api/v1/auditoria/consistencia'), env);
     await edgeGateway.fetch(new Request('https://edge/api/v1/laboratorios'), env);
     await edgeGateway.fetch(new Request('https://edge/api/v1/laboratorios/lab-1/layout'), env);
@@ -462,7 +465,7 @@ async function run() {
     await edgeGateway.fetch(new Request('https://edge/api/v1/prestamos'), env);
     await edgeGateway.fetch(new Request('https://edge/api/v1/prestamos/kits'), env);
     await edgeGateway.fetch(new Request('https://edge/api/v1/exportacion/activos'), env);
-    await edgeGateway.fetch(new Request('https://edge/api/v1/open-lab/reservas', { method: 'POST' }), env);
+    await edgeGateway.fetch(new Request('https://edge/api/v1/estudiantes/open-lab/reservar', { method: 'POST' }), env);
     await edgeGateway.fetch(new Request('https://edge/api/v1/estudiantes/open-lab/disponibilidad'), env);
 
     assert.deepEqual(hits, [
@@ -480,15 +483,15 @@ async function run() {
       'academic'
     ]);
 
-    // Fallback Strangler Fig con X-Strangler-Unhandled: 1 preservando body POST vía request.clone()
-    let originBody = null;
+    // Fallback Strangler Fig con X-Strangler-Unhandled: 1 en GET sin usar request.clone() (G-05)
+    let originPath = null;
     const prevFetch = globalThis.fetch;
-    globalThis.fetch = async (url, init) => {
+    globalThis.fetch = async (url) => {
       if (String(url).startsWith('https://origin.unsch.local')) {
-        originBody = await new Response(init?.body).text();
+        originPath = new URL(String(url)).pathname;
         return Response.json({ fromOrigin: true });
       }
-      return prevFetch(url, init);
+      return prevFetch(url);
     };
     try {
       const fallbackEnv = {
@@ -504,16 +507,12 @@ async function run() {
         }
       };
       const fbRes = await edgeGateway.fetch(
-        new Request('https://edge/api/v1/activos/no-en-worker', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ hello: 'strangler' })
-        }),
+        new Request('https://edge/api/v1/traslados', { method: 'GET' }),
         fallbackEnv
       );
       assert.equal(fbRes.status, 200);
       assert.deepEqual(await fbRes.json(), { fromOrigin: true });
-      assert.equal(originBody, JSON.stringify({ hello: 'strangler' }));
+      assert.equal(originPath, '/api/v1/traslados');
     } finally {
       globalThis.fetch = prevFetch;
     }

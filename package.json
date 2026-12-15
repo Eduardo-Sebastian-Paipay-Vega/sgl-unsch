@@ -24,6 +24,7 @@
     "tenant:provision": "node scripts/provision-career-tenant.mjs",
     "check:requirements": "node scripts/requirements/check-matriz.mjs && node scripts/requirements/build-matriz-roles.mjs",
     "check:parity": "node scripts/cloud/paridad-rutas.mjs",
+    "check:workers:dry-run": "node scripts/cloud/dry-run-workers.mjs",
     "test:parity": "node scripts/cloud/generar-tabla-rutas.mjs --check && node scripts/cloud/generar-roles-x-operacion.mjs --check && node --test tests/parity/*.test.mjs",
     "qa:f5": "node scripts/run-live-qa-f5.mjs",
     "format": "prettier --write \"apps/*/src/**/*.{ts,tsx}\" \"packages/*/src/**/*.ts\"",

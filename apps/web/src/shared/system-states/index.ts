@@ -9,6 +9,7 @@ export { EmptyState } from './EmptyState';
 export { SuccessState } from './SuccessState';
 export { BackgroundProcessingState } from './BackgroundProcessingState';
 export { ErrorScreen } from './ErrorScreen';
+export { ScreenErrorBoundary } from './ScreenErrorBoundary';
 export { OfflineIndicator } from './OfflineIndicator';
 export { ForceUpdateGate } from './ForceUpdateGate';
 export { SystemStateRuntime } from './SystemStateRuntime';

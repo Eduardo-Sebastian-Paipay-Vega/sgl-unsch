@@ -22,7 +22,12 @@ export default function DashboardError({
       aria-label="Estado de error de vista"
       className="min-h-[60vh] flex items-center justify-center"
     >
-      <ErrorScreen code={500} traceId={error.digest} onRetry={reset} />
+      <ErrorScreen
+        code={500}
+        traceId={error.digest ?? 'ui-boundary'}
+        description="Ocurrió un problema inesperado al renderizar esta vista. Puedes reintentar o volver al inicio."
+        onRetry={reset}
+      />
     </div>
   );
 }

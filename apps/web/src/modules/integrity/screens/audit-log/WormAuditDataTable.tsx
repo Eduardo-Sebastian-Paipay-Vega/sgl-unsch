@@ -7,11 +7,9 @@ import { Paginator, type PaginatorPageChangeEvent } from 'primereact/paginator';
 import { Tag } from 'primereact/tag';
 import { Button } from 'primereact/button';
 import { Tooltip } from 'primereact/tooltip';
-import { Activity, FileCode2, KeyRound, LogOut, Pencil, PlusCircle, Trash2 } from 'lucide-react';
-import type {
-  AuditActionType,
-  AuditLogEntryDTO
-} from '@/modules/integrity/adapters/integrity-audit.adapter';
+import { Activity, CheckCircle2, FileCode2, KeyRound, Pencil, PlusCircle, Trash2 } from 'lucide-react';
+import { classifyAuditActionFamily, type AuditActionFamily } from '@sgl-unsch/contracts';
+import type { AuditLogEntryDTO } from '@/modules/integrity/adapters/integrity-audit.adapter';
 
 export interface WormAuditDataTableProps {
   items: AuditLogEntryDTO[];
@@ -23,13 +21,12 @@ export interface WormAuditDataTableProps {
   onInspectEntry: (entry: AuditLogEntryDTO) => void;
 }
 
-const ACTION_META: Record<
-  AuditActionType,
-  {
-    severity: 'success' | 'info' | 'danger' | 'warning' | 'secondary';
-    icon: React.ReactNode;
-  }
-> = {
+interface ActionTagMeta {
+  severity: 'success' | 'info' | 'danger' | 'warning' | 'secondary';
+  icon: React.ReactNode;
+}
+
+const FAMILY_META: Record<AuditActionFamily, ActionTagMeta> = {
   CREATE: {
     severity: 'success',
     icon: <PlusCircle className="w-3.5 h-3.5 mr-1" aria-hidden="true" />
@@ -42,21 +39,22 @@ const ACTION_META: Record<
     severity: 'danger',
     icon: <Trash2 className="w-3.5 h-3.5 mr-1" aria-hidden="true" />
   },
-  LOGIN: {
+  APPROVE: {
+    severity: 'success',
+    icon: <CheckCircle2 className="w-3.5 h-3.5 mr-1" aria-hidden="true" />
+  },
+  AUTH: {
     severity: 'secondary',
     icon: <KeyRound className="w-3.5 h-3.5 mr-1" aria-hidden="true" />
   },
-  LOGOUT: {
-    severity: 'warning',
-    icon: <LogOut className="w-3.5 h-3.5 mr-1" aria-hidden="true" />
+  OTHER: {
+    severity: 'secondary',
+    icon: <Activity className="w-3.5 h-3.5 mr-1" aria-hidden="true" />
   }
 };
 
-/** La API registra acciones de dominio libres (p. ej. `ACTUALIZAR_LAYOUT_2D`): se muestran con un estilo neutro. */
-const FALLBACK_ACTION_META: (typeof ACTION_META)[AuditActionType] = {
-  severity: 'secondary',
-  icon: <Activity className="w-3.5 h-3.5 mr-1" aria-hidden="true" />
-};
+/** Respaldo neutro si alguna acción de dominio no coincide con ninguna familia conocida. */
+const FALLBACK_ACTION_META: ActionTagMeta = FAMILY_META.OTHER;
 
 function formatTimestamp(iso: string): string {
   const date = new Date(iso);
@@ -158,7 +156,7 @@ export function WormAuditDataTable({
           header="Acción"
           style={{ width: '8rem' }}
           body={(row: AuditLogEntryDTO) => {
-            const meta = ACTION_META[row.accion] ?? FALLBACK_ACTION_META;
+            const meta = FAMILY_META[classifyAuditActionFamily(row.accion)] ?? FALLBACK_ACTION_META;
             return (
               <Tag
                 severity={meta.severity}

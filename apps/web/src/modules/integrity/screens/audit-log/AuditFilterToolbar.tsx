@@ -1,22 +1,23 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Dropdown, type DropdownChangeEvent } from 'primereact/dropdown';
 import { InputText } from 'primereact/inputtext';
 import { Calendar } from 'primereact/calendar';
 import { Button } from 'primereact/button';
 import { RotateCcw, Search } from 'lucide-react';
-import type { AuditActionType } from '@/modules/integrity/adapters/integrity-audit.adapter';
+import { KNOWN_AUDIT_ACTION_CODES, type AuditActionCode } from '@sgl-unsch/contracts';
 
 export interface AuditFiltersState {
   entidad: string;
-  accion: AuditActionType | 'TODAS';
+  accion: AuditActionCode | 'TODAS';
   query: string;
   dateRange: (Date | null)[] | null | undefined;
 }
 
 export interface AuditFilterToolbarProps {
   filters: AuditFiltersState;
+  availableActions?: readonly string[];
   disabled?: boolean;
   onFiltersChange: (next: AuditFiltersState) => void;
   onClearFilters: () => void;
@@ -29,15 +30,6 @@ const ENTIDAD_OPTIONS: Array<{ label: string; value: string }> = [
   { label: 'dossiers_acreditacion', value: 'dossiers_acreditacion' },
   { label: 'sesiones', value: 'sesiones' },
   { label: 'ambitos_usuario', value: 'ambitos_usuario' }
-];
-
-const ACCION_OPTIONS: Array<{ label: string; value: AuditActionType | 'TODAS' }> = [
-  { label: 'Todas las acciones', value: 'TODAS' },
-  { label: 'CREATE', value: 'CREATE' },
-  { label: 'UPDATE', value: 'UPDATE' },
-  { label: 'DELETE', value: 'DELETE' },
-  { label: 'LOGIN', value: 'LOGIN' },
-  { label: 'LOGOUT', value: 'LOGOUT' }
 ];
 
 function validateDateRange(range: (Date | null)[] | null | undefined): string | null {
@@ -59,12 +51,29 @@ function validateDateRange(range: (Date | null)[] | null | undefined): string | 
  */
 export function AuditFilterToolbar({
   filters,
+  availableActions = [],
   disabled = false,
   onFiltersChange,
   onClearFilters
 }: AuditFilterToolbarProps) {
   const [searchDraft, setSearchDraft] = useState<string>(filters.query);
   const [dateError, setDateError] = useState<string | null>(null);
+
+  const accionOptions = useMemo(() => {
+    const merged = new Set<string>(KNOWN_AUDIT_ACTION_CODES);
+    for (const code of availableActions) {
+      const trimmed = code.trim();
+      if (trimmed && trimmed !== 'TODAS') merged.add(trimmed);
+    }
+    if (filters.accion && filters.accion !== 'TODAS') {
+      merged.add(filters.accion);
+    }
+    const sorted = Array.from(merged).sort((a, b) => a.localeCompare(b));
+    return [
+      { label: 'Todas las acciones', value: 'TODAS' },
+      ...sorted.map((code) => ({ label: code, value: code }))
+    ];
+  }, [availableActions, filters.accion]);
 
   useEffect(() => {
     setSearchDraft(filters.query);
@@ -86,7 +95,7 @@ export function AuditFilterToolbar({
   const handleAccionChange = (e: DropdownChangeEvent) => {
     onFiltersChange({
       ...filters,
-      accion: (e.value as AuditActionType | 'TODAS') ?? 'TODAS'
+      accion: (e.value as AuditActionCode | 'TODAS') ?? 'TODAS'
     });
   };
 
@@ -143,9 +152,12 @@ export function AuditFilterToolbar({
           <Dropdown
             inputId="audit-filter-accion"
             value={filters.accion}
-            options={ACCION_OPTIONS}
+            options={accionOptions}
             onChange={handleAccionChange}
             disabled={disabled}
+            filter
+            filterPlaceholder="Buscar acción..."
+            emptyFilterMessage="Sin coincidencias"
             placeholder="Todas las acciones"
             className="w-full min-h-[44px]"
           />

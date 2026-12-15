@@ -10,10 +10,14 @@ import {
 } from '@sgl-unsch/core-kernel';
 import type { UserRole } from '@sgl-unsch/contracts';
 import { authorizeRequest, type SessionDoNamespaceLike } from './http-kernel';
+import { resolveHyperdrivePool, type HyperdriveBinding, type SqlPoolLike } from './hyperdrive-db';
 
 export interface DomainWorkerEnvBase {
   DEFAULT_TENANT_ID: string;
   SESSION_DO: SessionDoNamespaceLike;
+  HYPERDRIVE?: HyperdriveBinding;
+  POOL?: SqlPoolLike;
+  APP_VERSION?: string;
 }
 
 export interface DomainVariables {
@@ -97,6 +101,8 @@ export interface DomainWorkerOptions<Env extends DomainWorkerEnvBase> {
   scheduled?: (event: unknown, env: Env, ctx: ExecutionContext) => Promise<void>;
 }
 
+const workerStartedAt = Date.now();
+
 /**
  * Fábrica de Workers de dominio (M1-03/M1-04): correlación, `X-Served-By`, `X-Route-Mode`, cabeceras de
  * seguridad, errores Problem Details idénticos a NestJS y `404` + `X-Strangler-Unhandled` para rutas no migradas.
@@ -115,6 +121,39 @@ export function createDomainWorker<Env extends DomainWorkerEnvBase>(options: Dom
   });
 
   options.routes(app);
+
+  // Sondas base por Worker (E0-07): si el módulo ya definió `/health/live` o `/health/ready` en `options.routes`, prevalecen las suyas.
+  app.get('/health/live', (c) =>
+    c.json({
+      status: 'ok',
+      timestamp: new Date().toISOString(),
+      uptimeSeconds: Math.max(0, Math.floor((Date.now() - workerStartedAt) / 1000))
+    })
+  );
+  app.get('/health/ready', async (c) => {
+    const pool = resolveHyperdrivePool(c.env.HYPERDRIVE, c.env.POOL);
+    let database: 'up' | 'down' | 'not_configured' = 'not_configured';
+    if (pool) {
+      try {
+        await pool.query('SELECT 1');
+        database = 'up';
+      } catch {
+        database = 'down';
+      }
+    }
+    const sessionStore = c.env.SESSION_DO ? 'up' : 'not_configured';
+    const ok = database === 'up' && sessionStore === 'up';
+    return c.json(
+      {
+        status: ok ? 'ok' : 'degraded',
+        timestamp: new Date().toISOString(),
+        uptimeSeconds: Math.max(0, Math.floor((Date.now() - workerStartedAt) / 1000)),
+        version: c.env.APP_VERSION ?? '1.0.0',
+        services: { database, redis: 'not_configured', sessionStore }
+      },
+      ok ? 200 : 503
+    );
+  });
 
   app.notFound((c) =>
     problemResponse(new DomainError(404, 'NOT_FOUND', `Ruta no encontrada en ${options.name}-worker`), new URL(c.req.url).pathname, c.get('correlationId'), {
