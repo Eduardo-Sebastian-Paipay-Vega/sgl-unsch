@@ -97,7 +97,7 @@ export function InconsistenciesDataTable({
           header="Severidad"
           style={{ width: '7.5rem' }}
           body={(row: ConsistencyIssueDTO) => {
-            const meta = SEVERITY_META[row.severidad];
+            const meta = SEVERITY_META[row.severidad] ?? SEVERITY_META.BAJA;
             return (
               <Tag
                 severity={meta.severity}

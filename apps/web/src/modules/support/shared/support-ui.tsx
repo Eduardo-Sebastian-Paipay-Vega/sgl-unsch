@@ -27,7 +27,8 @@ import {
   SearchX,
   ShieldAlert,
   Wrench,
-  XCircle
+  XCircle,
+  HelpCircle
 } from 'lucide-react';
 import { describeSupportError } from '../adapters/support-core';
 import type { IncidentPriority, IncidentStatus } from '../adapters/support-incidents.adapter';
@@ -493,6 +494,17 @@ export function DiscardUnsavedDialog({
 
 type TagSeverity = 'success' | 'info' | 'warning' | 'danger' | 'secondary' | 'contrast' | null | undefined;
 
+type StatusMeta = { label: string; severity: TagSeverity; Icon: React.ComponentType<{ className?: string }> };
+
+/**
+ * Respaldo para un código que la API envíe y no esté en el mapa (valor nuevo, nulo o con otro
+ * formato desde un Worker): se muestra el código tal cual en lugar de romper la pantalla.
+ */
+function unknownStatusMeta(code: unknown): StatusMeta {
+  const text = code === null || code === undefined || String(code).trim() === '' ? 'Sin dato' : String(code);
+  return { label: text, severity: 'secondary', Icon: HelpCircle };
+}
+
 const INCIDENT_STATUS_META: Record<
   IncidentStatus,
   { label: string; severity: TagSeverity; Icon: React.ComponentType<{ className?: string }> }
@@ -507,7 +519,7 @@ const INCIDENT_STATUS_META: Record<
 };
 
 export function IncidentStatusTag({ status }: { status: IncidentStatus }) {
-  const meta = INCIDENT_STATUS_META[status];
+  const meta = INCIDENT_STATUS_META[status] ?? unknownStatusMeta(status);
   const Icon = meta.Icon;
   return (
     <Tag
@@ -533,7 +545,7 @@ const PRIORITY_META: Record<
 };
 
 export function IncidentPriorityTag({ priority }: { priority: IncidentPriority }) {
-  const meta = PRIORITY_META[priority];
+  const meta = PRIORITY_META[priority] ?? unknownStatusMeta(priority);
   const Icon = meta.Icon;
   return (
     <Tag
@@ -559,7 +571,7 @@ const PREVENTIVE_META: Record<
 };
 
 export function PreventiveStatusTag({ status }: { status: PreventiveOrderStatus }) {
-  const meta = PREVENTIVE_META[status];
+  const meta = PREVENTIVE_META[status] ?? unknownStatusMeta(status);
   const Icon = meta.Icon;
   return (
     <Tag
@@ -584,7 +596,7 @@ const VIGENCIA_META: Record<
 };
 
 export function MetrologyVigenciaTag({ vigencia }: { vigencia: VigenciaMetrologica }) {
-  const meta = VIGENCIA_META[vigencia];
+  const meta = VIGENCIA_META[vigencia] ?? unknownStatusMeta(vigencia);
   const Icon = meta.Icon;
   return (
     <Tag
@@ -609,7 +621,7 @@ const STOCK_META: Record<
 };
 
 export function StockNivelTag({ nivel }: { nivel: StockNivel }) {
-  const meta = STOCK_META[nivel];
+  const meta = STOCK_META[nivel] ?? unknownStatusMeta(nivel);
   const Icon = meta.Icon;
   return (
     <Tag
@@ -634,7 +646,7 @@ const SST_META: Record<
 };
 
 export function SstEstadoTag({ estado }: { estado: EstadoOperativoSst }) {
-  const meta = SST_META[estado];
+  const meta = SST_META[estado] ?? unknownStatusMeta(estado);
   const Icon = meta.Icon;
   return (
     <Tag
@@ -659,7 +671,7 @@ const LOAN_META: Record<
 };
 
 export function LoanStatusTag({ estado }: { estado: PrestamoKitEstado }) {
-  const meta = LOAN_META[estado];
+  const meta = LOAN_META[estado] ?? unknownStatusMeta(estado);
   const Icon = meta.Icon;
   return (
     <Tag

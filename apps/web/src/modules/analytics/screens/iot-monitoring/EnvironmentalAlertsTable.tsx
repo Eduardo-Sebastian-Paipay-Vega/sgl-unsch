@@ -11,6 +11,7 @@ import type {
   EnvironmentalAlertDTO,
   ThresholdStatus
 } from '@/modules/analytics/adapters/iot-map.adapter';
+import { fallbackLabel } from '@/shared/lib/status-fallback';
 
 export interface EnvironmentalAlertsTableProps {
   alertas: EnvironmentalAlertDTO[];
@@ -132,7 +133,7 @@ export function EnvironmentalAlertsTable({ alertas }: EnvironmentalAlertsTablePr
             field="severidad"
             header="Severidad"
             body={(row: EnvironmentalAlertDTO) => {
-              const meta = SEVERITY_META[row.severidad];
+              const meta = SEVERITY_META[row.severidad] ?? { ...SEVERITY_META.PREVENTIVO, label: fallbackLabel(row.severidad) };
               return (
                 <Tag
                   severity={meta.severity}

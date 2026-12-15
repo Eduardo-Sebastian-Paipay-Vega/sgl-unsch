@@ -17,6 +17,7 @@ import type {
   EnvironmentalTelemetryDTO,
   ThresholdStatus
 } from '@/modules/analytics/adapters/iot-map.adapter';
+import { fallbackLabel } from '@/shared/lib/status-fallback';
 
 export interface EnvironmentalGaugesGridProps {
   lecturas: EnvironmentalTelemetryDTO['lecturas'];
@@ -116,7 +117,7 @@ export function EnvironmentalGaugesGrid({
     <section aria-label="Medidores ambientales instantáneos">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {gauges.map((g) => {
-          const meta = STATUS_META[g.status];
+          const meta = STATUS_META[g.status] ?? { ...STATUS_META.NORMAL, label: fallbackLabel(g.status) };
           return (
             <Card
               key={g.key}

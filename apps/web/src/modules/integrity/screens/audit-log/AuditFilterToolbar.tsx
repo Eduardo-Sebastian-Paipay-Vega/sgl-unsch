@@ -6,7 +6,13 @@ import { InputText } from 'primereact/inputtext';
 import { Calendar } from 'primereact/calendar';
 import { Button } from 'primereact/button';
 import { RotateCcw, Search } from 'lucide-react';
-import { KNOWN_AUDIT_ACTION_CODES, type AuditActionCode } from '@sgl-unsch/contracts';
+import type { AuditActionCode } from '@sgl-unsch/contracts';
+import type { AuditActionType } from '@/modules/integrity/adapters/integrity-audit.adapter';
+import {
+  AUDIT_ACTION_CODES,
+  AUDIT_ENTITY_OPTIONS,
+  normalizeAuditActionFilter
+} from '@/modules/integrity/adapters/audit-actions';
 
 export interface AuditFiltersState {
   entidad: string;
@@ -23,15 +29,20 @@ export interface AuditFilterToolbarProps {
   onClearFilters: () => void;
 }
 
-const ENTIDAD_OPTIONS: Array<{ label: string; value: string }> = [
+/** Entidades reales de `audit_logs.entidad` (ver `audit-actions.ts`); la API filtra por igualdad exacta. */
+export const ENTIDAD_OPTIONS: Array<{ label: string; value: string }> = [
   { label: 'Todas las entidades', value: 'TODAS' },
-  { label: 'activos', value: 'activos' },
-  { label: 'tickets_incidencia', value: 'tickets_incidencia' },
-  { label: 'dossiers_acreditacion', value: 'dossiers_acreditacion' },
-  { label: 'sesiones', value: 'sesiones' },
-  { label: 'ambitos_usuario', value: 'ambitos_usuario' }
+  ...AUDIT_ENTITY_OPTIONS.map((o) => ({ label: o.label, value: o.value }))
 ];
 
+/**
+ * Acciones reales que registra la API (ver `audit-actions.ts`), con búsqueda dentro del
+ * desplegable. La API filtra por igualdad exacta, así que solo se ofrecen códigos que existen.
+ */
+export const ACCION_OPTIONS: Array<{ label: string; value: AuditActionType | 'TODAS' }> = [
+  { label: 'Todas las acciones', value: 'TODAS' },
+  ...AUDIT_ACTION_CODES.map((code) => ({ label: code, value: code }))
+];
 function validateDateRange(range: (Date | null)[] | null | undefined): string | null {
   if (!range || range.length === 0) return null;
   const [start, end] = range;
@@ -60,7 +71,7 @@ export function AuditFilterToolbar({
   const [dateError, setDateError] = useState<string | null>(null);
 
   const accionOptions = useMemo(() => {
-    const merged = new Set<string>(KNOWN_AUDIT_ACTION_CODES);
+    const merged = new Set<string>(AUDIT_ACTION_CODES);
     for (const code of availableActions) {
       const trimmed = code.trim();
       if (trimmed && trimmed !== 'TODAS') merged.add(trimmed);
@@ -95,7 +106,7 @@ export function AuditFilterToolbar({
   const handleAccionChange = (e: DropdownChangeEvent) => {
     onFiltersChange({
       ...filters,
-      accion: (e.value as AuditActionCode | 'TODAS') ?? 'TODAS'
+      accion: normalizeAuditActionFilter(e.value)
     });
   };
 
@@ -136,6 +147,9 @@ export function AuditFilterToolbar({
             value={filters.entidad}
             options={ENTIDAD_OPTIONS}
             onChange={handleEntidadChange}
+            filter
+            filterPlaceholder="Buscar entidad"
+            emptyFilterMessage="Sin coincidencias"
             disabled={disabled}
             placeholder="Todas las entidades"
             className="w-full min-h-[44px]"
@@ -156,7 +170,7 @@ export function AuditFilterToolbar({
             onChange={handleAccionChange}
             disabled={disabled}
             filter
-            filterPlaceholder="Buscar acción..."
+            filterPlaceholder="Buscar acción"
             emptyFilterMessage="Sin coincidencias"
             placeholder="Todas las acciones"
             className="w-full min-h-[44px]"

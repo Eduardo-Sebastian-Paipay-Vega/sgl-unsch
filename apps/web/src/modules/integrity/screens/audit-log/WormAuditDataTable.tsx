@@ -7,9 +7,21 @@ import { Paginator, type PaginatorPageChangeEvent } from 'primereact/paginator';
 import { Tag } from 'primereact/tag';
 import { Button } from 'primereact/button';
 import { Tooltip } from 'primereact/tooltip';
-import { Activity, CheckCircle2, FileCode2, KeyRound, Pencil, PlusCircle, Trash2 } from 'lucide-react';
-import { classifyAuditActionFamily, type AuditActionFamily } from '@sgl-unsch/contracts';
+import {
+  Activity,
+  FileCode2,
+  KeyRound,
+  LogOut,
+  Pencil,
+  PlusCircle,
+  ShieldAlert,
+  Trash2
+} from 'lucide-react';
 import type { AuditLogEntryDTO } from '@/modules/integrity/adapters/integrity-audit.adapter';
+import {
+  getAuditActionFamily,
+  type AuditActionFamily
+} from '@/modules/integrity/adapters/audit-actions';
 
 export interface WormAuditDataTableProps {
   items: AuditLogEntryDTO[];
@@ -21,40 +33,46 @@ export interface WormAuditDataTableProps {
   onInspectEntry: (entry: AuditLogEntryDTO) => void;
 }
 
-interface ActionTagMeta {
+type ActionMeta = {
   severity: 'success' | 'info' | 'danger' | 'warning' | 'secondary';
   icon: React.ReactNode;
-}
+};
 
-const FAMILY_META: Record<AuditActionFamily, ActionTagMeta> = {
-  CREATE: {
+/**
+ * Estilo por familia de acción. La API registra códigos de dominio libres
+ * (p. ej. `ACTUALIZAR_LAYOUT_2D`, `TRANSFER_APPROVE`), así que el color se decide por familia
+ * y todo código desconocido cae en `other`, con un estilo neutro.
+ */
+const ACTION_META: Record<AuditActionFamily, ActionMeta> = {
+  create: {
     severity: 'success',
     icon: <PlusCircle className="w-3.5 h-3.5 mr-1" aria-hidden="true" />
   },
-  UPDATE: {
+  update: {
     severity: 'info',
     icon: <Pencil className="w-3.5 h-3.5 mr-1" aria-hidden="true" />
   },
-  DELETE: {
+  delete: {
     severity: 'danger',
     icon: <Trash2 className="w-3.5 h-3.5 mr-1" aria-hidden="true" />
   },
-  APPROVE: {
-    severity: 'success',
-    icon: <CheckCircle2 className="w-3.5 h-3.5 mr-1" aria-hidden="true" />
-  },
-  AUTH: {
+  auth: {
     severity: 'secondary',
     icon: <KeyRound className="w-3.5 h-3.5 mr-1" aria-hidden="true" />
   },
-  OTHER: {
+  logout: {
+    severity: 'warning',
+    icon: <LogOut className="w-3.5 h-3.5 mr-1" aria-hidden="true" />
+  },
+  denied: {
+    severity: 'danger',
+    icon: <ShieldAlert className="w-3.5 h-3.5 mr-1" aria-hidden="true" />
+  },
+  other: {
     severity: 'secondary',
     icon: <Activity className="w-3.5 h-3.5 mr-1" aria-hidden="true" />
   }
 };
-
-/** Respaldo neutro si alguna acción de dominio no coincide con ninguna familia conocida. */
-const FALLBACK_ACTION_META: ActionTagMeta = FAMILY_META.OTHER;
 
 function formatTimestamp(iso: string): string {
   const date = new Date(iso);
@@ -156,7 +174,7 @@ export function WormAuditDataTable({
           header="Acción"
           style={{ width: '8rem' }}
           body={(row: AuditLogEntryDTO) => {
-            const meta = FAMILY_META[classifyAuditActionFamily(row.accion)] ?? FALLBACK_ACTION_META;
+            const meta = ACTION_META[getAuditActionFamily(row.accion)] ?? ACTION_META.other;
             return (
               <Tag
                 severity={meta.severity}

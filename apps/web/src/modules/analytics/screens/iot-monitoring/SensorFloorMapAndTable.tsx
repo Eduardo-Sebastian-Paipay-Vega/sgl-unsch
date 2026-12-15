@@ -11,6 +11,7 @@ import type {
   EnvironmentalSensorNodeDTO,
   ThresholdStatus
 } from '@/modules/analytics/adapters/iot-map.adapter';
+import { fallbackLabel } from '@/shared/lib/status-fallback';
 
 export interface SensorFloorMapAndTableProps {
   sensores: EnvironmentalSensorNodeDTO[];
@@ -47,6 +48,11 @@ const STATUS_STYLE: Record<
     icon: <AlertOctagon className="w-3.5 h-3.5 mr-1 shrink-0" aria-hidden="true" />
   }
 };
+
+/** Respaldo: un estado de sensor desconocido se pinta como normal con su código, sin romper el mapa. */
+function sensorStyle(estado: ThresholdStatus) {
+  return STATUS_STYLE[estado] ?? { ...STATUS_STYLE.NORMAL, label: fallbackLabel(estado) };
+}
 
 function formatHeartbeat(iso: string): string {
   const d = new Date(iso);
@@ -169,7 +175,7 @@ export function SensorFloorMapAndTable({ sensores, nombreLab }: SensorFloorMapAn
               </text>
 
               {sensores.map((sen) => {
-                const st = STATUS_STYLE[sen.estado];
+                const st = sensorStyle(sen.estado);
                 const isSelected = selectedSensorId === sen.id;
                 return (
                   <g
@@ -239,11 +245,11 @@ export function SensorFloorMapAndTable({ sensores, nombreLab }: SensorFloorMapAn
                 </div>
               </div>
               <Tag
-                severity={STATUS_STYLE[selectedSensor.estado].severity}
+                severity={sensorStyle(selectedSensor.estado).severity}
                 value={
                   <span className="inline-flex items-center text-xs font-semibold">
-                    {STATUS_STYLE[selectedSensor.estado].icon}
-                    <span>{STATUS_STYLE[selectedSensor.estado].label}</span>
+                    {sensorStyle(selectedSensor.estado).icon}
+                    <span>{sensorStyle(selectedSensor.estado).label}</span>
                   </span>
                 }
               />
@@ -298,7 +304,7 @@ export function SensorFloorMapAndTable({ sensores, nombreLab }: SensorFloorMapAn
               field="estado"
               header="Estado"
               body={(row: EnvironmentalSensorNodeDTO) => {
-                const st = STATUS_STYLE[row.estado];
+                const st = sensorStyle(row.estado);
                 return (
                   <Tag
                     severity={st.severity}
